@@ -77,6 +77,17 @@
         + '<tr><td><b>Persen Pagu / Realisasi Desimal</b></td><td>Ubah penyebut ke basis 10 atau 100</td><td>33,04 / 40 = 8,26 / 10 = <b>82,6%</b>; 25,92 / 32 → bagi 8 = 3,24 / 4 = <b>81,0%</b></td></tr>'
         + '</tbody></table>'
     });
+    if (!tiuHots.subs.includes('Analitis Multi-Syarat & Logika')) tiuHots.subs.push('Analitis Multi-Syarat & Logika');
+    tiuHots.sections.push({
+      title: 'Kunci Taktis Ultra-HOTS: Analitis Multi-Syarat, Logika 3-Premis & Matriks XOR',
+      fam: ['v38-pemilihan-tim', 'ind57-kausalitas', 'tiu56-figural-matriks'],
+      html: '<p>Soal TIU dengan skor pembeda tertinggi di CAT BKN umumnya menggabungkan <b>teks syarat berlapis</b>, <b>ingkaran majemuk</b>, serta <b>figural matriks dua/tiga aturan simultan</b>:</p>'
+        + '<table class="table table-sm"><thead><tr><th>Tipe Soal Ultra-HOTS</th><th>Jebakan Klasik BKN</th><th>Teknik Mengunci dalam &lt; 60 Detik</th></tr></thead><tbody>'
+        + '<tr><td><b>1. Analitis Jadwal / Meja Bundar / Rute</b></td><td>Mencoba acak dari syarat lemah sehingga bercabang banyak kemungkinan.</td><td>Mulai selalu dari <b>blok tetap</b> (mis. <i>K+2=M</i> atau <i>S-T-U</i> menempel) dan gambar kotak/lingkaran bernomor 1..N; coret cabang yang melanggar larangan bersinggungan.</td></tr>'
+        + '<tr><td><b>2. "Hanya jika" &amp; Ingkaran De Morgan</b></td><td>Tertukar arah <i>A hanya jika B</i> (<b>A → B</b>, bukan B → A!) dan lupa mengubah <b>DAN → ATAU</b> saat menegasikan.</td><td>Ingat: <i>~(Semua (P ∧ Q)) ≡ Ada (~P ∨ ~Q)</i>. Saat melihat <i>"tidak A dan tidak B"</i> sebagai akibat, langsung picu Modus Tollens pada anteseden!</td></tr>'
+        + '<tr><td><b>3. Matriks XOR &amp; Rotasi Multi-Fitur</b></td><td>Menghitung rotasi sekaligus bentuk sekaligus di kepala tanpa memisahkan unsur.</td><td>Lacak <b>satu unsur per satu unsur</b> di baris ke-3 saja: elemen kembar pada XOR langsung dicoret; rotasi jarum jam &amp; berlawanan jarum jam dihitung terpisah lalu eliminasi 3–4 opsi sekaligus.</td></tr>'
+        + '</tbody></table>'
+    });
   }
 
   // 3. Tambah modul baru: Strategi 30 Hari Menuju Tes & SKB Non-CAT

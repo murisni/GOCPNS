@@ -523,12 +523,16 @@
         </header>
         <section class="pf-content" aria-label="Pengaturan profil awal">
           <form class="pf-editor" data-onboard="1" onsubmit="return App.saveTarget(event)">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
+              <span class="text-xs font-bold text-amber-900">🎯 Fokus Cepat BPKP</span>
+              <button type="button" class="btn btn-xs btn-warning font-bold" onclick="const f=this.closest('form');if(f){f.targetRole.value='Auditor Ahli Pertama — BPKP';f.targetBucket.value='SKB_AUDITOR';f.targetJalur.value='UMUM';}">Auditor Ahli Pertama BPKP</button>
+            </div>
             <label class="block text-xs font-bold" for="ob-name">Nama tampilan</label>
             <input id="ob-name" name="targetName" class="input input-bordered input-sm mt-1 w-full"
               maxlength="80" value="${esc(preferred.name || '')}" placeholder="Masukkan nama panggilan atau nama lengkap">
             <label class="mt-3 block text-xs font-bold" for="ob-role">Target jabatan / instansi CPNS (opsional)</label>
             <input id="ob-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full"
-              maxlength="100" value="${esc(preferred.role || '')}" placeholder="Misal: Analis Kebijakan Pemda / Prakom Kementerian">
+              maxlength="100" value="${esc(preferred.role || 'Auditor Ahli Pertama — BPKP')}" placeholder="Misal: Auditor Ahli Pertama — BPKP">
             <label class="mt-3 block text-xs font-bold" for="ob-bucket">Bidang latihan SKB</label>
             <select id="ob-bucket" name="targetBucket" class="select select-bordered select-sm mt-1 w-full">
               <option value="">Belum dipilih</option>${choices}</select>

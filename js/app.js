@@ -287,7 +287,7 @@ const SKB_META = {
   SKB_PENDIDIKAN: { name: 'Pendidikan, Guru, Dosen & Dinas', short: 'Pendidikan', desc: 'Kurikulum Merdeka, Deep Learning, asesmen HOTS/SOLO, SPM Pendidikan Pemda, PPKSP & pedagogik.' },
   SKB_KEBIJAKAN: { name: 'Analis Kebijakan, Perencana & Tata Kelola', short: 'Kebijakan', desc: 'SPPN UU 25/2004, RPJMN/RPJMD Pemda, RIA, Policy Brief, SAKIP, RB, Zona Integritas & OSS-RBA.' },
   SKB_SDMA: { name: 'Analis SDMA, Kepegawaian, Arsiparis & Humas', short: 'SDMA & Arsip', desc: 'UU ASN 20/2023, Sistem Merit, Anjab-ABK, e-Kinerja SKP, SRIKANDI Arsiparis, PPID & Protokol.' },
-  SKB_AUDITOR: { name: 'Auditor APIP, PPUPD & Pengadaan (PBJ)', short: 'Auditor & PBJ', desc: 'SAIPI-AAIPI, SPIP PP 60/2008, Probity Audit, Vouching/Tracing, Perpres PBJ 16/2018 & Siswaskeudes.' },
+  SKB_AUDITOR: { name: 'Auditor Ahli Pertama (BPKP / APIP), PPUPD & PBJ', short: 'Auditor BPKP', desc: 'PermenPANRB 48/2022, Perpres 192/2014, SAIPI-AAIPI, SPIP Terintegrasi Perban 5/2021, MRPN, Fraud PKKN & Perpres PBJ 16/2018 jo. 46/2025.' },
   SKB_TEKNIK: { name: 'Teknik Sipil, PUPR & Penataan Ruang', short: 'Teknik & PUPR', desc: 'Struktur Beton/Gempa SNI 2847/1726, Jalan-Jembatan, Irigasi-SPAM, RDTR/KKPR OSS, PBG, EVM & SMKK.' },
   SKB_STATISTIK: { name: 'Statistisi, Pranata Data & Survei', short: 'Statistisi', desc: 'Satu Data Indonesia, Sampling PPS/Stratified, Uji Hipotesis-Regresi, EPSS/GSBPM & Indikator BPS.' },
   SKB_SOSIAL: { name: 'Pekerja Sosial, Penyuluh & Pemberdayaan', short: 'Sosial & Peksos', desc: 'UU 11/2009, 26 PPKS, Casework/Groupwork, DTSEN/PKH/ATENSI, UU SPPA/TPKS, Disabilitas & Bencana.' },
@@ -299,7 +299,16 @@ const skbMeta = k => SKB_META[k] || { name: k.replace('SKB_', '').replace(/_/g, 
 
 const targetSkbKeys = () => skbKeys().filter(key => key !== 'SKB_SKD' && /^SKB_[A-Z0-9_]+$/.test(key));
 let studyTarget = store.get(TARGET_KEY, null);
-if (studyTarget && studyTarget.jalur && JALUR_META[studyTarget.jalur] && !store.get(JALUR_KEY, null)) {
+if (!studyTarget || (!studyTarget.bucket && !studyTarget.role)) {
+  studyTarget = {
+    name: String(studyTarget?.name || ''),
+    role: 'Auditor Ahli Pertama — BPKP',
+    bucket: 'SKB_AUDITOR',
+    jalur: studyJalur || 'UMUM',
+    at: Date.now()
+  };
+  store.set(TARGET_KEY, studyTarget);
+} else if (studyTarget.jalur && JALUR_META[studyTarget.jalur] && !store.get(JALUR_KEY, null)) {
   studyJalur = studyTarget.jalur;
 }
 function targetPreference() {
@@ -329,12 +338,16 @@ function targetEditorHTML() {
   const jalurChoices = Object.values(JALUR_META).map(j => `<option value="${j.id}"${j.id === studyJalur ? ' selected' : ''}>${esc(j.label)}</option>`).join('');
   const activePlan = planCfg?.cat ? ' Planning yang sudah dibuat bisa disesuaikan lewat Atur planning.' : '';
   return `<form class="pf-editor" onsubmit="return App.saveTarget(event)">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
+      <span class="text-xs font-bold text-amber-900">🎯 Target Rekomendasi Aktif</span>
+      <button type="button" class="btn btn-xs btn-warning font-bold" onclick="const f=this.closest('form');if(f){f.targetRole.value='Auditor Ahli Pertama — BPKP';f.targetBucket.value='SKB_AUDITOR';f.targetJalur.value='UMUM';}">Set BPKP Auditor</button>
+    </div>
     <label class="mt-2 block text-xs font-bold" for="target-name">Nama tampilan</label>
     <input id="target-name" name="targetName" class="input input-bordered input-sm mt-1 w-full"
       maxlength="80" value="${esc(current.name)}" placeholder="Nama yang ingin ditampilkan">
     <label class="mt-2 block text-xs font-bold" for="target-role">Nama jabatan / instansi tujuan (opsional)</label>
     <input id="target-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full"
-      maxlength="100" value="${esc(current.role)}" placeholder="Misal: Analis Kebijakan Pemda / Auditor Kementerian">
+      maxlength="100" value="${esc(current.role)}" placeholder="Misal: Auditor Ahli Pertama — BPKP / Analis Kebijakan">
     <label class="mt-2 block text-xs font-bold" for="target-bucket">Bidang latihan SKB</label>
     <select id="target-bucket" name="targetBucket" class="select select-bordered select-sm mt-1 w-full">
       <option value="">Belum dipilih</option>${choices}</select>
@@ -351,25 +364,35 @@ function targetEditorHTML() {
 
 function chunk(arr, size) { const out = []; for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size)); return out; }
 
+function hasQuestionVisual(q) {
+  return Boolean(q && (q.img || q.svg || (Array.isArray(q.options) && q.options.some(o => String(o).includes('<svg')))));
+}
+function isV60Question(q) {
+  return Boolean(q && /-X60\d\d$/.test(q.id || ''));
+}
 function isHotsQuestion(q) {
   if (!q) return false;
-  if (q.level === 'HOTS' || q.img || q.svg) return true;
+  if (q.level === 'HOTS' || hasQuestionVisual(q)) return true;
   const s = `${q.sub || ''} ${q.q || ''}`;
   return /hots|sulit|studi kasus|analis|perbandingan|evaluasi|dampak|selisih|grafik|diagram|tabel|silogisme|figural|penerapan|dilema/i.test(s) || String(q.q || '').length >= 165;
 }
+function rankSkdPool(bucket, rankFn) {
+  return [...interleaveTryoutPool(bucket)].sort((a, b) => rankFn(b) - rankFn(a));
+}
+function selectTiuByMix(tiuBase, total, seed) {
+  const tiuBal = Object.entries(TIU_MIX).flatMap(([type, cnt]) => selectQuestions(tiuBase.filter(q => tiuType(q) === type), cnt));
+  const usedTiu = new Set(tiuBal.map(questions.key));
+  return shuffle(tiuBal.concat(selectQuestions(tiuBase, total - tiuBal.length, usedTiu)), seed);
+}
 function hotsPool(bucket, n) {
-  const arr = interleaveTryoutPool(bucket);
-  const rank = q => (!seenBefore(q) ? 12 : 0) + (String(q.q || '').length >= 650 ? 5 : 0) + (q.level === 'HOTS' ? 4 : 0) + (q.img || q.svg ? 3 : 0) + (isHotsQuestion(q) ? 2 : 0);
-  const sorted = [...arr].sort((a, b) => rank(b) - rank(a));
-  return selectQuestions(sorted, n);
+  const rank = q => (!seenBefore(q) ? 12 : 0) + (String(q.q || '').length >= 650 ? 5 : 0) + (q.level === 'HOTS' ? 4 : 0) + (hasQuestionVisual(q) ? 3 : 0) + (isHotsQuestion(q) ? 2 : 0);
+  return selectQuestions(rankSkdPool(bucket, rank), n);
 }
 function skdHotsPack() {
   const twk = hotsPool('SKD_TWK', FULL_MIX.TWK);
-  const rankTiu = q => (!seenBefore(q) ? 12 : 0) + (q.level === 'HOTS' ? 4 : 0) + (q.img ? 3 : 0) + (isHotsQuestion(q) ? 1 : 0);
-  const tiuBase = interleaveTryoutPool('SKD_TIU').slice().sort((a, b) => rankTiu(b) - rankTiu(a));
-  const tiuBal = Object.entries(TIU_MIX).flatMap(([type, n]) => selectQuestions(tiuBase.filter(q => tiuType(q) === type), n));
-  const usedTiu = new Set(tiuBal.map(questions.key));
-  const tiu = shuffle(tiuBal.concat(selectQuestions(tiuBase, FULL_MIX.TIU - tiuBal.length, usedTiu)), 'hots:tiu:' + seen.size);
+  const rankTiu = q => (!seenBefore(q) ? 12 : 0) + (String(q.q || '').length >= 420 ? 4 : 0) + (isV60Question(q) ? 4 : 0) + (q.level === 'HOTS' ? 4 : 0) + (hasQuestionVisual(q) ? 3 : 0) + (isHotsQuestion(q) ? 1 : 0);
+  const tiuBase = rankSkdPool('SKD_TIU', rankTiu);
+  const tiu = selectTiuByMix(tiuBase, FULL_MIX.TIU, 'hots:tiu:' + seen.size);
   const tkp = hotsPool('SKD_TKP', FULL_MIX.TKP);
   return {
     key: 'SKD_HOTS-1', group: 'SKD_FULL', no: '500+', kind: 'FULL', mode: 'SKD', preserveMix: true, hots: true,
@@ -377,6 +400,41 @@ function skdHotsPack() {
     compose: `TWK ${twk.length} · TIU ${tiu.length} (Visual, Induktif & HOTS) · TKP ${tkp.length}`,
     questions: [...twk, ...tiu, ...tkp],
     minutes: 100
+  };
+}
+const ULTRA_META = {
+  SKD_FULL: { key: 'SKD_ULTRA-1', title: 'Simulasi Wacana Panjang & Ultra-HOTS BKN', minutes: 100 },
+  SKD_TWK: { key: 'SKD_ULTRA_TWK-1', n: 30, minutes: 30, title: 'TWK Wacana Panjang & Ultra-HOTS BKN', compose: '30 soal TWK wacana panjang (konstitusi, integritas, bela negara & EYD V)' },
+  SKD_TIU: { key: 'SKD_ULTRA_TIU-1', n: 35, minutes: 35, title: 'TIU Analitis, Silogisme & Figural Ultra-HOTS', compose: '35 soal TIU analitis bersyarat, logika 3-premis, numerik cerita & figural SVG' },
+  SKD_TKP: { key: 'SKD_ULTRA_TKP-1', n: 45, minutes: 35, title: 'TKP Dilema Birokrasi Berlapis BKN', compose: '45 soal TKP wacana panjang 6 aspek BerAKHLAK (opsi skor 5 vs 4 tipis)' }
+};
+const ULTRA_KEY_TO_GROUP = Object.fromEntries(Object.entries(ULTRA_META).map(([grp, meta]) => [meta.key, grp]));
+function ultraRank(q) {
+  const len = String(q.q || '').length;
+  const lenScore = len >= 700 ? 10 : len >= 500 ? 7 : len >= 380 ? 4 : len >= 220 ? 2 : 0;
+  return (isV60Question(q) ? 14 : 0) + (q.level === 'HOTS' ? 8 : 0) + lenScore + (hasQuestionVisual(q) ? 6 : 0) + (isHotsQuestion(q) ? 3 : 0) + (!seenBefore(q) ? 2 : 0);
+}
+function skdUltraPack(group = 'SKD_FULL') {
+  const meta = ULTRA_META[group] || ULTRA_META.SKD_FULL;
+  if (group !== 'SKD_FULL') {
+    const ranked = rankSkdPool(group, ultraRank);
+    const qs = group === 'SKD_TIU'
+      ? selectTiuByMix(ranked, meta.n, 'ultra:' + group + ':' + seen.size)
+      : ranked.slice(0, meta.n);
+    return {
+      key: meta.key, group, no: 'ULTRA', kind: 'MINI', mode: 'SKD', preserveMix: true, hots: true, ultra: true,
+      title: meta.title, compose: meta.compose, questions: qs, minutes: meta.minutes
+    };
+  }
+  const twk = rankSkdPool('SKD_TWK', ultraRank).slice(0, FULL_MIX.TWK);
+  const tiu = selectTiuByMix(rankSkdPool('SKD_TIU', ultraRank), FULL_MIX.TIU, 'ultra:tiu:' + seen.size);
+  const tkp = rankSkdPool('SKD_TKP', ultraRank).slice(0, FULL_MIX.TKP);
+  return {
+    key: meta.key, group: 'SKD_FULL', no: 'ULTRA', kind: 'FULL', mode: 'SKD', preserveMix: true, hots: true, ultra: true,
+    title: meta.title,
+    compose: `TWK ${twk.length} (Wacana Panjang) · TIU ${tiu.length} (Analitis, Logika & Figural) · TKP ${tkp.length} (Dilema HOTS)`,
+    questions: [...twk, ...tiu, ...tkp],
+    minutes: meta.minutes
   };
 }
 
@@ -391,6 +449,17 @@ function skbFullPack(group) {
     title: `Simulasi SKB CAT BKN · ${m.short} (${qs.length} Soal)`,
     compose: `${qs.length} soal proporsional seluruh materi ${m.name}`,
     questions: qs, minutes: mins
+  };
+}
+function skbAuditorUltraPack() {
+  const pool = ordered('SKB_AUDITOR');
+  const rank = q => (/^SKB-AUD-V62/.test(q.id || '') ? 20 : 0) + (q.level === 'HOTS' ? 6 : 0) + (String(q.q || '').length >= 300 ? 4 : 0) + (!seenBefore(q) ? 3 : 0);
+  const qs = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, Math.min(80, pool.length));
+  return {
+    key: 'SKB_ULTRA_AUDITOR-1', group: 'SKB_AUDITOR', no: 'BPKP', kind: 'SKB', mode: 'SKB', skbBucket: 'SKB_AUDITOR', preserveMix: true, hots: true,
+    title: 'Simulasi Khusus BPKP · Auditor Ahli Pertama (HOTS & SJT)',
+    compose: `${qs.length} soal PermenPANRB 48/2022, SAIPI, Assurance–Consulting, GRC/SPIP 5/2021, Perpres 46/2025, MUS/Benford, Fraud PKKN & Wawancara/Psikotes BPKP`,
+    questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
   };
 }
 
@@ -455,7 +524,9 @@ function preparePack(pack) {
 function findPack(key) {
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
+  if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
+  if (ULTRA_KEY_TO_GROUP[key]) return skdUltraPack(ULTRA_KEY_TO_GROUP[key]);
   const i = key.lastIndexOf('-');
   const group = key.slice(0, i);
   return packsFor(group).find(p => p.key === key) || null;
@@ -546,12 +617,18 @@ function customQuestions(t) {
     return c;
   });
 }
+function materiTopicFams(t) {
+  return new Set((t && t.sections || []).flatMap(s => [].concat(s.fam || [])));
+}
 function materiPool(t) {
   const buckets = t.buckets || Object.keys(BANK);
+  const fams = materiTopicFams(t);
   let out = [];
   buckets.forEach(b => {
     ordered(b).forEach(q => {
-      if (!t.subs || t.subs.some(s => (q.sub || '').toLowerCase().includes(s.toLowerCase()))) out.push(q);
+      const byFam = Boolean(q.fam && fams.has(q.fam));
+      const bySub = !t.subs || t.subs.some(s => (q.sub || '').toLowerCase().includes(s.toLowerCase()));
+      if (t.famOnly ? byFam : (byFam || bySub)) out.push(q);
     });
   });
   const reserved = new Set(reservedFinalKeys());
@@ -559,9 +636,13 @@ function materiPool(t) {
 }
 function materiForQuestion(q) {
   const b = bucketOfId[q.id];
+  if (q.fam) {
+    const byFam = MATERI.find(m => (!m.buckets || !b || m.buckets.includes(b)) && (m.sections || []).some(sec => [].concat(sec.fam || []).includes(q.fam)));
+    if (byFam) return byFam;
+  }
   const sub = (q.sub || '').toLowerCase();
-  let t = MATERI.find(m => m.subs && m.subs.some(s => sub.includes(s.toLowerCase())) && (!m.buckets || !b || m.buckets.includes(b)));
-  if (!t) t = MATERI.find(m => !m.subs && m.buckets && b && m.buckets.length === 1 && m.buckets[0] === b);
+  let t = MATERI.find(m => !m.famOnly && m.subs && m.subs.some(s => sub.includes(s.toLowerCase())) && (!m.buckets || !b || m.buckets.includes(b)));
+  if (!t) t = MATERI.find(m => !m.famOnly && !m.subs && m.buckets && b && m.buckets.length === 1 && m.buckets[0] === b);
   return t || null;
 }
 function materiForQuestionBest(q, bucketHint = '') {
@@ -1173,22 +1254,36 @@ function renderSkd() {
         return `<button type="button" class="rkg-pill ${m.tone}" onclick="App.rangkumanGlobal('${cat}')">${icon(m.icon, 'h-3.5 w-3.5')} Global ${cat} <span class="opacity-75">(${st.count})</span></button>`;
       }).join('')}</div></div>`;
   const hotsCard = ui.skdTab === 'SKD_FULL' ? (() => {
-    const hp = skdHotsPack(), hr = results[hp.key];
+    const hp = skdHotsPack(), hr = results[hp.key], up = skdUltraPack('SKD_FULL'), ur = results[up.key];
     return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-indigo-300 bg-gradient-to-br from-primary to-secondary p-4 text-white">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0 flex-1">
             <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase">Mode HOTS &amp; Visual BKN · Target Elit 500++</span>
             <h2 class="mt-1.5 text-lg font-extrabold leading-snug">${esc(hp.title)}</h2>
-            <p class="mt-0.5 text-xs text-white/85">${esc(hp.compose)} · Memprioritaskan soal visual SVG, tabel, figural matriks, dan penalaran BKN sulit.${hr ? ` · Terbaik: <b>${hr.best.score}/550</b>` : ''}</p>
+            <p class="mt-0.5 text-xs text-white/85">${esc(hp.compose)} · Memprioritaskan soal visual SVG, tabel, figural matriks, dan wacana panjang BKN sulit.${hr ? ` · Terbaik HOTS: <b>${hr.best.score}/550</b>` : ''}${ur ? ` · Ultra-HOTS: <b>${ur.best.score}/550</b>` : ''}</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn btn-sm border-0 bg-white/20 text-white" onclick="App.openAnalytics('SKD_FULL')">📈 Lihat Tren</button>
+            <button type="button" class="btn btn-sm border-0 bg-white/95 font-extrabold text-indigo-700 hover:bg-white" onclick="App.openStart('SKD_ULTRA-1')">📜 Ultra-HOTS Panjang</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('SKD_HOTS-1')">${icon('play', 'h-5 w-5')} ${hr ? 'Ulangi HOTS 500++' : 'Mulai Tryout HOTS'}</button>
           </div>
         </div>
       </div>`;
-  })() : '';
+  })() : (() => {
+    const up = skdUltraPack(ui.skdTab), ur = results[up.key];
+    return `
+      <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-3.5 text-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-800">Mode Soal Panjang &amp; Tingkat Kesulitan Tinggi</span>
+            <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(up.title)}</h2>
+            <p class="mt-0.5 text-xs text-slate-600">${esc(up.compose)}${ur ? ` · Skor Terbaik: <b class="text-indigo-700">${ur.best.score}</b>` : ''}</p>
+          </div>
+          <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${up.key}')">${icon('play', 'h-5 w-5')} ${ur ? 'Ulangi Mode Ultra' : 'Latih Soal Tersulit'}</button>
+        </div>
+      </div>`;
+  })();
   shell('skd', `
     ${breadcrumb([['#/', 'Beranda'], [null, 'SKD']])}
     ${pageHead('Seleksi Kompetensi Dasar (SKD)', 'Pilih jenis latihan, lalu pilih paket soal. Paket mengutamakan soal yang belum pernah kamu buka.')}
@@ -1290,6 +1385,28 @@ function renderSkb(key) {
       `<a href="#/skb" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 text-slate-700 hover:bg-slate-100 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Ganti bidang</a>`)}
     ${key === 'SKB_PRAKOM' ? '<p class="mb-3 text-xs text-slate-600">Target latihan 90% · Kisi-kisi Ahli Pertama. <a class="link link-primary" href="#/materi/rencana-7-hari">Panduan 7 hari</a></p>' : '<p class="mb-3 text-xs text-slate-600">Target latihan 90% · Berlaku untuk formasi Kementerian maupun Pemerintah Daerah (Pemda).</p>'}
     ${fullCard}
+    ${key === 'SKB_AUDITOR' ? (() => {
+      const ap = skbAuditorUltraPack(), ar = results[ap.key];
+      return `
+      <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Fokus Formasi BPKP · PermenPANRB 48/2022 &amp; SKB Tambahan</span>
+            <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(ap.title)}</h2>
+            <p class="mt-0.5 text-xs text-slate-600">${esc(ap.compose)}${ar ? ` · Skor Terbaik: <b class="text-indigo-700">${ar.best.score}/${ap.questions.length * 5}</b>` : ''}</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-saipi-grc-v62">📘 Materi BPKP &amp; GRC</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-metodologi-fraud-v62">🔍 Materi Audit &amp; Fraud</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-psikotes-v62">🎙️ Panduan Wawancara &amp; SJT</a>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Lab Wawancara BPKP</button>
+            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
+          </div>
+        </div>
+      </div>`;
+    })() : ''}
     ${skbRkRow ? `<div class="mb-3">${skbRkRow}</div>` : ''}
     ${packs.length ? `<div class="mb-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="lx-track !h-2.5"><div class="lx-fill" style="width:${pct}%"></div></div><span class="shrink-0 text-xs font-bold text-slate-600">${nDone} dari ${packs.length} paket reguler</span></div>` : ''}
     <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">${packs.map(packCard).join('')}</div>
@@ -1506,13 +1623,15 @@ function inlineLessonQuestions(t, st, i) {
 }
 function lessonChoices(t) {
   if (lxChoices.has(t.id)) return lxChoices.get(t.id);
-  const pool = materiPool(t).filter(q => questions.valid(q) && q.q.length <= 650);
+  const fams = materiTopicFams(t);
+  const pool = materiPool(t).filter(q => questions.valid(q) && (t.allowLong || (q.fam && fams.has(q.fam)) || q.q.length <= 650));
   const choices = lessonSteps(t).map((st, i) => {
+    const stFams = st.fam ? [].concat(st.fam) : [];
     const want = lxTokens(st.kind === 'tips' ? (st.tips || []).join(' ') : st.title + ' ' + st.html);
-    const ranked = pool.map(q => {
+    const ranked = pool.filter(q => !(t.famOnly && stFams.length && !stFams.includes(q.fam))).map(q => {
       let sc = 0;
       lxQuestionTokens(q).forEach(w => { if (want.has(w)) sc++; });
-      if (st.fam && q.fam && [].concat(st.fam).includes(q.fam)) sc += 100;
+      if (q.fam && stFams.includes(q.fam)) sc += 100;
       return { q, sc, h: hashStr(q.id + '|' + t.id) };
     }).filter(r => r.sc > 0).sort((a, b) => (b.sc - a.sc) || (a.h - b.h));
     return inlineLessonQuestions(t, st, i).concat(ranked.map(r => r.q));
@@ -4252,7 +4371,7 @@ const App = {
       else document.documentElement?.requestFullscreen?.();
     } catch (_) {}
   },
-  openNonCat(tab) { window.KemenSuite?.openNonCat(tab); },
+  openNonCat(tab, role = null) { window.KemenSuite?.openNonCat(tab, role); },
   openCalc(skdScore) { window.KemenSuite?.openCalc(skdScore); },
   openVault() { window.KemenSuite?.openVault(); },
   openAnalytics(scope) { window.KemenSuite?.openAnalytics(scope); },
