@@ -463,7 +463,7 @@ function hasQuestionVisual(q) {
   return Boolean(q && (q.img || q.svg || (Array.isArray(q.options) && q.options.some(o => String(o).includes('<svg')))));
 }
 function isV60Question(q) {
-  return Boolean(q && /-X60\d\d$/.test(q.id || ''));
+  return Boolean(q && /-X6[06]\d\d$/.test(q.id || ''));
 }
 function isHotsQuestion(q) {
   if (!q) return false;
@@ -935,7 +935,7 @@ function materiExamples(t, n = 3) {
 }
 
 /* ---------- state & router ---------- */
-const ui = { skdTab: 'SKD_FULL', materiTab: 'SKD', materiGroup: 'ALL', materiSkbGroup: 'ALL' };
+const ui = { skdTab: 'SKD_FULL', materiTab: 'SKD', materiGroup: 'ALL', materiSkbGroup: 'ALL', profilTab: 'settings' };
 let exam = null;         // sesi ujian aktif
 let timerHandle = null;
 
@@ -1777,7 +1777,92 @@ function renderMateri(id) {
   if (on) cb.scrollLeft = Math.max(0, on.offsetLeft - (cb.clientWidth - on.offsetWidth) / 2);
 }
 
-/* ---------- PROFIL & PENENTU FORMASI TES ---------- */
+/* ---------- PROFIL & PUSAT KENDALI MODERN (Desktop 2-Kolom & Mobile Terfokus) ---------- */
+function renderFormasiPickerCards(query = '') {
+  const actB = activeSkbBucket();
+  const term = String(query || '').trim().toLowerCase();
+  const keys = targetSkbKeys().slice().sort((a, b) => Number(b === actB) - Number(a === actB) || Number(b === 'SKB_AUDITOR') - Number(a === 'SKB_AUDITOR'));
+  const filtered = keys.filter(k => {
+    if (!term) return true;
+    const m = skbMeta(k), inst = FORMASI_INST[k] || '';
+    return `${k} ${m.short} ${m.name} ${m.desc} ${inst}`.toLowerCase().includes(term);
+  });
+  if (!filtered.length) return '<div class="rkg-empty">Formasi tidak ditemukan. Coba kata kunci lain (misal: BPKP, Prakom, Guru, Kesehatan).</div>';
+  return filtered.map(k => {
+    const m = skbMeta(k), on = k === actB, inst = FORMASI_INST[k] || '';
+    const isRec = k === 'SKB_AUDITOR';
+    return `<button type="button" class="pfm-fitem${on ? ' on' : ''}" data-bucket="${esc(k)}" onclick="App.selectFormasiQuick('${esc(k)}')">
+      <span class="pfm-fitem-main">
+        <span class="pfm-fitem-top">
+          <b>${esc(m.short)}</b>
+          ${on ? '<span class="pfm-ftag active">✓ Aktif</span>' : isRec ? '<span class="pfm-ftag rec">BPKP Ready</span>' : ''}
+        </span>
+        <span class="pfm-fitem-sub">${esc(inst || m.name)}</span>
+        <span class="pfm-fitem-meta">${fmtNum(bankLen(k))} soal · ${rkGlobalTopics(k).length} modul</span>
+      </span>
+      <span class="pfm-chev" aria-hidden="true">${on ? '✓' : '›'}</span>
+    </button>`;
+  }).join('');
+}
+
+function openFormasiPicker() {
+  const d = planDlg('dlg-formasi');
+  const b = activeSkbBucket();
+  d.innerHTML = `
+    <div class="modal-box max-w-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-neutral">Pilih Formasi Tujuan SKB</h3>
+          <p class="mt-0.5 text-xs text-base-content/70">Materi SKB, Tryout SKB, Planning &amp; Flashcard langsung disesuaikan ke formasi yang diklik.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-formasi').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
+      </div>
+      <div class="mt-3">
+        <input id="pf-formasi-search" type="search" class="input input-bordered input-sm w-full" placeholder="Cari formasi / instansi (mis. BPKP, Prakom, Kesehatan, Guru)..." oninput="App.filterFormasiPicker(this.value)" aria-label="Cari formasi">
+      </div>
+      <div id="pf-formasi-list" class="pfm-flist mt-3">${renderFormasiPickerCards('')}</div>
+      <div class="modal-action mt-3">
+        ${b ? `<span class="mr-auto text-xs font-semibold text-slate-500">Aktif sekarang: <b>${esc(skbMeta(b).short)}</b></span>` : ''}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-formasi').close()">Tutup</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+  if (!d.open) d.showModal();
+  setTimeout(() => $('#pf-formasi-search')?.focus(), 40);
+}
+
+function openIdentityModal() {
+  const d = planDlg('dlg-identity');
+  const cur = targetPreference();
+  d.innerHTML = `
+    <div class="modal-box max-w-md">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-neutral">Ubah Nama &amp; Jabatan Tujuan</h3>
+          <p class="mt-0.5 text-xs text-base-content/70">Ditampilkan di Beranda, Header Profil &amp; Laporan Cetak PDF.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-identity').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
+      </div>
+      <form class="mt-3 space-y-3" onsubmit="return App.saveIdentityModal(event)">
+        <div>
+          <label class="block text-xs font-bold" for="id-name">Nama Panggilan</label>
+          <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}" placeholder="Misal: Murisni">
+        </div>
+        <div>
+          <label class="block text-xs font-bold" for="id-role">Jabatan &amp; Instansi Spesifik</label>
+          <input id="id-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full" maxlength="100" value="${esc(cur.role)}" placeholder="Misal: Auditor Ahli Pertama — BPKP">
+        </div>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-identity').close()">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+  if (!d.open) d.showModal();
+  setTimeout(() => $('#id-name')?.focus(), 40);
+}
+
 function renderProfil(scopeOverride = null) {
   const dlgP = $('#dlg-profile');
   if (dlgP && dlgP.open && !dlgP.querySelector('#bk-close')) dlgP.close();
@@ -1789,47 +1874,127 @@ function renderProfil(scopeOverride = null) {
   const initials = Array.from(name.trim().split(/\s+/).slice(0, 2), part => Array.from(part)[0] || '').join('').toLocaleUpperCase('id') || 'GO';
   const jalur = activeJalur();
   const scope = scopeOverride || (b && examHistory.some(r => r.group === b) ? b : 'SKD_FULL');
-  const acctHtml = window.Auth?.accountPanelHTML?.() || '';
+  const isDark = themeMode === 'dark';
+  const isInstant = !!store.get('cpns_instant', false);
+  const pTab = ui.profilTab === 'stats' ? 'stats' : 'settings';
+  const au = window.Auth, srv = !!(au && au.hasServer), u = au ? au.user() : null;
+  const st = au?.syncStatus?.() || { online: typeof navigator === 'undefined' ? true : navigator.onLine !== false };
 
-  shell('profil', `
-    ${breadcrumb([['#/', 'Beranda'], [null, 'Profil & Formasi']])}
-    <div id="pf-page" class="mx-auto max-w-4xl space-y-5 pb-4">
-      <div class="pf-page-hero">
-        <div class="pf-avatar" aria-hidden="true">${esc(initials)}</div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-200">Pusat Kendali Profil &amp; Target Seleksi</div>
-          <h1 class="mt-0.5 text-xl font-extrabold leading-tight text-white sm:text-2xl">${esc(name)}</h1>
-          <div class="mt-2.5 grid gap-2 sm:grid-cols-3">
-            <div class="pf-hero-stat"><span>Jabatan / Instansi</span><b>${esc(preferred.role || 'Belum ditentukan')}</b></div>
-            <div class="pf-hero-stat"><span>Fokus SKB, Materi &amp; Planning</span><b>${m ? esc(m.short) : 'Belum dipilih'}</b></div>
-            <div class="pf-hero-stat"><span>Jalur Passing Grade</span><b>${esc(jalur.label.split(' ')[0])} (Target ${jalur.targetSkd}+)</b></div>
+  const jalurPills = ['UMUM', 'CUMLAUDE', 'KHUSUS'].map(id => {
+    const lbl = id === 'UMUM' ? 'Umum' : id === 'CUMLAUDE' ? 'Cumlaude' : 'Khusus';
+    const on = studyJalur === id;
+    return `<button type="button" class="pfm-seg-btn${on ? ' on' : ''}" aria-pressed="${on}" onclick="App.setJalur('${id}')">${lbl}</button>`;
+  }).join('');
+
+  const settingsCol = `
+    <div class="pfm-col pfm-col-settings${pTab === 'settings' ? ' m-show' : ''}">
+      <div class="pfm-group">
+        <div class="pfm-glabel">Target Formasi (Penentu Tes)</div>
+        <div class="pfm-list">
+          <button type="button" class="pfm-row" onclick="App.openFormasiPicker()">
+            <span class="pfm-ric indigo">🎯</span>
+            <span class="pfm-rbody"><b>Pilihan Formasi SKB</b><small>${b ? esc(m.name) : 'Belum dipilih — ketuk untuk memilih'}</small></span>
+            <span class="pfm-rval">${b ? `<span class="pfm-pill indigo">${esc(m.short)}</span>` : '<span class="pfm-pill warn">Pilih</span>'}<span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>
+          <button type="button" class="pfm-row" onclick="App.openIdentityModal()">
+            <span class="pfm-ric sky">🪪</span>
+            <span class="pfm-rbody"><b>Nama &amp; Jabatan Tujuan</b><small>${esc(name)} · ${esc(preferred.role || 'Belum diisi')}</small></span>
+            <span class="pfm-rval"><span class="pfm-rnote">Ubah</span><span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>
+          <div class="pfm-row pfm-row-wrap">
+            <span class="pfm-ric amber">🧭</span>
+            <span class="pfm-rbody"><b>Jalur Passing Grade</b><small>Target ${jalur.targetSkd}+ · SKD min ${jalur.minTotal}</small></span>
+            <div class="pfm-seg" role="group" aria-label="Pilih jalur seleksi">${jalurPills}</div>
           </div>
         </div>
       </div>
 
-      ${b ? `
-      <div class="pf-focus-links">
-        <a href="#/materi/skb" class="pf-flink teal"><span>📘</span><div><b>Materi Khusus ${esc(m.short)}</b><small>${rkGlobalTopics(b).length} modul terfokus</small></div>${icon('arrowR', 'h-4 w-4 ml-auto')}</a>
-        <a href="#/skb/${esc(b)}" class="pf-flink indigo"><span>🎯</span><div><b>Tryout SKB ${esc(m.short)}</b><small>${fmtNum(bankLen(b))} soal khusus formasi</small></div>${icon('arrowR', 'h-4 w-4 ml-auto')}</a>
-        <a href="#/planning" class="pf-flink sky"><span>🗓️</span><div><b>Planning ${esc(m.short)}</b><small>Jadwal belajar adaptif terarah</small></div>${icon('arrowR', 'h-4 w-4 ml-auto')}</a>
-      </div>` : ''}
-
-      <section class="pf-page-card" aria-label="Pilih Formasi & Profil">
-        <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900 sm:text-lg">Atur Formasi Tujuan &amp; Identitas Belajar</h2>
-            <p class="text-xs text-slate-600">Pilihan di sini menentukan isi <b>Materi SKB</b>, <b>Tryout SKB</b>, <b>Planning</b>, <b>Flashcard</b>, dan <b>Lab Non-CAT</b>.</p>
-          </div>
-          ${b ? `<span class="badge badge-primary font-bold">Aktif: ${esc(m.short)}</span>` : '<span class="badge badge-warning font-bold">Wajib Pilih Formasi</span>'}
+      <div class="pfm-group">
+        <div class="pfm-glabel">Tampilan &amp; Preferensi</div>
+        <div class="pfm-list">
+          <label class="pfm-row pfm-row-toggle">
+            <span class="pfm-ric slate">${isDark ? '🌙' : '☀️'}</span>
+            <span class="pfm-rbody"><b>Mode Gelap</b><small>${isDark ? 'Aktif · nyaman untuk belajar malam' : 'Nonaktif · mode terang'}</small></span>
+            <span class="pfm-rval">
+              <input id="pf-toggle-dark" type="checkbox" class="pfm-switch" role="switch" aria-label="Aktifkan Mode Gelap" ${isDark ? 'checked' : ''} onchange="App.toggleTheme()">
+            </span>
+          </label>
+          <label class="pfm-row pfm-row-toggle">
+            <span class="pfm-ric teal">💡</span>
+            <span class="pfm-rbody"><b>Bahas Instan Default</b><small>Tampilkan kunci &amp; trik langsung saat latihan</small></span>
+            <span class="pfm-rval">
+              <input id="pf-toggle-instant" type="checkbox" class="pfm-switch" role="switch" aria-label="Aktifkan Bahas Instan Default" ${isInstant ? 'checked' : ''} onchange="App.setDefaultInstant(this.checked)">
+            </span>
+          </label>
+          <button type="button" class="pfm-row" onclick="CPNSNotif.open()">
+            <span class="pfm-ric rose">🔔</span>
+            <span class="pfm-rbody"><b>Pengingat Belajar</b><small>Atur jam notifikasi review materi harian</small></span>
+            <span class="pfm-rval"><span class="pfm-rnote">Atur</span><span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>
         </div>
-        ${formasiSelectorHTML({ idPrefix: 'page', formAttr: 'data-page-profile="1"', submitLabel: '✓ Simpan & Terapkan ke Seluruh Tes' })}
-      </section>
+      </div>
 
-      <section id="dlg-profile-inline" class="pf-page-card" aria-label="Grafik dan Evaluasi Tryout">
+      <div class="pfm-group">
+        <div class="pfm-glabel">Akun &amp; Data Progres</div>
+        <div class="pfm-list">
+          <button type="button" class="pfm-row" onclick="Auth.openRestore()">
+            <span class="pfm-ric emerald">♻</span>
+            <span class="pfm-rbody"><b>Pindahkan / Pulihkan Progres</b><small>${st.online ? 'Penyimpanan lokal aktif · siap pindah via kode' : 'Mode Offline aktif · data aman lokal'}</small></span>
+            <span class="pfm-rval"><span class="pfm-rnote">Kode</span><span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>
+          ${srv ? (u
+            ? `<button type="button" class="pfm-row" onclick="Auth.logout()"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Akun Tersambung (${esc(u)})</b><small>${st.dirty ? 'Menunggu sinkronisasi...' : 'Progres tersinkronisasi aman'}</small></span><span class="pfm-rval"><span class="pfm-rnote">Keluar</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`
+            : `<button type="button" class="pfm-row" onclick="Auth.open('masuk')"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Masuk / Daftar Akun</b><small>Sinkronkan progres lintas HP &amp; laptop</small></span><span class="pfm-rval"><span class="pfm-rnote">Masuk</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`)
+            : ''}
+          <button type="button" class="pfm-row danger" onclick="App.resetProgress()">
+            <span class="pfm-ric red">🗑</span>
+            <span class="pfm-rbody"><b>Reset Riwayat Latihan</b><small>Hapus skor paket &amp; soal terbaca di perangkat</small></span>
+            <span class="pfm-rval"><span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+
+  const statsCol = `
+    <div class="pfm-col pfm-col-stats${pTab === 'stats' ? ' m-show' : ''}">
+      <section id="dlg-profile-inline" class="pfm-stats-card" aria-label="Grafik dan Evaluasi Tryout">
         <div id="profile-progress">${profileProgressHTML(scope)}</div>
       </section>
+    </div>`;
 
-      ${acctHtml ? `<section class="pf-page-card" aria-label="Akun dan Cadangan Progres">${acctHtml}</section>` : ''}
+  shell('profil', `
+    ${breadcrumb([['#/', 'Beranda'], [null, 'Profil']])}
+    <div id="pf-page" class="pfm-wrap">
+      <section class="pfm-hero" aria-label="Ringkasan Profil">
+        <div class="pfm-hero-top">
+          <div class="pf-avatar" aria-hidden="true">${esc(initials)}</div>
+          <div class="min-w-0 flex-1">
+            <h1 class="pfm-hero-name">${esc(name)}</h1>
+            <p class="pfm-hero-role">${esc(preferred.role || (b ? m.name : 'Pilih formasi tujuan SKB'))}</p>
+            <div class="pfm-hero-chips">
+              <button type="button" class="pfm-chip active" onclick="App.openFormasiPicker()">🎯 ${b ? esc(m.short) : 'Pilih Formasi'} ▾</button>
+              <span class="pfm-chip">${esc(jalur.label.split(' ')[0])} · ${jalur.targetSkd}+</span>
+            </div>
+          </div>
+          <button type="button" class="pfm-hero-edit" onclick="App.openIdentityModal()" aria-label="Ubah nama atau jabatan">✏️ Ubah</button>
+        </div>
+        ${b ? `
+        <div class="pfm-quick-bar">
+          <a href="#/materi/skb" class="pfm-qbtn">📘 <span>Materi ${esc(m.short)}</span></a>
+          <a href="#/skb/${esc(b)}" class="pfm-qbtn">🎯 <span>Tryout ${esc(m.short)}</span></a>
+          <a href="#/planning" class="pfm-qbtn">🗓️ <span>Planning</span></a>
+        </div>` : ''}
+      </section>
+
+      <div class="pfm-mobile-tabs" role="tablist" aria-label="Bagian Profil">
+        <button type="button" role="tab" aria-selected="${pTab === 'settings'}" class="pfm-mtab${pTab === 'settings' ? ' on' : ''}" onclick="App.setProfilTab('settings')">⚙ Pengaturan &amp; Formasi</button>
+        <button type="button" role="tab" aria-selected="${pTab === 'stats'}" class="pfm-mtab${pTab === 'stats' ? ' on' : ''}" onclick="App.setProfilTab('stats')">📊 Statistik Tryout</button>
+      </div>
+
+      <div class="pfm-grid">
+        ${settingsCol}
+        ${statsCol}
+      </div>
     </div>
   `);
 }
@@ -4833,6 +4998,39 @@ const App = {
     }
     const prevEl = form.querySelector('[data-pick-preview]');
     if (prevEl) prevEl.textContent = 'Dipilih: ' + skbMeta(bucket).short;
+  },
+  openFormasiPicker,
+  filterFormasiPicker(q) {
+    const el = $('#pf-formasi-list');
+    if (el) el.innerHTML = renderFormasiPickerCards(q);
+  },
+  selectFormasiQuick(bucket) {
+    if (!targetSkbKeys().includes(bucket)) return;
+    const cur = targetPreference();
+    const role = (!cur.role || DEFAULT_ROLE_SET.has(cur.role)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
+    saveStudyTarget(role, bucket, cur.name, studyJalur);
+    const d = $('#dlg-formasi');
+    if (d && d.open) d.close();
+    toast(`Fokus diperbarui ke ${skbMeta(bucket).short}! Materi, SKB & Planning tersinkron.`);
+    if (!exam || exam.finished) route();
+  },
+  openIdentityModal,
+  saveIdentityModal(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const cur = targetPreference();
+    saveStudyTarget(form.elements.targetRole?.value || cur.role, cur.bucket, form.elements.targetName?.value || '', studyJalur);
+    const d = $('#dlg-identity');
+    if (d && d.open) d.close();
+    toast('Nama & jabatan tujuan diperbarui.');
+    if (!exam || exam.finished) route();
+    return false;
+  },
+  setProfilTab(tab) { ui.profilTab = tab === 'stats' ? 'stats' : 'settings'; renderProfil(); },
+  setDefaultInstant(v) {
+    store.set('cpns_instant', !!v);
+    toast(v ? 'Bahas Instan default diaktifkan.' : 'Bahas Instan default dimatikan.');
+    if (location.hash === '#/profil') renderProfil();
   },
   selectSkbAndFocus(bucket) {
     if (!targetSkbKeys().includes(bucket)) return;
