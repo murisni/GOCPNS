@@ -368,7 +368,12 @@
     user.addEventListener('keydown', e => { if (e.key === 'Enter') p1.querySelector('input').focus(); });
     wirePin(p1, submit); if (p2) wirePin(p2, submit);
     $('#au-sw').onclick = () => view(reg ? 'masuk' : 'daftar');
-    $('#au-skip').onclick = () => { if (forced) wr(GUEST, 1); forced = false; d.close(); };
+    $('#au-skip').onclick = () => {
+      const wasForced = forced;
+      if (forced) wr(GUEST, 1);
+      forced = false; d.close();
+      if (wasForced && !rd('cpns_onboard_done_v1') && !(window.App?.targetPreference?.().bucket)) openOnboarding();
+    };
 
     async function submit() {
       const u = user.value.trim(), pin = pinVal(p1);
@@ -380,8 +385,9 @@
         if (reg) {
           const r = await call({ action: 'register', username: u, pin, data: snapshot() });
           wr(SK, { u, t: r.token }); del(GUEST); forced = false; d.close();
-          if (window.toast) window.toast('Akun dibuat. Progres otomatis tersimpan.');
+          if (window.toast) window.toast('Akun dibuat. Pilih formasi CPNS tujuanmu untuk menyaring SKB & Materi!');
           if (typeof window.route === 'function' && !document.documentElement.classList.contains('in-exam')) window.route();
+          if (!rd('cpns_onboard_done_v1') && !(window.App?.targetPreference?.().bucket)) openOnboarding();
         } else {
           const r = await call({ action: 'login', username: u, pin });
           restore(r.data);
@@ -475,7 +481,12 @@
       </div>
       <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
     const q = s => d.querySelector(s), msg = (t, ok) => { const m = q('#bk-msg'); if (!m) return; m.textContent = t || ''; m.className = 'mt-2 min-h-5 text-center text-sm font-semibold ' + (ok ? 'text-success' : 'text-error'); };
-    const closeBtn = q('#bk-close'); if (closeBtn) closeBtn.onclick = () => fromOnboard ? openOnboarding() : openProfile(d.dataset.scope);
+    const closeBtn = q('#bk-close');
+    if (closeBtn) closeBtn.onclick = () => {
+      if (fromOnboard) openOnboarding();
+      else if (location.hash === '#/profil') d.close();
+      else openProfile(d.dataset.scope);
+    };
     const resetBtn = q('#bk-reset'); if (resetBtn) resetBtn.onclick = () => openReset(d, () => openBackup(d, opts));
     const copyBtn = q('#bk-copy');
     if (copyBtn) copyBtn.onclick = async () => {
@@ -502,52 +513,33 @@
     if (!d.open) d.showModal();
   }
 
-  /* Modal awal ketika belum ada profil / akun / progres tersimpan */
+  /* Modal awal ketika belum ada profil / formasi dipilih saat masuk atau baru daftar */
   function openOnboarding() {
     const d = ensureProfileDlg();
     const preferred = window.App?.targetPreference?.() || {};
-    const choices = window.App?.skbTargetChoicesHTML?.(preferred.bucket || '') || '';
+    const formHtml = window.App?.formasiSelectorHTML?.({
+      idPrefix: 'ob',
+      suggestDefault: true,
+      formAttr: 'data-onboard="1"',
+      submitLabel: '✓ Simpan Formasi ke Profil & Mulai',
+      skipBtnHtml: '<button class="btn btn-ghost" type="button" id="ob-skip">Nanti saja</button>'
+    }) || '';
     d.setAttribute('aria-labelledby', 'profile-onboard-title');
     d.innerHTML = `
       <div class="modal-box pf-modal">
         <header class="pf-hero">
           <div class="pf-avatar" aria-hidden="true">GO</div>
           <div class="pf-identity">
-            <h2 id="profile-onboard-title">Selamat datang di GOCPNS</h2>
+            <h2 id="profile-onboard-title">Mau Masuk Formasi &amp; Instansi Apa?</h2>
             <dl class="pf-target-card">
-              <div><dt>Profil belajar</dt><dd>Atur nama &amp; bidang SKB pilihan</dd></div>
-              <div><dt>Penyimpanan</dt><dd>Otomatis tersimpan di perangkat ini</dd></div>
+              <div><dt>Penentu Materi, SKB &amp; Planning</dt><dd>Otomatis tersaring khusus formasi pilihanmu</dd></div>
+              <div><dt>Penyimpanan Profil</dt><dd>Tersimpan otomatis · bisa diubah kapan saja</dd></div>
             </dl>
           </div>
           <button type="button" id="ob-close" class="pf-close" aria-label="Tutup">×</button>
         </header>
-        <section class="pf-content" aria-label="Pengaturan profil awal">
-          <form class="pf-editor" data-onboard="1" onsubmit="return App.saveTarget(event)">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
-              <span class="text-xs font-bold text-amber-900">🎯 Fokus Cepat BPKP</span>
-              <button type="button" class="btn btn-xs btn-warning font-bold" onclick="const f=this.closest('form');if(f){f.targetRole.value='Auditor Ahli Pertama — BPKP';f.targetBucket.value='SKB_AUDITOR';f.targetJalur.value='UMUM';}">Auditor Ahli Pertama BPKP</button>
-            </div>
-            <label class="block text-xs font-bold" for="ob-name">Nama tampilan</label>
-            <input id="ob-name" name="targetName" class="input input-bordered input-sm mt-1 w-full"
-              maxlength="80" value="${esc(preferred.name || '')}" placeholder="Masukkan nama panggilan atau nama lengkap">
-            <label class="mt-3 block text-xs font-bold" for="ob-role">Target jabatan / instansi CPNS (opsional)</label>
-            <input id="ob-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full"
-              maxlength="100" value="${esc(preferred.role || 'Auditor Ahli Pertama — BPKP')}" placeholder="Misal: Auditor Ahli Pertama — BPKP">
-            <label class="mt-3 block text-xs font-bold" for="ob-bucket">Bidang latihan SKB</label>
-            <select id="ob-bucket" name="targetBucket" class="select select-bordered select-sm mt-1 w-full">
-              <option value="">Belum dipilih</option>${choices}</select>
-            <label class="mt-3 block text-xs font-bold" for="ob-jalur">Jalur &amp; target passing grade</label>
-            <select id="ob-jalur" name="targetJalur" class="select select-bordered select-sm mt-1 w-full">
-              <option value="UMUM">Umum · Target Nilai Tertinggi 500++ (Kemen &amp; Pemda)</option>
-              <option value="CUMLAUDE">Cumlaude · TIU min 85 · Target 500++</option>
-              <option value="KHUSUS">Khusus (Disabilitas / Papua / 3T)</option>
-            </select>
-            <p class="mt-2 text-xs opacity-75">Nama &amp; bidang SKB menentukan tampilan Beranda, rekomendasi SKB, dan target Planning Anda.</p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <button class="btn btn-primary flex-1" type="submit">✓ Simpan Profil &amp; Mulai</button>
-              <button class="btn btn-ghost" type="button" id="ob-skip">Nanti saja</button>
-            </div>
-          </form>
+        <section class="pf-content" aria-label="Pengaturan formasi awal">
+          ${formHtml}
         </section>
         <footer class="pf-footer">
           <span class="text-xs font-semibold opacity-75">Sudah punya progres di perangkat / browser sebelumnya?</span>
@@ -568,8 +560,38 @@
     if (q('#ob-name')) q('#ob-name').focus();
   }
 
-  /* lembar profil: dibuka dari tab Profil (paling kanan) */
+  function accountPanelHTML() {
+    const u = (sess() || {}).u, st = syncStatus();
+    const tone = !st.online ? 'text-amber-700' : (st.dirty ? 'text-sky-700' : 'text-emerald-700');
+    const msg = !st.online
+      ? `Mode Offline aktif · progres otomatis disimpan lokal${st.pending ? ` (${st.pending} perubahan menunggu sinkron saat online)` : ''}.`
+      : (st.hasServer && st.loggedIn
+        ? (st.dirty ? 'Online · menunggu sinkronisasi ke akun...' : 'Online · seluruh progres tersinkronisasi aman.')
+        : 'Online · penyimpanan lokal 100% aktif (gunakan Pindahkan Progres untuk transfer antar perangkat).');
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Akun &amp; Cadangan Progres</h2>
+          <p class="mt-0.5 text-xs font-semibold ${tone}">${esc(msg)}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${st.dirty && st.online && st.hasServer && st.loggedIn ? '<button type="button" class="btn btn-xs btn-primary" onclick="Auth.syncNow().then(() => route())">Sinkronkan sekarang</button>' : ''}
+          <button type="button" class="btn btn-outline btn-sm" onclick="Auth.openRestore()">♻ Pindahkan / Pulihkan progres</button>
+          ${HAS_SERVER ? (u
+            ? '<button type="button" class="btn btn-ghost btn-sm" onclick="Auth.logout()">Keluar akun</button>'
+            : '<button type="button" class="btn btn-ghost btn-sm" onclick="Auth.open(\'masuk\')">Masuk</button><button type="button" class="btn btn-primary btn-sm" onclick="Auth.open(\'daftar\')">Daftar</button>') : ''}
+        </div>
+      </div>`;
+  }
+
+  /* lembar profil: default mengarahkan ke halaman #/profil (ujung kanan navbar), fallback dialog saat ujian */
   function openProfile(scope = 'SKD_FULL', notice = '') {
+    if (!document.documentElement.classList.contains('in-exam') && !document.getElementById('dlg-profile')?.open) {
+      if (notice && window.toast) window.toast(notice);
+      if (location.hash === '#/profil' && typeof window.route === 'function') window.route();
+      else location.hash = '#/profil';
+      return;
+    }
     const u = (sess() || {}).u, dirty = !!rd('cpns_dirty');
     let d = document.getElementById('dlg-profile');
     if (!d) { d = document.createElement('dialog'); d.id = 'dlg-profile'; d.className = 'modal modal-bottom sm:modal-middle'; document.body.appendChild(d); }
@@ -648,7 +670,7 @@
     touch('cpns_tombstones_v1');
   }
 
-  window.Auth = { hasServer: HAS_SERVER, _toCode: toCode, _fromCode: fromCode, touch, tombstone, syncStatus, syncNow, open, openProfile, openOnboarding, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
+  window.Auth = { hasServer: HAS_SERVER, _toCode: toCode, _fromCode: fromCode, touch, tombstone, syncStatus, syncNow, open, openProfile, openOnboarding, accountPanelHTML, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
 
   /* gerbang awal: tampil bila belum login dan belum memilih "tanpa akun" */
   if (HAS_SERVER && !sess() && !rd(GUEST)) {

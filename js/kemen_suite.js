@@ -546,11 +546,14 @@
       ['psikotes', '🧠 Kepribadian Kerja']
     ].map(([id, lbl]) => `<button type="button" class="rkg-pill ${tab === id ? 'on twk' : ''}" onclick="KemenSuite.ncTab('${id}')">${lbl}</button>`).join('');
 
-    const filterChoices = [
-      ['AUTO', pref ? `🎯 Profil (${roleShortLabel(pref)})` : '🏛️ Umum Kemen & Pemda'],
-      ['ALL_TOPICS', '📚 Semua Bidang'],
-      'SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_KEBIJAKAN', 'SKB_SDMA', 'SKB_AUDITOR', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL'
-    ].map(item => {
+    const filterChoices = (pref
+      ? [['AUTO', `🎯 ${roleShortLabel(pref)} + Umum`], [pref, `📋 Khusus ${roleShortLabel(pref)} Saja`]]
+      : [
+          ['AUTO', '🏛️ Umum Kemen & Pemda'],
+          ['ALL_TOPICS', '📚 Semua Bidang'],
+          'SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_KEBIJAKAN', 'SKB_SDMA', 'SKB_AUDITOR', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL'
+        ]
+    ).map(item => {
       const id = Array.isArray(item) ? item[0] : item;
       const lbl = Array.isArray(item) ? item[1] : roleShortLabel(item);
       const isOn = ncState.roleFilter === id;
@@ -634,7 +637,8 @@
           </div>`;
       }
     } else if (tab === 'lgd') {
-      const idx = Math.min(LGD_CASES.length - 1, Math.max(0, ncState.lgdIdx || 0));
+      const defLgd = pref === 'SKB_AUDITOR' ? Math.max(0, LGD_CASES.findIndex(x => /BPKP/i.test(x.title))) : 0;
+      const idx = Math.min(LGD_CASES.length - 1, Math.max(0, ncState.lgdPicked ? ncState.lgdIdx : defLgd));
       const lc = LGD_CASES[idx];
       const nav = LGD_CASES.map((it, i) => `<button type="button" class="pl-chip ${i === idx ? 'on' : ''}" onclick="KemenSuite.ncPickLgd(${i})">${esc(it.title.split('—')[0].trim())}</button>`).join('');
       body = `
@@ -737,12 +741,15 @@
     return { bestSkd, bestSkb, targetBucket: targetBucket || skbRecs[0]?.group || '' };
   }
 
-  let calcState = null;
+  let calcState = null, calcBucket = '';
   function renderCalc(prefSkd) {
     const def = estimateDefaultScores();
     const tb = activeTargetBucket();
     const defaultNonCatPct = tb === 'SKB_AUDITOR' ? 50 : (tb === 'SKB_PRAKOM' || tb === 'SKB_INGGRIS' ? 30 : 0);
-    if (!calcState) calcState = { skd: prefSkd || def.bestSkd, skbCat: def.bestSkb, nonCat: 85, nonCatPct: defaultNonCatPct, rivalSkd: 450 };
+    if (!calcState || calcBucket !== tb) {
+      calcBucket = tb;
+      calcState = { skd: prefSkd || def.bestSkd, skbCat: def.bestSkb, nonCat: 85, nonCatPct: defaultNonCatPct, rivalSkd: 450 };
+    }
     else if (Number.isFinite(prefSkd)) calcState.skd = prefSkd;
     const d = dlg('dlg-kemen');
     const c = calcState;
@@ -975,11 +982,12 @@
     const topWeak = [...weakTopics.reduce((m, s) => m.set(s, (m.get(s) || 0) + 1), new Map()).entries()]
       .sort((a, x) => x[1] - a[1]).slice(0, 5);
 
+    const hasOtherSkb = hist.some(h => String(h.group || '').startsWith('SKB_') && h.group !== pref);
     const tabs = [
       ['SKD_FULL', '📊 Tren SKD (Target 500++)'],
       [pref || 'ALL_SKB', pref ? `🎯 Tren SKB ${roleShortLabel(pref)}` : '🏛️ Tren Semua SKB']
     ];
-    if (pref && pref !== 'ALL_SKB') tabs.push(['ALL_SKB', '📚 Semua SKB']);
+    if ((!pref || hasOtherSkb) && (!pref || pref !== 'ALL_SKB')) tabs.push(['ALL_SKB', '📚 Semua SKB']);
 
     d.innerHTML = `
       <div class="modal-box max-w-2xl">
@@ -1021,11 +1029,11 @@
     const cards = [];
     list.forEach(t => {
       if (t.hidden) return;
+      if (t.group === 'SKB' && pref && 'SKB_' + t.skbCategory !== pref) return;
       if (scope === 'TWK' || scope === 'TIU' || scope === 'TKP') {
         if (t.group !== scope) return;
       } else if (scope === 'SKB') {
         if (t.group !== 'SKB') return;
-        if (pref && 'SKB_' + t.skbCategory !== pref) return;
       }
       (t.sections || []).forEach(st => {
         const plain = String(st.html || st.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1150,7 +1158,7 @@
     ncTab(tab) { ncStopTimers(); ncState.tab = tab; renderNonCat(); },
     ncRole(r) { ncStopTimers(); ncState.roleFilter = r; ncState.wIdx = 0; ncState.wShowStar = false; renderNonCat(); },
     ncPickW(i) { ncStopTimers(); ncState.wIdx = i; ncState.wSec = 120; ncState.wShowStar = false; renderNonCat(); },
-    ncPickLgd(i) { ncStopTimers(); ncState.lgdIdx = i; ncState.wSec = 180; renderNonCat(); },
+    ncPickLgd(i) { ncStopTimers(); ncState.lgdIdx = i; ncState.lgdPicked = true; ncState.wSec = 180; renderNonCat(); },
     eppsPick(idx, val) { ncState.eppsAns[idx] = val; renderNonCat(); },
     eppsReset() { ncState.eppsAns = {}; renderNonCat(); },
     ncToggleStar() { ncState.wShowStar = !ncState.wShowStar; renderNonCat(); },
