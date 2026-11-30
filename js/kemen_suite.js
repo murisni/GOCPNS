@@ -498,11 +498,16 @@
     ['Kepemimpinan', 'Integritas', 'Memimpin rapat klarifikasi Exit Meeting dengan tenang mengarahkan perbaikan akar masalah', 'Menolak menerima fasilitas penginapan atau jamuan pribadi dari entitas yang sedang diperiksa']
   ];
 
-  let ncState = { tab: 'wawancara', roleFilter: 'AUTO', wIdx: 0, wSec: 120, wTimer: null, wShowStar: false, lgdIdx: 0, eppsAns: {} };
+  let ncState = { tab: 'wawancara', roleFilter: 'AUTO', targetBucket: '', wIdx: 0, wSec: 120, wTimer: null, wShowStar: false, lgdIdx: 0, eppsAns: {} };
   let pauli = null;
 
   function resolveRoleFilter() {
     const pref = activeTargetBucket();
+    if (ncState.targetBucket !== pref) {
+      ncState.targetBucket = pref;
+      ncState.roleFilter = 'AUTO';
+      ncState.lgdPicked = false;
+    }
     if (ncState.roleFilter === 'AUTO') return pref || 'ALL';
     return ncState.roleFilter || 'ALL';
   }
@@ -742,15 +747,19 @@
   }
 
   let calcState = null, calcBucket = '';
-  function renderCalc(prefSkd) {
+  function renderCalc(prefSkd, prefSkb) {
     const def = estimateDefaultScores();
     const tb = activeTargetBucket();
     const defaultNonCatPct = tb === 'SKB_AUDITOR' ? 50 : (tb === 'SKB_PRAKOM' || tb === 'SKB_INGGRIS' ? 30 : 0);
+    const hasSkd = Number.isFinite(prefSkd) && prefSkd !== null;
+    const hasSkb = Number.isFinite(prefSkb) && prefSkb !== null;
     if (!calcState || calcBucket !== tb) {
       calcBucket = tb;
-      calcState = { skd: prefSkd || def.bestSkd, skbCat: def.bestSkb, nonCat: 85, nonCatPct: defaultNonCatPct, rivalSkd: 450 };
+      calcState = { skd: hasSkd ? prefSkd : def.bestSkd, skbCat: hasSkb ? prefSkb : def.bestSkb, nonCat: 85, nonCatPct: defaultNonCatPct, rivalSkd: 450, _bucket: tb };
+    } else {
+      if (hasSkd) calcState.skd = prefSkd;
+      if (hasSkb) calcState.skbCat = prefSkb;
     }
-    else if (Number.isFinite(prefSkd)) calcState.skd = prefSkd;
     const d = dlg('dlg-kemen');
     const c = calcState;
     const skbLabel = def.targetBucket ? roleShortLabel(def.targetBucket) : 'Formasi Pilihan';
@@ -842,8 +851,9 @@
     const b = B();
     const d = dlg('dlg-kemen');
     const idx = b.planQIndex();
-    const wrongs = Object.values(b.getWrongMap()).filter(w => idx.get(w.id)).sort((a, b2) => (a.nextDueAt || 0) - (b2.nextDueAt || 0));
-    const bms = Object.values(b.getBookmarks()).filter(bm => idx.get(bm.id)).sort((a, b2) => (b2.at || 0) - (a.at || 0));
+    const qOf = id => idx.get(b.questions?.resolve ? b.questions.resolve(id) : id) || idx.get(id);
+    const wrongs = Object.values(b.getWrongMap()).filter(w => qOf(w.id)).sort((a, b2) => (a.nextDueAt || 0) - (b2.nextDueAt || 0));
+    const bms = Object.values(b.getBookmarks()).filter(bm => qOf(bm.id)).sort((a, b2) => (b2.at || 0) - (a.at || 0));
     const now = Date.now();
     const dueCount = wrongs.filter(w => (w.nextDueAt || 0) <= now).length;
 
@@ -856,7 +866,7 @@
     if (vaultTab === 'wrong') {
       const listHtml = wrongs.length
         ? wrongs.slice(0, 30).map(w => {
-            const q = idx.get(w.id);
+            const q = qOf(w.id);
             const due = (w.nextDueAt || 0) <= now;
             return `<div class="km-item"><div class="flex items-start justify-between gap-2"><span class="badge badge-sm ${due ? 'badge-error text-white' : 'badge-ghost'}">${due ? 'Perlu diulang sekarang' : 'Terjadwal ulang'}</span><button type="button" class="btn btn-ghost btn-xs text-slate-400" onclick="KemenSuite.vaultDelWrong('${esc(w.id)}')">Hapus</button></div>
               <div class="mt-1 text-xs font-bold text-slate-600">${esc(q.category)} · ${esc(q.sub)} (Salah ${w.count}×)</div>
@@ -875,7 +885,7 @@
     } else {
       const listHtml = bms.length
         ? bms.map(bm => {
-            const q = idx.get(bm.id);
+            const q = qOf(bm.id);
             return `<div class="km-item"><div class="flex items-start justify-between gap-2"><span class="badge badge-sm badge-warning">${esc(q.category)}</span><button type="button" class="btn btn-ghost btn-xs text-error" onclick="KemenSuite.vaultDelBm('${esc(bm.id)}')">Hapus</button></div>
               <div class="mt-1 text-xs font-bold text-slate-600">${esc(q.sub)}</div>
               <div class="mt-1 text-sm font-semibold text-slate-900 line-clamp-2">${esc(q.q)}</div>
@@ -1115,7 +1125,7 @@
     const wrongs = Object.values(b.getWrongMap ? b.getWrongMap() : {});
     const idx = b.planQIndex ? b.planQIndex() : new Map();
     const wrongRows = wrongs.slice(0, 15).map(w => {
-      const q = idx.get(w.id);
+      const q = idx.get(b.questions?.resolve ? b.questions.resolve(w.id) : w.id) || idx.get(w.id);
       return q ? `<li><b>[${esc(q.category)}] ${esc(q.sub)}:</b> ${esc(q.q)}<br><small>Kunci: ${esc(q.options?.[q.ans] || '')}${q.trick ? ' · Trik: ' + esc(q.trick) : ''}</small></li>` : '';
     }).filter(Boolean).join('');
     d.innerHTML = `
@@ -1218,7 +1228,7 @@
       renderNonCat();
     },
 
-    openCalc(skdScore) { const tb = activeTargetBucket(); if (calcState && calcState._bucket !== tb) calcState = null; renderCalc(skdScore); if (calcState) calcState._bucket = tb; },
+    openCalc(skdScore, skbScore) { const tb = activeTargetBucket(); if (calcState && calcState._bucket !== tb) calcState = null; renderCalc(skdScore, skbScore); if (calcState) calcState._bucket = tb; },
     calcPreset(p) { if (calcState) { calcState.nonCatPct = p; renderCalc(); } },
     calcSet(field, val) {
       if (!calcState) return;
@@ -1237,23 +1247,27 @@
     vaultSaveNote(id, txt) { B().setBookmarkNote(id, txt); },
     vaultStartWrong() {
       const b = B(), idx = b.planQIndex(), now = Date.now();
+      const qOf = id => idx.get(b.questions?.resolve ? b.questions.resolve(id) : id) || idx.get(id);
       const list = Object.values(b.getWrongMap())
         .sort((a, x) => ((a.nextDueAt <= now ? 0 : 1) - (x.nextDueAt <= now ? 0 : 1)) || (x.count - a.count))
-        .map(w => idx.get(w.id)).filter(Boolean).slice(0, 20);
+        .map(w => qOf(w.id)).filter(Boolean).slice(0, 20);
       if (!list.length) { b.toast('Belum ada soal salah tersimpan.'); return; }
+      const ret = location.hash && location.hash !== '#/ujian' ? location.hash : '#/';
       this.closeAll();
       b.startCustomExam({
-        key: 'VAULT-WRONG', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', noSave: true, minutes: 0,
+        key: 'VAULT-WRONG', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', preserveMix: true, returnHash: ret, noSave: true, minutes: 0,
         title: 'Latih Ulang Soal Pernah Salah', compose: `${list.length} butir soal evaluasi`, questions: list
       }, { instant: true });
     },
     vaultStartBm() {
       const b = B(), idx = b.planQIndex();
-      const list = Object.values(b.getBookmarks()).map(bm => idx.get(bm.id)).filter(Boolean).slice(0, 30);
+      const qOf = id => idx.get(b.questions?.resolve ? b.questions.resolve(id) : id) || idx.get(id);
+      const list = Object.values(b.getBookmarks()).map(bm => qOf(bm.id)).filter(Boolean).slice(0, 30);
       if (!list.length) { b.toast('Belum ada soal di Bookmark.'); return; }
+      const ret = location.hash && location.hash !== '#/ujian' ? location.hash : '#/';
       this.closeAll();
       b.startCustomExam({
-        key: 'VAULT-BM', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', noSave: true, minutes: 0,
+        key: 'VAULT-BM', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', preserveMix: true, returnHash: ret, noSave: true, minutes: 0,
         title: 'Latihan Soal Bookmark Sulit', compose: `${list.length} soal simpanan pribadi`, questions: list
       }, { instant: true });
     },
