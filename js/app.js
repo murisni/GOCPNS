@@ -3509,7 +3509,7 @@ function renderPlanning() {
          </div>`
       : `<div class="pl-phase-card">
            <div class="text-xs font-extrabold uppercase tracking-wide text-sky-900">📌 Langkah 1: Tes Pemetaan Kelemahan</div>
-           <p class="mt-1 text-xs leading-relaxed text-slate-600">Mulai dari <b>Hari 1</b> terlebih dahulu agar sistem mengetahui persis materi SKD/SKB mana yang masih lemah dan otomatis menyusun jadwal Hari 2–${days.length - 1}.</p>
+           <p class="mt-1 text-xs leading-relaxed text-slate-600">Mulai dari <b>Hari 1</b> terlebih dahulu agar sistem mengetahui persis materi SKD/SKB mana yang masih lemah dan otomatis menyusun jadwal Hari 2–${days.length - 1}. <b>Jika belum tahu jawabannya, jangan asal tebak — biarkan kosong</b> agar pemetaan tetap terarah.</p>
          </div>`;
 
     const finalDay = days[days.length - 1];
@@ -3595,6 +3595,22 @@ function renderPlanning() {
   }
 }
 
+const isPlanDiagnosticPack = p => Boolean(p && p.plan && (p.planPhase === 'diagnostic' || p.planPhase === 'retest'));
+function planDiagRuleHTML(variant = 'setup') {
+  if (variant === 'exam') {
+    return `<div class="pl-diag-rule exam"><div class="pl-diag-rule-h">🧭 Aturan Pemetaan Planning</div><p>Jika belum tahu atau ragu menebak, <b>jangan dijawab (biarkan kosong)</b> agar materi lemah terbaca akurat. Gunakan tombol <b>Hapus</b> bila terlanjur memilih.</p></div>`;
+  }
+  if (variant === 'setup') {
+    return `<div class="pl-diag-rule" role="note" aria-label="Aturan Tes Pemetaan Planning">
+      <div class="pl-diag-rule-h">🧭 Aturan Penting Tes Pemetaan (Hari 1 &amp; Test Ulang)</div>
+      <p><b>Jika ada soal yang belum Anda tahu atau belum yakin, TOLONG JANGAN DIJAWAB (biarkan kosong).</b></p>
+      <p class="mt-1">Tebakan acak yang kebetulan bernilai benar (peluang ~20% di TWK/TIU/SKB, hingga 40% skor 4–5 di TKP) akan terbaca sebagai materi yang sudah dikuasai dan dapat <b>mematikan pemetaan terarah</b> Anda. Sebaliknya, soal yang dikosongkan otomatis dicatat sebagai prioritas belajar di jadwal Hari 2 dst.</p>
+      <p class="mt-1 opacity-85"><i>Catatan:</i> Khusus <b>Try Out Final &amp; ujian CAT BKN asli</b>, tetap isi semua soal karena tidak ada pengurangan nilai.</p>
+    </div>`;
+  }
+  return `<div class="pl-diag-rule compact" role="note"><div class="pl-diag-rule-h">⚠ Aturan Kejujuran Pemetaan</div><p><b>Belum tahu jawabannya? Jangan asal tebak — biarkan kosong.</b> Jawaban tebakan yang kebetulan benar bisa menutupi kelemahan Anda, sedangkan soal kosong otomatis masuk jadwal materi prioritas.</p></div>`;
+}
+
 /* ---------- Lembar "Atur planning" ---------- */
 function planPaintSetup() {
   const d = planDlg('dlg-plan'), dr = planDraft, cats = planFieldOptions(dr.test);
@@ -3655,6 +3671,7 @@ function planPaintSetup() {
     <div class="pl-prev"><div class="pl-label" style="margin-bottom:.4rem">Pola siklus ${dr.days} hari</div>
       <ul class="space-y-1.5 text-xs text-slate-700">${prevItems.join('')}</ul>
     </div>
+    ${planDiagRuleHTML('setup')}
 
     <div class="modal-action act-stack">
       <button class="btn btn-ghost" onclick="$('#dlg-plan').close()">Batal</button>
@@ -3693,7 +3710,7 @@ function planDayOpen(no) {
       : day.kind === 'final'
       ? 'Try Out Final untuk menguji seluruh hasil perbaikan Anda serta menentukan opsi tambah waktu atau selesai.'
       : `Evaluasi ulang setelah belajar Hari ${day.phaseFrom}–${day.phaseTo}. Jika masih ada materi lemah, fase berikutnya fokus ke sisa kelemahan itu.`;
-    note = `<p class="mt-2 text-xs leading-relaxed text-slate-600">${desc}</p>`;
+    note = `<p class="mt-2 text-xs leading-relaxed text-slate-600">${desc}</p>${day.kind === 'diagnostic' || day.kind === 'retest' ? planDiagRuleHTML('day') : ''}`;
     if (planCfg.test === 'GABUNG') {
       const skdK = combinedKey(planCfg, day.no, 'SKD'), skbK = combinedKey(planCfg, day.no, 'SKB');
       const hasSkb = planHasSkbBank(planCfg), short = hasSkb ? skbMeta('SKB_' + planCfg.cat).short : '';
@@ -4076,7 +4093,8 @@ function paintQuestion() {
   const key = showKey();
   const cs = catStyle(q.category);
   const catLabel = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : 'SKB';
-  const rule = q.category === 'TKP' ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0';
+  const isDiag = isPlanDiagnosticPack(exam.pack);
+  const rule = (q.category === 'TKP' ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0') + (isDiag ? ' · kosong = dipetakan lemah' : '');
   const struckList = (exam.struck && exam.struck[exam.idx]) || [];
   const opts = q.options.map((o, i) => {
     let cls = '';
@@ -4117,6 +4135,7 @@ function paintQuestion() {
         <button type="button" class="rk-bm-btn${bmOn ? ' on' : ''}" onclick="App.toggleBookmarkCurrent()">${bmOn ? '★ Tersimpan' : '☆ Simpan sulit'}</button>
         <span class="w-full text-xs text-base-content/60 sm:ml-auto sm:w-auto sm:text-base-content/50">${rule}<span id="x-pace">${paceHtml()}</span>${exam.finished && q.category === 'TIU' && exam.spent[exam.idx] ? ` · Waktu ${fmtClock(exam.spent[exam.idx])}` : ''}</span>
       </div>
+      ${isDiag && !exam.finished ? planDiagRuleHTML('exam') : ''}
       <div class="whitespace-pre-line break-words text-[1.08rem] font-medium leading-relaxed text-neutral sm:text-[1.05rem]">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
@@ -4212,9 +4231,10 @@ function reviewConcept(i) { return JSON.stringify([i.sub, i.fam || '']); }
 function issueWeight(i) { return 5 - i.score + Number(i.doubt) + 2 * Number(i.slow); }
 
 function saveReview() {
-  const buckets = new Set(exam.qs.filter((_, i) => exam.visible.has(i) || exam.answers[i] !== null)
+  const diag = isPlanDiagnosticPack(exam.pack);
+  const buckets = new Set(exam.qs.filter((_, i) => diag || exam.visible.has(i) || exam.answers[i] !== null)
     .map(q => reviewBucket(q, exam.pack)).filter(Boolean));
-  if (!buckets.size || exam.answers.every(a => a === null)) return;
+  if (!buckets.size || (!diag && exam.answers.every(a => a === null))) return;
   const issues = examIssues();
   buckets.forEach(bucket => {
     const previous = reviews[bucket] || {};
@@ -4616,7 +4636,7 @@ function openResult() {
         }
         return `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
           <b>${isFinal ? 'Try Out Final Planning Selesai!' : `Peta Kelemahan Hari ${exam.pack.planDay} Diperbarui!`}</b>
-          ${snap?.summary ? `<p class="mt-1">${esc(snap.summary)}</p>` : ''}
+          ${snap?.summary ? `<p class="mt-1">${esc(snap.summary)}${!isFinal && r.empty ? ` (${r.empty} soal dikosongkan otomatis masuk prioritas belajar.)` : ''}</p>` : ''}
           <div class="mt-2 flex flex-wrap gap-2">
             <button type="button" class="btn btn-primary btn-xs" onclick="App.exitToList()">Lanjut ke Planning →</button>
             ${isFinal && planCfg && planCfg.days + 5 <= PLAN_MAX ? '<button type="button" class="btn btn-outline btn-xs" onclick="App.planExtend(5)">➕ Tambah +5 Hari</button>' : ''}
@@ -4722,9 +4742,11 @@ function openStart(key) {
   const p = pendingPack = preparePack(pack);
   const d = $('#dlg-start');
   const hasTkp = p.questions.some(q => q.category === 'TKP');
-  const rules = p.kind === 'FULL'
+  const isDiag = isPlanDiagnosticPack(p);
+  const rules = (p.kind === 'FULL'
     ? 'TWK &amp; TIU: benar +5, salah 0. TKP: tiap opsi bernilai 1–5. Soal kosong bernilai 0.'
-    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : 'Benar +5, salah atau kosong 0.';
+    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : 'Benar +5, salah atau kosong 0.')
+    + (isDiag ? ' Kosongkan soal yang belum dikuasai agar otomatis dipetakan ke jadwal belajar.' : '');
   const fresh = p.questions.filter(q => !seenBefore(q)).length;
   d.innerHTML = `
   <div class="modal-box max-w-md">
@@ -4741,6 +4763,7 @@ function openStart(key) {
       <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>Waktu bisa dijeda dari menu titik tiga (⋮) di pojok kanan atas.</span></li>
       <li class="hidden gap-2 md:flex">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>Pintasan keyboard: A–E untuk memilih, ← → untuk pindah soal.</span></li>
     </ul>
+    ${isDiag ? planDiagRuleHTML('start') : ''}
     ${p.forceTimed ? '<p class="mt-4 text-xs text-base-content/70">Pembahasan tersedia setelah simulasi selesai.</p>' : (() => {
       const defStrict = store.get(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', p.kind === 'FULL');
       const defInst = defStrict ? false : store.get('cpns_instant', p.kind !== 'FULL');
@@ -4971,10 +4994,16 @@ const App = {
   async finish() {
     if (!exam || exam.finished) return;
     const empty = exam.answers.filter(a => a === null).length;
+    const isDiag = isPlanDiagnosticPack(exam.pack);
+    const text = isDiag
+      ? (empty
+          ? `Ada ${empty} soal yang dikosongkan. Sistem akan otomatis memetakan materi dari ${empty} soal tersebut sebagai prioritas belajar Anda.`
+          : 'Semua soal terjawab (pastikan tidak ada tebakan acak). Akhiri tes dan susun peta kelemahan sekarang?')
+      : (empty ? `Masih ada ${empty} soal yang belum dijawab. Soal kosong bernilai 0.` : 'Semua soal sudah dijawab. Lihat hasil sekarang?');
     const ok = await ask({
-      title: 'Akhiri ujian?',
-      text: empty ? `Masih ada ${empty} soal yang belum dijawab. Soal kosong bernilai 0.` : 'Semua soal sudah dijawab. Lihat hasil sekarang?',
-      ok: 'Akhiri & lihat hasil'
+      title: isDiag ? 'Akhiri tes pemetaan?' : 'Akhiri ujian?',
+      text,
+      ok: isDiag ? 'Akhiri & petakan kelemahan' : 'Akhiri & lihat hasil'
     });
     if (ok) finishExam();
   },

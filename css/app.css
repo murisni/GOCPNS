@@ -276,6 +276,10 @@
 .km-weak-item { padding: .75rem .85rem; border: 2px solid #fde047; border-radius: 1rem; background: #fefce8; }
 .pl-phase-card { margin-bottom: .9rem; padding: .85rem .95rem; border: 2px solid #bfdbfe; border-radius: 1.25rem; background: linear-gradient(135deg, #eff6ff, #ffffff); }
 .pl-phase-card.warn { border-color: #facc15; background: linear-gradient(135deg, #fefce8, #fffbeb); }
+.pl-diag-rule { margin-top: .85rem; padding: .85rem .95rem; border: 2px solid #f59e0b; border-left-width: 5px; border-radius: 1rem; background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #78350f; font-size: .78rem; line-height: 1.48; }
+.pl-diag-rule-h { display: flex; align-items: center; gap: .38rem; font-size: .74rem; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: #92400e; margin-bottom: .25rem; }
+.pl-diag-rule.compact { margin-top: .65rem; padding: .65rem .8rem; font-size: .75rem; }
+.pl-diag-rule.exam { margin: 0; padding: .6rem .8rem; font-size: .74rem; }
 .pl-final-box { margin-bottom: 1rem; padding: .95rem; border: 2px solid #facc15; border-bottom-width: 4px; border-radius: 1.25rem; background: linear-gradient(135deg, #fefce8, #ffffff); }
 .pl-final-box.ok { border-color: #4ade80; background: linear-gradient(135deg, #f0fdf4, #ffffff); }
 .pl-node.diag { --c: #7c3aed; color: #6d28d9; }
@@ -366,7 +370,8 @@ html.dark .rk-hf-title { color: #f1f5f9 !important; }
 html.dark .rkg-bar-btn, html.dark .rkg-mini-btn { background: #0c4a6e !important; border-color: #38bdf8 !important; color: #e0f2fe !important; }
 html.dark .rkg-bar-btn.tiu, html.dark .rkg-mini-btn.tiu { background: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
 html.dark .rkg-bar-btn.tkp, html.dark .rkg-mini-btn.tkp { background: #064e3b !important; border-color: #34d399 !important; color: #d1fae5 !important; }
-html.dark .materi-card-weak, html.dark .km-weak-item, html.dark .km-weak-home, html.dark .pl-phase-card.warn, html.dark .pl-final-box { background: #2d220f !important; border-color: #eab308 !important; color: #fef3c7 !important; }
+html.dark .materi-card-weak, html.dark .km-weak-item, html.dark .km-weak-home, html.dark .pl-phase-card.warn, html.dark .pl-final-box, html.dark .pl-diag-rule { background: #2d220f !important; border-color: #eab308 !important; color: #fef3c7 !important; }
+html.dark .pl-diag-rule-h { color: #fbbf24 !important; }
 html.dark .materi-weak-badge { background: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }
 html.dark .pl-phase-card { background: #1e293b !important; border-color: #38bdf8 !important; color: #e2e8f0 !important; }
 html.dark .pl-final-box.ok { background: #052e16 !important; border-color: #10b981 !important; color: #d1fae5 !important; }
