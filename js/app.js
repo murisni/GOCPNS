@@ -770,14 +770,16 @@ function syncWeakMateriFromExam(r, curExam = exam) {
   curExam.qs.forEach((q, i) => {
     const t = materiForQuestionBest(q, curExam.pack?.skbBucket || curExam.pack?.group || '');
     if (!t) return;
-    const entry = byMat.get(t.id) || { t, n: 0, scoreSum: 0, maxSum: 0, wrongCount: 0, slowCount: 0, missSubs: new Set() };
+    const entry = byMat.get(t.id) || { t, n: 0, scoreSum: 0, maxSum: 0, wrongCount: 0, dkCount: 0, slowCount: 0, missSubs: new Set() };
     const a = curExam.answers[i];
-    const sc = a === null ? 0 : (q.scores[a] || 0);
-    const slow = q.category === 'TIU' && (curExam.spent[i] || 0) > SLOW_TIU_SECONDS;
-    const miss = q.category === 'TKP' ? sc < 4 : sc < 5;
+    const dk = !!(curExam.dontKnow && curExam.dontKnow[i]);
+    const sc = (a === null || dk) ? 0 : (q.scores[a] || 0);
+    const slow = !dk && q.category === 'TIU' && (curExam.spent[i] || 0) > SLOW_TIU_SECONDS;
+    const miss = dk || (q.category === 'TKP' ? sc < 4 : sc < 5);
     entry.n++;
     entry.scoreSum += sc;
     entry.maxSum += 5;
+    if (dk) entry.dkCount++;
     if (miss) { entry.wrongCount++; if (q.sub) entry.missSubs.add(q.sub); }
     if (slow) { entry.slowCount++; if (q.sub) entry.missSubs.add(q.sub); }
     byMat.set(t.id, entry);
@@ -786,14 +788,14 @@ function syncWeakMateriFromExam(r, curExam = exam) {
   let changed = false;
   byMat.forEach(e => {
     const pct = e.maxSum ? Math.round((e.scoreSum / e.maxSum) * 100) : 0;
-    if (pct < 80 || (e.slowCount > 0 && pct < 90)) {
+    if (e.dkCount > 0 || pct < 80 || (e.slowCount > 0 && pct < 90)) {
       const prev = weakMateri[e.t.id];
       const subs = [...new Set([...e.missSubs, ...((prev && prev.subs) || [])])].slice(0, 6);
       weakMateri[e.t.id] = {
         id: e.t.id, title: e.t.title, group: e.t.group, skbCategory: e.t.skbCategory || '',
-        pct, wrongCount: e.wrongCount + e.slowCount, subs, at: now, source: curExam.pack?.title || 'Latihan / Try Out'
+        pct, wrongCount: e.wrongCount + e.slowCount, dkCount: e.dkCount, subs, at: now, source: curExam.pack?.title || 'Latihan / Try Out'
       };
-      foundWeak.push({ t: e.t, pct, wrongCount: e.wrongCount, slowCount: e.slowCount, subs });
+      foundWeak.push({ t: e.t, pct, wrongCount: e.wrongCount, dkCount: e.dkCount, slowCount: e.slowCount, subs });
       changed = true;
     } else if (e.n >= 2 && pct >= 85 && e.wrongCount === 0 && e.slowCount === 0 && weakMateri[e.t.id]) {
       delete weakMateri[e.t.id];
@@ -802,7 +804,7 @@ function syncWeakMateriFromExam(r, curExam = exam) {
     }
   });
   if (changed) store.set(WEAK_MATERI_KEY, weakMateri);
-  return foundWeak.sort((a, b) => a.pct - b.pct || b.wrongCount - a.wrongCount);
+  return foundWeak.sort((a, b) => (b.dkCount - a.dkCount) || (a.pct - b.pct) || (b.wrongCount - a.wrongCount));
 }
 function weakMateriList(scope = 'ALL') {
   const byId = new Map();
@@ -3019,30 +3021,108 @@ function planSelectDayTopics(cfg, day) {
   const pool = planPoolTopics(cfg);
   const cp = day.phaseCheckpoint;
   if (!planPhaseReady(cfg, cp)) {
-    return { ready: false, topics: [], weakSubs: [], weakGroups: [], summary: '', hasWeak: false };
+    return { ready: false, topics: [], recallIds: [], dkIds: [], masteredIds: [], weakSubs: [], weakGroups: [], summary: '', hasWeak: false };
   }
   const snap = (cfg.phases && cfg.phases[cp]) || {};
+  const dkIdList = Array.isArray(snap.dkIds) ? snap.dkIds : [];
+  const dkSet = new Set(dkIdList);
   const weakIds = Array.isArray(snap.weakIds) ? snap.weakIds : [];
+  const masteredIds = Array.isArray(snap.masteredIds) ? snap.masteredIds : [];
   const weakGroups = Array.isArray(snap.weakGroups) ? snap.weakGroups : [];
-  const ordered = [];
-  const push = t => { if (t && !ordered.includes(t)) ordered.push(t); };
-  weakIds.forEach(id => push(pool.find(t => t.id === id)));
   const globalWeak = weakMateriMap();
-  pool.filter(t => globalWeak.has(t.id)).forEach(push);
-  pool.filter(t => weakGroups.includes(t.group)).forEach(push);
-  pool.filter(t => lessonProgress(t).pct < 100).forEach(push);
-  pool.forEach(push);
-  if (!ordered.length) return { ready: true, topics: [], weakSubs: [], weakGroups, summary: snap.summary || '', hasWeak: false };
-  const perDay = Math.min(ordered.length, cfg.test === 'GABUNG' ? 3 : 2);
-  const offset = day.dayOffset * perDay;
-  const picked = [];
-  for (let k = 0; k < perDay; k++) {
-    const t = ordered[(offset + k) % ordered.length];
-    if (t && !picked.includes(t)) picked.push(t);
+
+  const focusPool = [];
+  const pushFocus = t => { if (t && !focusPool.includes(t)) focusPool.push(t); };
+  dkIdList.forEach(id => pushFocus(pool.find(t => t.id === id)));
+  weakIds.forEach(id => pushFocus(pool.find(t => t.id === id)));
+  pool.filter(t => globalWeak.has(t.id)).forEach(pushFocus);
+  if (!focusPool.length) pool.filter(t => weakGroups.includes(t.group)).forEach(pushFocus);
+
+  const recallPool = [];
+  const pushRecall = t => { if (t && !focusPool.includes(t) && !recallPool.includes(t)) recallPool.push(t); };
+  masteredIds.forEach(id => pushRecall(pool.find(t => t.id === id)));
+  pool.forEach(pushRecall);
+
+  if (!focusPool.length && !recallPool.length) {
+    return { ready: true, topics: [], recallIds: [], dkIds: [], masteredIds: [], weakSubs: [], weakGroups, summary: snap.summary || '', hasWeak: false };
   }
+
+  const perDay = Math.min(pool.length, cfg.test === 'GABUNG' ? 3 : 2);
+  const phaseLen = Math.max(1, day.phaseLen || 1);
+  const totalSlots = phaseLen * perDay;
+
+  // Bangun rotasi fokus terbobot: topik TIDAK TAU didahulukan & muncul lebih sering
+  const weightedFocus = [];
+  if (focusPool.length) {
+    focusPool.forEach(t => {
+      weightedFocus.push(t);
+      if (dkSet.has(t.id) && focusPool.length > 1) weightedFocus.push(t);
+    });
+  }
+
+  // Hitung jatah recall ringan (strictly minority: <=25% slot fase & max 1/hari)
+  const maxRecallInPhase = (focusPool.length > 0 && recallPool.length > 0 && totalSlots >= 3)
+    ? Math.min(recallPool.length, phaseLen, Math.max(1, Math.floor(totalSlots / 4)))
+    : (focusPool.length === 0 ? totalSlots : 0);
+
+  // Tentukan hari mana yang kebagian 1 slot recall (tersebar merata di hari belajar akhir/tengah)
+  const recallDayOrder = new Map();
+  if (focusPool.length > 0 && maxRecallInPhase > 0) {
+    const step = phaseLen / maxRecallInPhase;
+    for (let r = 0; r < maxRecallInPhase; r++) {
+      let dIdx = Math.min(phaseLen - 1, Math.floor((r + 1) * step) - 1);
+      while (recallDayOrder.has(dIdx) && dIdx > 0) dIdx--;
+      if (!recallDayOrder.has(dIdx)) recallDayOrder.set(dIdx, r);
+    }
+  }
+
+  // Hitung akumulasi focus slot sebelum hari ini agar urutan tidak melompat
+  let focusCursor = 0;
+  for (let prev = 0; prev < day.dayOffset; prev++) {
+    const fSlots = focusPool.length === 0 ? 0 : (perDay - (recallDayOrder.has(prev) ? 1 : 0));
+    focusCursor += fSlots;
+  }
+
+  const picked = [], recallIds = [];
+  const hasRecallToday = focusPool.length === 0 || recallDayOrder.has(day.dayOffset);
+  const focusQuota = focusPool.length === 0 ? 0 : Math.min(perDay - (hasRecallToday ? 1 : 0), focusPool.length);
+
+  for (let k = 0; k < focusQuota && weightedFocus.length; k++) {
+    for (let probe = 0; probe < weightedFocus.length; probe++) {
+      const cand = weightedFocus[(focusCursor + probe) % weightedFocus.length];
+      if (cand && !picked.includes(cand)) {
+        picked.push(cand);
+        focusCursor += probe + 1;
+        break;
+      }
+    }
+  }
+
+  if (hasRecallToday && recallPool.length) {
+    const rStart = focusPool.length === 0 ? (day.dayOffset * perDay) : (recallDayOrder.get(day.dayOffset) || 0);
+    const needRecall = perDay - picked.length;
+    for (let k = 0; k < needRecall; k++) {
+      const cand = recallPool[(rStart + k) % recallPool.length];
+      if (cand && !picked.includes(cand)) {
+        picked.push(cand);
+        recallIds.push(cand.id);
+      }
+    }
+  }
+  // Isi sisa jika perDay > focusPool.length & recall belum cukup
+  if (picked.length < perDay && recallPool.length) {
+    for (const cand of recallPool) {
+      if (picked.length >= perDay) break;
+      if (!picked.includes(cand)) { picked.push(cand); recallIds.push(cand.id); }
+    }
+  }
+
   return {
     ready: true,
     topics: picked,
+    recallIds,
+    dkIds: dkIdList,
+    masteredIds,
     weakSubs: Array.isArray(snap.weakSubs) ? snap.weakSubs : [],
     weakGroups,
     summary: snap.summary || '',
@@ -3097,6 +3177,9 @@ function planBuild(cfg) {
       const info = planSelectDayTopics(cfg, dayObj);
       dayObj.ready = info.ready;
       dayObj.topics = info.topics;
+      dayObj.recallIds = info.recallIds || [];
+      dayObj.dkIds = info.dkIds || [];
+      dayObj.masteredIds = info.masteredIds || [];
       dayObj.weakSubs = info.weakSubs;
       dayObj.weakGroups = info.weakGroups;
       dayObj.phaseSummary = info.summary;
@@ -3237,6 +3320,38 @@ function planEnsureSlotQs(cfg, slot, builder) {
   return out.length ? out : builder();
 }
 
+function planBuildWeightedDrill(cfg, day) {
+  const topics = day.topics || [];
+  const recallSet = new Set(day.recallIds || []);
+  const focusTopics = topics.filter(t => !recallSet.has(t.id));
+  const allPoolTopics = planPoolTopics(cfg);
+  const recallTopics = topics.filter(t => recallSet.has(t.id));
+  const snapRecallTopics = !recallTopics.length && Array.isArray(day.masteredIds) && day.masteredIds.length
+    ? allPoolTopics.filter(t => day.masteredIds.includes(t.id))
+    : [];
+  const effectiveRecall = recallTopics.length ? recallTopics : snapRecallTopics;
+  const focusPool = focusTopics.flatMap(materiPool);
+  const recallPool = effectiveRecall.flatMap(materiPool);
+  if (focusPool.length && recallPool.length) {
+    const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
+    const dkTopics = new Set(day.dkIds || []);
+    const dkSubs = new Set();
+    topics.filter(t => dkTopics.has(t.id)).forEach(t => (t.subs || []).forEach(s => dkSubs.add(s)));
+    const prefSubs = [...new Set([...(day.weakSubs || []), ...dkSubs])];
+    const focusQs = planPickStratified(focusPool, PLAN_DRILL_N - recallQuota, cfg.at + 'drf' + day.no, prefSubs);
+    const usedKeys = new Set(focusQs.map(questions.key));
+    const recallQs = planPickStratified(recallPool, PLAN_DRILL_N - focusQs.length, cfg.at + 'drr' + day.no, [], usedKeys);
+    const merged = [...focusQs, ...recallQs];
+    if (merged.length < PLAN_DRILL_N) {
+      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, new Set(merged.map(questions.key)));
+      merged.push(...more);
+    }
+    return shuffle(merged, cfg.at + 'drmix' + day.no);
+  }
+  const combined = focusPool.length ? focusPool : (recallPool.length ? recallPool : allPoolTopics.flatMap(materiPool));
+  return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || []);
+}
+
 function planPackByKey(key) {
   const cfg = planCfg;
   if (!cfg || !key || key.indexOf('PLAN-' + cfg.at + '-') !== 0) return null;
@@ -3248,16 +3363,13 @@ function planPackByKey(key) {
     if (mDrill) {
       const day = days[Number(mDrill[1]) - 1];
       if (!day || day.kind !== 'learn') return null;
-      const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => {
-        const pool = day.topics.flatMap(materiPool);
-        return planPickStratified(pool, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || []);
-      });
+      const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => planBuildWeightedDrill(cfg, day));
       if (!qs.length) return null;
       return {
         key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
         skbBucket: planHasSkbBank(cfg) ? 'SKB_' + cfg.cat : null,
         title: `Latihan Kelemahan · Hari ${day.no}`,
-        compose: `${qs.length} soal terarah dari topik kelemahan Hari ${day.no}`,
+        compose: `${qs.length} soal terbobot (prioritas Tidak Tau/lemah + recall ringan) Hari ${day.no}`,
         questions: qs, minutes: Math.max(15, qs.length)
       };
     }
@@ -3339,17 +3451,13 @@ function planPackByKey(key) {
   if (mDr) {
     const day = days[Number(mDr[1]) - 1];
     if (!day || day.kind !== 'learn') return null;
-    const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => {
-      const pool = (day.topics || []).flatMap(materiPool);
-      const fallback = pool.length ? pool : planPoolTopics(cfg).flatMap(materiPool);
-      return planPickStratified(fallback, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || []);
-    });
+    const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => planBuildWeightedDrill(cfg, day));
     if (!qs.length) return null;
     return {
       key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
       skbBucket: cfg.test === 'SKB' ? 'SKB_' + cfg.cat : null,
       title: `Latihan Soal Kelemahan · Hari ${day.no}`,
-      compose: `${qs.length} soal dari materi prioritas Hari ${day.no}`,
+      compose: `${qs.length} soal terbobot (prioritas Tidak Tau/lemah + recall ringan) Hari ${day.no}`,
       questions: qs, minutes: Math.max(15, qs.length)
     };
   }
@@ -3376,16 +3484,30 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
     (w.subs || []).forEach(s => weakSubs.add(s));
   });
   const weakIds = curWeakFromExam.map(w => w.t.id);
+  const dkIds = curWeakFromExam.filter(w => (w.dkCount || 0) > 0).map(w => w.t.id);
+  const dkCountTotal = Array.isArray(curExam.dontKnow) ? curExam.dontKnow.filter(Boolean).length : 0;
+  const testedTopicIds = new Set();
+  curExam.qs.forEach(q => {
+    const t = materiForQuestionBest(q, curExam.pack?.skbBucket || curExam.pack?.group || '');
+    if (t) testedTopicIds.add(t.id);
+  });
   const pct = r.max ? Math.round((r.total / r.max) * 100) : 0;
   const prev = planCfg.phases?.[dayNo];
-  const mergedIds = [...new Set([...(prev?.weakIds || []), ...weakIds])];
+  const mergedDkIds = [...new Set([...dkIds, ...(prev?.dkIds || [])])];
+  const mergedIds = [...new Set([...mergedDkIds, ...weakIds, ...(prev?.weakIds || [])])];
+  const mergedSet = new Set(mergedIds);
+  const curMastered = [...testedTopicIds].filter(id => !mergedSet.has(id));
+  const mergedMasteredIds = [...new Set([...(prev?.masteredIds || []), ...curMastered])].filter(id => !mergedSet.has(id));
   const mergedSubs = [...new Set([...(prev?.weakSubs || []), ...weakSubs])].slice(0, 8);
   const mergedGroups = [...new Set([...(prev?.weakGroups || []), ...weakGroups])];
+  const mergedDkTotal = (prev?.dkTotal || 0) + dkCountTotal;
   const summary = curWeakFromExam.length
-    ? `Kelemahan terdeteksi: ${curWeakFromExam.slice(0, 3).map(w => `${w.t.group} (${w.t.title})`).join(', ')}`
-    : `Skor ${pct}% — fokus pertajam materi prioritas.`;
+    ? (mergedDkTotal
+        ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${curWeakFromExam.slice(0, 3).map(w => `${w.t.group} (${w.t.title})`).join(', ')}`
+        : `Kelemahan terdeteksi: ${curWeakFromExam.slice(0, 3).map(w => `${w.t.group} (${w.t.title})`).join(', ')}`)
+    : `Skor ${pct}% — materi sudah dikuasai, jadwal disiapkan untuk penguatan & recall ringan.`;
   planCfg.phases = planCfg.phases || {};
-  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, weakSubs: mergedSubs, summary };
+  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, summary };
   store.set(PLAN_KEY, planCfg);
 
   // Hapus cache soal drill fase setelah checkpoint agar digenerate ulang mengikuti kelemahan terbaru
@@ -3509,7 +3631,7 @@ function renderPlanning() {
          </div>`
       : `<div class="pl-phase-card">
            <div class="text-xs font-extrabold uppercase tracking-wide text-sky-900">📌 Langkah 1: Tes Pemetaan Kelemahan</div>
-           <p class="mt-1 text-xs leading-relaxed text-slate-600">Mulai dari <b>Hari 1</b> terlebih dahulu agar sistem mengetahui persis materi SKD/SKB mana yang masih lemah dan otomatis menyusun jadwal Hari 2–${days.length - 1}. <b>Jika belum tahu jawabannya, jangan asal tebak — biarkan kosong</b> agar pemetaan tetap terarah.</p>
+           <p class="mt-1 text-xs leading-relaxed text-slate-600">Mulai dari <b>Hari 1</b> terlebih dahulu agar sistem mengetahui persis materi SKD/SKB mana yang masih lemah dan otomatis menyusun jadwal Hari 2–${days.length - 1}. <b>Jika belum tahu jawabannya, gunakan tombol merah Tidak Tau</b> — jangan asal menebak.</p>
          </div>`;
 
     const finalDay = days[days.length - 1];
@@ -3596,19 +3718,22 @@ function renderPlanning() {
 }
 
 const isPlanDiagnosticPack = p => Boolean(p && p.plan && (p.planPhase === 'diagnostic' || p.planPhase === 'retest'));
-function planDiagRuleHTML(variant = 'setup') {
+function planDiagRuleHTML(variant = 'setup', isDk = false) {
   if (variant === 'exam') {
-    return `<div class="pl-diag-rule exam"><div class="pl-diag-rule-h">🧭 Aturan Pemetaan Planning</div><p>Jika belum tahu atau ragu menebak, <b>jangan dijawab (biarkan kosong)</b> agar materi lemah terbaca akurat. Gunakan tombol <b>Hapus</b> bila terlanjur memilih.</p></div>`;
+    if (isDk) {
+      return `<div class="pl-diag-rule exam dk-on" role="status"><div class="pl-diag-rule-h">🔴 Ditandai TIDAK TAU</div><p>Soal ini otomatis diprioritaskan paling banyak ke jadwal materi &amp; latihan Anda. Ketuk opsi A–E atau <b>Hapus</b> bila ingin mengubah.</p></div>`;
+    }
+    return `<div class="pl-diag-rule exam" role="note"><div class="pl-diag-rule-h">🧭 Aturan Pemetaan Planning</div><p>Jika belum tahu jawabannya, tekan tombol merah <b>Tidak Tau</b> (jangan asal menebak). Tombol Ragu diganti agar pemetaan SKD/SKB akurat.</p></div>`;
   }
   if (variant === 'setup') {
     return `<div class="pl-diag-rule" role="note" aria-label="Aturan Tes Pemetaan Planning">
       <div class="pl-diag-rule-h">🧭 Aturan Penting Tes Pemetaan (Hari 1 &amp; Test Ulang)</div>
-      <p><b>Jika ada soal yang belum Anda tahu atau belum yakin, TOLONG JANGAN DIJAWAB (biarkan kosong).</b></p>
-      <p class="mt-1">Tebakan acak yang kebetulan bernilai benar (peluang ~20% di TWK/TIU/SKB, hingga 40% skor 4–5 di TKP) akan terbaca sebagai materi yang sudah dikuasai dan dapat <b>mematikan pemetaan terarah</b> Anda. Sebaliknya, soal yang dikosongkan otomatis dicatat sebagai prioritas belajar di jadwal Hari 2 dst.</p>
-      <p class="mt-1 opacity-85"><i>Catatan:</i> Khusus <b>Try Out Final &amp; ujian CAT BKN asli</b>, tetap isi semua soal karena tidak ada pengurangan nilai.</p>
+      <p><b>Jika tidak tahu jawabannya, gunakan tombol merah <span class="underline">Tidak Tau</span> (jangan asal tebak).</b></p>
+      <p class="mt-1">Khusus Tes Planning, tombol <i>Ragu</i> diganti menjadi tombol merah <b>Tidak Tau</b>. Topik yang Anda tandai Tidak Tau / salah akan mendapat <b>porsi materi &amp; soal terbanyak</b>, sedangkan materi yang sudah dikuasai tetap ada sebagai <b>pengingat (Recall)</b> namun porsinya jauh lebih sedikit.</p>
+      <p class="mt-1 opacity-85"><i>Catatan:</i> Khusus <b>Try Out Final &amp; ujian CAT BKN asli</b>, tombol Ragu tetap aktif &amp; tetap jawab semua soal.</p>
     </div>`;
   }
-  return `<div class="pl-diag-rule compact" role="note"><div class="pl-diag-rule-h">⚠ Aturan Kejujuran Pemetaan</div><p><b>Belum tahu jawabannya? Jangan asal tebak — biarkan kosong.</b> Jawaban tebakan yang kebetulan benar bisa menutupi kelemahan Anda, sedangkan soal kosong otomatis masuk jadwal materi prioritas.</p></div>`;
+  return `<div class="pl-diag-rule compact" role="note"><div class="pl-diag-rule-h">🔴 Khusus Tes Planning · Gunakan Tombol Tidak Tau</div><p><b>Tidak tahu jawabannya? Tekan tombol merah Tidak Tau (jangan asal tebak).</b> Topik Tidak Tau jadi prioritas belajar terbanyak, sedangkan materi yang sudah dikuasai tetap muncul secukupnya sebagai <b>Recall</b>.</p></div>`;
 }
 
 /* ---------- Lembar "Atur planning" ---------- */
@@ -3738,15 +3863,26 @@ function planDayOpen(no) {
   } else {
     note = day.phaseSummary ? `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Fokus dari Evaluasi Hari ${day.phaseCheckpoint}:</b> ${esc(day.phaseSummary)}</div>` : '';
     const wMap = weakMateriMap();
+    const recallSet = new Set(day.recallIds || []);
+    const dkSet = new Set(day.dkIds || []);
     rows = day.topics.map(t => {
       const rev = planTopicReviewed(planCfg, day.no, t.id);
-      const isW = wMap.has(t.id);
+      const isRec = recallSet.has(t.id);
+      const isDk = !isRec && dkSet.has(t.id);
+      const isW = !isRec && wMap.has(t.id);
+      const tagHtml = isRec
+        ? '<span class="materi-recall-badge">🔄 Recall · Pengingat</span>'
+        : isDk
+          ? '<span class="materi-dk-badge">🔴 Fokus Tidak Tau</span>'
+          : isW
+            ? '<span class="materi-weak-badge">⚠ Kelemahan</span>'
+            : '';
       return `
-      <div class="pl-row ${rev ? 'ok' : isW ? 'materi-card-weak' : ''}">
+      <div class="pl-row ${rev ? 'ok' : (isDk || isW) ? 'materi-card-weak' : ''}">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${catStyle(t.group).badge}">${t.group === 'SKB' ? esc('SKB ' + (t.skbCategory || '')) : t.group}</span>
-            ${isW ? '<span class="materi-weak-badge">⚠ Kelemahan</span>' : ''}
+            ${tagHtml}
           </div>
           <div class="pl-row-t mt-1">${esc(t.title)}</div>
           <div class="mt-2 flex flex-wrap gap-1.5">
@@ -3756,7 +3892,7 @@ function planDayOpen(no) {
           </div>
         </div>
       </div>`;
-    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, `Latihan Soal Kelemahan · Hari ${day.no}`, `${PLAN_DRILL_N} soal pilihan dari topik prioritas hari ini`, p.rec, 'LATIHAN SOAL');
+    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, `Latihan Soal Kelemahan · Hari ${day.no}`, `${PLAN_DRILL_N} soal terbobot (mayoritas Tidak Tau/lemah + recall ringan)`, p.rec, 'LATIHAN SOAL');
     const firstTopic = day.topics.find(t => !planTopicReviewed(planCfg, day.no, t.id));
     cta = firstTopic
       ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">Belajar Materi ${icon('arrowR', 'h-4 w-4')}</button>`
@@ -3932,6 +4068,7 @@ function startExam(pack, opts = {}) {
     pack, qs, fresh: qs.map(q => !seenBefore(q)),
     answers: new Array(qs.length).fill(null),
     doubts: new Array(qs.length).fill(false),
+    dontKnow: new Array(qs.length).fill(false),
     struck: qs.map(() => []),
     idx: 0, filter: 'ALL', strict,
     remaining: pack.minutes ? pack.minutes * 60 : null, tickAt: performance.now(),
@@ -4026,7 +4163,9 @@ function chip(label, val, of, pass) {
 function paintScores() {
   const box = $('#x-scores'); if (!box) return;
   const s = scoreSummary();
+  const isDiag = isPlanDiagnosticPack(exam.pack);
   const ans = exam.answers.filter(a => a !== null).length;
+  const dkCount = isDiag && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
   let html = '';
   const hideLive = exam.strict && !exam.finished;
   if (!hideLive && exam.pack.kind === 'FULL') {
@@ -4038,6 +4177,7 @@ function paintScores() {
   if (!hideLive) html += chip('Skor', tot, exam.qs.length * 5, false);
   else html += chip('Mode', 'CAT Ketat', null, false);
   html += chip('Terjawab', ans, exam.qs.length, false);
+  if (isDiag) html += chip('Tidak Tau', dkCount, exam.qs.length, false);
   box.innerHTML = html;
   $('#x-sub').textContent = (exam.finished ? 'Mode tinjau pembahasan' : exam.strict ? 'Mode CAT Ketat • Opsi diacak' : exam.remaining == null ? 'Tanpa batas waktu' : exam.pack.compose);
   const fin = $('#x-finish');
@@ -4055,10 +4195,11 @@ function formatExplanationText(q) {
   }
   return exp;
 }
-function feedbackHtml(q, chosen) {
+function feedbackHtml(q, chosen, isDk = false) {
   const key = LETTERS[q.ans];
   let cls, head;
-  if (chosen === null) { cls = 'bg-base-200 text-neutral'; head = `Tidak dijawab — kunci: opsi ${key}`; }
+  if (isDk) { cls = 'bg-error text-white'; head = `Ditandai Tidak Tau (fokus belajar) — kunci: opsi ${key}`; }
+  else if (chosen === null) { cls = 'bg-base-200 text-neutral'; head = `Tidak dijawab — kunci: opsi ${key}`; }
   else {
     const pts = q.scores[chosen];
     if (q.category === 'TKP') {
@@ -4089,24 +4230,25 @@ const xb = (cls, ic, short, long, onclick, dis) =>
 function paintQuestion() {
   const box = $('#x-q'); if (!box || !exam) return;
   const q = exam.qs[exam.idx], chosen = exam.answers[exam.idx];
+  const isDiag = isPlanDiagnosticPack(exam.pack);
+  const isDk = !!(isDiag && exam.dontKnow && exam.dontKnow[exam.idx]);
   if (!exam.finished) { exam.visible.add(exam.idx); markSeen(q); }
   const key = showKey();
   const cs = catStyle(q.category);
   const catLabel = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : 'SKB';
-  const isDiag = isPlanDiagnosticPack(exam.pack);
-  const rule = (q.category === 'TKP' ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0') + (isDiag ? ' · kosong = dipetakan lemah' : '');
+  const rule = (q.category === 'TKP' ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0') + (isDiag ? ' · Tidak Tau = fokus jadwal' : '');
   const struckList = (exam.struck && exam.struck[exam.idx]) || [];
   const opts = q.options.map((o, i) => {
     let cls = '';
-    if (chosen !== null && key) {
+    if ((chosen !== null || isDk) && key) {
       if (i === q.ans) cls = 'is-correct';
       else if (i === chosen) cls = q.category === 'TKP' ? 'is-mid' : 'is-wrong';
-    } else if (chosen === null && exam.finished && i === q.ans) cls = 'is-correct';
+    } else if (chosen === null && !isDk && exam.finished && i === q.ans) cls = 'is-correct';
     else if (chosen === i) cls = 'is-selected';
     const isStruck = !!struckList[i] && chosen !== i;
     if (isStruck) cls += ' is-struck';
     let tag = '';
-    if (key && (chosen !== null || exam.finished)) {
+    if (key && (chosen !== null || isDk || exam.finished)) {
       const v = q.scores[i];
       tag = q.category === 'TKP'
         ? `<span class="badge badge-sm ml-auto shrink-0 ${v === 5 ? 'badge-success text-white' : 'badge-ghost'}">+${v}</span>`
@@ -4119,14 +4261,14 @@ function paintQuestion() {
       <span class="letter max-lg:!h-9 max-lg:!w-9 max-lg:!text-base">${LETTERS[i]}</span><span class="min-w-0 flex-1 text-base leading-snug lg:pt-1 lg:text-[0.95rem]">${escO(o)}</span>${tag}</button>${strikeBtn}</div>`;
   }).join('');
   const last = exam.idx === exam.qs.length - 1;
-  const nAns = exam.answers.filter(a => a !== null).length;
-  const pctAns = Math.round((nAns / exam.qs.length) * 100);
+  const nHandled = exam.answers.filter((a, i) => a !== null || (isDiag && exam.dontKnow && exam.dontKnow[i])).length;
+  const pctAns = Math.round((nHandled / exam.qs.length) * 100);
   /* label bilah aksi sedikit lebih besar di HP */
   const nb = (cls, ...a) => xb('max-lg:!min-h-[3.5rem] max-lg:!text-[.75rem] ' + cls, ...a);
   const bmOn = isBookmarked(q);
 
   box.innerHTML = `
-    <div class="h-1.5 w-full bg-base-200" role="progressbar" aria-label="Soal terjawab" aria-valuemin="0" aria-valuemax="${exam.qs.length}" aria-valuenow="${nAns}"><div class="h-full bg-primary transition-[width] duration-300" style="width:${pctAns}%"></div></div>
+    <div class="h-1.5 w-full bg-base-200" role="progressbar" aria-label="Soal ditangani" aria-valuemin="0" aria-valuemax="${exam.qs.length}" aria-valuenow="${nHandled}"><div class="h-full bg-primary transition-[width] duration-300" style="width:${pctAns}%"></div></div>
     <div class="flex flex-1 flex-col gap-4 p-4 sm:p-6">
       <div class="flex flex-wrap items-center gap-2">
         <span class="badge badge-primary badge-lg font-bold">Soal ${q.no} / ${exam.qs.length}</span>
@@ -4135,18 +4277,20 @@ function paintQuestion() {
         <button type="button" class="rk-bm-btn${bmOn ? ' on' : ''}" onclick="App.toggleBookmarkCurrent()">${bmOn ? '★ Tersimpan' : '☆ Simpan sulit'}</button>
         <span class="w-full text-xs text-base-content/60 sm:ml-auto sm:w-auto sm:text-base-content/50">${rule}<span id="x-pace">${paceHtml()}</span>${exam.finished && q.category === 'TIU' && exam.spent[exam.idx] ? ` · Waktu ${fmtClock(exam.spent[exam.idx])}` : ''}</span>
       </div>
-      ${isDiag && !exam.finished ? planDiagRuleHTML('exam') : ''}
+      ${isDiag && !exam.finished ? planDiagRuleHTML('exam', isDk) : ''}
       <div class="whitespace-pre-line break-words text-[1.08rem] font-medium leading-relaxed text-neutral sm:text-[1.05rem]">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
-      ${key && (chosen !== null || exam.finished) ? feedbackHtml(q, chosen) : ''}
+      ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk) : ''}
     </div>
     <div class="xnav">
       ${nb('', 'back', 'Sebelum', 'Sebelumnya', 'App.prev()', exam.idx === 0)}
-      ${exam.finished ? '' : nb(exam.doubts[exam.idx] ? 'warn' : '', 'flag', 'Ragu', 'Ragu', 'App.toggleDoubt()')}
-      ${exam.finished ? '' : nb('', 'trash', 'Hapus', 'Hapus', 'App.clearAnswer()', chosen === null)}
+      ${exam.finished ? '' : (isDiag
+        ? nb(isDk ? 'dk on' : 'dk', 'x', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', 'App.toggleDontKnow()')
+        : nb(exam.doubts[exam.idx] ? 'warn' : '', 'flag', 'Ragu', 'Ragu', 'App.toggleDoubt()'))}
+      ${exam.finished ? '' : nb('', 'trash', 'Hapus', 'Hapus', 'App.clearAnswer()', chosen === null && !isDk)}
       ${nb('hide-lg', 'grid', 'Nomor', 'Nomor', 'App.openNums()')}
-      <span class="xhint">Pintasan: A–E • ← → • R (ragu)</span>
+      <span class="xhint">Pintasan: A–E • ← → • ${isDiag ? 'T (tidak tau)' : 'R (ragu)'}</span>
       ${last
         ? nb('pri', 'check', exam.finished ? 'Hasil' : 'Selesai', exam.finished ? 'Lihat hasil' : 'Selesai', exam.finished ? 'App.openResult()' : 'App.finish()')
         : nb('pri', 'arrowR', 'Lanjut', 'Selanjutnya', 'App.next()')}
@@ -4161,13 +4305,17 @@ function paintQuestion() {
 /* panel nomor soal */
 function matchFilter(i) {
   const q = exam.qs[i], a = exam.answers[i], f = exam.filter;
+  const isDiag = isPlanDiagnosticPack(exam.pack);
+  const isDk = !!(isDiag && exam.dontKnow && exam.dontKnow[i]);
   if (['TWK', 'TIU', 'TKP'].includes(f)) return q.category === f;
-  if (f === 'UNANSWERED') return a === null;
+  if (f === 'UNANSWERED') return a === null && !isDk;
   if (f === 'WRONG') return a !== null && q.scores[a] < 5;
-  if (f === 'DOUBT') return exam.doubts[i];
+  if (f === 'DONTKNOW') return isDk;
+  if (f === 'DOUBT') return !isDiag && exam.doubts[i];
   return true;
 }
 function sideHtml() {
+  const isDiag = isPlanDiagnosticPack(exam.pack);
   const multiCat = new Set(exam.qs.map(q => q.category)).size > 1 && exam.qs.every(q => ['TWK', 'TIU', 'TKP'].includes(q.category));
   const fbtn = (id, label) => `<button class="btn btn-xs max-lg:!h-10 max-lg:!min-h-10 max-lg:!px-3.5 max-lg:!text-sm ${exam.filter === id ? 'btn-primary' : 'btn-ghost bg-base-200'}" aria-pressed="${exam.filter === id}" onclick="App.setFilter('${id}')">${label}</button>`;
   let shown = 0;
@@ -4175,29 +4323,34 @@ function sideHtml() {
     if (!matchFilter(i)) return '';
     shown++;
     const a = exam.answers[i];
+    const isDk = !!(isDiag && exam.dontKnow && exam.dontKnow[i]);
     let c = '';
-    if (exam.doubts[i] && !exam.finished) c = 'dbt';
+    if (isDk) c = 'dk';
+    else if (!isDiag && exam.doubts[i] && !exam.finished) c = 'dbt';
     else if (a !== null) c = showKey() ? (q.scores[a] === 5 ? 'ok' : q.category === 'TKP' ? 'mid' : 'no') : 'ans';
     else if (exam.finished) c = '';
     return `<button class="num ${c} ${i === exam.idx ? 'curr' : ''}" onclick="App.goto(${i})" aria-label="Soal ${q.no}">${q.no}</button>`;
   }).join('');
   const ans = exam.answers.filter(a => a !== null).length;
+  const dkCount = isDiag && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
   const right = exam.qs.filter((q, i) => exam.answers[i] !== null && q.scores[exam.answers[i]] === 5).length;
   return `
     <div class="card-body gap-3 p-4">
       <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-neutral">Nomor soal</h3><span class="text-xs text-base-content/60">${shown} soal</span></div>
       <div class="flex flex-wrap gap-1.5 max-lg:gap-2">
         ${fbtn('ALL', 'Semua')}${multiCat ? fbtn('TWK', 'TWK') + fbtn('TIU', 'TIU') + fbtn('TKP', 'TKP') : ''}
-        ${fbtn('UNANSWERED', 'Belum')}${fbtn('WRONG', 'Kurang tepat')}${exam.finished ? '' : fbtn('DOUBT', 'Ragu')}
+        ${fbtn('UNANSWERED', 'Belum')}${fbtn('WRONG', 'Kurang tepat')}${exam.finished ? '' : (isDiag ? fbtn('DONTKNOW', 'Tidak Tau') : fbtn('DOUBT', 'Ragu'))}
       </div>
       <div class="grid max-h-[38dvh] grid-cols-5 gap-2 overflow-y-auto overscroll-contain p-1 sm:grid-cols-8 lg:max-h-[46vh] lg:grid-cols-6 lg:gap-1.5">${cells || '<div class="col-span-full py-4 text-center text-sm text-base-content/50">Tidak ada soal.</div>'}</div>
       <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-base-300 pt-3 text-xs leading-tight text-base-content/70">
         <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-success"></i>Benar / skor 5</span>
         <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-error"></i>Salah</span>
         <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded" style="background:#fde7b0"></i>TKP skor 1–4</span>
-        <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-warning"></i>Ragu-ragu</span>
+        ${isDiag
+          ? '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded border border-red-400 bg-red-200"></i>Tidak Tau (Fokus)</span>'
+          : '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-warning"></i>Ragu-ragu</span>'}
       </div>
-      <div class="flex justify-between gap-2 text-sm font-semibold text-neutral"><span>Terjawab ${ans}/${exam.qs.length}</span><span>Skor 5: ${right}</span></div>
+      <div class="flex justify-between gap-2 text-sm font-semibold text-neutral"><span>Terjawab ${ans}/${exam.qs.length}${dkCount ? ` · Tidak Tau ${dkCount}` : ''}</span><span>Skor 5: ${right}</span></div>
     </div>`;
 }
 function paintSide() {
@@ -4219,16 +4372,17 @@ function examIssues() {
     const bucket = reviewBucket(q, exam.pack);
     if (!bucket) return [];
     const answer = exam.answers[i], time = exam.spent[i];
-    const score = answer === null ? 0 : q.scores[answer];
-    const slow = q.category === 'TIU' && time > SLOW_TIU_SECONDS;
-    if (score === 5 && !exam.doubts[i] && !slow) return [];
-    return [{ id: q.id, bucket, no: i + 1, sub: q.sub, fam: q.fam || '', score, empty: answer === null, doubt: exam.doubts[i], slow, time }];
+    const isDk = !!(exam.dontKnow && exam.dontKnow[i]);
+    const score = (answer === null || isDk) ? 0 : q.scores[answer];
+    const slow = !isDk && q.category === 'TIU' && time > SLOW_TIU_SECONDS;
+    if (score === 5 && !exam.doubts[i] && !slow && !isDk) return [];
+    return [{ id: q.id, bucket, no: i + 1, sub: q.sub, fam: q.fam || '', score, empty: answer === null && !isDk, dontKnow: isDk, doubt: exam.doubts[i], slow, time }];
   });
 }
 
 function reviewConcept(i) { return JSON.stringify([i.sub, i.fam || '']); }
 
-function issueWeight(i) { return 5 - i.score + Number(i.doubt) + 2 * Number(i.slow); }
+function issueWeight(i) { return 5 - i.score + (i.dontKnow ? 3 : 0) + Number(i.doubt) + 2 * Number(i.slow); }
 
 function saveReview() {
   const diag = isPlanDiagnosticPack(exam.pack);
@@ -4243,7 +4397,7 @@ function saveReview() {
     const weak = issues.filter(i => i.bucket === bucket && (!exam.pack.adaptive || !i.empty));
     const weakConcepts = new Set(weak.map(reviewConcept));
     exam.qs.forEach((q, i) => {
-      if (reviewBucket(q, exam.pack) !== bucket || exam.answers[i] === null) return;
+      if (reviewBucket(q, exam.pack) !== bucket || exam.answers[i] === null || (exam.dontKnow && exam.dontKnow[i])) return;
       const key = reviewConcept(q);
       const hasHistory = previous.issues?.some(item => reviewConcept(item) === key);
       if (hasHistory && q.scores[exam.answers[i]] === 5 && !weakConcepts.has(key)) cleared[key] = at;
@@ -4634,9 +4788,14 @@ function openResult() {
         if (exam.pack.planPhase === 'learn') {
           return `<div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-slate-800"><b>Latihan Planning Hari ${exam.pack.planDay} selesai!</b> <button type="button" class="link link-primary font-bold ml-1" onclick="App.exitToList()">Kembali ke Planning →</button></div>`;
         }
+        const dkTotal = isPlanDiagnosticPack(exam.pack) && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
+        const emptyOnly = Math.max(0, r.empty - dkTotal);
+        const tailNote = !isFinal && (dkTotal || emptyOnly)
+          ? ` (${dkTotal ? `${dkTotal} Tidak Tau` : ''}${dkTotal && emptyOnly ? ', ' : ''}${emptyOnly ? `${emptyOnly} kosong` : ''} otomatis masuk prioritas belajar.)`
+          : '';
         return `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
           <b>${isFinal ? 'Try Out Final Planning Selesai!' : `Peta Kelemahan Hari ${exam.pack.planDay} Diperbarui!`}</b>
-          ${snap?.summary ? `<p class="mt-1">${esc(snap.summary)}${!isFinal && r.empty ? ` (${r.empty} soal dikosongkan otomatis masuk prioritas belajar.)` : ''}</p>` : ''}
+          ${snap?.summary ? `<p class="mt-1">${esc(snap.summary)}${tailNote}</p>` : ''}
           <div class="mt-2 flex flex-wrap gap-2">
             <button type="button" class="btn btn-primary btn-xs" onclick="App.exitToList()">Lanjut ke Planning →</button>
             ${isFinal && planCfg && planCfg.days + 5 <= PLAN_MAX ? '<button type="button" class="btn btn-outline btn-xs" onclick="App.planExtend(5)">➕ Tambah +5 Hari</button>' : ''}
@@ -4737,6 +4896,32 @@ function toast(msg) {
 
 /* ---------- dialog: mulai paket ---------- */
 let pendingPack = null;
+let pendingDiagStart = null;
+function openDiagConfirmModal(p, opts) {
+  pendingDiagStart = { p, opts };
+  const d = planDlg('dlg-diag-confirm');
+  d.innerHTML = `
+  <div class="modal-box max-w-md">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-xl font-extrabold text-neutral">🧭 Konfirmasi Kejujuran Pemetaan</h3>
+        <p class="mt-0.5 text-sm text-base-content/70">Sebelum masuk ke <b>${esc(p.title)}</b>, mohon baca aturan berikut:</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-diag-confirm').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
+    </div>
+    <div class="pl-diag-rule dk-on mt-4 space-y-2 text-xs leading-relaxed">
+      <p><b>1. Tidak tahu jawabannya? Pilih tombol merah <u>Tidak Tau</u>.</b><br>Jangan menebak acak. Tombol <i>Ragu</i> di tes ini diganti khusus menjadi tombol merah <b>Tidak Tau</b> agar kelemahan SKD/SKB terdeteksi nyata.</p>
+      <p><b>2. Materi &amp; soal paling banyak untuk topik <u>Tidak Tau</u> / salah.</b><br>Jadwal belajar Anda akan dipusatkan ke topik yang benar-benar belum Anda kuasai.</p>
+      <p><b>3. Materi yang sudah dikuasai tetap ada sebagai pengingat (<u>Recall</u>).</b><br>Topik yang sudah Anda kuasai tetap disisipkan untuk menjaga ingatan, namun <b>tidak sebanyak</b> materi yang tidak Anda tahu.</p>
+    </div>
+    <div class="modal-action act-stack mt-5">
+      <button type="button" class="btn btn-ghost" onclick="$('#dlg-diag-confirm').close()">Kembali</button>
+      <button type="button" class="btn btn-error text-white font-extrabold" onclick="App.launchConfirmedDiag()">Mengerti, Mulai Pemetaan ${icon('arrowR', 'h-4 w-4')}</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+  d.showModal();
+}
 function openStart(key) {
   const pack = findPack(key); if (!pack) return;
   const p = pendingPack = preparePack(pack);
@@ -4746,7 +4931,7 @@ function openStart(key) {
   const rules = (p.kind === 'FULL'
     ? 'TWK &amp; TIU: benar +5, salah 0. TKP: tiap opsi bernilai 1–5. Soal kosong bernilai 0.'
     : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : 'Benar +5, salah atau kosong 0.')
-    + (isDiag ? ' Kosongkan soal yang belum dikuasai agar otomatis dipetakan ke jadwal belajar.' : '');
+    + (isDiag ? ' Jika tidak tahu jawabannya, tekan tombol merah Tidak Tau.' : '');
   const fresh = p.questions.filter(q => !seenBefore(q)).length;
   d.innerHTML = `
   <div class="modal-box max-w-md">
@@ -4779,7 +4964,7 @@ function openStart(key) {
     </div>`; })()}
     <div class="modal-action act-stack">
       <button class="btn btn-ghost" onclick="$('#dlg-start').close()">Batal</button>
-      <button class="btn btn-primary" onclick="App.confirmStart('${p.key}')">Mulai ujian ${icon('arrowR', 'h-4 w-4')}</button>
+      <button class="btn btn-primary" onclick="App.confirmStart('${p.key}')">${isDiag ? 'Lanjut Konfirmasi Pemetaan' : 'Mulai ujian'} ${icon('arrowR', 'h-4 w-4')}</button>
     </div>
   </div>
   <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
@@ -4960,7 +5145,18 @@ const App = {
     const inst = !p.forceTimed && !strict && !!$('#st-instant')?.checked;
     if (!p.forceTimed) { store.set('cpns_instant', inst); store.set(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', strict); }
     $('#dlg-start').close();
+    if (isPlanDiagnosticPack(p)) {
+      openDiagConfirmModal(p, { instant: inst, strict });
+      return;
+    }
     startExam(p, { instant: inst, strict });
+  },
+  launchConfirmedDiag() {
+    const req = pendingDiagStart;
+    pendingDiagStart = null;
+    const d = $('#dlg-diag-confirm');
+    if (d && d.open) d.close();
+    if (req && req.p) startExam(req.p, req.opts);
   },
   startMateriPractice(id) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
@@ -4977,11 +5173,33 @@ const App = {
   pick(i) {
     if (!exam || exam.finished || exam.paused) return;
     exam.answers[exam.idx] = i;
+    if (exam.dontKnow) exam.dontKnow[exam.idx] = false;
     paintScores(); paintQuestion(); paintSide();
     if (exam.instant) setTimeout(() => { const f = $('#x-q .fade-in'); if (f) f.scrollIntoView({ behavior: 'smooth', block: window.innerWidth < 1024 ? 'start' : 'nearest' }); }, 40);
   },
-  clearAnswer() { if (!exam || exam.finished) return; exam.answers[exam.idx] = null; paintScores(); paintQuestion(); paintSide(); },
-  toggleDoubt() { if (!exam || exam.finished) return; exam.doubts[exam.idx] = !exam.doubts[exam.idx]; paintQuestion(); paintSide(); },
+  clearAnswer() {
+    if (!exam || exam.finished) return;
+    exam.answers[exam.idx] = null;
+    if (exam.dontKnow) exam.dontKnow[exam.idx] = false;
+    paintScores(); paintQuestion(); paintSide();
+  },
+  toggleDoubt() {
+    if (!exam || exam.finished) return;
+    if (isPlanDiagnosticPack(exam.pack)) return App.toggleDontKnow();
+    exam.doubts[exam.idx] = !exam.doubts[exam.idx];
+    paintQuestion(); paintSide();
+  },
+  toggleDontKnow() {
+    if (!exam || exam.finished || exam.paused || !isPlanDiagnosticPack(exam.pack)) return;
+    if (!exam.dontKnow) exam.dontKnow = new Array(exam.qs.length).fill(false);
+    const next = !exam.dontKnow[exam.idx];
+    exam.dontKnow[exam.idx] = next;
+    if (next) {
+      exam.answers[exam.idx] = null;
+      exam.doubts[exam.idx] = false;
+    }
+    paintScores(); paintQuestion(); paintSide();
+  },
   goto(i) { exam.idx = i; paintQuestion(); paintSide(); const d = $('#dlg-nums'); if (d.open) d.close(); const q = $('#x-q'); if (q && window.innerWidth < 1024) q.scrollIntoView({ block: 'start' }); },
   prev() { if (exam.idx > 0) App.goto(exam.idx - 1); },
   next() { if (exam.idx < exam.qs.length - 1) App.goto(exam.idx + 1); },
@@ -4993,17 +5211,18 @@ const App = {
   toggleInstant(v) { if (exam.pack.forceTimed) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); paintQuestion(); paintSide(); },
   async finish() {
     if (!exam || exam.finished) return;
-    const empty = exam.answers.filter(a => a === null).length;
     const isDiag = isPlanDiagnosticPack(exam.pack);
+    const dkCount = isDiag && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
+    const empty = exam.answers.filter((a, i) => a === null && !(isDiag && exam.dontKnow && exam.dontKnow[i])).length;
     const text = isDiag
-      ? (empty
-          ? `Ada ${empty} soal yang dikosongkan. Sistem akan otomatis memetakan materi dari ${empty} soal tersebut sebagai prioritas belajar Anda.`
-          : 'Semua soal terjawab (pastikan tidak ada tebakan acak). Akhiri tes dan susun peta kelemahan sekarang?')
+      ? (dkCount || empty
+          ? `${dkCount ? `Ada ${dkCount} soal ditandai Tidak Tau` : ''}${dkCount && empty ? ' dan ' : ''}${empty ? `${empty} soal belum dijawab` : ''}. Materi terkait otomatis menjadi fokus utama jadwal belajar Anda.`
+          : 'Semua soal terjawab (pastikan tidak ada tebakan acak). Akhiri tes dan susun peta kelemahan + Recall sekarang?')
       : (empty ? `Masih ada ${empty} soal yang belum dijawab. Soal kosong bernilai 0.` : 'Semua soal sudah dijawab. Lihat hasil sekarang?');
     const ok = await ask({
       title: isDiag ? 'Akhiri tes pemetaan?' : 'Akhiri ujian?',
       text,
-      ok: isDiag ? 'Akhiri & petakan kelemahan' : 'Akhiri & lihat hasil'
+      ok: isDiag ? 'Akhiri & susun planning' : 'Akhiri & lihat hasil'
     });
     if (ok) finishExam();
   },
@@ -5267,7 +5486,8 @@ document.addEventListener('keydown', e => {
   const k = e.key.toUpperCase();
   if (e.key === 'ArrowRight') App.next();
   else if (e.key === 'ArrowLeft') App.prev();
-  else if (k === 'R') App.toggleDoubt();
+  else if (k === 'T' && isPlanDiagnosticPack(exam.pack)) App.toggleDontKnow();
+  else if (k === 'R' && !isPlanDiagnosticPack(exam.pack)) App.toggleDoubt();
   else if (LETTERS.includes(k) && exam.qs[exam.idx] && (k.charCodeAt(0) - 65) < exam.qs[exam.idx].options.length) App.pick(k.charCodeAt(0) - 65);
 });
 
