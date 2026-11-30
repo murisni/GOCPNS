@@ -105,9 +105,25 @@
     'SKD-TWK-0249': 'Pemerataan fasilitas kesehatan ke daerah terpencil untuk keadilan seluruh rakyat = perwujudan Sila ke-5 Pancasila.'
   };
 
+  // 1b. Diferensiasi 9 stem EYD V / Kapital TWK agar tidak ada redaksi soal yang kembar identik
+  const TWK_STEMS = {
+    'SKD-TWK-0231': 'Perhatikan penulisan kata serapan sarana kesehatan dan bukti transaksi berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0234': 'Cermati penggunaan istilah tata kelola keamanan informasi dan manajemen risiko berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0237': 'Perhatikan ketepatan ejaan pada kalimat bertema manajemen karier dan struktur jabatan ASN di bawah ini!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0239': 'Cermati perbedaan akhiran serapan "-ivitas" dan "-ifitas" dalam kalimat bertema inovasi pelayanan publik berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0242': 'Perhatikan penulisan kata baku berimbuhan serapan berpola "ob-" dan "sub-" pada tema pembangunan berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0246': 'Cermati bentuk baku kata sifat dan kata serapan dalam kalimat pengarsipan dokumen negara berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0248': 'Perhatikan ketepatan kata baku pada kalimat penjelasan prosedur izin usaha terpadu berikut!\nManakah kalimat yang seluruh katanya ditulis secara BAKU sesuai KBBI dan EYD Edisi V?',
+    'SKD-TWK-0197': 'Penulisan huruf kapital yang benar untuk nama kota geografis dan nama hari pada kalimat berikut terdapat pada...',
+    'SKD-TWK-N0038': 'Penulisan huruf kapital yang tepat untuk nama jabatan yang diikuti nama wilayah geografis terdapat pada kalimat...'
+  };
+
   (window.MASTER_DB.SKD_TWK || []).forEach(q => {
     if ((!q.trick || !q.trick.trim()) && TWK_TRICKS[q.id]) {
       q.trick = TWK_TRICKS[q.id];
+    }
+    if (TWK_STEMS[q.id]) {
+      q.q = TWK_STEMS[q.id];
     }
   });
 

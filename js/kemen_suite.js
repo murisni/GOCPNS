@@ -1107,7 +1107,10 @@
   function openReport() {
     const b = B(), d = dlg('dlg-kemen');
     const pref = activeTargetBucket();
-    const role = (b.getTargetRole ? b.getTargetRole() : '') || 'CPNS Kementerian / Pemda';
+    const rawRole = b.getTargetRole ? b.getTargetRole() : '';
+    const role = (pref === 'SKB_AUDITOR' && (!rawRole || /^Auditor/i.test(rawRole)))
+      ? 'Auditor Ahli Pertama — BPKP'
+      : (rawRole || (pref ? roleShortLabel(pref) : 'CPNS Kementerian / Pemda'));
     const hist = (b.getHistory ? b.getHistory() : []).slice(-8).reverse();
     const wrongs = Object.values(b.getWrongMap ? b.getWrongMap() : {});
     const idx = b.planQIndex ? b.planQIndex() : new Map();

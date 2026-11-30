@@ -241,17 +241,18 @@ function ordered(bucket) {
 /* Sebarkan soal HOTS/Visual/Baru secara merata di Tryout Paket 1..N agar paket awal langsung setara standar BKN. */
 function interleaveTryoutPool(bucket) {
   const arr = ordered(bucket);
-  const modern = q => q.level === 'HOTS' || q.img || q.svg || /-X\d{4}$/.test(q.id) || isHotsQuestion(q);
-  const hots = shuffle(arr.filter(modern), 'tryout-h:' + bucket);
-  const reg = shuffle(arr.filter(q => !modern(q)), 'tryout-r:' + bucket);
+  const isTier1 = q => isV60Question(q) || q.level === 'HOTS' || hasQuestionVisual(q) || String(q.q || '').length >= 220;
+  const isTier2 = q => !isTier1(q) && (String(q.q || '').length >= 120 || isHotsQuestion(q));
+  const t1 = shuffle(arr.filter(isTier1), 'tryout-h1:' + bucket);
+  const t2 = shuffle(arr.filter(isTier2), 'tryout-m2:' + bucket);
+  const t3 = shuffle(arr.filter(q => !isTier1(q) && !isTier2(q)), 'tryout-s3:' + bucket);
   const out = [];
-  let hi = 0, ri = 0;
-  while (hi < hots.length || ri < reg.length) {
-    if (hi < hots.length) out.push(hots[hi++]);
-    if (ri < reg.length) out.push(reg[ri++]);
-    if (ri < reg.length && hots.length < reg.length) out.push(reg[ri++]);
+  let i1 = 0, i2 = 0;
+  while (i1 < t1.length || i2 < t2.length) {
+    for (let k = 0; k < 3 && i1 < t1.length; k++) out.push(t1[i1++]);
+    if (i2 < t2.length) out.push(t2[i2++]);
   }
-  return out;
+  return out.concat(t3);
 }
 const bucketOfId = {};
 function indexBuckets() { Object.entries(BANK).forEach(([b, arr]) => arr.forEach(q => { bucketOfId[q.id] = b; })); }
@@ -463,7 +464,7 @@ function hasQuestionVisual(q) {
   return Boolean(q && (q.img || q.svg || (Array.isArray(q.options) && q.options.some(o => String(o).includes('<svg')))));
 }
 function isV60Question(q) {
-  return Boolean(q && /-X6[06]\d\d$/.test(q.id || ''));
+  return Boolean(q && /-X6[069]\d\d$/.test(q.id || ''));
 }
 function isHotsQuestion(q) {
   if (!q) return false;
@@ -3232,7 +3233,7 @@ function planQIndex() {
 }
 
 function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = new Set()) {
-  const valid = pool.filter(q => questions.valid(q) && (q.q || '').length <= 650 && !blockedKeys.has(questions.key(q)));
+  const valid = pool.filter(q => questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !blockedKeys.has(questions.key(q)));
   const prefSet = new Set(preferSubs.map(s => String(s).toLowerCase()));
   const bySub = new Map();
   valid.forEach(q => {
@@ -3246,7 +3247,7 @@ function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = ne
     return pa - pb;
   });
   subKeys.forEach(k => {
-    bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
+    bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
   });
   const picked = [], used = new Set();
   let guard = 0;
@@ -4060,6 +4061,7 @@ function startExam(pack, opts = {}) {
     store.set(PLANQ_KEY, planQ);
   }
   const strict = !!opts.strict;
+  const allowInstant = !strict && !isPlanDiagnosticPack(pack) && opts.instant !== false;
   const qs = pack.questions.map((q, i) => {
     const item = strict ? shuffleQuestionOptions(q) : Object.assign({}, q);
     return Object.assign(item, { no: i + 1 });
@@ -4073,8 +4075,8 @@ function startExam(pack, opts = {}) {
     idx: 0, filter: 'ALL', strict,
     remaining: pack.minutes ? pack.minutes * 60 : null, tickAt: performance.now(),
     elapsed: 0, spent: new Array(qs.length).fill(0), visible: new Set(), paused: false, finished: false,
-    instant: strict ? false : opts.instant !== false,
-    assisted: strict ? false : opts.instant !== false
+    instant: allowInstant,
+    assisted: allowInstant
   };
   if (!timerHandle) timerHandle = setInterval(tick, 1000);
   go('#/ujian');
@@ -4951,12 +4953,15 @@ function openStart(key) {
     ${isDiag ? planDiagRuleHTML('start') : ''}
     ${p.forceTimed ? '<p class="mt-4 text-xs text-base-content/70">Pembahasan tersedia setelah simulasi selesai.</p>' : (() => {
       const defStrict = store.get(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', p.kind === 'FULL');
-      const defInst = defStrict ? false : store.get('cpns_instant', p.kind !== 'FULL');
+      const defInst = isDiag ? false : (defStrict ? false : store.get('cpns_instant', p.kind !== 'FULL'));
       return `<div class="mt-4 space-y-2.5">
-      <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-base-200 px-4 py-3">
+      ${isDiag ? `<div class="flex items-center justify-between gap-4 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3">
+        <span><span class="block text-sm font-semibold text-neutral">Bahas instan dikunci OFF</span><span class="text-xs text-base-content/65">Kunci &amp; pembahasan hanya dibuka setelah tes pemetaan selesai agar pemetaan kelemahan akurat.</span></span>
+        <span class="badge badge-sm border-rose-500/30 bg-rose-500/10 font-bold text-rose-700 shrink-0">Terkunci</span>
+      </div>` : `<label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-base-200 px-4 py-3">
         <span><span class="block text-sm font-semibold text-neutral">Bahas instan</span><span class="text-xs text-base-content/60">Kunci &amp; pembahasan langsung tampil setelah menjawab. Matikan untuk suasana ujian sebenarnya.</span></span>
         <input type="checkbox" id="st-instant" class="toggle toggle-primary shrink-0" ${defInst ? 'checked' : ''} onchange="if(this.checked && $('#st-strict')) $('#st-strict').checked=false">
-      </label>
+      </label>`}
       <label class="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-base-200 px-4 py-3">
         <span><span class="block text-sm font-semibold text-neutral">Mode CAT BKN Ketat</span><span class="text-xs text-base-content/60">Acak urutan opsi A–E, sembunyikan skor langsung saat ujian, tanpa tombol jeda waktu.</span></span>
         <input type="checkbox" id="st-strict" class="toggle toggle-secondary shrink-0" ${defStrict ? 'checked' : ''} onchange="if(this.checked && $('#st-instant')) $('#st-instant').checked=false">
@@ -5031,7 +5036,7 @@ const App = {
       </div>
       <div class="divide-y divide-base-200">
         ${timed && !exam.strict ? row(exam.paused ? 'play' : 'pause', exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu', "$('#dlg-menu').close();App.togglePause()") : ''}
-        ${exam.finished || exam.pack.forceTimed || exam.strict ? '' : `<label class="flex cursor-pointer items-center justify-between gap-3 px-3 py-3.5"><span class="flex items-center gap-3 text-[0.95rem] font-semibold">${icon('bulb', 'h-5 w-5 shrink-0 text-neutral')}Bahas instan</span><input type="checkbox" class="toggle toggle-primary shrink-0" ${exam.instant ? 'checked' : ''} onchange="App.toggleInstant(this.checked)"></label>`}
+        ${exam.finished || exam.pack.forceTimed || exam.strict || isPlanDiagnosticPack(exam.pack) ? '' : `<label class="flex cursor-pointer items-center justify-between gap-3 px-3 py-3.5"><span class="flex items-center gap-3 text-[0.95rem] font-semibold">${icon('bulb', 'h-5 w-5 shrink-0 text-neutral')}Bahas instan</span><input type="checkbox" class="toggle toggle-primary shrink-0" ${exam.instant ? 'checked' : ''} onchange="App.toggleInstant(this.checked)"></label>`}
         ${row('refresh', 'Mulai ulang paket', "$('#dlg-menu').close();App.restartExam()")}
       </div>
       <button class="btn btn-primary mt-4 w-full" onclick="$('#dlg-menu').close();${exam.finished ? 'App.openResult()' : 'App.finish()'}">${exam.finished ? 'Lihat hasil' : 'Akhiri ujian'}</button>
@@ -5141,12 +5146,13 @@ const App = {
     const p = pendingPack;
     if (!p || p.key !== key) return;
     pendingPack = null;
+    const isDiag = isPlanDiagnosticPack(p);
     const strict = !p.forceTimed && !!$('#st-strict')?.checked;
-    const inst = !p.forceTimed && !strict && !!$('#st-instant')?.checked;
-    if (!p.forceTimed) { store.set('cpns_instant', inst); store.set(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', strict); }
+    const inst = !p.forceTimed && !isDiag && !strict && !!$('#st-instant')?.checked;
+    if (!p.forceTimed) { if (!isDiag) store.set('cpns_instant', inst); store.set(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', strict); }
     $('#dlg-start').close();
-    if (isPlanDiagnosticPack(p)) {
-      openDiagConfirmModal(p, { instant: inst, strict });
+    if (isDiag) {
+      openDiagConfirmModal(p, { instant: false, strict });
       return;
     }
     startExam(p, { instant: inst, strict });
@@ -5156,7 +5162,7 @@ const App = {
     pendingDiagStart = null;
     const d = $('#dlg-diag-confirm');
     if (d && d.open) d.close();
-    if (req && req.p) startExam(req.p, req.opts);
+    if (req && req.p) startExam(req.p, { ...(req.opts || {}), ...(isPlanDiagnosticPack(req.p) ? { instant: false } : {}) });
   },
   startMateriPractice(id) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
@@ -5208,7 +5214,7 @@ const App = {
 
   /* kontrol ujian */
   togglePause() { if (!exam || exam.finished) return; exam.paused = !exam.paused; if (exam.paused) exam.pauseUsed = true; exam.tickAt = performance.now(); if (document.activeElement) document.activeElement.blur(); paintQuestion(); const l = $('#x-pause-lbl'); if (l) l.textContent = exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu'; },
-  toggleInstant(v) { if (exam.pack.forceTimed) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); paintQuestion(); paintSide(); },
+  toggleInstant(v) { if (!exam || exam.pack.forceTimed || isPlanDiagnosticPack(exam.pack)) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); paintQuestion(); paintSide(); },
   async finish() {
     if (!exam || exam.finished) return;
     const isDiag = isPlanDiagnosticPack(exam.pack);
@@ -5338,10 +5344,10 @@ const App = {
       if (!await ask({ title: 'Mulai ulang paket?', text: 'Semua jawaban pada sesi ini akan dihapus.', ok: 'Mulai ulang', danger: true })) return;
     }
     const d = $('#dlg-result'); if (d.open) d.close();
-    const p = exam.pack, inst = exam.instant;
+    const p = exam.pack, inst = isPlanDiagnosticPack(p) ? false : exam.instant;
     if (p.group === 'MATERI') App.startMateriPractice(p.key.replace('MATERI-', ''));
     else if (exam.finished && p.adaptive && !p.plan) startWeakness(p.reviewScope);
-    else startExam(exam.finished ? preparePack(findPack(p.key) || p) : p, { instant: inst });
+    else startExam(exam.finished ? preparePack(findPack(p.key) || p) : p, { instant: inst, strict: exam.strict });
     if (document.activeElement) document.activeElement.blur();
   },
   async leaveExam() {
