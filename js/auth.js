@@ -128,9 +128,12 @@
     };
     if (jalur) out.cpns_jalur_v1 = jalur;
 
-    for (const k of ['cpns_rk_read_v1', 'cpns_plan_ended_v1']) {
-      if (dict(a[k]) || dict(b[k])) out[k] = Object.assign({}, dict(b[k]) ? b[k] : {}, dict(a[k]) ? a[k] : {});
+    if (dict(a.cpns_rk_read_v1) || dict(b.cpns_rk_read_v1)) {
+      out.cpns_rk_read_v1 = Object.assign({}, dict(b.cpns_rk_read_v1) ? b.cpns_rk_read_v1 : {}, dict(a.cpns_rk_read_v1) ? a.cpns_rk_read_v1 : {});
     }
+    const ae = dict(a.cpns_plan_ended_v1) ? a.cpns_plan_ended_v1 : null;
+    const be = dict(b.cpns_plan_ended_v1) ? b.cpns_plan_ended_v1 : null;
+    if (ae || be) out.cpns_plan_ended_v1 = Number(ae?.at || 0) >= Number(be?.at || 0) ? (ae || be) : be;
 
     // Merge weakMateri, wrongQids, bookmarks dengan menghormati tombstone hapus/kuasai
     for (const [k, kind] of [['cpns_weak_materi_v1', 'weak'], ['cpns_wrong_qids_v1', 'wrong'], ['cpns_bookmarks_v1', 'book']]) {

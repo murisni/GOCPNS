@@ -85,6 +85,7 @@ const WEAK_MATERI_KEY = 'cpns_weak_materi_v1';
 let weakMateri = store.get(WEAK_MATERI_KEY, {});
 const PLAN_ENDED_KEY = 'cpns_plan_ended_v1';
 let planEnded = store.get(PLAN_ENDED_KEY, null);
+const activePlanEnded = () => (planEnded && !planEnded.reset && planEnded.days ? planEnded : null);
 const RK_READ_KEY = 'cpns_rk_read_v1';
 let rkRead = store.get(RK_READ_KEY, {});
 const THEME_KEY = 'cpns_theme_v1';
@@ -868,6 +869,25 @@ function resolveWeakMateri(tId) {
   });
   if (revChanged) store.set(REVIEW_KEY, reviews);
 }
+function clearWeaknessTracking() {
+  const now = Date.now();
+  Object.keys(weakMateri || {}).forEach(id => window.Auth?.tombstone?.('weak', id));
+  weakMateri = {};
+  store.set(WEAK_MATERI_KEY, weakMateri);
+  let revTouched = false;
+  Object.entries(reviews || {}).forEach(([bucket, rec]) => {
+    if (!rec) return;
+    const cleared = { ...(rec.cleared || {}) };
+    (rec.issues || []).forEach(iss => { cleared[reviewConcept(iss)] = Math.max(cleared[reviewConcept(iss)] || 0, now); });
+    reviews[bucket] = { at: Math.max(now, (rec.at || 0) + 1), cleared, issues: [] };
+    revTouched = true;
+  });
+  if (revTouched) store.set(REVIEW_KEY, reviews);
+  planEnded = { reset: true, at: now };
+  store.set(PLAN_ENDED_KEY, planEnded);
+  if (ui.materiGroup === 'WEAK') ui.materiGroup = 'ALL';
+  if (ui.materiSkbGroup === 'WEAK') ui.materiSkbGroup = 'ALL';
+}
 function openKelemahanMateri(scope = 'ALL') {
   const list = weakMateriList(scope);
   const d = planDlg('dlg-weak-materi');
@@ -909,6 +929,7 @@ function openKelemahanMateri(scope = 'ALL') {
       <div class="flex flex-wrap gap-2">
         ${reviewIssues('ALL').length ? `<button type="button" class="btn btn-primary btn-sm" onclick="$('#dlg-weak-materi').close(); App.startWeakness('ALL')">⚡ Latih Campuran Kelemahan</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-weak-materi').close(); App.goWeakMateri()">Buka Kartu Materi Kuning</button>
+        ${(list.length || reviewIssues('ALL').length) ? `<button type="button" class="btn btn-ghost btn-sm text-error" onclick="App.clearWeaknessesPrompt()">↺ Reset Kelemahan</button>` : ''}
       </div>
       <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-weak-materi').close()">Tutup</button>
     </div>
@@ -1144,6 +1165,7 @@ function renderHome() {
   const heroCard = h => {
     if (h.g === 'PLAN') {
       const info = h.planInfo;
+      const ended = activePlanEnded();
       if (!info) {
         return `<div class="lx-slide"><div class="lx-hero lx-hero-plan lx-hero-fill" aria-label="Planning belajar">
           <div class="flex items-center justify-between gap-2">
@@ -1154,9 +1176,9 @@ function renderHome() {
           <p class="mt-1 line-clamp-2 break-words text-xs text-white/85">Hari 1 tes pemetaan kelemahan, lalu materi &amp; soal disusun otomatis${actBucket ? ` khusus target ${esc(actMeta.short)}` : ' hingga siap ujian'}.</p>
           <div class="mt-3 flex items-center gap-3">
             <div class="lx-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="lx-fill" style="width:4%"></div></div>
-            <span class="shrink-0 text-xs font-bold text-white">${planEnded ? 'Selesai' : 'Belum dibuat'}</span>
+            <span class="shrink-0 text-xs font-bold text-white">${ended ? 'Selesai' : 'Belum dibuat'}</span>
           </div>
-          <button type="button" class="lx-btn lx-green mt-4" onclick="App.goLastPlanning()">${icon('calendar', 'h-5 w-5')} ${planEnded ? 'Buka Planning' : 'Buat Planning'}</button>
+          <button type="button" class="lx-btn lx-green mt-4" onclick="App.goLastPlanning()">${icon('calendar', 'h-5 w-5')} ${ended ? 'Buka Planning' : 'Buat Planning'}</button>
         </div></div>`;
       }
       const cfg = info.cfg, d = info.targetDay, dp = info.targetProg;
@@ -1264,9 +1286,9 @@ function renderHome() {
       ${resume}
       ${cont}
       ${(() => {
-        const weakHome = weakMateriList('ALL'), revN = reviewIssues('ALL').length;
+        const weakHome = weakMateriList('ALL'), revN = reviewIssues('ALL').length, endedPlan = activePlanEnded();
         if (!weakHome.length && !revN) return '';
-        const endedNote = !planCfg && planEnded ? `Dari akhir planning ${planEnded.days || ''} hari sebelumnya — kebut sebelum tes:` : 'Materi yang masih lemah dari hasil tesmu — klik untuk belajar kilat sebelum ujian:';
+        const endedNote = !planCfg && endedPlan ? `Dari akhir planning ${endedPlan.days || ''} hari sebelumnya — kebut sebelum tes:` : 'Materi yang masih lemah dari hasil tesmu — klik untuk belajar kilat sebelum ujian:';
         const topPills = weakHome.slice(0, 3).map(w => `<span class="materi-weak-badge">${esc(w.group)}: ${esc(w.title)}${w.pct != null ? ` (${w.pct}%)` : ''}</span>`).join('');
         return `<div class="km-weak-home mb-4">
           <div class="flex items-start justify-between gap-2">
@@ -1278,6 +1300,7 @@ function renderHome() {
           <div class="mt-2.5 flex flex-wrap gap-2">
             <button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakHome.length || revN})</button>
             ${revN ? `<button type="button" class="btn btn-outline btn-sm" onclick="App.openReview()">⚡ Latih Soal Kelemahan</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm text-rose-700" onclick="App.clearWeaknessesPrompt()">↺ Reset</button>
           </div>
         </div>`;
       })()}
@@ -3013,8 +3036,8 @@ function planCheckpointDone(cfg, dayNo) {
 }
 function planPhaseReady(cfg, cpDay) {
   if (!cfg) return false;
+  if (cfg.test === 'GABUNG') return planCheckpointDone(cfg, cpDay);
   if (cfg.phases && cfg.phases[cpDay]) return true;
-  if (cfg.test === 'GABUNG') return !!results[combinedKey(cfg, cpDay, 'SKD')] || (planHasSkbBank(cfg) && !!results[combinedKey(cfg, cpDay, 'SKB')]);
   return !!results[planChkKey(cfg, cpDay)];
 }
 
@@ -3029,15 +3052,21 @@ function planSelectDayTopics(cfg, day) {
   const dkSet = new Set(dkIdList);
   const weakIds = Array.isArray(snap.weakIds) ? snap.weakIds : [];
   const masteredIds = Array.isArray(snap.masteredIds) ? snap.masteredIds : [];
+  const masteredSet = new Set(masteredIds);
   const weakGroups = Array.isArray(snap.weakGroups) ? snap.weakGroups : [];
-  const globalWeak = weakMateriMap();
+  const sessionWeak = new Map();
+  Object.values(weakMateri || {}).forEach(w => {
+    if ((w.at || 0) >= (cfg.at || 0) && !masteredSet.has(w.id)) sessionWeak.set(w.id, w);
+  });
 
   const focusPool = [];
   const pushFocus = t => { if (t && !focusPool.includes(t)) focusPool.push(t); };
   dkIdList.forEach(id => pushFocus(pool.find(t => t.id === id)));
   weakIds.forEach(id => pushFocus(pool.find(t => t.id === id)));
-  pool.filter(t => globalWeak.has(t.id)).forEach(pushFocus);
-  if (!focusPool.length) pool.filter(t => weakGroups.includes(t.group)).forEach(pushFocus);
+  pool.filter(t => sessionWeak.has(t.id)).forEach(pushFocus);
+  if (!focusPool.length && (weakIds.length || weakGroups.length)) {
+    pool.filter(t => weakGroups.includes(t.group) && !masteredSet.has(t.id)).forEach(pushFocus);
+  }
 
   const recallPool = [];
   const pushRecall = t => { if (t && !focusPool.includes(t) && !recallPool.includes(t)) recallPool.push(t); };
@@ -3127,7 +3156,7 @@ function planSelectDayTopics(cfg, day) {
     weakSubs: Array.isArray(snap.weakSubs) ? snap.weakSubs : [],
     weakGroups,
     summary: snap.summary || '',
-    hasWeak: weakIds.length > 0 || picked.some(t => globalWeak.has(t.id))
+    hasWeak: weakIds.length > 0 || picked.some(t => sessionWeak.has(t.id))
   };
 }
 
@@ -3232,36 +3261,54 @@ function planQIndex() {
   return planIdx;
 }
 
-function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = new Set()) {
-  const valid = pool.filter(q => questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !blockedKeys.has(questions.key(q)));
+function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = new Set(), allowFallback = true) {
   const prefSet = new Set(preferSubs.map(s => String(s).toLowerCase()));
-  const bySub = new Map();
-  valid.forEach(q => {
-    const k = q.sub || 'Umum';
-    if (!bySub.has(k)) bySub.set(k, []);
-    bySub.get(k).push(q);
-  });
-  const subKeys = shuffle([...bySub.keys()], seed + 'sub').sort((a, b) => {
-    const pa = prefSet.has(a.toLowerCase()) ? 0 : 1;
-    const pb = prefSet.has(b.toLowerCase()) ? 0 : 1;
-    return pa - pb;
-  });
-  subKeys.forEach(k => {
-    bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
-  });
-  const picked = [], used = new Set();
-  let guard = 0;
-  while (picked.length < count && guard++ < count * 5) {
-    let progressed = false;
-    for (const k of subKeys) {
-      if (picked.length >= count) break;
-      const arr = bySub.get(k);
-      const q = arr.find(x => !used.has(questions.key(x)));
-      if (q) { picked.push(q); used.add(questions.key(q)); progressed = true; }
+  const pickPass = (exclSet, used) => {
+    const valid = pool.filter(q => questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !exclSet.has(questions.key(q)) && !used.has(questions.key(q)));
+    const bySub = new Map();
+    valid.forEach(q => {
+      const k = q.sub || 'Umum';
+      if (!bySub.has(k)) bySub.set(k, []);
+      bySub.get(k).push(q);
+    });
+    const subKeys = shuffle([...bySub.keys()], seed + 'sub').sort((a, b) => (prefSet.has(a.toLowerCase()) ? 0 : 1) - (prefSet.has(b.toLowerCase()) ? 0 : 1));
+    subKeys.forEach(k => {
+      bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
+    });
+    const added = [];
+    let guard = 0;
+    while (used.size < count && guard++ < count * 5) {
+      let progressed = false;
+      for (const k of subKeys) {
+        if (used.size >= count) break;
+        const arr = bySub.get(k);
+        const q = arr.find(x => !used.has(questions.key(x)));
+        if (q) { added.push(q); used.add(questions.key(q)); progressed = true; }
+      }
+      if (!progressed) break;
     }
-    if (!progressed) break;
+    return added;
+  };
+  const used = new Set();
+  const picked = pickPass(blockedKeys || new Set(), used);
+  if (allowFallback && picked.length < count && blockedKeys && blockedKeys.size) {
+    picked.push(...pickPass(new Set(), used));
   }
   return shuffle(picked, seed + 'fin');
+}
+
+function planUsedKeys(cfg, excludeSlot = '') {
+  const out = new Set();
+  if (!cfg || !planQ || planQ.at !== cfg.at || !planQ.sets) return out;
+  const idx = planQIndex();
+  Object.entries(planQ.sets).forEach(([slot, ids]) => {
+    if (slot === excludeSlot || !Array.isArray(ids)) return;
+    ids.forEach(id => {
+      const q = idx.get(questions.resolve(id));
+      if (q) out.add(questions.key(q));
+    });
+  });
+  return out;
 }
 
 function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set()) {
@@ -3333,24 +3380,25 @@ function planBuildWeightedDrill(cfg, day) {
   const effectiveRecall = recallTopics.length ? recallTopics : snapRecallTopics;
   const focusPool = focusTopics.flatMap(materiPool);
   const recallPool = effectiveRecall.flatMap(materiPool);
+  const planBlocked = planUsedKeys(cfg, 'DR-' + day.no);
   if (focusPool.length && recallPool.length) {
     const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
     const dkTopics = new Set(day.dkIds || []);
     const dkSubs = new Set();
     topics.filter(t => dkTopics.has(t.id)).forEach(t => (t.subs || []).forEach(s => dkSubs.add(s)));
     const prefSubs = [...new Set([...(day.weakSubs || []), ...dkSubs])];
-    const focusQs = planPickStratified(focusPool, PLAN_DRILL_N - recallQuota, cfg.at + 'drf' + day.no, prefSubs);
-    const usedKeys = new Set(focusQs.map(questions.key));
-    const recallQs = planPickStratified(recallPool, PLAN_DRILL_N - focusQs.length, cfg.at + 'drr' + day.no, [], usedKeys);
+    const focusQs = planPickStratified(focusPool, PLAN_DRILL_N - recallQuota, cfg.at + 'drf' + day.no, prefSubs, planBlocked, false);
+    const usedKeys = new Set([...planBlocked, ...focusQs.map(questions.key)]);
+    const recallQs = planPickStratified(recallPool, PLAN_DRILL_N - focusQs.length, cfg.at + 'drr' + day.no, [], usedKeys, false);
     const merged = [...focusQs, ...recallQs];
     if (merged.length < PLAN_DRILL_N) {
-      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, new Set(merged.map(questions.key)));
+      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, new Set(merged.map(questions.key)), true);
       merged.push(...more);
     }
     return shuffle(merged, cfg.at + 'drmix' + day.no);
   }
   const combined = focusPool.length ? focusPool : (recallPool.length ? recallPool : allPoolTopics.flatMap(materiPool));
-  return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || []);
+  return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || [], planBlocked);
 }
 
 function planPackByKey(key) {
@@ -3384,11 +3432,11 @@ function planPackByKey(key) {
     const preferSubs = prevSnap?.weakSubs || [];
     if (!isSkb) {
       if (phase === 'final') {
-        const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs));
+        const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKD', forceTimed: true, title: `Final Try Out SKD · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs));
+      const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKD',
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -3404,7 +3452,7 @@ function planPackByKey(key) {
       return { key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKB', forceTimed: true, title: `Final Try Out SKB ${short} · Hari ${dayNo}`, compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: Math.max(20, qs.length) };
     }
     const targetN = phase === 'diagnostic' ? Math.min(30, pool.length) : Math.min(45, pool.length);
-    const qs = planEnsureSlotQs(cfg, `G-SKB-${dayNo}`, () => planPickStratified(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs));
+    const qs = planEnsureSlotQs(cfg, `G-SKB-${dayNo}`, () => planPickStratified(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`)));
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKB',
       title: phase === 'diagnostic' ? `Tes Kelemahan Awal SKB ${short} · Hari 1` : `Evaluasi Ulang SKB ${short} · Hari ${dayNo}`,
@@ -3423,11 +3471,11 @@ function planPackByKey(key) {
     const preferSubs = prevSnap?.weakSubs || [];
     if (cfg.test === 'SKD') {
       if (phase === 'final') {
-        const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs));
+        const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', forceTimed: true, title: `Try Out Final SKD Lengkap · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP) standar CAT BKN`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs));
+      const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase,
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Try Out Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -3437,7 +3485,7 @@ function planPackByKey(key) {
     }
     const field = 'SKB_' + cfg.cat, pool = BANK[field] || [], short = skbMeta(field).short;
     const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : Math.min(50, pool.length);
-    const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planPickStratified(pool, count, cfg.at + 'chkb' + dayNo, preferSubs));
+    const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planPickStratified(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
     if (!qs.length) return null;
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase,
@@ -3465,8 +3513,27 @@ function planPackByKey(key) {
   return null;
 }
 
+function planOnLearnDrillFinish(curExam) {
+  if (!planCfg || !curExam?.pack?.plan || curExam.pack.planPhase !== 'learn') return;
+  const dayNo = Number(curExam.pack.planDay) || 1;
+  if (planQ && planQ.at === planCfg.at && planQ.sets) {
+    const days = planBuild(planCfg);
+    const curDay = days[dayNo - 1];
+    const cp = curDay?.phaseCheckpoint || 1;
+    let clearedAny = false;
+    days.filter(d => d.kind === 'learn' && d.no > dayNo && d.phaseCheckpoint === cp && !results[d.drillKey]).forEach(d => {
+      if (planQ.sets['DR-' + d.no]) {
+        delete planQ.sets['DR-' + d.no];
+        clearedAny = true;
+      }
+    });
+    if (clearedAny) store.set(PLANQ_KEY, planQ);
+  }
+}
+
 function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
-  if (!planCfg || !curExam?.pack?.plan || curExam.pack.planPhase === 'learn') return;
+  if (!planCfg || !curExam?.pack?.plan) return;
+  if (curExam.pack.planPhase === 'learn') { planOnLearnDrillFinish(curExam); return; }
   const dayNo = Number(curExam.pack.planDay) || 1;
   const weakGroups = new Set();
   if (curExam.pack.kind === 'FULL') {
@@ -3492,23 +3559,55 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
     const t = materiForQuestionBest(q, curExam.pack?.skbBucket || curExam.pack?.group || '');
     if (t) testedTopicIds.add(t.id);
   });
+  const curWeakSet = new Set(weakIds);
+  const curMastered = [...testedTopicIds].filter(id => !curWeakSet.has(id));
+  const curMasteredSet = new Set(curMastered);
+  // Jika topik teruji bersih saat retest, bersihkan juga sisa tanda lemah lamanya di weakMateri
+  if (curMastered.length) {
+    let wDel = false;
+    curMastered.forEach(id => {
+      if (weakMateri[id]) { delete weakMateri[id]; window.Auth?.tombstone?.('weak', id); wDel = true; }
+    });
+    if (wDel) store.set(WEAK_MATERI_KEY, weakMateri);
+  }
+
+  const cps = planComputeCheckpoints(planCfg);
+  const cpIdx = cps.indexOf(dayNo);
+  const prevCpNo = cpIdx > 0 ? cps[cpIdx - 1] : 0;
+  const prevCpSnap = prevCpNo ? planCfg.phases?.[prevCpNo] : null;
+  const sameDaySnap = planCfg.phases?.[dayNo] || null;
+  // Bawa sisa kelemahan dari fase sebelumnya HANYA jika belum lulus di checkpoint ini
+  const carryDk = (prevCpSnap?.dkIds || []).filter(id => !curMasteredSet.has(id) && weakMateri[id]);
+  const carryWeak = (prevCpSnap?.weakIds || []).filter(id => !curMasteredSet.has(id) && weakMateri[id]);
+  const prevDkOnDay = (sameDaySnap?.dkIds || []).filter(id => !curMasteredSet.has(id));
+  const prevWeakOnDay = (sameDaySnap?.weakIds || []).filter(id => !curMasteredSet.has(id));
+
   const pct = r.max ? Math.round((r.total / r.max) * 100) : 0;
-  const prev = planCfg.phases?.[dayNo];
-  const mergedDkIds = [...new Set([...dkIds, ...(prev?.dkIds || [])])];
-  const mergedIds = [...new Set([...mergedDkIds, ...weakIds, ...(prev?.weakIds || [])])];
+  const mergedDkIds = [...new Set([...dkIds, ...prevDkOnDay, ...carryDk])];
+  const mergedIds = [...new Set([...mergedDkIds, ...weakIds, ...prevWeakOnDay, ...carryWeak])];
   const mergedSet = new Set(mergedIds);
-  const curMastered = [...testedTopicIds].filter(id => !mergedSet.has(id));
-  const mergedMasteredIds = [...new Set([...(prev?.masteredIds || []), ...curMastered])].filter(id => !mergedSet.has(id));
-  const mergedSubs = [...new Set([...(prev?.weakSubs || []), ...weakSubs])].slice(0, 8);
-  const mergedGroups = [...new Set([...(prev?.weakGroups || []), ...weakGroups])];
-  const mergedDkTotal = (prev?.dkTotal || 0) + dkCountTotal;
-  const summary = curWeakFromExam.length
+  const mergedMasteredIds = [...new Set([...(prevCpSnap?.masteredIds || []), ...(sameDaySnap?.masteredIds || []), ...curMastered])].filter(id => !mergedSet.has(id));
+  const mergedSubs = [...new Set([...(sameDaySnap?.weakSubs || []), ...weakSubs])].slice(0, 8);
+  const mergedGroups = [...new Set([...(sameDaySnap?.weakGroups || []), ...weakGroups])];
+  const mergedDkTotal = (sameDaySnap?.dkTotal || 0) + dkCountTotal;
+
+  const parts = { ...(sameDaySnap?.parts || {}) };
+  const roleKey = curExam.pack.planRole || curExam.pack.mode || 'UTAMA';
+  parts[roleKey] = {
+    pct, dkTotal: dkCountTotal,
+    weakTitles: curWeakFromExam.slice(0, 2).map(w => `${w.t.group} (${w.t.title})`)
+  };
+  const allWeakTitles = [...new Set([
+    ...curWeakFromExam.map(w => `${w.t.group} (${w.t.title})`),
+    ...mergedIds.map(id => MATERI.find(m => m.id === id)).filter(Boolean).map(t => `${t.group} (${t.title})`)
+  ])];
+  const summary = allWeakTitles.length
     ? (mergedDkTotal
-        ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${curWeakFromExam.slice(0, 3).map(w => `${w.t.group} (${w.t.title})`).join(', ')}`
-        : `Kelemahan terdeteksi: ${curWeakFromExam.slice(0, 3).map(w => `${w.t.group} (${w.t.title})`).join(', ')}`)
+        ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${allWeakTitles.slice(0, 4).join(', ')}`
+        : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
     : `Skor ${pct}% — materi sudah dikuasai, jadwal disiapkan untuk penguatan & recall ringan.`;
   planCfg.phases = planCfg.phases || {};
-  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, summary };
+  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, summary };
   store.set(PLAN_KEY, planCfg);
 
   // Hapus cache soal drill fase setelah checkpoint agar digenerate ulang mengikuti kelemahan terbaru
@@ -3580,18 +3679,20 @@ function renderPlanning() {
   const pctAll = allDone ? 100 : (progs.length ? Math.min(99, Math.floor(progs.reduce((a, p) => a + p.pct, 0) / progs.length)) : 0);
   const nDaysDone = progs.filter(p => p.full).length;
 
+  const ended = activePlanEnded();
+  const hasWeakAny = weakMateriList('ALL').length > 0 || reviewIssues('ALL').length > 0;
   const actions = `
     <div class="pl-actions">
       <button type="button" class="lx-btn lx-blue" onclick="App.planSetup()">${icon('sliders', 'h-4 w-4')} Atur planning</button>
-      <button type="button" class="lx-btn lx-red" ${cfg ? '' : 'disabled'} onclick="App.planReset()">${icon('refresh', 'h-4 w-4')} Reset planning</button>
+      <button type="button" class="lx-btn lx-red" ${cfg || ended || hasWeakAny ? '' : 'disabled'} onclick="App.planReset()">${icon('refresh', 'h-4 w-4')} Reset planning</button>
     </div>`;
 
   let body = '';
   const actB = activeSkbBucket(), actCat = activeSkbCat(), actM = actB ? skbMeta(actB) : null, pref = targetPreference();
   if (!cfg || !days.length) {
-    const endedBanner = planEnded
+    const endedBanner = ended
       ? `<div class="km-weak-home mb-4">
-           <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">✓ Planning ${planEnded.days || ''} Hari Telah Diselesaikan</div>
+           <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">✓ Planning ${ended.days || ''} Hari Telah Diselesaikan</div>
            <p class="mt-1 text-xs text-slate-700">Materi yang masih lemah sudah ditandai kuning lembut di halaman Materi dan Beranda untuk dipelajari sebelum tes.</p>
            ${weakMateriList('ALL').length ? `<div class="mt-2.5 flex flex-wrap gap-2"><button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakMateriList('ALL').length})</button><button type="button" class="btn btn-outline btn-sm" onclick="App.goWeakMateri()">Buka Kartu Materi Kuning</button></div>` : ''}
          </div>`
@@ -3619,15 +3720,26 @@ function renderPlanning() {
     const cur = allDone ? days.length : nowIdx + 1;
     const cpDoneList = days.filter(d => d.kind !== 'learn' && cfg.phases?.[d.no]).sort((a, b) => b.no - a.no);
     const latestCp = cpDoneList[0] ? cfg.phases[cpDoneList[0].no] : null;
-    const scopeWeak = weakMateriList(cfg.test === 'SKB' ? 'SKB_' + cfg.cat : cfg.test === 'SKD' ? 'SKD' : 'ALL');
+    const scopeWeak = weakMateriList(cfg.test === 'SKB' ? 'SKB_' + cfg.cat : cfg.test === 'SKD' ? 'SKD' : 'ALL').filter(w => (w.at || 0) >= (cfg.at || 0));
+    const curDayObj = days[nowIdx];
+    const partialGabung = !allDone && cfg.test === 'GABUNG' && curDayObj && curDayObj.kind !== 'learn' && progs[nowIdx]?.done > 0 && !progs[nowIdx]?.full;
 
-    const weakCard = latestCp
-      ? `<div class="pl-phase-card ${scopeWeak.length ? 'warn' : ''}">
+    const weakCard = partialGabung
+      ? `<div class="pl-phase-card warn">
            <div class="flex flex-wrap items-center justify-between gap-2">
-             <div class="text-xs font-extrabold uppercase tracking-wide">${scopeWeak.length ? `⚠ Peta Kelemahan Terdeteksi (Tes Hari ${cpDoneList[0].no})` : `✓ Hasil Tes Hari ${cpDoneList[0].no}`}</div>
+             <div class="text-xs font-extrabold uppercase tracking-wide">⏳ Tes Hari ${curDayObj.no} Baru Selesai Sebagian (1 dari 2)</div>
+             <button type="button" class="btn btn-primary btn-xs font-extrabold" onclick="App.planDay(${curDayObj.no})">Lanjutkan Tes Hari ${curDayObj.no}</button>
+           </div>
+           <p class="mt-1 text-xs leading-relaxed">Selesaikan tes pasangannya (SKD &amp; SKB) di Hari ${curDayObj.no} agar pemetaan fase berikutnya tersusun lengkap dan seimbang.</p>
+         </div>`
+      : latestCp
+      ? `<div class="pl-phase-card ${scopeWeak.length || (latestCp.weakIds || []).length ? 'warn' : ''}">
+           <div class="flex flex-wrap items-center justify-between gap-2">
+             <div class="text-xs font-extrabold uppercase tracking-wide">${scopeWeak.length || (latestCp.weakIds || []).length ? `⚠ Peta Kelemahan Terdeteksi (Tes Hari ${cpDoneList[0].no})` : `✓ Hasil Tes Hari ${cpDoneList[0].no} — Terkendali`}</div>
              ${scopeWeak.length ? `<button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${scopeWeak.length})</button>` : ''}
            </div>
            <p class="mt-1 text-xs leading-relaxed">${esc(latestCp.summary || '')}</p>
+           ${(latestCp.weakIds?.length || latestCp.masteredIds?.length) ? `<p class="mt-1 text-[0.7rem] font-semibold opacity-80">Fokus aktif: ${(latestCp.weakIds || []).length} topik prioritas · Dikuasai (Recall): ${(latestCp.masteredIds || []).length} topik</p>` : ''}
            ${latestCp.weakSubs?.length ? `<div class="mt-1.5 flex flex-wrap gap-1">${latestCp.weakSubs.slice(0, 4).map(s => `<span class="materi-weak-badge">${esc(s)}</span>`).join('')}</div>` : ''}
          </div>`
       : `<div class="pl-phase-card">
@@ -3960,7 +4072,9 @@ const planApi = {
   },
   planSave() {
     if (!planDraft) return;
-    const c = planSanitize(Object.assign({}, planDraft, { baseDays: planDraft.days, at: Date.now(), phases: {}, extensions: [], reviewed: {} }));
+    const prevAt = planCfg?.at || 0;
+    const now = Date.now() <= prevAt ? prevAt + 1 : Date.now();
+    const c = planSanitize(Object.assign({}, planDraft, { baseDays: planDraft.days, at: now, updated: now, phases: {}, extensions: [], reviewed: {} }));
     if (!c || (c.test !== 'SKD' && !planFieldOptions(c.test).includes(c.cat))) return;
     c.days = Math.max(PLAN_MIN, Math.min(c.days, PLAN_INIT_MAX));
     c.baseDays = c.days;
@@ -3968,6 +4082,8 @@ const planApi = {
     store.set(PLAN_KEY, c);
     planQ = { at: c.at, sets: {} };
     store.set(PLANQ_KEY, planQ);
+    planEnded = { reset: true, at: c.at };
+    store.set(PLAN_ENDED_KEY, planEnded);
     if (c.cat && !activeSkbBucket()) saveStudyTarget(targetPreference().role, 'SKB_' + c.cat);
     if (c.test === 'GABUNG' && planHasSkbBank(c)) reserveFinalSkb(c);
     const d = $('#dlg-plan'); if (d && d.open) d.close();
@@ -3975,11 +4091,13 @@ const planApi = {
     if (location.hash === '#/planning') renderPlanning(); else go('#/planning');
   },
   async planReset() {
-    if (!planCfg) { toast('Belum ada planning.'); return; }
-    if (!await ask({ title: 'Reset planning?', text: 'Jadwal planning akan dihapus. Progres materi dan catatan kelemahan Anda tetap tersimpan.', ok: 'Reset planning', danger: true })) return;
+    const hasWeak = weakMateriList('ALL').length > 0 || reviewIssues('ALL').length > 0;
+    if (!planCfg && !activePlanEnded() && !hasWeak) { toast('Belum ada planning atau catatan kelemahan.'); return; }
+    if (!await ask({ title: 'Reset planning & kelemahan?', text: 'Jadwal planning, catatan kelemahan aktif di Beranda/Materi, dan evaluasi sebelumnya akan direset ke awal (0 kelemahan). Materi selesai, bookmark & riwayat nilai tryout tetap tersimpan.', ok: 'Reset sekarang', danger: true })) return;
     planCfg = null; planQ = null; store.set(PLAN_KEY, { at: Date.now(), reset: true }); store.del(PLANQ_KEY);
-    toast('Planning direset.');
-    if (location.hash === '#/planning') renderPlanning();
+    clearWeaknessTracking();
+    toast('Planning & catatan kelemahan direset ke 0.');
+    if (location.hash === '#/planning') renderPlanning(); else if (!exam) route(); else go('#/planning');
   },
   planDay: planDayOpen,
   planStudy(id) {
@@ -4859,9 +4977,6 @@ function finishExam() {
   const r = computeResult();
   saveReview();
   recordWrongQuestions();
-  const curWeakFromExam = syncWeakMateriFromExam(r, exam);
-  if (exam.pack.plan) planOnCheckpointFinish(exam, r, curWeakFromExam);
-  if (exam.pack.plan && exam.pack.planDay) planTouchDay(exam.pack.planDay);
   if (!exam.pack.noSave) {
     saveExamHistory(r);
     const rec = results[exam.pack.key] || { attempts: 0, best: { score: -1, max: r.max } };
@@ -4872,6 +4987,9 @@ function finishExam() {
     results[exam.pack.key] = rec;
     store.set('cpns_results_v3', results);
   }
+  const curWeakFromExam = syncWeakMateriFromExam(r, exam);
+  if (exam.pack.plan) planOnCheckpointFinish(exam, r, curWeakFromExam);
+  if (exam.pack.plan && exam.pack.planDay) planTouchDay(exam.pack.planDay);
   paintAll();
   openResult();
 }
@@ -5121,6 +5239,14 @@ const App = {
     if (d && d.open) openKelemahanMateri();
     if (!exam) route();
   },
+  async clearWeaknessesPrompt() {
+    if (!await ask({ title: 'Reset catatan kelemahan?', text: 'Semua daftar kelemahan di Beranda, kartu kuning Materi, dan evaluasi sebelumnya akan dibersihkan ke 0. Nilai tryout & materi selesai tetap aman.', ok: 'Reset ke 0', danger: true })) return;
+    clearWeaknessTracking();
+    const d = $('#dlg-weak-materi');
+    if (d && d.open) d.close();
+    toast('Catatan kelemahan berhasil direset ke 0.');
+    if (!exam) route();
+  },
   goWeakMateri() {
     ui.materiTab = 'SKD';
     const w = weakMateriList('ALL');
@@ -5133,7 +5259,7 @@ const App = {
   goLastPlanning() {
     const info = planLastContext();
     if (!info) {
-      if (!planEnded) pendingPlanDay = 'setup';
+      if (!activePlanEnded()) pendingPlanDay = 'setup';
       go('#/planning');
       return;
     }
