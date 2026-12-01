@@ -261,6 +261,26 @@
       rubric: ['Integritas menjaga fakta KKA + patuh UU PDP 27/2022', 'Komunikasi jembatan teknis IT → risiko kontrol non-IT secara solutif']
     },
     {
+      id: 'w-aud-bpkp-app-saipi', role: 'SKB_AUDITOR', cat: 'Web/Aplikasi BPKP & Praktik SAIPI',
+      q: 'Apa yang Anda ketahui mengenai website, aplikasi resmi BPKP, dan bagaimana Anda menerapkan SAIPI dalam tugas nyata Auditor Ahli Pertama (IT)?',
+      star: [
+        'Petakan 4 fungsi aplikasi BPKP secara presisi: Pengawasan internal (SIMA/SIMA-NG, BISMA, e-SPIP Terintegrasi), Binaan Pemda/Desa (FMIS/SIMDA-NG, FORSA BLUD, Siskeudes & Siswaskeudes berbasis TABK), Pembinaan karier & belajar (SIBIJAK Pusbin JFA & GIA Corpu Pusdiklatwas), serta Hukum/Integritas (JDIH BPKP, WBS wbs.bpkp.go.id, UPG).',
+        'Praktikkan SAIPI secara nyata: jaga independensi & objektivitas (masa tunggu 1 tahun jika pernah terlibat sistem auditi), dokumentasikan skrip SQL TABK/bukti KKA secara Cukup-Kompeten-Relevan di SIMA untuk reviu QAIP berjenjang, dan patuhi 4 prinsip Kode Etik AAIPI.',
+        'Tekankan prinsip "Garbage In, Garbage Out": aplikasi daerah belum menjamin bebas fraud bila ITGC, hak akses, dan bukti fisik tidak diuji silang.'
+      ],
+      rubric: ['Menguasai peta aplikasi & portal resmi BPKP tanpa tertukar fungsi', 'Mampu menerjemahkan SAIPI-AAIPI menjadi tindakan nyata Auditor IT di KKA']
+    },
+    {
+      id: 'w-aud-bpkp-lapangan-nokkn', role: 'SKB_AUDITOR', cat: 'NO KKN & Kejadian Lapangan Nyata',
+      q: 'Kejadian lapangan langsung: Saat tim Anda baru mendarat di daerah, pejabat pemda langsung menjemput memakai mobil dinas, membayari kamar hotel, lalu di akhir kunjungan bendahara menyodorkan amplop "uang capek". Sikap NO KKN Anda?',
+      star: [
+        'Tegakkan prinsip "Auditor Tanpa Biaya" (DIPA BPKP 100% membiayai transport, akomodasi, & uang harian) serta Perka BPKP No. 33/2013: tolak penjemputan/hotel gratis/amplop secara santun tetapi tegas sejak menit pertama agar bebas utang budi psikologis.',
+        'Bila amplop diselipkan diam-diam tanpa sepengetahuan saat itu juga, amankan bukti utuh, lapor Ketua Tim/Dalnis, dan laporkan resmi ke Unit Pengendalian Gratifikasi (UPG BPKP) / KPK sebelum tenggat pelaporan.',
+        'Jika melihat rekan/pihak internal terlibat kompromi KKN, jaga KKA independen dan manfaatkan jalur rahasia Whistleblowing System (wbs.bpkp.go.id).'
+      ],
+      rubric: ['Kuasai aturan larangan fasilitas auditi (Perka BPKP 33/2013 & UU Tipikor Ps 12B)', 'Tahu alur eskalasi darurat ke UPG & WBS wbs.bpkp.go.id']
+    },
+    {
       id: 'w-tek-mutu', role: 'SKB_TEKNIK', cat: 'Mutu Konstruksi & Tata Ruang',
       q: 'Kontraktor jalan mengusulkan pengurangan ketebalan aspal atau penambahan air pada truk beton segar agar pekerjaan cepat selesai mengejar PHO, dan di sisi lain ada permohonan pembangunan di atas sempadan sungai. Keputusan Anda?',
       star: [

@@ -1691,7 +1691,7 @@ function renderSkb(rawKey) {
             <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Estimasi Nilai Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang Lulus ~60-an (Target Aman >=75–80)'}</p>
             <div class="mt-2.5 flex flex-wrap gap-1.5">
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-psikotes-v72">📘 Materi &amp; Taktik Psikotes</a>
-              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-it-v72">💬 Skema Tanya–Jawab Wawancara IT</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-it-v72">💬 Skema Wawancara IT, Web BPKP &amp; NO KKN</a>
               <button type="button" class="btn btn-xs btn-outline rounded-lg font-bold" onclick="App.openNonCat('pauli', 'SKB_AUDITOR')">⌨️ Tes Kraepelin/Pauli</button>
             </div>
           </div>
