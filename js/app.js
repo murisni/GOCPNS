@@ -330,18 +330,34 @@ const DEFAULT_ROLES = {
   SKB_INGGRIS: 'Analis Kebijakan Internasional / Bahasa'
 };
 const DEFAULT_ROLE_SET = new Set(Object.values(DEFAULT_ROLES));
+const isRoleFromOtherBucket = (roleStr, bucket) => {
+  const clean = String(roleStr || '').trim().toLowerCase();
+  if (!clean) return true;
+  if (DEFAULT_ROLE_SET.has(String(roleStr || '').trim()) && clean !== (DEFAULT_ROLES[bucket] || '').toLowerCase()) return true;
+  return Object.keys(DEFAULT_ROLES).some(k => k !== bucket && [DEFAULT_ROLES[k], SKB_META[k]?.short, SKB_META[k]?.name].filter(Boolean).some(lbl => lbl.toLowerCase() === clean));
+};
+const isGradedQ = q => Boolean(q && (q.category === 'TKP' || (Array.isArray(q.scores) && q.scores.some(s => s > 0 && s < 5))));
 const targetSkbKeys = () => skbKeys().filter(key => key !== 'SKB_SKD' && /^SKB_[A-Z0-9_]+$/.test(key));
 let studyTarget = store.get(TARGET_KEY, null);
 if (studyTarget && studyTarget.jalur && JALUR_META[studyTarget.jalur] && !store.get(JALUR_KEY, null)) {
   studyJalur = studyTarget.jalur;
 }
 function targetPreference() {
-  if (studyTarget) return {
-    name: String(studyTarget.name || ''),
-    role: String(studyTarget.role || ''),
-    bucket: String(studyTarget.bucket || ''),
-    confirmed: !!(studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.bucket)
-  };
+  if (studyTarget) {
+    const b = String(studyTarget.bucket || '');
+    let r = String(studyTarget.role || '');
+    if (b && DEFAULT_ROLES[b] && isRoleFromOtherBucket(r, b)) {
+      r = DEFAULT_ROLES[b];
+      studyTarget.role = r;
+      try { store.set(TARGET_KEY, studyTarget); } catch (_) {}
+    }
+    return {
+      name: String(studyTarget.name || ''),
+      role: r,
+      bucket: b,
+      confirmed: !!(studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.bucket)
+    };
+  }
   return { name: '', role: '', bucket: planCfg?.cat ? 'SKB_' + planCfg.cat : '', confirmed: false };
 }
 const activeSkbBucket = () => {
@@ -559,6 +575,16 @@ function skbAuditorUltraPack() {
     questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
   };
 }
+function skbPsikotesAuditorPack() {
+  const qs = ordered('PSIKOTES_AUDITOR');
+  return {
+    key: 'SKB_PSI_AUDITOR-1', group: 'PSIKOTES_AUDITOR', no: 'PSIKO', kind: 'SKB', mode: 'SKB',
+    skbBucket: 'SKB_AUDITOR', psiAuditor: true, preserveMix: true, noHistory: true, returnHash: '#/skb/SKB_AUDITOR',
+    title: 'Simulasi Psikotes Auditor Ahli Pertama BPKP (30 Soal + Estimasi Skor)',
+    compose: `${qs.length} soal 3 Pilar BPKP (Kognitif/Analitis/Spasial · Ketelitian Klerikal KKA/IT · Kepribadian EPPS/PAPI/SJT 1–5)`,
+    questions: qs, minutes: 30
+  };
+}
 
 function packsFor(group) {
   if (group === 'SKD_FULL') {
@@ -621,6 +647,7 @@ function preparePack(pack) {
 function findPack(key) {
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
+  if (key === 'SKB_PSI_AUDITOR-1') return skbPsikotesAuditorPack();
   if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
   if (ULTRA_KEY_TO_GROUP[key]) return skdUltraPack(ULTRA_KEY_TO_GROUP[key]);
@@ -777,7 +804,7 @@ function syncWeakMateriFromExam(r, curExam = exam) {
     const dk = !!(curExam.dontKnow && curExam.dontKnow[i]);
     const sc = (a === null || dk) ? 0 : (q.scores[a] || 0);
     const slow = !dk && q.category === 'TIU' && (curExam.spent[i] || 0) > SLOW_TIU_SECONDS;
-    const miss = dk || (q.category === 'TKP' ? sc < 4 : sc < 5);
+    const miss = dk || (isGradedQ(q) ? sc < 4 : sc < 5);
     entry.n++;
     entry.scoreSum += sc;
     entry.maxSum += 5;
@@ -1635,6 +1662,8 @@ function renderSkb(rawKey) {
     ${fullCard}
     ${key === 'SKB_AUDITOR' ? (() => {
       const ap = skbAuditorUltraPack(), ar = results[ap.key];
+      const pp = skbPsikotesAuditorPack(), pr = results[pp.key];
+      const psiBestPct = pr?.best?.max ? Math.round(pr.best.score / pr.best.max * 100) : null;
       return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1651,6 +1680,23 @@ function renderSkb(rawKey) {
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Lab Wawancara BPKP</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
+          </div>
+        </div>
+      </div>
+      <div class="mb-4 rounded-3xl border-2 border-b-4 border-sky-300 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 text-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-sky-900">Psikotes Auditor BPKP (Passing Grade) &amp; Wawancara Khusus IT</span>
+            <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(pp.title)}</h2>
+            <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Estimasi Nilai Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang Lulus ~60-an (Target Aman >=75–80)'}</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-psikotes-v72">📘 Materi &amp; Taktik Psikotes</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-it-v72">💬 Skema Tanya–Jawab Wawancara IT</a>
+              <button type="button" class="btn btn-xs btn-outline rounded-lg font-bold" onclick="App.openNonCat('pauli', 'SKB_AUDITOR')">⌨️ Tes Kraepelin/Pauli</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="lx-btn lx-blue sm:w-auto shrink-0 px-4" onclick="App.openStart('${pp.key}')">${icon('play', 'h-5 w-5')} ${psiBestPct !== null ? `Ulangi Psikotes (${psiBestPct}/100)` : `Simulasi Psikotes (${pp.questions.length} Soal)`}</button>
           </div>
         </div>
       </div>`;
@@ -2028,8 +2074,9 @@ function renderProfil(scopeOverride = null) {
 function optionsStatic(q) {
   return q.options.map((o, i) => {
     const best = q.scores[i] === 5;
-    const mid = q.category === 'TKP' && q.scores[i] > 0 && !best;
-    return `<div class="opt ${best ? 'is-correct' : mid ? 'is-mid' : ''} !cursor-default"><span class="letter">${LETTERS[i]}</span><span class="pt-1 text-sm">${escO(o)}</span>${q.category === 'TKP' ? `<span class="badge badge-sm ml-auto shrink-0">${q.scores[i]} poin</span>` : ''}</div>`;
+    const graded = isGradedQ(q);
+    const mid = graded && q.scores[i] > 0 && !best;
+    return `<div class="opt ${best ? 'is-correct' : mid ? 'is-mid' : ''} !cursor-default"><span class="letter">${LETTERS[i]}</span><span class="pt-1 text-sm">${escO(o)}</span>${graded ? `<span class="badge badge-sm ml-auto shrink-0">${q.scores[i]} poin</span>` : ''}</div>`;
   }).join('');
 }
 /* Tabel materi: di HP tabel 3 kolom+ ditampilkan sebagai kartu bertumpuk (label di atas tiap nilai),
@@ -2241,11 +2288,16 @@ function renderMateriDetail(t) {
         <div class="lx-label ${allDone ? '' : 'dim'}">${hasFinalQuiz ? `Tantangan Akhir · ${Math.min(10, pool.length)} soal` : 'Panduan Selesai'}</div>
       </div>`;
 
-  const cta = allDone
-    ? (hasFinalQuiz
-        ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} Mulai Tantangan Akhir</button>`
-        : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
-    : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`;
+  const cta = t.psiAuditor
+    ? `<div class="mt-4 flex flex-col gap-2 sm:flex-row">
+         <button class="lx-btn lx-gold sm:flex-1" onclick="App.openStart('SKB_PSI_AUDITOR-1')">${icon('play', 'h-5 w-5')} Simulasi Psikotes (30 Soal + Skor)</button>
+         <button class="lx-btn lx-green sm:flex-1" onclick="${allDone ? `App.lessonFinal('${t.id}')` : `App.lessonOpen('${t.id}',${nowIdx})`}">${icon(allDone ? 'trophy' : 'book', 'h-5 w-5')} ${allDone ? 'Tantangan 10 Soal' : (prog.done || prog.cur ? 'Lanjutkan Materi' : 'Baca Materi')}</button>
+       </div>`
+    : (allDone
+        ? (hasFinalQuiz
+            ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} Mulai Tantangan Akhir</button>`
+            : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
+        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
 
   const navBtn = (x, dir) => x
     ? `<a href="#/materi/${x.id}" class="btn btn-ghost h-auto min-h-12 w-full min-w-0 flex-nowrap justify-${dir === 'p' ? 'start' : 'end'} gap-2 rounded-xl border border-slate-200/90 bg-white py-2 normal-case text-slate-700">
@@ -4339,7 +4391,7 @@ function feedbackHtml(q, chosen, isDk = false) {
   else if (chosen === null) { cls = 'bg-base-200 text-neutral'; head = `Tidak dijawab — kunci: opsi ${key}`; }
   else {
     const pts = q.scores[chosen];
-    if (q.category === 'TKP') {
+    if (isGradedQ(q)) {
       cls = pts === 5 ? 'bg-success text-white' : 'bg-warning text-warning-content';
       head = pts === 5 ? `Pilihan tepat — opsi ${LETTERS[chosen]} bernilai +5` : `Belum maksimal — opsi ${LETTERS[chosen]} bernilai +${pts} (terbaik: opsi ${key})`;
     } else {
@@ -4373,13 +4425,14 @@ function paintQuestion() {
   const key = showKey();
   const cs = catStyle(q.category);
   const catLabel = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : 'SKB';
-  const rule = (q.category === 'TKP' ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0') + (isDiag ? ' · Tidak Tau = fokus jadwal' : '');
+  const graded = isGradedQ(q);
+  const rule = (graded ? 'Skor opsi 1–5 • kosong 0' : 'Benar +5 • salah/kosong 0') + (isDiag ? ' · Tidak Tau = fokus jadwal' : '');
   const struckList = (exam.struck && exam.struck[exam.idx]) || [];
   const opts = q.options.map((o, i) => {
     let cls = '';
     if ((chosen !== null || isDk) && key) {
       if (i === q.ans) cls = 'is-correct';
-      else if (i === chosen) cls = q.category === 'TKP' ? 'is-mid' : 'is-wrong';
+      else if (i === chosen) cls = graded ? 'is-mid' : 'is-wrong';
     } else if (chosen === null && !isDk && exam.finished && i === q.ans) cls = 'is-correct';
     else if (chosen === i) cls = 'is-selected';
     const isStruck = !!struckList[i] && chosen !== i;
@@ -4387,7 +4440,7 @@ function paintQuestion() {
     let tag = '';
     if (key && (chosen !== null || isDk || exam.finished)) {
       const v = q.scores[i];
-      tag = q.category === 'TKP'
+      tag = graded
         ? `<span class="badge badge-sm ml-auto shrink-0 ${v === 5 ? 'badge-success text-white' : 'badge-ghost'}">+${v}</span>`
         : (v === 5 ? `<span class="badge badge-success badge-sm ml-auto shrink-0 text-white">Benar</span>` : '');
     }
@@ -4464,7 +4517,7 @@ function sideHtml() {
     let c = '';
     if (isDk) c = 'dk';
     else if (!isDiag && exam.doubts[i] && !exam.finished) c = 'dbt';
-    else if (a !== null) c = showKey() ? (q.scores[a] === 5 ? 'ok' : q.category === 'TKP' ? 'mid' : 'no') : 'ans';
+    else if (a !== null) c = showKey() ? (q.scores[a] === 5 ? 'ok' : isGradedQ(q) ? 'mid' : 'no') : 'ans';
     else if (exam.finished) c = '';
     return `<button class="num ${c} ${i === exam.idx ? 'curr' : ''}" onclick="App.goto(${i})" aria-label="Soal ${q.no}">${q.no}</button>`;
   }).join('');
@@ -4816,7 +4869,7 @@ function tiuScores() {
 function saveExamHistory(r) {
   const group = exam.pack.kind === 'FULL' ? 'SKD_FULL'
     : exam.pack.skbBucket || (exam.pack.group.startsWith('SKB_') ? exam.pack.group : '');
-  if (!group || r.answered < 1 || exam.pack.adaptive) return;
+  if (!group || r.answered < 1 || exam.pack.adaptive || exam.pack.noHistory) return;
   const date = Date.now(), parts = { ...r.sum, ...tiuScores() };
   examHistory = [...examHistory, {
     id: date + ':' + Math.random().toString(36).slice(2), date, group,
@@ -4867,17 +4920,70 @@ function openResult() {
     } else {
       verdict = `<div role="alert" class="alert border-success/40 bg-success/10 text-sm">${icon('trophy', 'h-5 w-5 text-success')}<span><b>Memenuhi passing grade ${esc(jl.id)}!</b> Kejar <b>+${Math.max(0, 500 - r.total)} poin</b> lagi menuju target elit <b>500++</b> agar aman peringkat Kementerian &amp; Pemda.</span></div>`;
     }
+  } else if (exam.pack.psiAuditor) {
+    const msg = pct >= 80
+      ? '🏆 Sangat Aman & Kompetitif (>=80/100) — melampaui proyeksi passing grade Psikotes BPKP sekaligus menyumbang bobot besar ke 60% SKB!'
+      : pct >= 70
+        ? '✅ Aman Proyeksi Passing Grade Psikotes (70–79/100) — tingkatkan sedikit ketelitian klerikal & logika agar makin unggul di peringkat nasional.'
+        : pct >= 60
+          ? '⚠️ Zona Batas Rawan Passing Grade Psikotes (60–69/100) — sangat tipis jika PG tahun berjalan naik; latih ulang pilar terlemah sebelum hari-H.'
+          : '🚨 Risiko Gugur Ambang Batas Psikotes (<60/100) — wajib perbaiki pilar kognitif, klerikal KKA/IT, dan konsistensi SJT di materi Psikotes!';
+    verdict = `<div role="alert" class="alert ${pct >= 70 ? 'border-success/40 bg-success/10' : 'border-warning/50 bg-warning/15'} text-sm"><span>${msg}</span></div>`;
   } else {
     const msg = pct >= 90 ? 'Sangat unggul (>=90%) — siap amankan bobot 60% SKB!' : pct >= 80 ? 'Baik — dorong ke >=90% untuk mendominasi perangkingan.' : pct >= 60 ? 'Cukup baik — pelajari pembahasan soal yang kurang tepat.' : 'Masih perlu latihan — baca materi terkait lalu ulangi paket ini.';
     verdict = `<div role="alert" class="alert border-primary/30 bg-primary/10 text-sm"><span>${msg}</span></div>`;
   }
 
   const field = exam.pack.skbBucket || exam.pack.group;
-  const target = full ? jl.targetSkd : (field.startsWith('SKB_') ? Math.ceil(r.max * SKB_TARGET) : null);
+  const target = full ? jl.targetSkd : (!exam.pack.psiAuditor && field.startsWith('SKB_') ? Math.ceil(r.max * SKB_TARGET) : null);
   if (target) {
     const msg = r.total >= target ? 'Target latihan tertinggi tercapai!' : `Perlu tambahan ${target - r.total} poin untuk mencapai target kompetitif.`;
     verdict += `<p class="text-sm text-base-content/80"><b>Target ${full ? `SKD ${target}/550 (Jalur ${esc(jl.id)} · acuan 500++)` : 'SKB ' + esc(skbMeta(field).short) + ' 90%'}.</b> ${msg}</p>`;
   }
+
+  const psiReportHtml = exam.pack.psiAuditor ? (() => {
+    const pillars = [
+      ['aud72-psi-kognitif', 'Kognitif, Analitis & Spasial'],
+      ['aud72-psi-klerikal', 'Ketelitian Klerikal KKA / Log IT'],
+      ['aud72-psi-kepribadian', 'Kepribadian (EPPS/PAPI/SJT 1–5)']
+    ].map(([fam, label]) => {
+      let sc = 0, mx = 0;
+      exam.qs.forEach((q, i) => {
+        if (q.fam !== fam) return;
+        mx += 5;
+        if (exam.answers[i] !== null) sc += q.scores[exam.answers[i]] || 0;
+      });
+      const p = mx ? Math.round(sc / mx * 100) : 0;
+      return { fam, label, sc, mx, p };
+    });
+    const sorted = [...pillars].sort((a, b) => a.p - b.p);
+    const estContrib = (pct * 0.24).toFixed(2);
+    const statusBadge = pct >= 80 ? '🏆 SANGAT AMAN' : pct >= 70 ? '✅ AMAN PG' : pct >= 60 ? '⚠️ RAWAN PG (~60-an)' : '🚨 DI BAWAH PG';
+    return `
+      <div class="rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[0.68rem] font-extrabold uppercase tracking-wide text-sky-800">Laporan Estimasi Nilai Psikotes Auditor BPKP</span>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span class="text-2xl font-black text-slate-900">${pct}/100</span>
+              <span class="text-xs font-bold text-slate-600">(Skor mentah ${r.total}/${r.max} · Kontribusi bobot 24% akhir: <b>+${estContrib} poin</b>)</span>
+            </div>
+          </div>
+          <span class="rounded-full px-3 py-1 text-xs font-extrabold ${pct >= 70 ? 'bg-emerald-600 text-white' : pct >= 60 ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white'}">${statusBadge}</span>
+        </div>
+        <div class="mt-3 grid gap-2 sm:grid-cols-3">
+          ${pillars.map(pl => `<div class="rounded-xl border border-sky-200 bg-white p-2.5 text-xs">
+            <div class="font-bold text-slate-800 leading-snug">${esc(pl.label)}</div>
+            <div class="mt-1 flex items-baseline justify-between"><b class="text-base ${pl.p >= 75 ? 'text-emerald-700' : pl.p >= 60 ? 'text-amber-700' : 'text-rose-700'}">${pl.p}%</b><span class="text-slate-500">${pl.sc}/${pl.mx}</span></div>
+            <progress class="progress ${pl.p >= 75 ? 'progress-success' : pl.p >= 60 ? 'progress-warning' : 'progress-error'} mt-1.5 h-1.5 w-full" value="${pl.p}" max="100"></progress>
+          </div>`).join('')}
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
+          <span>Pilar terlemah saat ini: <b>${esc(sorted[0].label)} (${sorted[0].p}%)</b> — kuasai taktik cepatnya lalu simulasi ulang.</span>
+          <a href="#/materi/aud-bpkp-psikotes-v72" onclick="App.leaveToMateri()" class="btn btn-xs btn-primary font-bold">📘 Buka Materi Psikotes</a>
+        </div>
+      </div>`;
+  })() : '';
 
   const weak = Object.values(r.bySub).filter(o => o.score / o.max < 0.8)
     .sort((a, b) => a.score / a.max - b.score / b.max).slice(0, 5);
@@ -4903,6 +5009,7 @@ function openResult() {
     <div class="safe-pad space-y-4">
       ${jalurPills}
       ${verdict}
+      ${psiReportHtml}
       <div class="grid gap-3 ${Object.keys(r.sum).length > 1 ? 'sm:grid-cols-3' : ''}">${bars}</div>
       <div class="grid grid-cols-3 divide-x divide-base-300 rounded-2xl border border-base-300 bg-base-100 text-center">
         <div class="px-1.5 py-3"><div class="text-xs leading-tight text-base-content/70">Benar / skor 5</div><div class="text-2xl font-extrabold text-success">${r.correct}</div></div>
@@ -4944,8 +5051,8 @@ function openResult() {
       ${weakHtml}
       ${reviewSummary('sesi')}
       <div class="flex flex-wrap gap-2">
-        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openCalc(${full ? r.total : 'null'}, ${exam.pack.mode === 'SKB' ? pct : 'null'})">📊 Hitung Nilai Akhir 40:60</button>` : ''}
-        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openNonCat('wawancara')">🎙️ Lab Non-CAT (Wawancara &amp; LGD)</button>` : ''}
+        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openCalc(${full ? r.total : 'null'}, ${exam.pack.mode === 'SKB' && !exam.pack.psiAuditor ? pct : 'null'}, ${exam.pack.psiAuditor ? pct : 'null'})">📊 Hitung Nilai Akhir 40:60</button>` : ''}
+        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openNonCat('wawancara', '${esc(field.startsWith('SKB_') ? field : '')}')">🎙️ Lab Non-CAT (Wawancara &amp; LGD)</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openAnalytics('${full ? 'SKD_FULL' : esc(field.startsWith('SKB_') ? field : 'SKD_FULL')}')">📈 Analitik Tren</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openVault()">🔖 Soal Salah &amp; Bookmark</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openReport()">🖨️ Cetak PDF</button>
@@ -4968,7 +5075,7 @@ function recordWrongQuestions() {
     if (a === null) return;
     const rid = questions.resolve(q.id);
     const sc = q.scores[a];
-    const miss = q.category === 'TKP' ? sc < 4 : sc < 5;
+    const miss = isGradedQ(q) ? sc < 4 : sc < 5;
     if (miss) {
       const prev = wrongMap[rid] || { count: 0, interval: 1 };
       wrongMap[rid] = {
@@ -5065,10 +5172,11 @@ function openStart(key) {
   const p = pendingPack = preparePack(pack);
   const d = $('#dlg-start');
   const hasTkp = p.questions.some(q => q.category === 'TKP');
+  const hasGraded = p.questions.some(isGradedQ);
   const isDiag = isPlanDiagnosticPack(p);
   const rules = (p.kind === 'FULL'
     ? 'TWK &amp; TIU: benar +5, salah 0. TKP: tiap opsi bernilai 1–5. Soal kosong bernilai 0.'
-    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : 'Benar +5, salah atau kosong 0.')
+    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : hasGraded ? 'Campuran benar +5 (kognitif/klerikal) &amp; skor 1–5 (kepribadian SJT), kosong 0.' : 'Benar +5, salah atau kosong 0.')
     + (isDiag ? ' Jika tidak tahu jawabannya, tekan tombol merah Tidak Tau.' : '');
   const fresh = p.questions.filter(q => !seenBefore(q)).length;
   d.innerHTML = `
@@ -5244,7 +5352,7 @@ const App = {
     } catch (_) {}
   },
   openNonCat(tab, role = null) { window.KemenSuite?.openNonCat(tab, role); },
-  openCalc(skdScore, skbScore) { window.KemenSuite?.openCalc(skdScore, skbScore); },
+  openCalc(skdScore, skbScore, nonCatScore) { window.KemenSuite?.openCalc(skdScore, skbScore, nonCatScore); },
   openVault() { window.KemenSuite?.openVault(); },
   openAnalytics(scope) { window.KemenSuite?.openAnalytics(scope); },
   openFlashcards(scope) { window.KemenSuite?.openFlashcards(scope); },
@@ -5391,9 +5499,11 @@ const App = {
     });
     if (form.elements.targetBucket) form.elements.targetBucket.value = bucket;
     const roleEl = form.elements.targetRole;
-    if (roleEl && (!roleEl.value.trim() || DEFAULT_ROLE_SET.has(roleEl.value.trim()))) {
+    const prevB = form.dataset?.curBucket || targetPreference().bucket;
+    if (roleEl && (prevB !== bucket || isRoleFromOtherBucket(roleEl.value, bucket))) {
       roleEl.value = DEFAULT_ROLES[bucket] || skbMeta(bucket).name;
     }
+    if (form.dataset) form.dataset.curBucket = bucket;
     const prevEl = form.querySelector('[data-pick-preview]');
     if (prevEl) prevEl.textContent = 'Dipilih: ' + skbMeta(bucket).short;
   },
@@ -5405,7 +5515,7 @@ const App = {
   selectFormasiQuick(bucket) {
     if (!targetSkbKeys().includes(bucket)) return;
     const cur = targetPreference();
-    const role = (!cur.role || DEFAULT_ROLE_SET.has(cur.role)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
+    const role = (cur.bucket !== bucket || isRoleFromOtherBucket(cur.role, bucket)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
     saveStudyTarget(role, bucket, cur.name, studyJalur);
     const d = $('#dlg-formasi');
     if (d && d.open) d.close();
@@ -5433,7 +5543,7 @@ const App = {
   selectSkbAndFocus(bucket) {
     if (!targetSkbKeys().includes(bucket)) return;
     const cur = targetPreference();
-    const role = (!cur.role || DEFAULT_ROLE_SET.has(cur.role)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
+    const role = (cur.bucket !== bucket || isRoleFromOtherBucket(cur.role, bucket)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
     saveStudyTarget(role, bucket, cur.name, studyJalur);
     toast(`Fokus Profil diset ke ${skbMeta(bucket).short}.`);
     go('#/skb/' + bucket);

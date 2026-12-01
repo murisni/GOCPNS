@@ -241,6 +241,26 @@
       rubric: ['Keteguhan menjaga KKA & independensi di bawah tekanan', 'Kesadaran prosedur pelaporan berjenjang serta pengendalian situasi aman']
     },
     {
+      id: 'w-aud-bpkp-it-motivasi', role: 'SKB_AUDITOR', cat: 'Auditor IT vs Prakom (Khusus TI)',
+      q: 'Khusus Kualifikasi IT: Lulusan Informatika banyak dicari swasta bergaji tinggi atau melamar Prakom. Mengapa memilih Auditor Ahli Pertama BPKP, dan apa kontribusi nyata skill IT Anda di audit?',
+      star: [
+        'Bedakan peran dengan tajam: Prakom fokus membangun & memelihara sistem internal, sedangkan Auditor IT BPKP menguji keandalan tata kelola (COBIT/ITGC), kontrol aplikasi, keamanan UU PDP, & akuntabilitas belanja proyek digital lintas K/L dan Pemda.',
+        'Gunakan teknik TABK/CAATs (SQL/Python/ACL) untuk memeriksa 100% populasi transaksi digital (Duplicate/Gap/Benford/crosscheck log), bukan sekadar 30 sampel manual.',
+        'Sampaikan kontribusi pengawalan dini proyek SPBE nasional di bawah Perpres 192/2014.'
+      ],
+      rubric: ['Paham pembeda Prakom vs Auditor TI BPKP vs BPK RI', 'Menghubungkan kemampuan SQL/Security/SDLC ke TABK & bukti KKA']
+    },
+    {
+      id: 'w-aud-bpkp-it-kasus', role: 'SKB_AUDITOR', cat: 'Audit Aplikasi & Tekanan UU PDP',
+      q: 'Khusus Kualifikasi IT: Saat mengaudit aplikasi bansos digital bernilai miliaran, Anda menemukan celah SQLi membocorkan NIK & log transaksi bisa diedit admin tanpa jejak, lalu pejabat meminta temuan dilonggarkan jelang peluncuran. Langkah Anda?',
+      star: [
+        'Integritas & Objektivitas SAIPI mutlak: dokumentasikan fakta celah keamanan serta ketiadaan audit trail jujur di KKA dan jangan menghapus fakta temuan.',
+        'Terjemahkan risiko teknis ke dampak hukum/anggaran (pelanggaran UU PDP 27/2022 & potensi manipulasi saldo fiktif) agar dipahami pejabat serta Ketua Tim non-IT.',
+        'Berikan opsi rekomendasi perbaikan cepat (quick-win patch & pemisahan hak akses admin) sebelum tayang sekaligus laporkan eskalasi berjenjang ke Ketua Tim/Dalnis.'
+      ],
+      rubric: ['Integritas menjaga fakta KKA + patuh UU PDP 27/2022', 'Komunikasi jembatan teknis IT → risiko kontrol non-IT secara solutif']
+    },
+    {
       id: 'w-tek-mutu', role: 'SKB_TEKNIK', cat: 'Mutu Konstruksi & Tata Ruang',
       q: 'Kontraktor jalan mengusulkan pengurangan ketebalan aspal atau penambahan air pada truk beton segar agar pekerjaan cepat selesai mengejar PHO, dan di sisi lain ada permohonan pembangunan di atas sempadan sungai. Keputusan Anda?',
       star: [
@@ -737,28 +757,33 @@
      ======================================================================== */
   function estimateDefaultScores() {
     const hist = B().getHistory ? B().getHistory() : [];
+    const resMap = B().getResults ? B().getResults() : {};
     const targetBucket = activeTargetBucket();
     const skdRecs = hist.filter(h => h.group === 'SKD_FULL').sort((a, b) => b.score - a.score);
     const skbRecs = hist.filter(h => targetBucket ? h.group === targetBucket : String(h.group || '').startsWith('SKB_'))
       .sort((a, b) => (b.score / Math.max(1, b.max)) - (a.score / Math.max(1, a.max)));
+    const psiRec = targetBucket === 'SKB_AUDITOR' ? resMap['SKB_PSI_AUDITOR-1'] : null;
     const bestSkd = skdRecs[0]?.score || 505;
     const bestSkb = skbRecs[0]?.max ? Math.round(skbRecs[0].score / skbRecs[0].max * 100) : 85;
-    return { bestSkd, bestSkb, targetBucket: targetBucket || skbRecs[0]?.group || '' };
+    const bestNonCat = psiRec?.best?.max ? Math.round(psiRec.best.score / psiRec.best.max * 100) : 85;
+    return { bestSkd, bestSkb, bestNonCat, targetBucket: targetBucket || skbRecs[0]?.group || '' };
   }
 
   let calcState = null, calcBucket = '';
-  function renderCalc(prefSkd, prefSkb) {
+  function renderCalc(prefSkd, prefSkb, prefNonCat) {
     const def = estimateDefaultScores();
     const tb = activeTargetBucket();
     const defaultNonCatPct = tb === 'SKB_AUDITOR' ? 50 : (tb === 'SKB_PRAKOM' || tb === 'SKB_INGGRIS' ? 30 : 0);
     const hasSkd = Number.isFinite(prefSkd) && prefSkd !== null;
     const hasSkb = Number.isFinite(prefSkb) && prefSkb !== null;
+    const hasNonCat = Number.isFinite(prefNonCat) && prefNonCat !== null;
     if (!calcState || calcBucket !== tb) {
       calcBucket = tb;
-      calcState = { skd: hasSkd ? prefSkd : def.bestSkd, skbCat: hasSkb ? prefSkb : def.bestSkb, nonCat: 85, nonCatPct: defaultNonCatPct, rivalSkd: 450, _bucket: tb };
+      calcState = { skd: hasSkd ? prefSkd : def.bestSkd, skbCat: hasSkb ? prefSkb : def.bestSkb, nonCat: hasNonCat ? prefNonCat : def.bestNonCat, nonCatPct: defaultNonCatPct, rivalSkd: 450, _bucket: tb };
     } else {
       if (hasSkd) calcState.skd = prefSkd;
       if (hasSkb) calcState.skbCat = prefSkb;
+      if (hasNonCat) calcState.nonCat = prefNonCat;
     }
     const d = dlg('dlg-kemen');
     const c = calcState;
@@ -1228,7 +1253,7 @@
       renderNonCat();
     },
 
-    openCalc(skdScore, skbScore) { const tb = activeTargetBucket(); if (calcState && calcState._bucket !== tb) calcState = null; renderCalc(skdScore, skbScore); if (calcState) calcState._bucket = tb; },
+    openCalc(skdScore, skbScore, nonCatScore) { const tb = activeTargetBucket(); if (calcState && calcState._bucket !== tb) calcState = null; renderCalc(skdScore, skbScore, nonCatScore); if (calcState) calcState._bucket = tb; },
     calcPreset(p) { if (calcState) { calcState.nonCatPct = p; renderCalc(); } },
     calcSet(field, val) {
       if (!calcState) return;
