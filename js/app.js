@@ -58,7 +58,9 @@ const ICON = {
   bookmark: 'M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z',
   moon: 'M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z',
   sun: 'M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z',
-  printer: 'M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z'
+  printer: 'M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z',
+  chart: 'M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z',
+  mic: 'M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z'
 };
 const icon = (n, cls = 'h-5 w-5') =>
   `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="${cls}" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${ICON[n] || ''}"/></svg>`;
@@ -89,6 +91,7 @@ const activePlanEnded = () => (planEnded && !planEnded.reset && planEnded.days ?
 const RK_READ_KEY = 'cpns_rk_read_v1';
 let rkRead = store.get(RK_READ_KEY, {});
 const EXAM_DRAFT_KEY = 'cpns_exam_draft_v1';
+const EXAM_DRAFTS_KEY = 'cpns_exam_drafts_v1';
 const LESSON_DRAFT_KEY = 'cpns_lesson_draft_v1';
 const RK_DRAFT_KEY = 'cpns_rk_draft_v1';
 const draftStore = {
@@ -1148,28 +1151,66 @@ function homeHafalanCard() {
 }
 
 function renderExamResumeCard(filterFn = null, cls = 'mb-4') {
-  const s = activeExamSummary(filterFn);
-  if (!s) return '';
-  const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
-  const parts = [`${s.handled} dari ${s.total} soal ditangani`];
-  if (s.dk) parts.push(`${s.dk} Tidak Tau`);
-  if (s.remaining != null) parts.push(`sisa ${fmtClock(s.remaining)}`);
-  else if (s.elapsed) parts.push(`waktu ${fmtClock(s.elapsed)}`);
-  return `
-    <div role="alert" class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-amber-300 bg-amber-50 p-3.5 text-slate-900">
-      <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-white">${icon('clock', 'h-6 w-6')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[0.65rem] font-extrabold uppercase text-amber-950">Sesi Belum Selesai · ${pct}%</span>
-          <span class="text-sm font-extrabold leading-snug text-slate-900">${esc(s.pack.title)}</span>
+  const list = activeExamSummaries(filterFn);
+  if (!list.length) return '';
+  return list.map((s, idx) => {
+    const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
+    const parts = [`${s.handled} dari ${s.total} soal ditangani`];
+    if (s.dk) parts.push(`${s.dk} Tidak Tau`);
+    if (s.remaining != null) parts.push(`sisa ${fmtClock(s.remaining)}`);
+    else if (s.elapsed) parts.push(`waktu ${fmtClock(s.elapsed)}`);
+    const mb = idx === list.length - 1 ? cls : 'mb-2.5';
+    return `
+      <div role="alert" class="${mb} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-amber-300 bg-amber-50 p-3.5 text-slate-900">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-400 text-white shadow-xs">${icon('clock', 'h-6 w-6')}</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[0.65rem] font-extrabold uppercase text-amber-950">Sesi Belum Selesai · ${pct}%</span>
+            <span class="text-sm font-extrabold leading-snug text-slate-900">${esc(s.pack.title)}</span>
+          </div>
+          <div class="mt-0.5 text-xs text-slate-600">${esc(parts.join(' · '))}</div>
         </div>
-        <div class="mt-0.5 text-xs text-slate-600">${esc(parts.join(' · '))}</div>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button type="button" class="btn btn-warning btn-sm rounded-full font-extrabold" onclick="App.resumeExamDraft('${esc(s.pack.key)}')">▶ Lanjutkan</button>
+          <button type="button" class="btn btn-ghost btn-xs text-rose-700" onclick="App.discardExamDraftPrompt('${esc(s.pack.key)}')" title="Buang sesi tersimpan">Buang</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls = 'mb-4') {
+  const items = unfinishedMateriList(t => (!excludeTopicId || t.id !== excludeTopicId) && (!filterFn || filterFn(t)));
+  if (!items.length) return '';
+  const gCls = g => g === 'TWK' ? 'twk' : g === 'TIU' ? 'tiu' : g === 'TKP' ? 'tkp' : 'skb';
+  const rowsHtml = items.map(it => {
+    const tag = it.t.group === 'SKB' ? (it.t.skbCategory ? `SKB ${it.t.skbCategory}` : 'SKB') : it.t.group;
+    return `
+      <div class="mh-unfin-row">
+        <span class="mh-unfin-dot ${gCls(it.t.group)}">${esc(it.t.group)}</span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="mh-unfin-tag ${gCls(it.t.group)}">${esc(tag)}</span>
+            <span class="mh-unfin-title">${esc(it.t.title)}</span>
+          </div>
+          <div class="mh-unfin-sub">${esc(it.status)}</div>
+          <div class="lx-track mt-1.5 !h-1.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${it.live}"><div class="lx-fill" style="width:${it.live}%"></div></div>
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" class="mh-unfin-go" onclick="App.resumeMateriTopic('${esc(it.t.id)}')">▶ Lanjut</button>
+          <button type="button" class="mh-unfin-x" onclick="App.dismissUnfinishedMateri('${esc(it.t.id)}')" aria-label="Tutup pengingat materi" title="Sembunyikan">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+  return `
+    <section class="mh-unfin-card ${cls}" aria-label="Materi belum selesai">
+      <div class="mh-unfin-head">
+        <div>
+          <span class="mh-unfin-kicker">📚 Loncat-Loncat? Tetap Tersimpan</span>
+          <h2 class="mh-unfin-h">Materi Belum Selesai (${items.length})</h2>
+        </div>
+        <span class="mh-unfin-pill">${items.length} topik</span>
       </div>
-      <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" class="btn btn-warning btn-sm rounded-xl font-extrabold" onclick="App.resumeExamDraft()">▶ Lanjutkan</button>
-        <button type="button" class="btn btn-ghost btn-xs text-rose-700" onclick="App.discardExamDraftPrompt()" title="Buang sesi tersimpan">Buang</button>
-      </div>
-    </div>`;
+      <div class="mh-unfin-list">${rowsHtml}</div>
+    </section>`;
 }
 function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
   const lr = activeLessonResume(topicId);
@@ -1181,13 +1222,13 @@ function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
     if (!label) return '';
     return `
       <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-sky-200 bg-sky-50/70 p-3 text-slate-900">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-500 text-white">${icon('book', 'h-5 w-5')}</span>
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-500 text-white">${icon('book', 'h-5 w-5')}</span>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-extrabold text-sky-900">Terakhir Dibaca (Rangkuman)</div>
           <div class="truncate text-xs text-slate-600">${esc(label)}</div>
         </div>
         <div class="flex shrink-0 items-center gap-1.5">
-          <button type="button" class="btn btn-primary btn-xs rounded-xl font-bold" onclick="App.resumeRkDraft()">Buka Lagi</button>
+          <button type="button" class="btn btn-primary btn-xs rounded-full font-bold" onclick="App.resumeRkDraft()">Buka Lagi</button>
           <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardRkDraft()" aria-label="Tutup pengingat">✕</button>
         </div>
       </div>`;
@@ -1197,7 +1238,7 @@ function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
     : `Langkah ${lr.i + 1}/${lr.totalSteps}: ${lr.step.title} (sedang membaca)`;
   return `
     <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-teal-300 bg-teal-50/80 p-3 text-slate-900">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-500 text-white">${icon('book', 'h-5 w-5')}</span>
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-500 text-white">${icon('book', 'h-5 w-5')}</span>
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="rounded-full bg-teal-200/80 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase text-teal-950">Materi Belum Selesai</span>
@@ -1206,7 +1247,7 @@ function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
         <div class="mt-0.5 truncate text-xs text-slate-600">${esc(sub)}</div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" class="btn btn-accent btn-sm rounded-xl font-bold text-white" onclick="App.resumeLessonDraft()">▶ Lanjutkan</button>
+        <button type="button" class="btn btn-accent btn-sm rounded-full font-bold text-white" onclick="App.resumeLessonDraft()">▶ Lanjutkan</button>
         <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardLessonDraft()" aria-label="Tutup pengingat">✕</button>
       </div>
     </div>`;
@@ -1244,26 +1285,85 @@ function renderHome() {
   const skdTot = bankLen('SKD_TWK') + bankLen('SKD_TIU') + bankLen('SKD_TKP');
   const skdPacksN = ['SKD_FULL', 'SKD_TWK', 'SKD_TIU', 'SKD_TKP'].reduce((n, g) => n + packsFor(g).length, 0);
 
-  /* --- kartu target formasi profil di beranda --- */
+  /* --- header & target formasi bergaya Mobile App --- */
+  const rawName = String(preferred.name || '').trim();
+  const initials = (rawName ? rawName.split(/\s+/).map(w => w[0]).join('').slice(0, 2) : (actMeta ? actMeta.short.slice(0, 2) : 'GO')).toUpperCase();
   const homeTargetStrip = actBucket
-    ? `<div class="home-target-strip">
+    ? `<div class="home-target-strip mh-target">
          <div class="min-w-0 flex-1">
            <span class="home-target-k">🎯 Fokus Profil Aktif (Penentu SKB, Materi &amp; Planning)</span>
            <div class="home-target-v">${esc(preferred.role || actMeta.name)}</div>
          </div>
-         <a href="#/profil" class="btn btn-xs btn-outline rounded-xl font-bold shrink-0">Ubah Formasi</a>
+         <a href="#/profil" class="btn btn-xs btn-outline rounded-full font-bold shrink-0">Ubah Formasi</a>
        </div>`
-    : `<div class="home-target-strip warn">
+    : `<div class="home-target-strip mh-target warn">
          <div class="min-w-0 flex-1">
            <span class="home-target-k">⚠ Formasi Tujuan Belum Dipilih</span>
            <div class="home-target-v">Tentukan instansi &amp; formasi CPNS di Profil agar materi, tryout SKB, dan planning tidak tercampur bidang lain.</div>
          </div>
-         <button type="button" class="btn btn-xs btn-warning font-extrabold rounded-xl shrink-0" onclick="Auth.openOnboarding()">Pilih Formasi</button>
+         <button type="button" class="btn btn-xs btn-warning font-extrabold rounded-full shrink-0" onclick="Auth.openOnboarding()">Pilih Formasi</button>
        </div>`;
 
-  /* --- sesi ujian & materi yang belum selesai --- */
-  const resumeExamBlock = renderExamResumeCard();
-  const resume = resumeExamBlock + (!resumeExamBlock ? renderLessonResumeCard() : '');
+  const mobileHeroHeader = `
+    <header class="mh-topcard">
+      <div class="mh-toprow">
+        <div class="mh-avatar" aria-hidden="true">${esc(initials)}</div>
+        <div class="min-w-0 flex-1">
+          <div class="mh-kicker">GOCPNS · Mode Belajar Mobile</div>
+          <h1 class="mh-greet">${sapa}${rawName ? `, ${esc(rawName)}` : ''}!</h1>
+        </div>
+        <a href="#/profil" class="mh-badge-btn" aria-label="Buka Profil">${icon('user', 'h-4 w-4')}<span>${actBucket ? esc(actMeta.short) : 'Profil'}</span></a>
+      </div>
+      ${homeTargetStrip}
+    </header>`;
+
+  /* --- tombol menu bulat-bulat (mobile app super-launcher) --- */
+  const wrongCnt = Object.keys(wrongMap).length;
+  const bmCnt = Object.keys(bookmarks).length;
+  const unfinMateriAll = unfinishedMateriList();
+  const hafalSum = rkSavedSummary();
+  const circleBtn = ({ href, onClick, tone, ic, label, badge }) => {
+    const tag = href ? 'a' : 'button';
+    const attr = href ? `href="${href}"` : `type="button" onclick="${onClick}"`;
+    return `<${tag} ${attr} class="mh-qbtn">
+      <span class="mh-circle ${tone}">
+        ${icon(ic, 'h-6 w-6')}
+        ${badge ? `<span class="mh-cbadge">${esc(badge)}</span>` : ''}
+      </span>
+      <span class="mh-qlabel">${esc(label)}</span>
+    </${tag}>`;
+  };
+  const quickCircles = `
+    <section class="mh-qwrap" aria-label="Menu cepat mobile">
+      <div class="mh-qhead">
+        <h2 class="mh-qh">Akses Cepat</h2>
+        <span class="mh-qmeta">${unfinMateriAll.length ? `${unfinMateriAll.length} materi berjalan` : `${visibleMateri.length} topik · ${allPacks.length} paket`}</span>
+      </div>
+      <div class="mh-qgrid">
+        ${circleBtn({ href: '#/materi', tone: 'teal', ic: 'book', label: 'Materi', badge: `${topicDone}/${visibleMateri.length}` })}
+        ${circleBtn({ href: '#/tryout', tone: 'sky', ic: 'clipboard', label: 'Tryout', badge: `${packDone}/${allPacks.length}` })}
+        ${circleBtn({ href: '#/planning', tone: 'indigo', ic: 'calendar', label: 'Planning', badge: planInfo ? `H${planInfo.targetDay.no}` : 'Baru' })}
+        ${circleBtn({ onClick: `App.openNonCat('wawancara', '${esc(actBucket)}')`, tone: 'amber', ic: 'mic', label: 'Non-CAT', badge: 'STAR' })}
+        ${circleBtn({ onClick: "App.openFlashcards('UNREAD')", tone: 'violet', ic: 'bolt', label: 'Flashcard' })}
+        ${circleBtn({ onClick: 'App.openVault()', tone: 'rose', ic: 'bookmark', label: 'Bank Salah', badge: (wrongCnt + bmCnt) ? String(wrongCnt + bmCnt) : '' })}
+        ${circleBtn({ onClick: `App.openAnalytics('${esc(actBucket || 'SKD_FULL')}')`, tone: 'cyan', ic: 'chart', label: 'Analitik' })}
+        ${circleBtn({ onClick: 'App.openCalc()', tone: 'emerald', ic: 'sliders', label: 'Skor 40:60' })}
+      </div>
+      <div class="mh-pillbar no-scrollbar" aria-label="Pintasan tambahan">
+        <button type="button" class="mh-pillbtn" onclick="App.openHafalan()">📌 Hafalan (${hafalSum.saved.length}/${hafalSum.totalAll})</button>
+        <button type="button" class="mh-pillbtn" onclick="App.openReport()">🖨️ Diktat &amp; PDF</button>
+        <button type="button" class="mh-pillbtn" onclick="App.rangkumanGlobal('TWK')">🌐 Global TWK</button>
+        <button type="button" class="mh-pillbtn" onclick="App.rangkumanGlobal('TIU')">🌐 Global TIU</button>
+        <button type="button" class="mh-pillbtn" onclick="App.rangkumanGlobal('TKP')">🌐 Global TKP</button>
+      </div>
+    </section>`;
+
+  /* --- seluruh sesi ujian & semua materi yang belum selesai (loncat-loncat aman!) --- */
+  const activeLr = activeLessonResume();
+  const resumeExamBlock = renderExamResumeCard(null, 'mb-3');
+  const resumeLessonBlock = renderLessonResumeCard(null, 'mb-3');
+  const unfinishedListBlock = renderUnfinishedMateriCard(activeLr?.id || null, null, 'mb-4');
+  const resume = resumeExamBlock + resumeLessonBlock + unfinishedListBlock;
 
   /* --- kartu "Lanjutkan belajar": 5 kartu (Planning + TWK, TIU, TKP, SKB) yang bergeser otomatis / bisa digeser --- */
   const heroCard = h => {
@@ -1349,12 +1449,12 @@ function renderHome() {
   /* --- ringkasan progres --- */
   const stat = (ic, tone, val, text) => `
     <div class="min-w-0 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-2 py-3 text-center">
-      <span class="mx-auto grid h-8 w-8 place-items-center rounded-xl ${tone}">${icon(ic, 'h-4 w-4')}</span>
+      <span class="mx-auto grid h-8 w-8 place-items-center rounded-full ${tone}">${icon(ic, 'h-4 w-4')}</span>
       <div class="mt-1.5 text-xl font-extrabold leading-none text-slate-900">${val}</div>
       <div class="mt-1 text-[0.68rem] font-semibold leading-tight text-slate-500">${text}</div>
     </div>`;
   const stats = `
-    <section class="mb-5" aria-label="Progres belajar">
+    <section class="mb-4" aria-label="Progres belajar">
       <h2 class="mb-2 px-0.5 text-sm font-extrabold text-slate-800">Progres belajarmu${actBucket ? ` (${esc(actMeta.short)})` : ''}</h2>
       <div class="grid grid-cols-3 gap-2.5">
         ${stat('book', 'bg-teal-100 text-teal-700', `${topicDone}<span class="text-sm font-bold text-slate-400">/${visibleMateri.length}</span>`, 'Materi selesai')}
@@ -1363,10 +1463,10 @@ function renderHome() {
       </div>
     </section>`;
 
-  /* --- jalan pintas --- */
+  /* --- jalan pintas 3 kartu utama --- */
   const go3 = (href, tone, ic, title, text, chip) => `
     <a href="${href}" class="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-slate-300">
-      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${tone}">${icon(ic, 'h-7 w-7')}</span>
+      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-xs ${tone}">${icon(ic, 'h-6 w-6')}</span>
       <span class="min-w-0 flex-1">
         <span class="block text-base font-extrabold leading-tight text-slate-900">${title}</span>
         <span class="mt-0.5 block text-xs leading-snug text-slate-600">${text}</span>
@@ -1380,11 +1480,9 @@ function renderHome() {
     : `${fmtNum(skbKeys().reduce((a, k) => a + bankLen(k), 0))} soal SKB`;
 
   shell('', `
-    <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-8">
-      <header class="mb-3 px-0.5">
-        <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-neutral">${sapa}${preferred.name ? `, ${esc(preferred.name)}` : ''}!</h1>
-      </header>
-      ${homeTargetStrip}
+    <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-6">
+      ${mobileHeroHeader}
+      ${quickCircles}
       <div class="home-grid">
       <div class="home-col home-col-left">
       ${resume}
@@ -1402,9 +1500,9 @@ function renderHome() {
           </div>
           ${topPills ? `<div class="mt-2 flex flex-wrap gap-1.5">${topPills}</div>` : ''}
           <div class="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakHome.length || revN})</button>
-            ${revN ? `<button type="button" class="btn btn-outline btn-sm" onclick="App.openReview()">⚡ Latih Soal Kelemahan</button>` : ''}
-            <button type="button" class="btn btn-ghost btn-sm text-rose-700" onclick="App.clearWeaknessesPrompt()">↺ Reset</button>
+            <button type="button" class="btn btn-warning btn-sm rounded-full font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakHome.length || revN})</button>
+            ${revN ? `<button type="button" class="btn btn-outline btn-sm rounded-full" onclick="App.openReview()">⚡ Latih Soal Kelemahan</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm rounded-full text-rose-700" onclick="App.clearWeaknessesPrompt()">↺ Reset</button>
           </div>
         </div>`;
       })()}
@@ -1417,24 +1515,9 @@ function renderHome() {
           ${go3('#/tryout', 'bg-sky-500', 'clipboard', 'Tryout SKD &amp; SKB', actBucket ? `Pilih mode SKD 500++ atau SKB khusus ${esc(actMeta.short)}.` : 'Pilih mode Tryout SKD atau SKB sesuai formasi.', `${fmtNum(skdTot)} SKD · ${skbChipTxt}`)}
           ${go3('#/planning', 'bg-indigo-500', 'calendar', 'Planning Terarah', actBucket ? `Jadwal adaptif terfokus untuk target ${esc(actMeta.short)}.` : 'Jadwal belajar harian adaptif sesuai kelemahanmu.', `${skdPacksN + (actBucket ? packsFor(actBucket).length : 0)} paket terarah`)}
         </div>
-        <div class="km-home-tools mt-3">
-          ${(() => {
-            const prepLabel = actBucket ? ` (${esc(actMeta.short)})` : (preferred.role ? ` (${esc(preferred.role)})` : '');
-            const setLink = !actBucket ? ' <a href="#/profil" class="link link-primary text-[0.7rem] font-bold ml-1">Pilih Formasi di Profil →</a>' : '';
-            return `<div class="km-home-tools-h">Persiapan CPNS &amp; Evaluasi${prepLabel}${setLink}</div>`;
-          })()}
-          <div class="km-home-grid">
-            <button type="button" class="km-tool-btn" onclick="App.openNonCat('wawancara', '${esc(actBucket)}')"><span>🎙️</span><b>Lab Non-CAT</b><small>STAR, Pauli, Kasus, LGD, EPPS</small></button>
-            <button type="button" class="km-tool-btn" onclick="App.openCalc()"><span>📊</span><b>Kalkulator 40:60</b><small>${actBucket ? esc(actMeta.short) : 'Kemen & Pemda'}</small></button>
-            <button type="button" class="km-tool-btn" onclick="App.openVault()"><span>🔖</span><b>Soal Salah &amp; Simpan</b><small>${Object.keys(wrongMap).length} salah · ${Object.keys(bookmarks).length} bookmark</small></button>
-            <button type="button" class="km-tool-btn" onclick="App.openAnalytics('${esc(actBucket || 'SKD_FULL')}')"><span>📈</span><b>Analitik Tren 500++</b><small>Grafik skor &amp; peluang lolos</small></button>
-            <button type="button" class="km-tool-btn" onclick="App.openFlashcards('UNREAD')"><span>⚡</span><b>Flashcard Kilat</b><small>${actBucket ? `SKD + ${esc(actMeta.short)}` : 'Hafalan cepat 5 menit H-1'}</small></button>
-            <button type="button" class="km-tool-btn" onclick="App.openReport()"><span>🖨️</span><b>Laporan &amp; PDF</b><small>Cetak diktat kelemahanmu</small></button>
-          </div>
-        </div>
+        ${homeHafalanCard()}
       </section>
       </div>
-      ${homeHafalanCard()}
     </div>
   `);
   initHomeCarousel();
@@ -1585,7 +1668,7 @@ function packCard(p) {
         <div class="mt-1.5 text-[0.7rem] text-slate-400">Sudah dikerjakan ${r.attempts} kali</div>
       </div>` : ''}
     ${act
-      ? `<button type="button" class="lx-btn lx-gold mt-4" onclick="App.resumeExamDraft()">▶ Lanjutkan (${act.handled}/${act.total} soal)</button>`
+      ? `<button type="button" class="lx-btn lx-gold mt-4" onclick="App.resumeExamDraft('${esc(p.key)}')">▶ Lanjutkan (${act.handled}/${act.total} soal)</button>`
       : `<button type="button" class="lx-btn ${r ? 'lx-blue' : 'lx-green'} mt-4" onclick="App.openStart('${p.key}')">${r ? 'Ulangi paket' : 'Mulai paket'}</button>`}
   </div>`;
 }
@@ -1811,16 +1894,21 @@ function renderMateri(id) {
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
   const weakSkdN = skdAll.filter(t => weakMap.has(t.id)).length;
   const weakSkbN = skbAll.filter(t => weakMap.has(t.id)).length;
+  const unfinSkdIds = new Set(unfinishedMateriList(t => t.group !== 'SKB').map(x => x.t.id));
+  const unfinSkbIds = new Set(unfinishedMateriList(t => t.group === 'SKB').map(x => x.t.id));
 
   const skdChipsData = [
     { id: 'ALL', name: 'Semua SKD' },
     { id: 'TWK', name: 'TWK (Wawasan Kebangsaan)' },
     { id: 'TIU', name: 'TIU (Intelegensia Umum)' },
     { id: 'TKP', name: 'TKP (Karakteristik Pribadi)' }
-  ].concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
+  ]
+    .concat(unfinSkdIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkdIds.size})` }] : [])
+    .concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
 
   const skbChipsData = actBucket
     ? [{ id: actCat, name: `🎯 Semua Materi ${actMeta.short} (${skbAll.length})` }]
+        .concat(unfinSkbIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkbIds.size})` }] : [])
         .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan ${actMeta.short} (${weakSkbN})` }] : [])
     : [
         { id: 'ALL', name: 'Semua Bidang SKB' },
@@ -1836,12 +1924,16 @@ function renderMateri(id) {
         { id: 'STATISTIK', name: 'Statistisi & Data' },
         { id: 'SOSIAL', name: 'Sosial & Peksos' },
         { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' }
-      ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
+      ]
+        .concat(unfinSkbIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkbIds.size})` }] : [])
+        .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
 
   if (isSkd && ui.materiGroup === 'WEAK' && !weakSkdN) ui.materiGroup = 'ALL';
+  if (isSkd && ui.materiGroup === 'UNFIN' && !unfinSkdIds.size) ui.materiGroup = 'ALL';
   if (!isSkd) {
-    if (actCat && ui.materiSkbGroup !== 'WEAK') ui.materiSkbGroup = actCat;
+    if (actCat && ui.materiSkbGroup !== 'WEAK' && ui.materiSkbGroup !== 'UNFIN') ui.materiSkbGroup = actCat;
     if (ui.materiSkbGroup === 'WEAK' && !weakSkbN) ui.materiSkbGroup = actCat || 'ALL';
+    if (ui.materiSkbGroup === 'UNFIN' && !unfinSkbIds.size) ui.materiSkbGroup = actCat || 'ALL';
   }
 
   const chipCls = on => `shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-b-4 px-4 py-2 text-xs font-extrabold transition active:translate-y-[2px] active:border-b-2 ${on ? 'border-primary bg-sky-50 text-primary' : 'border-slate-200 bg-white text-slate-600'}`;
@@ -1854,11 +1946,15 @@ function renderMateri(id) {
   if (isSkd) {
     list = ui.materiGroup === 'WEAK'
       ? skdAll.filter(t => weakMap.has(t.id))
-      : skdAll.filter(t => ui.materiGroup === 'ALL' || t.group === ui.materiGroup);
+      : ui.materiGroup === 'UNFIN'
+        ? skdAll.filter(t => unfinSkdIds.has(t.id))
+        : skdAll.filter(t => ui.materiGroup === 'ALL' || t.group === ui.materiGroup);
   } else {
     list = ui.materiSkbGroup === 'WEAK'
       ? skbAll.filter(t => weakMap.has(t.id))
-      : skbAll;
+      : ui.materiSkbGroup === 'UNFIN'
+        ? skbAll.filter(t => unfinSkbIds.has(t.id))
+        : skbAll;
   }
 
   const skbIcons = { PRAKOM: 'db', INGGRIS: 'book', KESEHATAN: 'check', HUKUM: 'clipboard', KEUANGAN: 'trophy', PENDIDIKAN: 'book', KEBIJAKAN: 'sliders', SDMA: 'user', AUDITOR: 'check', TEKNIK: 'sliders', STATISTIK: 'grid', SOSIAL: 'user' };
@@ -1894,7 +1990,7 @@ function renderMateri(id) {
     ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${list.length} topik selesai</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / list.length * 100)}%"></div></div></div></div>`
     : '';
 
-  const skbGlobalScope = actBucket || (ui.materiSkbGroup === 'ALL' || ui.materiSkbGroup === 'WEAK' ? 'SKB' : ('SKB_' + ui.materiSkbGroup));
+  const skbGlobalScope = actBucket || (ui.materiSkbGroup === 'ALL' || ui.materiSkbGroup === 'WEAK' || ui.materiSkbGroup === 'UNFIN' ? 'SKB' : ('SKB_' + ui.materiSkbGroup));
   const skbSubHint = actBucket
     ? `Materi SKB difokuskan 100% ke target Profil: <b>${esc(pref.role || actMeta.name)}</b> (bidang lain disembunyikan agar tidak membingungkan).`
     : 'Ringkasan inti seluruh bidang formasi Kementerian & Pemda. <a href="#/profil" class="link link-primary font-bold">Pilih formasi di Profil</a> agar disaring otomatis.';
@@ -1922,7 +2018,9 @@ function renderMateri(id) {
     </div>
 
     ${skbPickAlert}
-    ${renderExamResumeCard(s => s.pack.group === 'MATERI') || renderLessonResumeCard()}
+    ${renderExamResumeCard(s => s.pack.group === 'MATERI')}
+    ${renderLessonResumeCard()}
+    ${renderUnfinishedMateriCard(activeLessonResume()?.id || null, t => isSkd ? t.group !== 'SKB' : t.group === 'SKB', 'mb-3.5')}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
     ${rkGlobalPanel(isSkd ? ui.materiGroup : skbGlobalScope)}
@@ -2194,6 +2292,11 @@ function lessonMarkDone(t, i) {
   const e = lessonStore[t.id] || (lessonStore[t.id] = { done: {} });
   e.done[i] = 1; e.at = Date.now();
   if (e.part) delete e.part[i];
+  delete e.hiddenHome;
+  const totalSteps = lessonSteps(t).length;
+  const nextIdx = lessonSteps(t).findIndex((_, k) => !e.done[k]);
+  if (nextIdx >= 0 && Object.keys(e.done).length < totalSteps) e.lastStep = nextIdx;
+  else delete e.lastStep;
   store.set(LESSON_KEY, lessonStore);
 }
 /* v26: kemajuan SEBAGIAN satu langkah = materi sudah dibaca, soal baru terjawab benar `solved` dari `total` (mis. 2/3).
@@ -2261,6 +2364,40 @@ function lessonProgress(t) {
   let done = 0, cur = null; for (let i = 0; i < total; i++) { if (d[i]) done++; else if (!cur) { const pt = lessonPart(t, i); if (pt && pt.total) cur = { i, solved: pt.solved, total: pt.total }; } }
   const live = total ? Math.round((done + (cur ? cur.solved / cur.total : 0)) / total * 100) : 0;   // untuk bar; pct tetap = langkah selesai penuh
   return { done, total, pct: total ? Math.round(done / total * 100) : 0, cur, live };
+}
+/* Daftar seluruh materi yang sudah dimulai/dibaca tapi belum tuntas 100% (meski user loncat-loncat antar topik). */
+function unfinishedMateriList(filterFn = null) {
+  const ld = loadLessonDraft();
+  const out = [];
+  MATERI.filter(t => isMateriVisibleForTarget(t) && (!filterFn || filterFn(t))).forEach(t => {
+    const p = lessonProgress(t);
+    if (!p.total || p.pct >= 100) return;
+    const e = lessonStore[t.id] || {};
+    if (e.hiddenHome) return;
+    const isDraft = !!(ld && ld.id === t.id);
+    const hasLast = Number.isInteger(e.lastStep) && !lessonDone(t)[e.lastStep];
+    if (!p.done && !p.cur && !hasLast && !isDraft) return;
+    const steps = lessonSteps(t), done = lessonDone(t);
+    const firstOpen = steps.findIndex((_, i) => !done[i]);
+    let targetIdx = firstOpen >= 0 ? firstOpen : 0;
+    if (isDraft && Number.isInteger(ld.i) && !done[ld.i] && (ld.i === 0 || done[ld.i - 1])) targetIdx = ld.i;
+    else if (p.cur) targetIdx = p.cur.i;
+    else if (hasLast && (e.lastStep === 0 || done[e.lastStep - 1])) targetIdx = e.lastStep;
+    const step = steps[targetIdx] || steps[0];
+    const pt = lessonPart(t, targetIdx);
+    const isQuiz = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') || !!(pt && pt.total);
+    const solved = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') ? (ld.solved || 0) : (pt ? pt.solved : 0);
+    const totalQ = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') ? (ld.total || 0) : (pt ? pt.total : 0);
+    const status = isQuiz
+      ? `Langkah ${targetIdx + 1}/${p.total}: ${step?.title || ''} · kuis ${solved}/${Math.max(1, totalQ)}`
+      : p.done > 0
+        ? `${p.done} dari ${p.total} langkah tuntas · lanjut Langkah ${targetIdx + 1}`
+        : `Langkah ${targetIdx + 1}/${p.total}: ${step?.title || ''} · sedang dibaca`;
+    const live = Math.max(p.live, isQuiz ? Math.round((solved / Math.max(1, totalQ) / p.total) * 100) : Math.round((0.35 / p.total) * 100), 6);
+    const at = Math.max(e.at || 0, isDraft ? (ld.at || 0) : 0);
+    out.push({ t, p, stepIdx: targetIdx, step, status, isQuiz, live, at });
+  });
+  return out.sort((a, b) => b.at - a.at);
 }
 
 /* --- pemilihan soal per langkah: yang paling nyambung dengan isi langkah, tanpa duplikat --- */
@@ -2590,6 +2727,13 @@ function lessonOpen(id, i, opts = {}) {
     picked, checked: restoreCheck && picked !== null, ok: !!(ldMatch?.ok ?? pt?.ok), used,
     answered: resumeQuiz ? (srcPart.answered ?? solved) : 0,
     correct: resumeQuiz ? (srcPart.correct ?? solved) : 0, pending };
+  if (!lessonDone(t)[i]) {
+    const stEntry = lessonStore[id] || (lessonStore[id] = { done: {} });
+    stEntry.lastStep = i;
+    stEntry.at = Date.now();
+    delete stEntry.hiddenHome;
+    store.set(LESSON_KEY, lessonStore);
+  }
   saveLessonDraft(true);
   document.documentElement.classList.add('lx-open');
   let el = $('#lesson');
@@ -4603,23 +4747,75 @@ function serializeExamDraft() {
     savedAt: Date.now()
   };
 }
+function loadExamDraftsMap() {
+  const raw = draftStore.get(EXAM_DRAFTS_KEY, {});
+  if (!raw || typeof raw !== 'object') return {};
+  const valid = {};
+  let changed = false;
+  Object.entries(raw).forEach(([k, d]) => {
+    if (!d || !d.pack || !Array.isArray(d.qs) || !d.qs.length || !Array.isArray(d.answers)) { changed = true; return; }
+    if (d.pack.plan && (!planCfg || (d.planCfgAt || 0) !== (planCfg.at || 0))) { changed = true; return; }
+    valid[k] = d;
+  });
+  if (changed) {
+    if (Object.keys(valid).length) draftStore.set(EXAM_DRAFTS_KEY, valid);
+    else draftStore.del(EXAM_DRAFTS_KEY);
+  }
+  return valid;
+}
 function saveExamDraft() {
   if (!exam || exam.finished) return;
   const snap = serializeExamDraft();
-  if (snap) draftStore.set(EXAM_DRAFT_KEY, snap);
+  if (!snap) return;
+  draftStore.set(EXAM_DRAFT_KEY, snap);
+  const map = loadExamDraftsMap();
+  map[snap.pack.key] = snap;
+  const sorted = Object.entries(map).sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0)).slice(0, 8);
+  draftStore.set(EXAM_DRAFTS_KEY, Object.fromEntries(sorted));
 }
-function clearExamDraft() { draftStore.del(EXAM_DRAFT_KEY); }
+function clearExamDraft(targetKey = null) {
+  if (targetKey === '__ALL__') {
+    draftStore.del(EXAM_DRAFT_KEY);
+    draftStore.del(EXAM_DRAFTS_KEY);
+    return;
+  }
+  const curDraft = draftStore.get(EXAM_DRAFT_KEY, null);
+  const k = targetKey || (exam && exam.pack && exam.pack.key) || (curDraft && curDraft.pack && curDraft.pack.key) || null;
+  if (!targetKey || (curDraft && curDraft.pack && curDraft.pack.key === k)) draftStore.del(EXAM_DRAFT_KEY);
+  if (k) {
+    const map = loadExamDraftsMap();
+    if (map[k]) {
+      delete map[k];
+      if (Object.keys(map).length) draftStore.set(EXAM_DRAFTS_KEY, map);
+      else draftStore.del(EXAM_DRAFTS_KEY);
+    }
+  }
+}
 function clearExamDraftIf(pred) {
   const d = loadExamDraft();
-  if (d && pred(d)) clearExamDraft();
+  if (d && pred(d)) draftStore.del(EXAM_DRAFT_KEY);
+  const map = loadExamDraftsMap();
+  let changed = false;
+  Object.keys(map).forEach(k => {
+    if (pred(map[k])) { delete map[k]; changed = true; }
+  });
+  if (changed) {
+    if (Object.keys(map).length) draftStore.set(EXAM_DRAFTS_KEY, map);
+    else draftStore.del(EXAM_DRAFTS_KEY);
+  }
 }
-function loadExamDraft() {
+function loadExamDraft(packKey = null) {
+  if (packKey) {
+    const map = loadExamDraftsMap();
+    if (map[packKey]) return map[packKey];
+  }
   const d = draftStore.get(EXAM_DRAFT_KEY, null);
   if (!d || !d.pack || !Array.isArray(d.qs) || !d.qs.length || !Array.isArray(d.answers)) return null;
   if (d.pack.plan && (!planCfg || (d.planCfgAt || 0) !== (planCfg.at || 0))) {
-    clearExamDraft();
+    clearExamDraft(d.pack.key);
     return null;
   }
+  if (packKey && d.pack.key !== packKey) return null;
   return d;
 }
 function countHandledInState(pack, answers, dontKnow, len) {
@@ -4634,20 +4830,29 @@ function countHandledInState(pack, answers, dontKnow, len) {
   }
   return { handled, answered, dk, total: len };
 }
+function activeExamSummaries(filterFn = null) {
+  const list = [];
+  const seenKeys = new Set();
+  const pushSnap = (d, isLive) => {
+    if (!d || !d.pack || seenKeys.has(d.pack.key)) return;
+    seenKeys.add(d.pack.key);
+    const len = Array.isArray(d.qs) ? d.qs.length : 0;
+    const cnt = countHandledInState(d.pack, d.answers, d.dontKnow, len);
+    const item = { live: isLive, pack: d.pack, idx: d.idx || 0, remaining: d.remaining, elapsed: d.elapsed || 0, savedAt: isLive ? Date.now() : (d.savedAt || 0), ...cnt };
+    if (!filterFn || filterFn(item)) list.push(item);
+  };
+  if (exam && !exam.finished) pushSnap(exam, true);
+  const primary = loadExamDraft();
+  if (primary) pushSnap(primary, false);
+  const map = loadExamDraftsMap();
+  Object.values(map).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)).forEach(d => pushSnap(d, false));
+  return list;
+}
 function activeExamSummary(filterFn = null) {
-  if (exam && !exam.finished) {
-    const cnt = countHandledInState(exam.pack, exam.answers, exam.dontKnow, exam.qs.length);
-    const out = { live: true, pack: exam.pack, idx: exam.idx, remaining: exam.remaining, elapsed: exam.elapsed, savedAt: Date.now(), ...cnt };
-    return (!filterFn || filterFn(out)) ? out : null;
-  }
-  const d = loadExamDraft();
-  if (!d) return null;
-  const cnt = countHandledInState(d.pack, d.answers, d.dontKnow, d.qs.length);
-  const out = { live: false, pack: d.pack, idx: d.idx || 0, remaining: d.remaining, elapsed: d.elapsed || 0, savedAt: d.savedAt || 0, ...cnt };
-  return (!filterFn || filterFn(out)) ? out : null;
+  return activeExamSummaries(filterFn)[0] || null;
 }
 function restoreExamFromDraft(opts = {}) {
-  const d = loadExamDraft();
+  const d = loadExamDraft(opts.packKey || null);
   if (!d) return false;
   const idxMap = planQIndex();
   const rebuilt = [], keepIndices = [];
@@ -5648,12 +5853,12 @@ function openStart(key) {
     ? `<div class="mt-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
          <div class="font-extrabold">⏳ Ada progres tersimpan (${existingSame.handled}/${existingSame.total} soal${existingSame.remaining != null ? ` · sisa ${fmtClock(existingSame.remaining)}` : ''})</div>
          <p class="mt-0.5 opacity-85">Anda dapat melanjutkan langsung dari nomor terakhir tanpa mengulang dari awal.</p>
-         <button type="button" class="btn btn-warning btn-sm mt-2 w-full font-extrabold" onclick="App.resumeExamFromStart()">▶ Lanjutkan Progres Sebelumnya</button>
+         <button type="button" class="btn btn-warning btn-sm mt-2 w-full font-extrabold" onclick="App.resumeExamFromStart('${esc(p.key)}')">▶ Lanjutkan Progres Sebelumnya</button>
        </div>`
     : existingOther
     ? `<div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-950">
-         <b>📌 Sesi lain belum selesai:</b> ${esc(existingOther.pack.title)} (${existingOther.handled}/${existingOther.total} soal). Memulai paket baru akan menggantikan draft tersebut.
-         <div class="mt-1.5"><button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.resumeExamFromStart()">▶ Lanjutkan Sesi Itu</button></div>
+         <b>📌 Sesi lain tersimpan:</b> ${esc(existingOther.pack.title)} (${existingOther.handled}/${existingOther.total} soal). Sesi tersebut tetap aman di daftar Lanjutkan Beranda.
+         <div class="mt-1.5"><button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.resumeExamFromStart('${esc(existingOther.pack.key)}')">▶ Lanjutkan Sesi Itu</button></div>
        </div>`
     : '';
   d.innerHTML = `
@@ -6088,27 +6293,29 @@ const App = {
     else startExam(exam.finished ? preparePack(findPack(p.key) || p) : p, { instant: inst, strict: exam.strict });
     if (document.activeElement) document.activeElement.blur();
   },
-  resumeExamDraft() {
-    if (exam && !exam.finished) {
+  resumeExamDraft(packKey = null) {
+    if (exam && !exam.finished && (!packKey || exam.pack?.key === packKey)) {
       exam.paused = false;
       exam.tickAt = performance.now();
       saveExamDraft();
       go('#/ujian');
       return true;
     }
-    const ok = restoreExamFromDraft({ unpause: true });
+    if (exam && !exam.finished && packKey) saveExamDraft();
+    const ok = restoreExamFromDraft({ unpause: true, packKey });
     if (!ok) toast('Sesi ujian tersimpan tidak ditemukan atau sudah selesai.');
     return ok;
   },
-  resumeExamFromStart() {
+  resumeExamFromStart(packKey = null) {
+    const key = packKey || pendingPack?.key || null;
     const d = $('#dlg-start'); if (d && d.open) d.close();
     pendingPack = null;
-    App.resumeExamDraft();
+    App.resumeExamDraft(key);
   },
-  async discardExamDraftPrompt() {
+  async discardExamDraftPrompt(packKey = null) {
     if (!await ask({ title: 'Buang sesi tersimpan?', text: 'Progres soal yang belum selesai akan dihapus dari cache.', ok: 'Buang sesi', danger: true })) return;
-    clearExamDraft();
-    if (exam && !exam.finished) exam = null;
+    clearExamDraft(packKey || null);
+    if (exam && !exam.finished && (!packKey || exam.pack?.key === packKey)) exam = null;
     toast('Sesi tersimpan dibuang.');
     if (location.hash === '#/ujian') go('#/'); else route();
   },
@@ -6116,6 +6323,23 @@ const App = {
     const lr = activeLessonResume();
     if (!lr) { toast('Materi terakhir tidak ditemukan.'); return; }
     lessonOpen(lr.id, lr.i);
+  },
+  resumeMateriTopic(id) {
+    const item = unfinishedMateriList().find(x => x.t.id === id);
+    if (item) { lessonOpen(id, item.stepIdx); return; }
+    const t = MATERI.find(x => x.id === id);
+    if (!t) return;
+    const done = lessonDone(t), steps = lessonSteps(t);
+    const idx = steps.findIndex((_, i) => !done[i]);
+    lessonOpen(id, idx >= 0 ? idx : 0);
+  },
+  dismissUnfinishedMateri(id) {
+    const st = lessonStore[id] || (lessonStore[id] = { done: {} });
+    st.hiddenHome = Date.now();
+    store.set(LESSON_KEY, lessonStore);
+    if (loadLessonDraft()?.id === id) clearLessonDraft();
+    toast('Disembunyikan dari daftar Lanjutkan.');
+    if (!exam && location.hash !== '#/ujian') route();
   },
   discardLessonDraft() {
     lesson = null;
@@ -6247,7 +6471,9 @@ window.registerCPNSQuestions({
     if (!await ask({ title: 'Reset progres latihan?', text: 'Riwayat skor tryout, soal terbuka, soal salah, & catatan kelemahan akan dihapus ke awal. Target formasi Profil tetap tersimpan.', ok: 'Reset sekarang', danger: true })) return;
     seen.clear(); seenKeys.clear(); seenPatterns.clear(); results = {};
     exam = null; lesson = null; rk = null;
-    clearExamDraft(); clearLessonDraft(); clearRkDraft();
+    clearExamDraft('__ALL__'); clearLessonDraft(); clearRkDraft();
+    Object.values(lessonStore || {}).forEach(e => { if (e) { delete e.lastStep; delete e.hiddenHome; } });
+    store.set(LESSON_KEY, lessonStore);
     examHistory = []; store.set(HISTORY_KEY, examHistory);
     store.del('cpns_seen_qids_v2'); store.del('cpns_results_v3');
     Object.keys(wrongMap || {}).forEach(rid => window.Auth?.tombstone?.('wrong', rid));
