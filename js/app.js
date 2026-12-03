@@ -1177,7 +1177,7 @@ function renderExamResumeCard(filterFn = null, cls = 'mb-4') {
       </div>`;
   }).join('');
 }
-function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls = 'mb-4') {
+function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls = 'mb-3') {
   const items = unfinishedMateriList(t => (!excludeTopicId || t.id !== excludeTopicId) && (!filterFn || filterFn(t)));
   if (!items.length) return '';
   const gCls = g => g === 'TWK' ? 'twk' : g === 'TIU' ? 'tiu' : g === 'TKP' ? 'tkp' : 'skb';
@@ -1195,7 +1195,7 @@ function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls 
           <div class="lx-track mt-1.5 !h-1.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${it.live}"><div class="lx-fill" style="width:${it.live}%"></div></div>
         </div>
         <div class="flex shrink-0 items-center gap-1">
-          <button type="button" class="mh-unfin-go" onclick="App.resumeMateriTopic('${esc(it.t.id)}')">▶ Lanjut</button>
+          <button type="button" class="mh-unfin-go" onclick="App.resumeMateriTopic('${esc(it.t.id)}')">▶ Lanjutkan</button>
           <button type="button" class="mh-unfin-x" onclick="App.dismissUnfinishedMateri('${esc(it.t.id)}')" aria-label="Tutup pengingat materi" title="Sembunyikan">✕</button>
         </div>
       </div>`;
@@ -1204,7 +1204,7 @@ function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls 
     <section class="mh-unfin-card ${cls}" aria-label="Materi belum selesai">
       <div class="mh-unfin-head">
         <div>
-          <span class="mh-unfin-kicker">📚 Loncat-Loncat? Tetap Tersimpan</span>
+          <span class="mh-unfin-kicker">📚 Lanjutkan Belajar</span>
           <h2 class="mh-unfin-h">Materi Belum Selesai (${items.length})</h2>
         </div>
         <span class="mh-unfin-pill">${items.length} topik</span>
@@ -1212,26 +1212,29 @@ function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls 
       <div class="mh-unfin-list">${rowsHtml}</div>
     </section>`;
 }
+function renderRkResumeCard(cls = 'mb-3') {
+  const rkd = loadRkDraft();
+  if (!rkd || !rkd.at) return '';
+  const label = rkd.mode === 'topic' ? (MATERI.find(x => x.id === rkd.key)?.title || '') : (`Rangkuman Global ${rkd.key}`);
+  if (!label) return '';
+  return `
+    <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-sky-200 bg-sky-50/70 p-3 text-slate-900">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-500 text-white">${icon('book', 'h-5 w-5')}</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold text-sky-900">Terakhir Dibaca (Rangkuman)</div>
+        <div class="truncate text-xs text-slate-600">${esc(label)}</div>
+      </div>
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button type="button" class="btn btn-primary btn-xs rounded-full font-bold" onclick="App.resumeRkDraft()">Buka Lagi</button>
+        <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardRkDraft()" aria-label="Tutup pengingat">✕</button>
+      </div>
+    </div>`;
+}
 function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
   const lr = activeLessonResume(topicId);
   if (!lr) {
     if (topicId) return '';
-    const rkd = loadRkDraft();
-    if (!rkd || !rkd.at) return '';
-    const label = rkd.mode === 'topic' ? (MATERI.find(x => x.id === rkd.key)?.title || '') : (`Rangkuman Global ${rkd.key}`);
-    if (!label) return '';
-    return `
-      <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-sky-200 bg-sky-50/70 p-3 text-slate-900">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-500 text-white">${icon('book', 'h-5 w-5')}</span>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-extrabold text-sky-900">Terakhir Dibaca (Rangkuman)</div>
-          <div class="truncate text-xs text-slate-600">${esc(label)}</div>
-        </div>
-        <div class="flex shrink-0 items-center gap-1.5">
-          <button type="button" class="btn btn-primary btn-xs rounded-full font-bold" onclick="App.resumeRkDraft()">Buka Lagi</button>
-          <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardRkDraft()" aria-label="Tutup pengingat">✕</button>
-        </div>
-      </div>`;
+    return renderRkResumeCard(cls);
   }
   const sub = lr.phase === 'quiz'
     ? `Langkah ${lr.i + 1}/${lr.totalSteps}: ${lr.step.title} · kuis ${lr.solved}/${Math.max(1, lr.total)}`
@@ -1282,39 +1285,45 @@ function renderHome() {
   const groups = ['SKD_FULL', 'SKD_TWK', 'SKD_TIU', 'SKD_TKP'].concat(actBucket ? [actBucket] : skbKeys());
   const allPacks = groups.reduce((a, g) => a.concat(packsFor(g)), []);
   const packDone = allPacks.filter(p => results[p.key]).length;
-  const skdTot = bankLen('SKD_TWK') + bankLen('SKD_TIU') + bankLen('SKD_TKP');
-  const skdPacksN = ['SKD_FULL', 'SKD_TWK', 'SKD_TIU', 'SKD_TKP'].reduce((n, g) => n + packsFor(g).length, 0);
 
-  /* --- header & target formasi bergaya Mobile App --- */
+  /* --- header & target formasi bergaya Mobile App + KPI mini ringkas --- */
   const rawName = String(preferred.name || '').trim();
   const initials = (rawName ? rawName.split(/\s+/).map(w => w[0]).join('').slice(0, 2) : (actMeta ? actMeta.short.slice(0, 2) : 'GO')).toUpperCase();
   const homeTargetStrip = actBucket
     ? `<div class="home-target-strip mh-target">
          <div class="min-w-0 flex-1">
-           <span class="home-target-k">🎯 Fokus Profil Aktif (Penentu SKB, Materi &amp; Planning)</span>
+           <span class="home-target-k">🎯 Fokus Profil Aktif</span>
            <div class="home-target-v">${esc(preferred.role || actMeta.name)}</div>
          </div>
-         <a href="#/profil" class="btn btn-xs btn-outline rounded-full font-bold shrink-0">Ubah Formasi</a>
+         <a href="#/profil" class="btn btn-xs btn-outline rounded-full font-bold shrink-0">Ubah</a>
        </div>`
     : `<div class="home-target-strip mh-target warn">
          <div class="min-w-0 flex-1">
            <span class="home-target-k">⚠ Formasi Tujuan Belum Dipilih</span>
-           <div class="home-target-v">Tentukan instansi &amp; formasi CPNS di Profil agar materi, tryout SKB, dan planning tidak tercampur bidang lain.</div>
+           <div class="home-target-v">Pilih formasi di Profil agar Materi, Tryout SKB &amp; Planning terfokus.</div>
          </div>
-         <button type="button" class="btn btn-xs btn-warning font-extrabold rounded-full shrink-0" onclick="Auth.openOnboarding()">Pilih Formasi</button>
+         <button type="button" class="btn btn-xs btn-warning font-extrabold rounded-full shrink-0" onclick="Auth.openOnboarding()">Pilih</button>
        </div>`;
+
+  const miniStats = `
+    <div class="mh-ministats" aria-label="Ringkasan progres">
+      <span class="mh-mpill"><b class="text-teal-700">${topicDone}/${visibleMateri.length}</b> Materi</span>
+      <span class="mh-mpill"><b class="text-sky-700">${packDone}/${allPacks.length}</b> Paket</span>
+      <span class="mh-mpill"><b class="text-amber-700">${fmtNum(seen.size)}</b> Soal dibuka</span>
+    </div>`;
 
   const mobileHeroHeader = `
     <header class="mh-topcard">
       <div class="mh-toprow">
         <div class="mh-avatar" aria-hidden="true">${esc(initials)}</div>
         <div class="min-w-0 flex-1">
-          <div class="mh-kicker">GOCPNS · Mode Belajar Mobile</div>
+          <div class="mh-kicker">GOCPNS · Beranda Mobile</div>
           <h1 class="mh-greet">${sapa}${rawName ? `, ${esc(rawName)}` : ''}!</h1>
         </div>
         <a href="#/profil" class="mh-badge-btn" aria-label="Buka Profil">${icon('user', 'h-4 w-4')}<span>${actBucket ? esc(actMeta.short) : 'Profil'}</span></a>
       </div>
       ${homeTargetStrip}
+      ${miniStats}
     </header>`;
 
   /* --- tombol menu bulat-bulat (mobile app super-launcher) --- */
@@ -1358,12 +1367,11 @@ function renderHome() {
       </div>
     </section>`;
 
-  /* --- seluruh sesi ujian & semua materi yang belum selesai (loncat-loncat aman!) --- */
-  const activeLr = activeLessonResume();
+  /* --- seluruh sesi ujian & semua materi belum selesai dalam 1 blok rapi di Beranda --- */
   const resumeExamBlock = renderExamResumeCard(null, 'mb-3');
-  const resumeLessonBlock = renderLessonResumeCard(null, 'mb-3');
-  const unfinishedListBlock = renderUnfinishedMateriCard(activeLr?.id || null, null, 'mb-4');
-  const resume = resumeExamBlock + resumeLessonBlock + unfinishedListBlock;
+  const unfinishedMateriBlock = renderUnfinishedMateriCard(null, null, 'mb-3');
+  const rkBlock = loadRkDraft() ? renderRkResumeCard('mb-3') : '';
+  const resume = resumeExamBlock + unfinishedMateriBlock + rkBlock;
 
   /* --- kartu "Lanjutkan belajar": 5 kartu (Planning + TWK, TIU, TKP, SKB) yang bergeser otomatis / bisa digeser --- */
   const heroCard = h => {
@@ -1440,84 +1448,53 @@ function renderHome() {
   let cont = '';
   if (heroes.length) {
     cont = `
-    <section class="mb-4" aria-label="Lanjutkan belajar" aria-roledescription="carousel">
+    <section class="mb-3.5" aria-label="Lanjutkan belajar" aria-roledescription="carousel">
       <div id="homeCar" class="lx-car" tabindex="0">${heroes.map(heroCard).join('')}</div>
       <div class="lx-dots" id="homeDots">${heroes.map((h, i) => `<button type="button" class="lx-dot${i === 0 ? ' on' : ''}" aria-label="Kartu ${h.g === 'PLAN' ? 'Planning' : h.g}" data-i="${i}"></button>`).join('')}</div>
     </section>`;
   }
 
-  /* --- ringkasan progres --- */
-  const stat = (ic, tone, val, text) => `
-    <div class="min-w-0 rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-2 py-3 text-center">
-      <span class="mx-auto grid h-8 w-8 place-items-center rounded-full ${tone}">${icon(ic, 'h-4 w-4')}</span>
-      <div class="mt-1.5 text-xl font-extrabold leading-none text-slate-900">${val}</div>
-      <div class="mt-1 text-[0.68rem] font-semibold leading-tight text-slate-500">${text}</div>
-    </div>`;
-  const stats = `
-    <section class="mb-4" aria-label="Progres belajar">
-      <h2 class="mb-2 px-0.5 text-sm font-extrabold text-slate-800">Progres belajarmu${actBucket ? ` (${esc(actMeta.short)})` : ''}</h2>
-      <div class="grid grid-cols-3 gap-2.5">
-        ${stat('book', 'bg-teal-100 text-teal-700', `${topicDone}<span class="text-sm font-bold text-slate-400">/${visibleMateri.length}</span>`, 'Materi selesai')}
-        ${stat('check', 'bg-sky-100 text-sky-700', `${packDone}<span class="text-sm font-bold text-slate-400">/${allPacks.length}</span>`, 'Paket soal selesai')}
-        ${stat('bolt', 'bg-amber-100 text-amber-700', fmtNum(seen.size), 'Soal pernah dibuka')}
+  const weakSection = (() => {
+    const weakHome = weakMateriList('ALL'), revN = reviewIssues('ALL').length, endedPlan = activePlanEnded();
+    if (!weakHome.length && !revN) return '';
+    const endedNote = !planCfg && endedPlan ? `Dari akhir planning ${endedPlan.days || ''} hari sebelumnya — kebut sebelum tes:` : 'Materi yang masih lemah dari hasil tesmu — klik untuk belajar kilat sebelum ujian:';
+    const topPills = weakHome.slice(0, 3).map(w => `<span class="materi-weak-badge">${esc(w.group)}: ${esc(w.title)}${w.pct != null ? ` (${w.pct}%)` : ''}</span>`).join('');
+    return `<div class="km-weak-home mb-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div><div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">⚠ Kelemahan Anda Sebelumnya (${weakHome.length || revN} materi)</div>
+        <p class="mt-0.5 text-xs text-slate-700">${endedNote}</p></div>
+        <span class="materi-weak-badge">${weakHome.length || revN}</span>
       </div>
-    </section>`;
+      ${topPills ? `<div class="mt-2 flex flex-wrap gap-1.5">${topPills}</div>` : ''}
+      <div class="mt-2.5 flex flex-wrap gap-2">
+        <button type="button" class="btn btn-warning btn-sm rounded-full font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakHome.length || revN})</button>
+        ${revN ? `<button type="button" class="btn btn-outline btn-sm rounded-full" onclick="App.openReview()">⚡ Latih Soal Kelemahan</button>` : ''}
+        <button type="button" class="btn btn-ghost btn-sm rounded-full text-rose-700" onclick="App.clearWeaknessesPrompt()">↺ Reset</button>
+      </div>
+    </div>`;
+  })();
 
-  /* --- jalan pintas 3 kartu utama --- */
-  const go3 = (href, tone, ic, title, text, chip) => `
-    <a href="${href}" class="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-slate-300">
-      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full text-white shadow-xs ${tone}">${icon(ic, 'h-6 w-6')}</span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-base font-extrabold leading-tight text-slate-900">${title}</span>
-        <span class="mt-0.5 block text-xs leading-snug text-slate-600">${text}</span>
-        <span class="mt-1.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[0.68rem] font-bold text-slate-600">${chip}</span>
-      </span>
-      ${icon('arrowR', 'h-5 w-5 shrink-0 text-slate-400')}
-    </a>`;
+  const compactHafalanStrip = `
+    <div id="home-hafalan" class="mh-hafal-mini">
+      <span class="min-w-0 flex-1 truncate text-xs text-slate-700">${hafalSum.last ? `<b>Terakhir ditandai ${esc(rkFormatAgo(hafalSum.last.at))}:</b> ${esc(hafalSum.last.topic)}` : 'Belum ada sub-bab ditandai hafal'}</span>
+      <button type="button" class="mh-hafal-btn" onclick="App.openHafalan()">📌 Hafalan (${hafalSum.saved.length})</button>
+    </div>`;
 
-  const skbChipTxt = actBucket
-    ? `${fmtNum(bankLen(actBucket))} soal ${esc(actMeta.short)}`
-    : `${fmtNum(skbKeys().reduce((a, k) => a + bankLen(k), 0))} soal SKB`;
-
+  const hasWideRight = Boolean(resume || weakSection);
   shell('', `
-    <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-6">
+    <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-5">
       ${mobileHeroHeader}
       ${quickCircles}
-      <div class="home-grid">
-      <div class="home-col home-col-left">
-      ${resume}
-      ${cont}
-      ${(() => {
-        const weakHome = weakMateriList('ALL'), revN = reviewIssues('ALL').length, endedPlan = activePlanEnded();
-        if (!weakHome.length && !revN) return '';
-        const endedNote = !planCfg && endedPlan ? `Dari akhir planning ${endedPlan.days || ''} hari sebelumnya — kebut sebelum tes:` : 'Materi yang masih lemah dari hasil tesmu — klik untuk belajar kilat sebelum ujian:';
-        const topPills = weakHome.slice(0, 3).map(w => `<span class="materi-weak-badge">${esc(w.group)}: ${esc(w.title)}${w.pct != null ? ` (${w.pct}%)` : ''}</span>`).join('');
-        return `<div class="km-weak-home mb-4">
-          <div class="flex items-start justify-between gap-2">
-            <div><div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">⚠ Kelemahan Anda Sebelumnya (${weakHome.length || revN} materi)</div>
-            <p class="mt-0.5 text-xs text-slate-700">${endedNote}</p></div>
-            <span class="materi-weak-badge">${weakHome.length || revN}</span>
-          </div>
-          ${topPills ? `<div class="mt-2 flex flex-wrap gap-1.5">${topPills}</div>` : ''}
-          <div class="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" class="btn btn-warning btn-sm rounded-full font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${weakHome.length || revN})</button>
-            ${revN ? `<button type="button" class="btn btn-outline btn-sm rounded-full" onclick="App.openReview()">⚡ Latih Soal Kelemahan</button>` : ''}
-            <button type="button" class="btn btn-ghost btn-sm rounded-full text-rose-700" onclick="App.clearWeaknessesPrompt()">↺ Reset</button>
-          </div>
-        </div>`;
-      })()}
-      ${stats}
-      </div>
-      <section class="home-col home-col-right" aria-label="Pilih jalur belajar">
-        <h2 class="mb-2 px-0.5 text-sm font-extrabold text-slate-800">Mau belajar apa?</h2>
-        <div class="grid gap-3">
-          ${go3('#/materi', 'bg-teal-500', 'book', 'Materi', actBucket ? `Ringkasan & trik cepat SKD + khusus ${esc(actMeta.short)}.` : 'Baca ringkasan dan trik cepat, langkah demi langkah.', `${visibleMateri.length} topik`)}
-          ${go3('#/tryout', 'bg-sky-500', 'clipboard', 'Tryout SKD &amp; SKB', actBucket ? `Pilih mode SKD 500++ atau SKB khusus ${esc(actMeta.short)}.` : 'Pilih mode Tryout SKD atau SKB sesuai formasi.', `${fmtNum(skdTot)} SKD · ${skbChipTxt}`)}
-          ${go3('#/planning', 'bg-indigo-500', 'calendar', 'Planning Terarah', actBucket ? `Jadwal adaptif terfokus untuk target ${esc(actMeta.short)}.` : 'Jadwal belajar harian adaptif sesuai kelemahanmu.', `${skdPacksN + (actBucket ? packsFor(actBucket).length : 0)} paket terarah`)}
+      ${hasWideRight ? `<div class="home-grid">
+        <div class="home-col home-col-left">
+          ${cont}
+          ${weakSection}
         </div>
-        ${homeHafalanCard()}
-      </section>
-      </div>
+        <div class="home-col home-col-right">
+          ${resume}
+          ${compactHafalanStrip}
+        </div>
+      </div>` : `${cont}${compactHafalanStrip}`}
     </div>
   `);
   initHomeCarousel();
@@ -1894,21 +1871,16 @@ function renderMateri(id) {
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
   const weakSkdN = skdAll.filter(t => weakMap.has(t.id)).length;
   const weakSkbN = skbAll.filter(t => weakMap.has(t.id)).length;
-  const unfinSkdIds = new Set(unfinishedMateriList(t => t.group !== 'SKB').map(x => x.t.id));
-  const unfinSkbIds = new Set(unfinishedMateriList(t => t.group === 'SKB').map(x => x.t.id));
 
   const skdChipsData = [
     { id: 'ALL', name: 'Semua SKD' },
     { id: 'TWK', name: 'TWK (Wawasan Kebangsaan)' },
     { id: 'TIU', name: 'TIU (Intelegensia Umum)' },
     { id: 'TKP', name: 'TKP (Karakteristik Pribadi)' }
-  ]
-    .concat(unfinSkdIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkdIds.size})` }] : [])
-    .concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
+  ].concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
 
   const skbChipsData = actBucket
     ? [{ id: actCat, name: `🎯 Semua Materi ${actMeta.short} (${skbAll.length})` }]
-        .concat(unfinSkbIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkbIds.size})` }] : [])
         .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan ${actMeta.short} (${weakSkbN})` }] : [])
     : [
         { id: 'ALL', name: 'Semua Bidang SKB' },
@@ -1924,16 +1896,13 @@ function renderMateri(id) {
         { id: 'STATISTIK', name: 'Statistisi & Data' },
         { id: 'SOSIAL', name: 'Sosial & Peksos' },
         { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' }
-      ]
-        .concat(unfinSkbIds.size ? [{ id: 'UNFIN', name: `⏳ Belum Selesai (${unfinSkbIds.size})` }] : [])
-        .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
+      ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
 
   if (isSkd && ui.materiGroup === 'WEAK' && !weakSkdN) ui.materiGroup = 'ALL';
-  if (isSkd && ui.materiGroup === 'UNFIN' && !unfinSkdIds.size) ui.materiGroup = 'ALL';
+  if (isSkd && ui.materiGroup === 'UNFIN') ui.materiGroup = 'ALL';
   if (!isSkd) {
-    if (actCat && ui.materiSkbGroup !== 'WEAK' && ui.materiSkbGroup !== 'UNFIN') ui.materiSkbGroup = actCat;
-    if (ui.materiSkbGroup === 'WEAK' && !weakSkbN) ui.materiSkbGroup = actCat || 'ALL';
-    if (ui.materiSkbGroup === 'UNFIN' && !unfinSkbIds.size) ui.materiSkbGroup = actCat || 'ALL';
+    if (actCat && ui.materiSkbGroup !== 'WEAK') ui.materiSkbGroup = actCat;
+    if ((ui.materiSkbGroup === 'WEAK' && !weakSkbN) || ui.materiSkbGroup === 'UNFIN') ui.materiSkbGroup = actCat || 'ALL';
   }
 
   const chipCls = on => `shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-b-4 px-4 py-2 text-xs font-extrabold transition active:translate-y-[2px] active:border-b-2 ${on ? 'border-primary bg-sky-50 text-primary' : 'border-slate-200 bg-white text-slate-600'}`;
@@ -1946,15 +1915,11 @@ function renderMateri(id) {
   if (isSkd) {
     list = ui.materiGroup === 'WEAK'
       ? skdAll.filter(t => weakMap.has(t.id))
-      : ui.materiGroup === 'UNFIN'
-        ? skdAll.filter(t => unfinSkdIds.has(t.id))
-        : skdAll.filter(t => ui.materiGroup === 'ALL' || t.group === ui.materiGroup);
+      : skdAll.filter(t => ui.materiGroup === 'ALL' || t.group === ui.materiGroup);
   } else {
     list = ui.materiSkbGroup === 'WEAK'
       ? skbAll.filter(t => weakMap.has(t.id))
-      : ui.materiSkbGroup === 'UNFIN'
-        ? skbAll.filter(t => unfinSkbIds.has(t.id))
-        : skbAll;
+      : skbAll;
   }
 
   const skbIcons = { PRAKOM: 'db', INGGRIS: 'book', KESEHATAN: 'check', HUKUM: 'clipboard', KEUANGAN: 'trophy', PENDIDIKAN: 'book', KEBIJAKAN: 'sliders', SDMA: 'user', AUDITOR: 'check', TEKNIK: 'sliders', STATISTIK: 'grid', SOSIAL: 'user' };
@@ -1990,7 +1955,7 @@ function renderMateri(id) {
     ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${list.length} topik selesai</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / list.length * 100)}%"></div></div></div></div>`
     : '';
 
-  const skbGlobalScope = actBucket || (ui.materiSkbGroup === 'ALL' || ui.materiSkbGroup === 'WEAK' || ui.materiSkbGroup === 'UNFIN' ? 'SKB' : ('SKB_' + ui.materiSkbGroup));
+  const skbGlobalScope = actBucket || (ui.materiSkbGroup === 'ALL' || ui.materiSkbGroup === 'WEAK' ? 'SKB' : ('SKB_' + ui.materiSkbGroup));
   const skbSubHint = actBucket
     ? `Materi SKB difokuskan 100% ke target Profil: <b>${esc(pref.role || actMeta.name)}</b> (bidang lain disembunyikan agar tidak membingungkan).`
     : 'Ringkasan inti seluruh bidang formasi Kementerian & Pemda. <a href="#/profil" class="link link-primary font-bold">Pilih formasi di Profil</a> agar disaring otomatis.';
@@ -2019,8 +1984,6 @@ function renderMateri(id) {
 
     ${skbPickAlert}
     ${renderExamResumeCard(s => s.pack.group === 'MATERI')}
-    ${renderLessonResumeCard()}
-    ${renderUnfinishedMateriCard(activeLessonResume()?.id || null, t => isSkd ? t.group !== 'SKB' : t.group === 'SKB', 'mb-3.5')}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
     ${rkGlobalPanel(isSkd ? ui.materiGroup : skbGlobalScope)}

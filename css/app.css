@@ -809,3 +809,24 @@ html.dark .mh-unfin-kicker, html.dark .mh-unfin-pill { color: #5eead4 !important
 html.dark .mh-pillbar { border-top-color: #334155 !important; }
 html.dark .mh-unfin-x { background: #1e293b !important; color: #94a3b8 !important; }
 html.dark .mh-cbadge { border-color: #1e293b !important; }
+
+.mh-ministats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .68rem; }
+.mh-mpill {
+  padding: .34rem .45rem; border-radius: .8rem; background: rgba(255, 255, 255, .86);
+  border: 1.5px solid #dbeafe; text-align: center; font-size: .68rem; font-weight: 700; color: #475569;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mh-mpill b { font-weight: 900; margin-right: 2px; }
+.mh-hafal-mini {
+  display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem;
+  padding: .55rem .8rem; border-radius: 1rem; border: 1.5px solid #86efac; border-bottom-width: 3px;
+  background: linear-gradient(135deg, #f0fdf4, #ffffff);
+}
+.mh-hafal-btn {
+  flex: none; padding: .28rem .68rem; border-radius: 9999px; border: 0;
+  background: #16a34a; color: #fff; font-size: .7rem; font-weight: 900; box-shadow: 0 2px 0 #15803d; cursor: pointer;
+}
+html.dark .mh-mpill { background: #0f172a !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+html.dark .mh-mpill b { color: #38bdf8 !important; }
+html.dark .mh-hafal-mini { background: #1e293b !important; border-color: #10b981 !important; color: #e2e8f0 !important; }
+html.dark .mh-hafal-mini span { color: #cbd5e1 !important; }
