@@ -40,6 +40,8 @@
   function addQ(bucket, q) {
     if (Q_MAP[q.id]) return;
     if (!q.examType) q.examType = bucket.indexOf('SKB') === 0 ? 'SKB' : 'SKD';
+    if (!q._pack) q._pack = 'patches_hots_align_v78';
+    if (!q._packSeq) q._packSeq = 900;
     if (!Array.isArray(q.scores)) {
       var a = typeof q.ans === 'number' ? q.ans : 0;
       q.scores = (q.options || []).map(function (_, i) { return i === a ? 5 : 0; });
@@ -2647,4 +2649,16 @@
   if (tBedah && Array.isArray(tBedah.tips) && tBedah.tips.join(' ').indexOf('Pasal 27') < 0) {
     tBedah.tips.push('<b>Bela Negara Konstitusional:</b> <b>Pasal 27 ayat (3)</b> &amp; <b>Pasal 30</b> UUD NRI 1945 menegaskan bela negara sebagai hak sekaligus kewajiban seluruh warga dalam sistem Sishankamrata.');
   }
+
+  /* ========================================================================
+     7. PENANDA BASELINE v78 UNTUK ZONA STEP HOTS (TWK / TIU / TKP)
+     ======================================================================== */
+  ['SKD_TWK', 'SKD_TIU', 'SKD_TKP'].forEach(function (bk) {
+    (DB[bk] || []).forEach(function (q, idx) {
+      if (q && q.level === 'HOTS' && !q.hotsBatch) {
+        q._hotsGen = 'v78';
+        q._hotsOrder = (-(q._packSeq || 0) * 10000) + idx;
+      }
+    });
+  });
 })();

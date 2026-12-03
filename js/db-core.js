@@ -84,11 +84,13 @@
     return removed;
   };
 
+  let packSeq = 0;
   window.registerCPNSQuestions = function (pack) {
     if (!pack || !Array.isArray(pack.questions)) return 0;
     const packId = pack.packId || ('custom_' + Date.now() + '_' + Math.random());
     if (loaded.has(packId)) return 0;
     loaded.add(packId);
+    packSeq++;
 
     const ids = new Set([...Object.values(bank).flat().map(q => q.id), ...aliases.keys()]);
     const buckets = new Set();
@@ -96,6 +98,10 @@
     pack.questions.forEach((q, idx) => {
       if (!q || typeof q !== 'object' || ids.has(q.id)) return;
       normalize(q, packId, idx);
+      q._pack = packId;
+      q._packSeq = packSeq;
+      if (pack.hotsBatch) q.hotsBatch = pack.hotsBatch;
+      if (pack.hotsMode) { q._customHots = true; if (!q.level) q.level = 'HOTS'; }
       if (ids.has(q.id)) return;
       let bucket = pack.bucket || q.examType || 'SKD_TWK';
       if (bucket === 'SKD') {

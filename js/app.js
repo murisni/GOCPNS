@@ -657,6 +657,7 @@ function preparePack(pack) {
 }
 
 function findPack(key) {
+  if (key.indexOf('HOTS_STEP-') === 0) return hotsPackByKey(key);
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
   if (key === 'SKB_PSI_AUDITOR-1') return skbPsikotesAuditorPack();
@@ -666,6 +667,655 @@ function findPack(key) {
   const i = key.lastIndexOf('-');
   const group = key.slice(0, i);
   return packsFor(group).find(p => p.key === key) || null;
+}
+
+/* ==========================================================================
+   MODE HOTS! TERBARU — STEP BERURUTAN (40 SOAL / STEP · 1 MENIT / SOAL) + STATISTIK NILAI
+   Menjaga step lama tetap utuh (append-only): penambahan soal HOTS baru otomatis
+   membentuk step baru tanpa mengubah atau mengulang soal pada step sebelumnya.
+   ========================================================================== */
+const HOTS_KEY = 'cpns_hots_v1';
+const HOTS_STEP_SIZE = 40;
+const HOTS_CATS = ['TWK', 'TIU', 'TKP'];
+const HOTS_META = {
+  TWK: {
+    id: 'TWK', title: 'TWK HOTS!', fullTitle: 'Tes Wawasan Kebangsaan HOTS Terbaru',
+    desc: 'Penalaran konstitusi UUD 1945, Pancasila terapan, integritas anti-gratifikasi, bela negara siber & EYD V.',
+    tone: 'twk', benchmark: 65, icon: 'flag'
+  },
+  TIU: {
+    id: 'TIU', title: 'TIU HOTS!', fullTitle: 'Tes Intelegensia Umum HOTS Terbaru',
+    desc: 'Analitis multi-syarat, silogisme 3-premis, penalaran induktif, numerik cerita/perbandingan & figural matriks.',
+    tone: 'tiu', benchmark: 65, icon: 'puzzle'
+  },
+  TKP: {
+    id: 'TKP', title: 'TKP HOTS!', fullTitle: 'Tes Karakteristik Pribadi HOTS Terbaru',
+    desc: 'Dilema birokrasi berlapis, pelayanan publik inklusif, kolaborasi lintas sektor, UU PDP/AI & moderasi ASN.',
+    tone: 'tkp', benchmark: 80, icon: 'bulb'
+  }
+};
+
+function defaultHotsStore() {
+  return {
+    v: 1,
+    customBatchSeq: 0,
+    cats: {
+      TWK: { nextSeq: 1, steps: [] },
+      TIU: { nextSeq: 1, steps: [] },
+      TKP: { nextSeq: 1, steps: [] }
+    }
+  };
+}
+let hotsStore = (() => {
+  const raw = store.get(HOTS_KEY, null);
+  if (!raw || typeof raw !== 'object' || !raw.cats) return defaultHotsStore();
+  HOTS_CATS.forEach(c => {
+    if (!raw.cats[c]) raw.cats[c] = { nextSeq: 1, steps: [] };
+    if (!Array.isArray(raw.cats[c].steps)) raw.cats[c].steps = [];
+    if (!Number.isInteger(raw.cats[c].nextSeq) || raw.cats[c].nextSeq < 1) raw.cats[c].nextSeq = raw.cats[c].steps.length + 1;
+  });
+  return raw;
+})();
+
+const isEligibleHotsQ = q => Boolean(q && questions.valid(q) && (q.level === 'HOTS' || q._customHots || (q.hotsBatch && q.hotsBatch !== 'v78')));
+function currentHotsOpenBatch(cat) {
+  const steps = hotsStore.cats[cat]?.steps || [];
+  const last = steps[steps.length - 1];
+  if (last && !last.frozen && !last.done && !(last.attempts > 0) && !results[last.id] && !activeExamSummary(s => s.pack?.key === last.id) && last.qids.length < HOTS_STEP_SIZE && String(last.batch || '').startsWith('user_hots_' + cat + '_')) {
+    return last.batch;
+  }
+  hotsStore.customBatchSeq = (hotsStore.customBatchSeq || 0) + 1;
+  return `user_hots_${cat}_${hotsStore.customBatchSeq}_${Date.now()}`;
+}
+
+/** Sinkronkan daftar step HOTS per kategori secara append-only (step lama tidak pernah berubah). */
+function syncHotsSteps(cat) {
+  if (!HOTS_CATS.includes(cat)) return [];
+  const state = hotsStore.cats[cat] || (hotsStore.cats[cat] = { nextSeq: 1, steps: [] });
+  const bankArr = BANK['SKD_' + cat] || [];
+  const byId = new Map();
+  const byKey = new Map();
+  bankArr.forEach((q, idx) => {
+    if (!questions.valid(q)) return;
+    byId.set(q.id, q);
+    const k = questions.key(q);
+    if (!byKey.has(k)) byKey.set(k, q);
+    if (q._bankIdx === undefined) q._bankIdx = idx;
+  });
+
+  const prevJson = JSON.stringify(state);
+  const assignedIds = new Set();
+  const assignedKeys = new Set();
+  const cleanSteps = [];
+
+  for (const st of state.steps) {
+    if (!st || !Array.isArray(st.qids)) continue;
+    const validIds = [];
+    for (const rawId of st.qids) {
+      const q = byId.get(questions.resolve(rawId)) || byId.get(rawId);
+      if (!q) continue;
+      const k = questions.key(q);
+      if (assignedIds.has(q.id) || assignedKeys.has(k)) continue;
+      assignedIds.add(q.id);
+      assignedKeys.add(k);
+      validIds.push(q.id);
+    }
+    if (!validIds.length) continue;
+    const hasExam = Boolean(activeExamSummary(s => s.pack?.key === st.id));
+    const isAttempted = Boolean(st.done || st.attempts > 0 || results[st.id] || hasExam);
+    cleanSteps.push({
+      ...st,
+      qids: validIds,
+      minutes: Math.max(1, validIds.length),
+      frozen: Boolean(st.frozen || st.batch === 'v78' || isAttempted || validIds.length >= HOTS_STEP_SIZE)
+    });
+  }
+
+  const pushNewStep = (batchKey, qList, freeze) => {
+    const idNum = state.nextSeq++;
+    const stepId = `HOTS_STEP-${cat}-${idNum}`;
+    cleanSteps.push({
+      id: stepId,
+      no: cleanSteps.length + 1,
+      batch: batchKey,
+      frozen: Boolean(freeze || batchKey === 'v78' || qList.length >= HOTS_STEP_SIZE),
+      qids: qList.map(q => q.id),
+      minutes: Math.max(1, qList.length),
+      done: false,
+      attempts: 0,
+      lastScore: null,
+      bestScore: null,
+      lastPct: null,
+      bestPct: null,
+      history: []
+    });
+  };
+
+  // 1. Baseline v78 HOTS (terurut dari paket terbaru; tidak pernah tercampur soal baru pasca-v78)
+  const v78Unassigned = bankArr
+    .filter(q => isEligibleHotsQ(q) && q._hotsGen === 'v78' && !assignedIds.has(q.id) && !assignedKeys.has(questions.key(q)))
+    .sort((a, b) => (a._hotsOrder ?? 0) - (b._hotsOrder ?? 0) || (a._bankIdx ?? 0) - (b._bankIdx ?? 0));
+  const v78Deduped = [];
+  v78Unassigned.forEach(q => {
+    const k = questions.key(q);
+    if (assignedIds.has(q.id) || assignedKeys.has(k)) return;
+    assignedIds.add(q.id);
+    assignedKeys.add(k);
+    v78Deduped.push(q);
+  });
+  chunk(v78Deduped, HOTS_STEP_SIZE).forEach(grp => pushNewStep('v78', grp, true));
+
+  // 2. Batch soal HOTS terbaru setelah v78 atau yang ditambahkan/dibuat pengguna
+  const postUnassigned = bankArr
+    .filter(q => isEligibleHotsQ(q) && q._hotsGen !== 'v78' && !assignedIds.has(q.id) && !assignedKeys.has(questions.key(q)))
+    .sort((a, b) => (a._packSeq ?? 0) - (b._packSeq ?? 0) || (a._bankIdx ?? 0) - (b._bankIdx ?? 0));
+  const groupedPost = [];
+  const batchIdxMap = new Map();
+  postUnassigned.forEach(q => {
+    const k = questions.key(q);
+    if (assignedIds.has(q.id) || assignedKeys.has(k)) return;
+    assignedIds.add(q.id);
+    assignedKeys.add(k);
+    const bKey = q.hotsBatch || q._pack || 'custom';
+    if (!batchIdxMap.has(bKey)) {
+      batchIdxMap.set(bKey, groupedPost.length);
+      groupedPost.push({ bKey, qs: [] });
+    }
+    groupedPost[batchIdxMap.get(bKey)].qs.push(q);
+  });
+
+  groupedPost.forEach(({ bKey, qs }) => {
+    let rem = qs.slice();
+    const last = cleanSteps[cleanSteps.length - 1];
+    if (last && !last.frozen && last.batch === bKey && !last.done && !(last.attempts > 0) && !results[last.id] && !activeExamSummary(s => s.pack?.key === last.id) && last.qids.length < HOTS_STEP_SIZE) {
+      const space = HOTS_STEP_SIZE - last.qids.length;
+      const take = rem.splice(0, space);
+      last.qids = last.qids.concat(take.map(q => q.id));
+      last.minutes = Math.max(1, last.qids.length);
+      if (last.qids.length >= HOTS_STEP_SIZE) last.frozen = true;
+    }
+    chunk(rem, HOTS_STEP_SIZE).forEach(ch => pushNewStep(bKey, ch, ch.length >= HOTS_STEP_SIZE));
+  });
+
+  cleanSteps.forEach((st, idx) => { st.no = idx + 1; });
+  state.steps = cleanSteps;
+  if (JSON.stringify(state) !== prevJson) store.set(HOTS_KEY, hotsStore);
+  return state.steps;
+}
+function syncAllHotsSteps() { HOTS_CATS.forEach(syncHotsSteps); }
+function hotsStepsFor(cat) { return syncHotsSteps(cat); }
+const isHotsStepUnlocked = (cat, i, steps = hotsStepsFor(cat)) => i === 0 || Boolean(steps[i] && (steps[i].done || (steps[i - 1] && steps[i - 1].done)));
+
+function hotsPackByKey(key) {
+  const m = /^HOTS_STEP-(TWK|TIU|TKP)-(\d+)$/.exec(String(key || ''));
+  if (!m) return null;
+  const cat = m[1];
+  const steps = hotsStepsFor(cat);
+  const idx = steps.findIndex(s => s.id === key);
+  if (idx < 0) return null;
+  const step = steps[idx];
+  const qMap = new Map((BANK['SKD_' + cat] || []).map(q => [q.id, q]));
+  const qs = step.qids.map(id => qMap.get(questions.resolve(id)) || qMap.get(id)).filter(q => q && questions.valid(q));
+  if (!qs.length) return null;
+  return {
+    key: step.id,
+    group: 'SKD_' + cat,
+    no: step.no,
+    kind: 'HOTS',
+    mode: 'SKD',
+    hots: true,
+    preserveMix: true,
+    hotsStep: { cat, idx, no: step.no, id: step.id, batch: step.batch },
+    returnHash: '#/hots/' + cat,
+    title: `${cat} HOTS! · Step ${step.no}`,
+    compose: `${qs.length} soal HOTS ${cat} terbaru · ${qs.length} menit (1 menit/soal)`,
+    questions: qs,
+    minutes: Math.max(1, qs.length)
+  };
+}
+
+function recordHotsFinish(ex, r) {
+  const hs = ex && ex.pack && ex.pack.hotsStep;
+  if (!hs || !HOTS_CATS.includes(hs.cat)) return null;
+  const steps = syncHotsSteps(hs.cat);
+  const st = steps.find(s => s.id === hs.id);
+  if (!st) return null;
+  const max = r.max || (ex.qs.length * 5);
+  const pct = max ? Math.round(r.total / max * 100) : 0;
+  const minPassAns = Math.max(1, Math.ceil(ex.qs.length * 0.5));
+  const qualified = r.answered >= minPassAns;
+  st.attempts = (st.attempts || 0) + 1;
+  st.lastScore = r.total;
+  st.lastMax = max;
+  st.lastPct = pct;
+  if (st.bestScore == null || r.total > st.bestScore) {
+    st.bestScore = r.total;
+    st.bestMax = max;
+    st.bestPct = pct;
+  }
+  st.frozen = true;
+  if (qualified) st.done = true;
+  if (!Array.isArray(st.history)) st.history = [];
+  st.history.unshift({
+    score: r.total, max, pct, correct: r.correct, answered: r.answered,
+    total: ex.qs.length, elapsed: ex.elapsed || 0, date: Date.now(), qualified
+  });
+  if (st.history.length > 20) st.history.length = 20;
+  store.set(HOTS_KEY, hotsStore);
+  return { cat: hs.cat, step: st, qualified, minPassAns, unlockedNext: qualified && Boolean(steps[hs.idx + 1] && !steps[hs.idx + 1].done) };
+}
+
+function hotsCategoryStats(cat) {
+  const steps = hotsStepsFor(cat);
+  const doneSteps = steps.filter(s => s.done);
+  const attempted = steps.filter(s => s.attempts > 0);
+  const totalQ = steps.reduce((a, s) => a + s.qids.length, 0);
+  const doneQ = doneSteps.reduce((a, s) => a + s.qids.length, 0);
+  const avgPct = attempted.length ? Math.round(attempted.reduce((a, s) => a + (s.lastPct || 0), 0) / attempted.length) : null;
+  const bestPct = attempted.length ? Math.max(...attempted.map(s => s.bestPct || 0)) : null;
+  const bestItem = attempted.slice().sort((a, b) => (b.bestPct || 0) - (a.bestPct || 0))[0] || null;
+  const nowIdx = steps.findIndex(s => !s.done);
+  const newSteps = steps.filter(s => s.batch !== 'v78' && !s.done);
+  return {
+    cat, meta: HOTS_META[cat], steps, totalSteps: steps.length, doneCount: doneSteps.length,
+    attemptedCount: attempted.length, totalQ, doneQ, avgPct, bestPct, bestItem,
+    nowIdx, nowStep: nowIdx >= 0 ? steps[nowIdx] : null, newStepsCount: newSteps.length,
+    pctProgress: steps.length ? Math.round(doneSteps.length / steps.length * 100) : 0
+  };
+}
+
+function hotsOverallStats() {
+  const byCat = {};
+  let totalSteps = 0, doneSteps = 0, totalQ = 0, doneQ = 0, hasNew = false;
+  const allAttempts = [];
+  HOTS_CATS.forEach(cat => {
+    const cs = hotsCategoryStats(cat);
+    byCat[cat] = cs;
+    totalSteps += cs.totalSteps;
+    doneSteps += cs.doneCount;
+    totalQ += cs.totalQ;
+    doneQ += cs.doneQ;
+    if (cs.newStepsCount > 0) hasNew = true;
+    cs.steps.forEach(st => {
+      (st.history || []).forEach(h => allAttempts.push({ cat, no: st.no, id: st.id, batch: st.batch, ...h }));
+    });
+  });
+  const recent = allAttempts.slice().sort((a, b) => b.date - a.date);
+  const catTried = HOTS_CATS.map(c => byCat[c]).filter(c => c.attemptedCount > 0);
+  const avgPct = recent.length ? Math.round(recent.reduce((a, h) => a + h.pct, 0) / recent.length) : null;
+  const bestEntry = recent.length ? recent.slice().sort((a, b) => b.pct - a.pct || b.score - a.score)[0] : null;
+  const avgCats = catTried.length ? Math.round(catTried.reduce((a, c) => a + c.avgPct, 0) / catTried.length) : null;
+  return {
+    byCat, totalSteps, doneSteps, totalQ, doneQ, hasNew,
+    avgPct: avgPct != null ? avgPct : avgCats,
+    bestEntry,
+    recent: recent.slice(0, 8),
+    attemptTotal: recent.length
+  };
+}
+
+function openHotsStep(cat, i) {
+  const steps = hotsStepsFor(cat);
+  const st = steps[i];
+  if (!st) return;
+  if (!isHotsStepUnlocked(cat, i, steps)) {
+    toast(`Selesaikan Step ${i} dulu ya 🔒`);
+    return;
+  }
+  openStart(st.id);
+}
+
+function resetHotsProgress() {
+  HOTS_CATS.forEach(cat => {
+    const state = hotsStore.cats[cat];
+    if (!state || !Array.isArray(state.steps)) return;
+    state.steps.forEach(st => {
+      st.done = false;
+      st.attempts = 0;
+      st.lastScore = null;
+      st.lastMax = null;
+      st.lastPct = null;
+      st.bestScore = null;
+      st.bestMax = null;
+      st.bestPct = null;
+      st.history = [];
+    });
+  });
+  store.set(HOTS_KEY, hotsStore);
+  syncAllHotsSteps();
+}
+
+function registerCustomHotsQuestions(cat, items, explicitBatch = null) {
+  if (!HOTS_CATS.includes(cat) || !Array.isArray(items) || !items.length) return 0;
+  const batchKey = explicitBatch || currentHotsOpenBatch(cat);
+  const cleanItems = items.map((raw, idx) => {
+    const opts = Array.isArray(raw.options) ? raw.options.slice(0, 5) : [];
+    const ans = Number.isInteger(raw.ans) && raw.ans >= 0 && raw.ans < opts.length ? raw.ans : 0;
+    const isTkp = cat === 'TKP';
+    let scores = Array.isArray(raw.scores) && raw.scores.length === opts.length ? raw.scores.slice() : null;
+    if (!scores) {
+      if (isTkp) {
+        let low = 4;
+        scores = opts.map((_, k) => k === ans ? 5 : Math.max(1, low--));
+      } else {
+        scores = opts.map((_, k) => k === ans ? 5 : 0);
+      }
+    }
+    return {
+      id: raw.id || `HOTS-USR-${cat}-${Date.now()}-${idx + 1}`,
+      examType: 'SKD',
+      category: cat,
+      sub: raw.sub || `${cat} HOTS Terbaru`,
+      level: 'HOTS',
+      hotsBatch: batchKey,
+      q: String(raw.q || '').trim(),
+      options: opts,
+      ans,
+      scores,
+      trick: String(raw.trick || '').trim(),
+      explanation: String(raw.explanation || '').trim()
+    };
+  });
+  window.__persistPacks = true;
+  let added = 0;
+  try {
+    added = window.registerCPNSQuestions({
+      packId: batchKey + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      bucket: 'SKD_' + cat,
+      hotsMode: true,
+      hotsBatch: batchKey,
+      questions: cleanItems
+    });
+  } finally {
+    window.__persistPacks = false;
+  }
+  syncHotsSteps(cat);
+  return added;
+}
+
+function openHotsCreator(defaultCat = 'TWK') {
+  const catSel = HOTS_CATS.includes(defaultCat) ? defaultCat : 'TWK';
+  const d = planDlg('dlg-hots-create');
+  d.innerHTML = `
+  <div class="modal-box max-w-2xl">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span class="badge badge-sm border-0 bg-amber-100 font-extrabold text-amber-800">Tambah ke Jalur Step Baru</span>
+        <h3 class="mt-1 text-lg font-extrabold text-neutral">+ Buat / Impor Soal HOTS Terbaru</h3>
+        <p class="mt-0.5 text-xs text-base-content/70">Soal baru akan langsung membentuk <b>Step baru</b> pada kategori pilihanmu (40 soal/step · 1 menit/soal). Soal dan skor pada step lama tidak akan pernah berubah atau tercampur.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-hots-create').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
+    </div>
+
+    <div class="mt-3 flex gap-2 border-b border-base-200 pb-2">
+      <button type="button" id="hc-tab-form" class="btn btn-xs btn-primary rounded-full font-extrabold" onclick="App.switchHotsCreatorTab('form')">✍️ Buat 1 Soal Cepat</button>
+      <button type="button" id="hc-tab-bulk" class="btn btn-xs btn-ghost rounded-full font-bold" onclick="App.switchHotsCreatorTab('bulk')">📥 Impor Banyak (JSON / File)</button>
+    </div>
+
+    <form id="hc-pane-form" class="mt-3 space-y-2.5" onsubmit="return App.submitHotsForm(event)">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-bold" for="hc-cat">Kategori HOTS</label>
+          <select id="hc-cat" name="cat" class="select select-bordered select-sm mt-1 w-full">
+            <option value="TWK"${catSel === 'TWK' ? ' selected' : ''}>TWK (Wawasan Kebangsaan)</option>
+            <option value="TIU"${catSel === 'TIU' ? ' selected' : ''}>TIU (Intelegensia Umum)</option>
+            <option value="TKP"${catSel === 'TKP' ? ' selected' : ''}>TKP (Karakteristik Pribadi · Skor 1–5)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold" for="hc-sub">Topik / Label (opsional)</label>
+          <input id="hc-sub" name="sub" class="input input-bordered input-sm mt-1 w-full" placeholder="Misal: Pilar Negara HOTS / Silogisme">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold" for="hc-q">Pertanyaan HOTS <span class="text-rose-600">*</span></label>
+        <textarea id="hc-q" name="q" rows="3" required class="textarea textarea-bordered textarea-sm mt-1 w-full" placeholder="Tulis wacana / studi kasus HOTS lengkap..."></textarea>
+      </div>
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <input name="optA" required class="input input-bordered input-sm w-full" placeholder="Opsi A ...">
+        <input name="optB" required class="input input-bordered input-sm w-full" placeholder="Opsi B ...">
+        <input name="optC" required class="input input-bordered input-sm w-full" placeholder="Opsi C ...">
+        <input name="optD" required class="input input-bordered input-sm w-full" placeholder="Opsi D ...">
+        <input name="optE" required class="input input-bordered input-sm w-full sm:col-span-2" placeholder="Opsi E ...">
+      </div>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-bold" for="hc-ans">Jawaban Terbaik (Skor 5)</label>
+          <select id="hc-ans" name="ans" class="select select-bordered select-sm mt-1 w-full">
+            <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option><option value="4">E</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold" for="hc-trick">Trik Cepat (opsional)</label>
+          <input id="hc-trick" name="trick" class="input input-bordered input-sm mt-1 w-full" placeholder="Kata kunci jawaban...">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold" for="hc-exp">Pembahasan (opsional)</label>
+        <textarea id="hc-exp" name="explanation" rows="2" class="textarea textarea-bordered textarea-sm mt-1 w-full" placeholder="Penjelasan mengapa opsi kunci paling tepat..."></textarea>
+      </div>
+      <div id="hc-status" class="hidden rounded-xl bg-emerald-50 p-2.5 text-xs font-bold text-emerald-800"></div>
+      <div class="modal-action mt-3">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-hots-create').close()">Tutup</button>
+        <button type="submit" class="btn btn-primary btn-sm font-extrabold">+ Simpan ke Step Baru HOTS</button>
+      </div>
+    </form>
+
+    <div id="hc-pane-bulk" class="mt-3 hidden space-y-3">
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-bold" for="hc-bulk-cat">Kategori Default Impor</label>
+          <select id="hc-bulk-cat" class="select select-bordered select-sm mt-1 w-full">
+            <option value="TWK"${catSel === 'TWK' ? ' selected' : ''}>TWK</option>
+            <option value="TIU"${catSel === 'TIU' ? ' selected' : ''}>TIU</option>
+            <option value="TKP"${catSel === 'TKP' ? ' selected' : ''}>TKP</option>
+          </select>
+        </div>
+        <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary hover:bg-primary/10">
+          ${icon('upload', 'h-4 w-4')}<span>Pilih File .JSON / .JS</span>
+          <input type="file" multiple accept=".json,.js" class="hidden" onchange="App.uploadHotsFiles(this.files)">
+        </label>
+      </div>
+      <div>
+        <label class="block text-xs font-bold" for="hc-bulk-json">Atau Tempel Array JSON Soal HOTS (otomatis dipecah 40 soal/step)</label>
+        <textarea id="hc-bulk-json" rows="5" class="textarea textarea-bordered textarea-xs mt-1 w-full font-mono" placeholder='[{"q":"Contoh kasus HOTS...","options":["A. ...","B. ...","C. ...","D. ...","E. ..."],"ans":1,"explanation":"..."}]'></textarea>
+      </div>
+      <div id="hc-bulk-status" class="hidden rounded-xl bg-emerald-50 p-2.5 text-xs font-bold text-emerald-800"></div>
+      <div class="modal-action mt-2">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-hots-create').close()">Tutup</button>
+        <button type="button" class="btn btn-primary btn-sm font-extrabold" onclick="App.submitHotsBulkJson()">+ Impor JSON ke Step Baru</button>
+      </div>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+  if (!d.open) d.showModal();
+}
+
+function renderHots(catParam) {
+  const cat = catParam ? String(catParam).toUpperCase() : null;
+  if (cat && HOTS_CATS.includes(cat)) {
+    const cs = hotsCategoryStats(cat);
+    const meta = cs.meta;
+    const steps = cs.steps;
+    const XS = [0, 40, 66, 40, 0, -40, -66, -40];
+    const nodes = steps.map((st, i) => {
+      const unlocked = isHotsStepUnlocked(cat, i, steps);
+      const isDone = !!st.done;
+      const isNow = unlocked && i === cs.nowIdx;
+      const locked = !unlocked;
+      const draft = activeExamSummary(s => s.pack?.key === st.id);
+      const cls = isDone ? 'done' : isNow ? (draft ? 'now part' : 'now') : 'lock';
+      const ic = isDone ? 'tick' : locked ? 'lock' : 'bolt';
+      const isNewBatch = st.batch !== 'v78';
+      const bubbleTxt = draft
+        ? `${draft.handled}/${draft.total}`
+        : isNewBatch
+          ? 'BARU!'
+          : 'MULAI';
+      const scoreMeta = isDone && st.bestScore != null
+        ? `<div class="lx-sub text-emerald-700 font-bold">✓ Skor terbaik ${st.bestScore}/${st.bestMax || st.qids.length * 5} (${st.bestPct}%)</div>`
+        : draft
+          ? `<div class="lx-sub">Progres tersimpan · ${draft.handled}/${draft.total} soal</div>`
+          : isNewBatch && !isDone
+            ? `<div class="lx-sub text-amber-700 font-bold">Batch Soal Terbaru</div>`
+            : '';
+      return `
+        <div class="lx-step" style="--x:${XS[i % XS.length]}px">
+          <button type="button" class="lx-node ${cls}" onclick="App.openHotsStep('${cat}',${i})" aria-label="Step ${st.no} (${st.qids.length} soal, ${st.minutes} menit)${isDone ? ' selesai' : locked ? ' terkunci' : ' siap mulai'}">
+            ${isNow ? `<span class="lx-bubble">${bubbleTxt}</span>` : ''}${icon(ic, 'h-8 w-8')}
+          </button>
+          <div class="lx-label ${locked ? 'dim' : ''}">Step ${st.no} · ${st.qids.length} Soal (${st.minutes} Mnt)</div>
+          ${scoreMeta}
+        </div>`;
+    }).join('');
+
+    const activeDraft = cs.nowStep ? activeExamSummary(s => s.pack?.key === cs.nowStep.id) : null;
+    const heroCta = cs.nowStep
+      ? `<button type="button" class="lx-btn lx-green mt-4" onclick="App.openHotsStep('${cat}',${cs.nowIdx})">${icon('play', 'h-5 w-5')} ${activeDraft ? `Lanjutkan Step ${cs.nowStep.no} (${activeDraft.handled}/${activeDraft.total})` : `Mulai Step ${cs.nowStep.no} (${cs.nowStep.qids.length} Soal · ${cs.nowStep.minutes} Mnt)`}</button>`
+      : `<button type="button" class="lx-btn lx-gold mt-4" onclick="App.openHotsCreator('${cat}')">${icon('bolt', 'h-5 w-5')} Semua Step Tuntas · + Tambah Soal HOTS Baru</button>`;
+
+    shell('hots', `
+      ${breadcrumb([['#/', 'Beranda'], ['#/hots', 'HOTS!'], [null, cat]])}
+      <div class="mx-auto max-w-xl">
+        <a href="#/hots" class="mt-3 inline-flex items-center gap-1.5 min-h-10 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 active:scale-95 sm:hidden">${icon('back', 'h-3.5 w-3.5 text-primary')}<span>HOTS!</span></a>
+        <div class="lx-hero lx-hero-${meta.tone} mt-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex flex-wrap items-center gap-1.5">
+              <span class="badge border-0 bg-white/20 font-extrabold text-white">${cat} HOTS</span>
+              <span class="text-xs font-bold text-white/90">${cs.doneCount}/${cs.totalSteps} Step · ${cs.totalQ} Soal Terbaru</span>
+            </span>
+            <button type="button" class="lx-sum" onclick="App.openHotsCreator('${cat}')">+ Soal Baru</button>
+          </div>
+          <h1 class="mt-2 text-xl font-extrabold leading-snug">${esc(meta.fullTitle)}</h1>
+          <p class="mt-1 text-xs leading-relaxed text-white/90">${esc(meta.desc)} Selesaikan tiap step secara berurutan (1 menit/soal).</p>
+          <div class="lx-track mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cs.pctProgress}"><div class="lx-fill" style="width:${Math.max(cs.pctProgress, 4)}%"></div></div>
+          ${heroCta}
+        </div>
+
+        <div class="hots-mini-stat-row mt-3">
+          <div class="hots-mini-box"><span>Rata-rata</span><b>${cs.avgPct != null ? `${cs.avgPct}%` : '—'}</b></div>
+          <div class="hots-mini-box"><span>Tertinggi</span><b>${cs.bestPct != null ? `${cs.bestPct}%` : '—'}</b></div>
+          <div class="hots-mini-box"><span>Dikuasai</span><b>${cs.doneQ}/${cs.totalQ}</b></div>
+        </div>
+
+        ${renderExamResumeCard(s => s.pack?.hotsStep?.cat === cat, 'mt-3')}
+        <div class="lx-path" aria-label="Jalur Step ${cat} HOTS">${nodes}</div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <a href="#/hots" class="btn btn-ghost btn-sm rounded-full font-bold">${icon('back', 'h-4 w-4')} Kembali ke Statistik HOTS!</a>
+          <button type="button" class="btn btn-outline btn-sm rounded-full font-extrabold" onclick="App.openHotsCreator('${cat}')">+ Buat / Impor Soal HOTS ${cat}</button>
+        </div>
+      </div>
+    `);
+    return;
+  }
+
+  const ov = hotsOverallStats();
+  const catCards = HOTS_CATS.map(c => {
+    const cs = ov.byCat[c];
+    const m = cs.meta;
+    const statusBadge = cs.newStepsCount > 0
+      ? `<span class="hots-new-pill">${cs.newStepsCount} Step Baru!</span>`
+      : cs.nowStep
+        ? `<span class="hots-step-pill">Aktif Step ${cs.nowStep.no}</span>`
+        : `<span class="hots-done-pill">Tuntas ${cs.totalSteps}/${cs.totalSteps}</span>`;
+    return `
+      <div class="hots-cat-card hots-tone-${m.tone}">
+        <div class="flex items-start justify-between gap-2">
+          <span class="hots-cat-ic">${icon(m.icon, 'h-5 w-5')}</span>
+          ${statusBadge}
+        </div>
+        <h2 class="mt-2.5 text-lg font-extrabold text-slate-900">${esc(m.title)}</h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-600">${esc(m.desc)}</p>
+        <div class="hots-cat-metrics">
+          <div><span>Soal Terbaru</span><b>${fmtNum(cs.totalQ)} soal</b></div>
+          <div><span>Jumlah Step</span><b>${cs.totalSteps} step (${HOTS_STEP_SIZE}/step)</b></div>
+          <div><span>Progres Step</span><b>${cs.doneCount}/${cs.totalSteps}</b></div>
+          <div><span>Rata / Terbaik</span><b>${cs.avgPct != null ? `${cs.avgPct}%` : '—'} / ${cs.bestPct != null ? `${cs.bestPct}%` : '—'}</b></div>
+        </div>
+        <a href="#/hots/${c}" class="btn btn-primary btn-sm mt-3 w-full rounded-xl font-extrabold" aria-label="Buka Jalur Step ${c}">
+          ${cs.nowStep ? `Buka Step ${cs.nowStep.no} (${cs.nowStep.qids.length} Soal · ${cs.nowStep.minutes} Mnt)` : `Lihat ${cs.totalSteps} Step ${c}`} ${icon('arrowR', 'h-4 w-4')}
+        </a>
+      </div>`;
+  }).join('');
+
+  const subBars = HOTS_CATS.map(c => {
+    const cs = ov.byCat[c];
+    const pct = cs.avgPct != null ? cs.avgPct : 0;
+    const passOk = cs.avgPct != null && cs.avgPct >= cs.meta.benchmark;
+    return `
+      <div class="hots-sub-row">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-800">${c} <span class="font-semibold text-slate-500">(${cs.doneCount}/${cs.totalSteps} step · target ≥${cs.meta.benchmark}%)</span></span>
+          <span class="${cs.avgPct == null ? 'text-slate-400' : passOk ? 'text-emerald-700' : 'text-amber-700'}">${cs.avgPct != null ? `Rata ${cs.avgPct}% · Best ${cs.bestPct}%` : 'Belum diuji'}</span>
+        </div>
+        <div class="hots-bar-track"><div class="hots-bar-fill hots-bar-${cs.meta.tone}" style="width:${Math.max(pct, 2)}%"></div></div>
+      </div>`;
+  }).join('');
+
+  const historyHtml = ov.recent.length
+    ? `<div class="mt-3 border-t border-slate-200/80 pt-3">
+         <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Riwayat Nilai Step Terakhir</div>
+         <div class="mt-2 space-y-1.5">
+           ${ov.recent.map(h => `
+             <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs">
+               <div class="min-w-0">
+                 <span class="font-extrabold text-slate-800">${esc(h.cat)} · Step ${h.no}</span>
+                 <span class="ml-1.5 text-[0.7rem] text-slate-500">${h.correct}/${h.total} benar · ${fmtClock(h.elapsed || 0)}</span>
+               </div>
+               <div class="flex items-center gap-2 shrink-0">
+                 <span class="font-extrabold ${h.pct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${h.score}/${h.max} (${h.pct}%)</span>
+                 <button type="button" class="btn btn-ghost btn-xs" onclick="App.openStart('${esc(h.id)}')">Buka</button>
+               </div>
+             </div>`).join('')}
+         </div>
+       </div>`
+    : `<p class="mt-3 rounded-xl bg-white/75 px-3 py-2 text-xs text-slate-600">Belum ada step HOTS yang diselesaikan. Mulai dari <b>Step 1</b> di kartu TWK, TIU, atau TKP di bawah untuk merekam statistik nilaimu!</p>`;
+
+  shell('hots', `
+    ${breadcrumb([['#/', 'Beranda'], [null, 'HOTS!']])}
+    <div class="mx-auto max-w-4xl">
+      <a href="#/" class="mt-3 inline-flex items-center gap-1.5 min-h-10 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 active:scale-95 sm:hidden">${icon('back', 'h-3.5 w-3.5 text-primary')}<span>Beranda</span></a>
+
+      <div class="hots-hero mt-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="hots-hero-badge">🔥 Mode Khusus · Soal HOTS Terbaru Standar CAT BKN</span>
+            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-white">Zona HOTS! — TWK · TIU · TKP</h1>
+            <p class="mt-1 text-xs leading-relaxed text-white/90 sm:text-sm">Uji soal HOTS terbaru secara berurutan per <b>Step</b> (maks. ${HOTS_STEP_SIZE} soal/step · <b>1 menit/soal</b>). Penambahan soal HOTS baru selalu membentuk <b>Step baru terpisah</b> sehingga step lama tidak tercampur dan tidak diulang.</p>
+          </div>
+          <button type="button" class="btn btn-sm hots-add-btn shrink-0 rounded-full font-extrabold" onclick="App.openHotsCreator('TWK')">+ Tambah / Buat Soal HOTS</button>
+        </div>
+      </div>
+
+      ${renderExamResumeCard(s => !!s.pack?.hotsStep, 'mt-3')}
+
+      <section class="hots-stat-card mt-4" aria-label="Statistik Nilai HOTS">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[0.68rem] font-extrabold uppercase tracking-wider text-amber-700">Rekam Performa Real-Time</div>
+            <h2 class="text-base font-extrabold text-slate-900 sm:text-lg">📊 Statistik Nilai HOTS</h2>
+          </div>
+          <span class="badge border-0 bg-amber-100 font-extrabold text-amber-900">${ov.doneSteps}/${ov.totalSteps} Step Tuntas</span>
+        </div>
+        <div class="hots-stat-grid mt-3">
+          <div class="hots-stat-kpi"><span>Step Selesai</span><b>${ov.doneSteps}/${ov.totalSteps}</b><small>${ov.doneQ}/${ov.totalQ} soal</small></div>
+          <div class="hots-stat-kpi"><span>Rata-rata Nilai</span><b>${ov.avgPct != null ? `${ov.avgPct}%` : '—'}</b><small>${ov.attemptTotal} sesi selesai</small></div>
+          <div class="hots-stat-kpi"><span>Skor Tertinggi</span><b>${ov.bestEntry ? `${ov.bestEntry.pct}%` : '—'}</b><small>${ov.bestEntry ? `${ov.bestEntry.cat} Step ${ov.bestEntry.no} (${ov.bestEntry.score}/${ov.bestEntry.max})` : 'Belum ada sesi'}</small></div>
+          <div class="hots-stat-kpi"><span>Total Bank HOTS</span><b>${fmtNum(ov.totalQ)}</b><small>TWK · TIU · TKP</small></div>
+        </div>
+        <div class="mt-3.5 space-y-2.5">${subBars}</div>
+        ${historyHtml}
+      </section>
+
+      <section class="mt-4" aria-label="Pilih Kategori Soal HOTS">
+        <div class="mb-2.5 flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-900">Pilih Bidang HOTS! (Berurutan per Step)</h2>
+          <span class="text-xs font-semibold text-slate-500">40 soal/step · 1 menit/soal</span>
+        </div>
+        <div class="hots-cat-grid">${catCards}</div>
+      </section>
+    </div>
+  `);
 }
 
 /* ---------- materi ---------- */
@@ -1003,7 +1653,7 @@ let exam = null;         // sesi ujian aktif
 let timerHandle = null;
 
 const ROUTES = {
-  '': renderHome, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam
+  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam
 };
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -1480,11 +2130,29 @@ function renderHome() {
       <button type="button" class="mh-hafal-btn" onclick="App.openHafalan()">📌 Hafalan (${hafalSum.saved.length})</button>
     </div>`;
 
+  const hotsHome = hotsOverallStats();
+  const hotsButtonBlock = `
+    <section class="mh-hots-sep" aria-label="Menu khusus HOTS Terbaru">
+      <a href="#/hots" class="mh-hots-btn" id="btn-home-hots">
+        <span class="mh-hots-ic" aria-hidden="true">${icon('bolt', 'h-6 w-6')}</span>
+        <span class="min-w-0 flex-1">
+          <span class="mh-hots-kicker">Mode Khusus · Soal Terbaru BKN</span>
+          <span class="mh-hots-title">HOTS!</span>
+          <span class="mh-hots-sub">TWK · TIU · TKP bertahap per step (40 soal · 1 mnt/soal) + Statistik Nilai</span>
+        </span>
+        <span class="mh-hots-right">
+          <span class="mh-hots-pill">${hotsHome.hasNew ? 'STEP BARU!' : `${hotsHome.doneSteps}/${hotsHome.totalSteps} Step`}</span>
+          ${icon('arrowR', 'h-4 w-4 text-white shrink-0')}
+        </span>
+      </a>
+    </section>`;
+
   const hasWideRight = Boolean(resume || weakSection);
   shell('', `
     <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-5">
       ${mobileHeroHeader}
       ${quickCircles}
+      ${hotsButtonBlock}
       ${hasWideRight ? `<div class="home-grid">
         <div class="home-col home-col-left">
           ${cont}
@@ -5718,6 +6386,22 @@ function openResult() {
           </div>
         </div>`;
       })()}
+      ${(() => {
+        const hs = exam.pack.hotsStep;
+        if (!hs) return '';
+        const stList = hotsStepsFor(hs.cat);
+        const curSt = stList.find(s => s.id === hs.id);
+        const nextSt = curSt ? stList[curSt.no] : null;
+        const qualified = curSt && curSt.done;
+        return `<div class="rounded-xl border ${qualified ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950'} p-3 text-xs">
+          <b>${qualified ? `✓ ${esc(hs.cat)} HOTS Step ${hs.no} Tuntas!` : `⚠ ${esc(hs.cat)} HOTS Step ${hs.no} Belum Tuntas`}</b>
+          <p class="mt-1">${qualified ? (nextSt ? `Skor tercatat ke Statistik Nilai HOTS &amp; <b>Step ${nextSt.no} (${nextSt.qids.length} soal · ${nextSt.minutes} mnt)</b> sekarang terbuka!` : `Seluruh Step ${esc(hs.cat)} saat ini telah tuntas dan terekam di Statistik Nilai!`) : `Jawab minimal 50% soal (${Math.max(1, Math.ceil(exam.qs.length * 0.5))} dari ${exam.qs.length} soal) agar Step ini tuntas dan membuka Step berikutnya.`}</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            ${qualified && nextSt ? `<button type="button" class="btn btn-primary btn-xs font-extrabold" onclick="$('#dlg-result').close(); App.exitToList(); App.openStart('${esc(nextSt.id)}')">Lanjut Step ${nextSt.no} →</button>` : ''}
+            <button type="button" class="btn btn-outline btn-xs font-bold" onclick="App.exitToList()">Lihat Jalur Step ${esc(hs.cat)}</button>
+          </div>
+        </div>`;
+      })()}
       ${weakHtml}
       ${reviewSummary('sesi')}
       <div class="flex flex-wrap gap-2">
@@ -5784,6 +6468,7 @@ function finishExam() {
     store.set('cpns_results_v3', results);
   }
   const curWeakFromExam = syncWeakMateriFromExam(r, exam);
+  if (exam.pack.hotsStep) recordHotsFinish(exam, r);
   if (exam.pack.plan) planOnCheckpointFinish(exam, r, curWeakFromExam);
   if (exam.pack.plan && exam.pack.planDay) planTouchDay(exam.pack.planDay);
   paintAll();
@@ -5990,6 +6675,114 @@ const App = {
   ...rangkumanApi,
   ...planApi,
   openStart, openDb,
+  openHotsStep, openHotsCreator,
+  switchHotsCreatorTab(tab) {
+    const isForm = tab !== 'bulk';
+    $('#hc-pane-form')?.classList.toggle('hidden', !isForm);
+    $('#hc-pane-bulk')?.classList.toggle('hidden', isForm);
+    const fBtn = $('#hc-tab-form'), bBtn = $('#hc-tab-bulk');
+    if (fBtn) fBtn.className = isForm ? 'btn btn-xs btn-primary rounded-full font-extrabold' : 'btn btn-xs btn-ghost rounded-full font-bold';
+    if (bBtn) bBtn.className = !isForm ? 'btn btn-xs btn-primary rounded-full font-extrabold' : 'btn btn-xs btn-ghost rounded-full font-bold';
+  },
+  submitHotsForm(ev) {
+    ev.preventDefault();
+    const f = ev.target;
+    const cat = String(f.cat?.value || 'TWK').toUpperCase();
+    const qText = String(f.q?.value || '').trim();
+    const rawOpts = [f.optA?.value, f.optB?.value, f.optC?.value, f.optD?.value, f.optE?.value].map(v => String(v || '').trim());
+    if (!qText || rawOpts.some(o => !o)) { toast('Lengkapi pertanyaan dan kelima opsi A–E.'); return false; }
+    const opts = rawOpts.map((o, i) => (/^[A-E][.)]\s+/i.test(o) ? o : `${LETTERS[i]}. ${o}`));
+    const ans = Math.max(0, Math.min(4, Number(f.ans?.value || 0)));
+    const added = registerCustomHotsQuestions(cat, [{
+      sub: String(f.sub?.value || '').trim() || `${cat} HOTS Terbaru`,
+      q: qText, options: opts, ans,
+      trick: String(f.trick?.value || '').trim(),
+      explanation: String(f.explanation?.value || '').trim()
+    }]);
+    if (added < 1) { toast('Soal tidak valid atau duplikat dengan bank yang ada.'); return false; }
+    const steps = hotsStepsFor(cat);
+    const last = steps[steps.length - 1];
+    f.reset();
+    if (f.cat) f.cat.value = cat;
+    const stEl = $('#hc-status');
+    if (stEl) {
+      stEl.classList.remove('hidden');
+      stEl.textContent = `✓ Berhasil menambahkan 1 soal HOTS ke ${cat} Step ${last ? last.no : ''} (${last ? last.qids.length : 1} soal · ${last ? last.minutes : 1} menit).`;
+    }
+    toast(`+${added} soal HOTS masuk Step baru ${cat}!`);
+    if (!exam && location.hash !== '#/ujian') route();
+    return false;
+  },
+  uploadHotsFiles(files) {
+    if (!files || !files.length) return;
+    const catDefault = String($('#hc-bulk-cat')?.value || 'TWK').toUpperCase();
+    const list = Array.from(files).filter(f => /\.(js|json)$/i.test(f.name));
+    if (!list.length) return;
+    let processed = 0, added = 0;
+    list.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const before = bankTotal();
+        const batchId = `hots_file_${file.name.replace(/[^a-z0-9]+/gi, '_')}_${Date.now()}`;
+        try {
+          if (/\.json$/i.test(file.name)) {
+            const parsed = JSON.parse(e.target.result);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+            const packCat = String(parsed.bucket || '').replace(/^SKD_/, '') || catDefault;
+            const byCat = { TWK: [], TIU: [], TKP: [] };
+            arr.forEach(item => {
+              const c = HOTS_CATS.includes(String(item.category || '').toUpperCase()) ? String(item.category).toUpperCase() : (HOTS_CATS.includes(packCat) ? packCat : catDefault);
+              byCat[c].push(item);
+            });
+            HOTS_CATS.forEach(c => {
+              if (byCat[c].length) added += registerCustomHotsQuestions(c, byCat[c], `${batchId}_${c}`);
+            });
+          } else {
+            window.__persistPacks = true;
+            try { new Function(e.target.result)(); } finally { window.__persistPacks = false; }
+            indexBuckets();
+            syncAllHotsSteps();
+            added += bankTotal() - before;
+          }
+        } catch (err) {
+          window.__persistPacks = false;
+          toast('Gagal membaca file: ' + file.name);
+        }
+        processed++;
+        if (processed === list.length) {
+          indexBuckets(); syncAllHotsSteps();
+          const stEl = $('#hc-bulk-status');
+          if (stEl) { stEl.classList.remove('hidden'); stEl.textContent = `✓ ${processed} file diproses (+${Math.max(0, added)} soal HOTS baru ke Step baru).`; }
+          if (!exam && location.hash !== '#/ujian') route();
+        }
+      };
+      reader.readAsText(file);
+    });
+  },
+  submitHotsBulkJson() {
+    const rawTxt = String($('#hc-bulk-json')?.value || '').trim();
+    const catDefault = String($('#hc-bulk-cat')?.value || 'TWK').toUpperCase();
+    if (!rawTxt) { toast('Tempel data JSON soal terlebih dahulu.'); return; }
+    let parsed;
+    try { parsed = JSON.parse(rawTxt); } catch (e) { toast('Format JSON tidak valid.'); return; }
+    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+    if (!arr.length) { toast('Array soal JSON kosong.'); return; }
+    const batchBase = `hots_json_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const byCat = { TWK: [], TIU: [], TKP: [] };
+    arr.forEach(item => {
+      const c = HOTS_CATS.includes(String(item.category || '').toUpperCase()) ? String(item.category).toUpperCase() : catDefault;
+      byCat[c].push(item);
+    });
+    let totalAdded = 0;
+    HOTS_CATS.forEach(c => {
+      if (byCat[c].length) totalAdded += registerCustomHotsQuestions(c, byCat[c], `${batchBase}_${c}`);
+    });
+    const stEl = $('#hc-bulk-status');
+    if (stEl) { stEl.classList.remove('hidden'); stEl.textContent = `✓ +${totalAdded} soal HOTS ditambahkan menjadi Step baru terpisah.`; }
+    if (totalAdded > 0 && $('#hc-bulk-json')) $('#hc-bulk-json').value = '';
+    toast(`+${totalAdded} soal HOTS baru masuk Step baru!`);
+    if (!exam && location.hash !== '#/ujian') route();
+  },
   /* v33: menu garis tiga (HP): Input DB / Profil */
   toggleHMenu(ev) {
     if (ev) ev.stopPropagation();
@@ -6428,7 +7221,11 @@ const App = {
         try {
           if (/\.json$/i.test(file.name)) {
             const parsed = JSON.parse(e.target.result);
-            window.registerCPNSQuestions(Array.isArray(parsed) ? { packId: file.name, questions: parsed } : parsed);
+            const isHotsFile = /hots/i.test(file.name);
+            const packObj = Array.isArray(parsed)
+              ? { packId: file.name, hotsMode: isHotsFile, hotsBatch: isHotsFile ? `db_${file.name}_${Date.now()}` : undefined, questions: parsed }
+              : { ...parsed, hotsMode: Boolean(parsed?.hotsMode || isHotsFile), hotsBatch: parsed?.hotsBatch || (isHotsFile ? `db_${file.name}_${Date.now()}` : undefined) };
+            window.registerCPNSQuestions(packObj);
           } else {
             new Function(e.target.result)();   // file .js bank soal milikmu sendiri
           }
@@ -6482,6 +7279,7 @@ window.registerCPNSQuestions({
     Object.keys(wrongMap || {}).forEach(rid => window.Auth?.tombstone?.('wrong', rid));
     wrongMap = {}; store.set(WRONG_KEY, wrongMap);
     clearWeaknessTracking();
+    resetHotsProgress();
     if (planCfg) {
       const prevAt = planCfg.at || 0;
       const now = Date.now() <= prevAt ? prevAt + 1 : Date.now();
@@ -6510,6 +7308,12 @@ window.GocpnsBridge = {
   clearWrong: () => { Object.keys(wrongMap).forEach(rid => window.Auth?.tombstone?.('wrong', rid)); wrongMap = {}; store.set(WRONG_KEY, wrongMap); },
   isRkRead,
   setRkReadState,
+  hotsStepsFor,
+  hotsCategoryStats,
+  hotsOverallStats,
+  hotsPackByKey,
+  registerCustomHotsQuestions,
+  syncAllHotsSteps,
   startCustomExam: (pack, opts) => startExam(pack, opts),
   rerender: () => { if (!exam && location.hash !== '#/ujian') route(); },
   onSyncChange(st) {
@@ -6586,10 +7390,12 @@ function init() {
     });
   }
   updateBankIndex();
+  syncAllHotsSteps();
   if (planCfg?.test === 'GABUNG' && targetSkbKeys().includes('SKB_' + planCfg.cat)) reserveFinalSkb(planCfg);
   window.__onDbChange = () => {
     lxChoices.clear(); lxPlans.clear();
     updateBankIndex();
+    syncAllHotsSteps();
     if (!exam && location.hash !== '#/ujian') route();
   };
   route();
