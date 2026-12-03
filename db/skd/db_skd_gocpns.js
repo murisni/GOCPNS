@@ -159,7 +159,7 @@
       ['Periksa jalur konsultasi jarak jauh atau kanal darurat yang sah, lalu bantu berkas diterima sebelum tenggat','Tawarkan jadwal jarak jauh besok dan catat kendala perjalanan','Berikan daftar langkah mandiri beserta kontak layanan resmi','Menyisipkan antrean diam-diam tanpa dasar prioritas','Menyuruh warga mengulang perjalanan minggu berikutnya'],
       'Cari akses alternatif tanpa merugikan orang dalam antrean.','Kanal resmi yang sesuai dapat memenuhi tenggat tanpa memberi perlakuan sewenang-wenang.'],
     ['Profesionalisme','Rekan baru membuat kesalahan yang sama dalam mengisi laporan. Dampaknya kecil jika diperbaiki hari ini. Apa yang Anda lakukan?',
-      ['Koreksi bersama, jelaskan penyebab, dan usulkan validasi di formulir','Tunjukkan contoh benar dan periksa laporan berikutnya bersama','Perbaiki laporan lalu kirim pedoman tertulis untuk dibaca','Selalu mengoreksi laporan diam-diam','Menegur rekan di kanal publik tanpa memberikan contoh'],
+      ['Koreksi bersama, jelaskan penyebab, dan usulkan validasi di formulir','Tunjukkan contoh benar dan periksa laporan berikutnya bersama','Perbaiki laporan lalu kirim pedoman tertulis untuk dibaca','Mengoreksi laporan secara diam-diam tanpa memberi umpan balik agar rekan tidak merasa malu','Menegur rekan di kanal publik tanpa memberikan contoh'],
       'Umpan balik yang baik memperbaiki hasil sekarang dan mencegah pengulangan.','Pembelajaran bersama dan validasi formulir memberi dukungan kepada rekan serta mengurangi kesalahan berikutnya.'],
     ['Jejaring Kerja','Kecamatan mengirim laporan berbeda format setelah pergantian petugas. Pelaporan kabupaten tidak bisa menunggu hingga semua orang dilatih ulang. Apa langkah Anda?',
       ['Sediakan format contoh dan pemetaan sementara yang disepakati, lalu jadwalkan orientasi singkat','Membantu petugas mengonversi laporan kali ini dan mengirim contoh untuk periode berikutnya','Mengonversi laporan sendiri dan mencatat masalah untuk rapat bulanan','Menolak seluruh data tanpa menawarkan bantuan','Menghapus kolom yang sulit dipetakan tanpa memberi tahu pengirim'],
@@ -175,6 +175,7 @@
       packId: 'gocpns-skd-' + category.toLowerCase(), bucket: 'SKD_' + category,
       questions: rows.map((row, i) => {
         const [sub, q, input] = row;
+        const fixedSub = isTkp && sub === 'Antiradikalisme' ? 'Anti Radikalisme' : sub;
         const ans = order[(i + (category === 'TIU' ? 7 : category === 'TWK' ? 3 : 0)) % order.length];
         const ranks = isTkp ? [0, 1, 2, 3, 4].map((_, pos) => {
           const offsets = i % 2 ? [0, 3, 2, 4, 1] : [0, 4, 2, 1, 3];
@@ -183,12 +184,13 @@
         const options = ranks ? ranks.map(rank => input[rank]) : input.slice();
         if (!ranks) [options[ans], options[row[3]]] = [options[row[3]], options[ans]];
         return {
-          id: 'SKD-' + category + '-X' + (first + i), category, sub, q: q.trim(),
+          id: 'SKD-' + category + '-X' + (first + i), category, sub: fixedSub, q: q.trim(),
           options, ...(category === 'TIU' && figures[i] ? { svg: figures[i] } : {}),
           ans, scores: ranks ? ranks.map(rank => 5 - rank) : input.map((_, pos) => pos === ans ? 5 : 0),
           trick: row[isTkp ? 3 : 4], explanation: row[isTkp ? 4 : 5], practice: 'GOCPNS',
+          ...(isTkp ? { level: 'HOTS' } : {}),
         };
-      })
+      }).filter(item => item.id !== 'SKD-TKP-X7406')
     });
   }
   register('TWK', twk, 7400);

@@ -47,7 +47,7 @@
       ]) + ul(['<b>BPUPKI</b> (Dokuritsu Junbi Cosakai) — ketua <b>dr. K.R.T. Radjiman Wedyodiningrat</b>; Sidang I: <b>29 Mei–1 Juni 1945</b> (dasar negara); Sidang II: <b>10–17 Juli 1945</b> (rancangan UUD).',
         '<b>PPKI</b> (Dokuritsu Junbi Iinkai) dibentuk 7 Agustus 1945; mengesahkan UUD dan membagi 8 provinsi.',
         '<b>Hari Kesaktian Pancasila</b> = 1 Oktober (peringatan gagalnya G30S/PKI 1965).',
-        'Pancasila: <b>dasar negara</b> (Pembukaan alinea IV), <b>pandangan hidup</b>, <b>ideologi nasional</b>, <b>pemersatu bangsa</b>, <b>kepribadian bangsa</b>, <b>sumber dari segala sumber hukum negara</b> (UU 12/2011).',
+        'Pancasila: <b>dasar negara</b> (Pembukaan alinea IV), <b>pandangan hidup</b>, <b>ideologi nasional</b>, <b>pemersatu bangsa</b>, <b>kepribadian bangsa</b>, <b>sumber dari segala sumber hukum negara</b> (Pasal 2 UU 12/2011).',
         'Pembina ideologi: <b>BPIP</b> (Badan Pembinaan Ideologi Pancasila). P4/Eka Prasetya Pancakarsa (TAP MPR II/1978) telah <b>dicabut</b> (TAP MPR XVIII/1998).'])
     },
     {

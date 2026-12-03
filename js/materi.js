@@ -95,7 +95,51 @@ window.MATERI = [
       },
       {
         "title": "Hierarki Peraturan Perundang-Undangan (UU 12/2011 jo UU 13/2022)",
-        "html": "\n        <figure class=\"materi-figure\">\n          <img src=\"img/hierarki-peraturan.png\" alt=\"Piramida Hierarki Peraturan Perundang-undangan\">\n          <figcaption>Urutan Hierarki Peraturan Perundang-undangan (Pasal 7 ayat 1 UU 12/2011 jo UU 13/2022)</figcaption>\n        </figure>\n        <ol class=\"space-y-1\">\n          <li><b>1. UUD Negara Republik Indonesia Tahun 1945</b> (Hukum dasar tertinggi negara).</li>\n          <li><b>2. Ketetapan Majelis Permusyawaratan Rakyat (TAP MPR)</b>.</li>\n          <li><b>3. Undang-Undang (UU) / Peraturan Pemerintah Pengganti Undang-Undang (Perppu)</b>.</li>\n          <li><b>4. Peraturan Pemerintah (PP)</b> (Ditetapkan Presiden untuk menjalankan UU).</li>\n          <li><b>5. Peraturan Presiden (Perpres)</b>.</li>\n          <li><b>6. Peraturan Daerah Provinsi (Perda Provinsi)</b> (Dibuat DPRD Provinsi bersama Gubernur).</li>\n          <li><b>7. Peraturan Daerah Kabupaten/Kota (Perda Kab/Kota)</b> (Dibuat DPRD Kab/Kota bersama Bupati/Walikota).</li>\n        </ol>\n        <div class=\"callout\">\n          <b>3 Asas Hukum Sakti Wajib Hafal:</b><br>\n          • <b>Lex superior derogat legi inferiori</b>: Hukum yang lebih tinggi mengesampingkan hukum yang lebih rendah.<br>\n          • <b>Lex specialis derogat legi generali</b>: Hukum yang bersifat khusus mengesampingkan hukum yang bersifat umum.<br>\n          • <b>Lex posterior derogat legi priori</b>: Hukum yang baru mengesampingkan hukum yang lama (jika mengatur materi yang sama).\n        </div>"
+        "html": "\n        <figure class=\"materi-figure\">\n          <img src=\"img/hierarki-peraturan.png\" alt=\"Piramida Hierarki Peraturan Perundang-undangan\">\n          <figcaption>Urutan Hierarki Peraturan Perundang-undangan (Pasal 7 ayat 1 UU 12/2011 jo UU 13/2022)</figcaption>\n        </figure>\n        <ol class=\"space-y-1\">\n          <li><b>1. UUD Negara Republik Indonesia Tahun 1945</b> (Hukum dasar tertinggi negara).</li>\n          <li><b>2. Ketetapan Majelis Permusyawaratan Rakyat (TAP MPR)</b>.</li>\n          <li><b>3. Undang-Undang (UU) / Peraturan Pemerintah Pengganti Undang-Undang (Perppu)</b>.</li>\n          <li><b>4. Peraturan Pemerintah (PP)</b> (Ditetapkan Presiden untuk menjalankan UU).</li>\n          <li><b>5. Peraturan Presiden (Perpres)</b>.</li>\n          <li><b>6. Peraturan Daerah Provinsi (Perda Provinsi)</b> (Dibuat DPRD Provinsi bersama Gubernur).</li>\n          <li><b>7. Peraturan Daerah Kabupaten/Kota (Perda Kab/Kota)</b> (Dibuat DPRD Kab/Kota bersama Bupati/Walikota).</li>\n        </ol>\n        <div class=\"callout\">\n          <b>3 Asas Hukum Sakti Wajib Hafal:</b><br>\n          • <b>Lex superior derogat legi inferiori</b>: Hukum yang lebih tinggi mengesampingkan hukum yang lebih rendah.<br>\n          • <b>Lex specialis derogat legi generali</b>: Hukum yang bersifat khusus mengesampingkan hukum yang bersifat umum.<br>\n          • <b>Lex posterior derogat legi priori</b>: Hukum yang baru mengesampingkan hukum yang lama (jika mengatur materi yang sama).\n        </div>",
+        "quiz": [
+          {
+            "id": "LQ-UUD-HIER-1",
+            "q": "Menurut Pasal 7 ayat (1) UU Nomor 12 Tahun 2011 jo. UU Nomor 13 Tahun 2022, kedudukan Ketetapan MPR (TAP MPR) dalam tata urutan peraturan perundang-undangan berada tepat di...",
+            "options": [
+              "A. Atas UUD NRI Tahun 1945 sebagai sumber hukum tertinggi",
+              "B. Bawah Undang-Undang/Perppu dan di atas Peraturan Pemerintah",
+              "C. Bawah UUD NRI Tahun 1945 dan tepat di atas Undang-Undang/Perppu",
+              "D. Sejajar dengan Peraturan Presiden di tingkat eksekutif",
+              "E. Bawah Peraturan Pemerintah dan di atas Perda Provinsi"
+            ],
+            "ans": 2,
+            "trick": "Urutan: UUD 1945 → TAP MPR → UU/Perppu → PP → Perpres → Perda Provinsi → Perda Kab/Kota.",
+            "explanation": "Pasal 7 ayat (1) UU 12/2011 menempatkan TAP MPR di peringkat ke-2, yaitu tepat di bawah UUD NRI Tahun 1945 dan di atas UU/Perppu."
+          },
+          {
+            "id": "LQ-UUD-HIER-2",
+            "q": "Sebuah Peraturan Pemerintah (PP) yang baru diterbitkan ternyata bertentangan secara substansial dengan Undang-Undang yang masih berlaku. Asas hukum yang digunakan untuk menentukan peraturan yang berlaku adalah...",
+            "options": [
+              "A. Lex specialis derogat legi generali karena PP lebih khusus dari UU",
+              "B. Lex superior derogat legi inferiori karena kedudukan UU lebih tinggi daripada PP",
+              "C. Lex posterior derogat legi priori karena PP ditetapkan lebih baru daripada UU",
+              "D. Asas diskresi administrasi agar peraturan teknis selalu diutamakan",
+              "E. Lex dura sed tamen scripta sehingga PP tetap berlaku sejajar dengan UU"
+            ],
+            "ans": 1,
+            "trick": "Beda tingkatan dalam piramida = Lex superior (hukum lebih tinggi mengalahkan yang lebih rendah).",
+            "explanation": "UU berada di peringkat ke-3 sedangkan PP di peringkat ke-4. Pada konflik peraturan berbeda tingkatan, berlaku asas lex superior derogat legi inferiori."
+          },
+          {
+            "id": "LQ-UUD-HIER-3",
+            "q": "Sebuah Undang-Undang mengatur ketentuan pidana umum, sementara Undang-Undang lain yang berkedudukan setara mengatur tindak pidana khusus di sektor tertentu secara lebih rinci. Ketentuan yang didahulukan berdasar asas preferensi hukum adalah...",
+            "options": [
+              "A. Undang-undang umum berdasarkan asas lex posterior derogat legi priori",
+              "B. Undang-undang khusus berdasarkan asas lex specialis derogat legi generali",
+              "C. Peraturan Pemerintah pelaksana berdasarkan asas lex superior derogat legi inferiori",
+              "D. Undang-undang yang disahkan lebih dahulu sebelum reformasi konstitusi",
+              "E. Perda Provinsi wilayah lokasi terjadinya pelanggaran"
+            ],
+            "ans": 1,
+            "trick": "Kedudukan setara (UU vs UU), satu umum dan satu khusus = Lex specialis derogat legi generali.",
+            "explanation": "Bila dua peraturan berkedudukan setara sama-sama mengatur hal tertentu secara umum dan khusus, maka aturan yang bersifat khusus mengesampingkan aturan yang bersifat umum (lex specialis derogat legi generali)."
+          }
+        ]
       }
     ],
     "tips": [
@@ -174,7 +218,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "Perbedaan Mutlak: Gratifikasi vs Suap vs Pemerasan",
-        "html": "\n        <div class=\"callout\"><b>⚠️ Soal Jebakan Terfavorit TWK Integritas:</b> Pahami perbedaan aktor inisiator dan motif transaksi di bawah ini:</div>\n        <table class=\"table table-sm\">\n          <thead><tr><th>Tindak Pidana</th><th>Inisiator / Pelaku</th><th>Karakteristik &amp; Unsur Kunci</th><th>Contoh Kasus Nyata</th></tr></thead>\n          <tbody>\n            <tr>\n              <td><b>Pemerasan</b></td>\n              <td><b>Pejabat / ASN Aktif</b> meminta dengan ancaman</td>\n              <td>Pegawai negeri <b>meminta sesuatu atau memaksa orang lain</b> memberikan uang/barang dengan menyalahgunakan kekuasaan atau ancaman menghambat layanan.</td>\n              <td>Petugas perizinan menolak memproses berkas bila pemohon tidak mentransfer \"uang pelicin\" Rp 10 juta.</td>\n            </tr>\n            <tr>\n              <td><b>Suap (Penyuapan)</b></td>\n              <td><b>Kesepakatan bersama</b> (transaksional di muka)</td>\n              <td>Adanya <b>perjanjian (meeting of minds) / timbal balik (quid pro quo)</b> untuk melakukan atau tidak melakukan sesuatu yang bertentangan dengan kewajiban jabatan.</td>\n              <td>Pengusaha memberi uang Rp 50 juta kepada panitia lelang agar perusahaannya dimenangkan dalam proyek pengadaan.</td>\n            </tr>\n            <tr>\n              <td><b>Gratifikasi</b></td>\n              <td>Pihak luar memberi hadiah secara pasif tanpa janji di muka</td>\n              <td>Pemberian dalam arti luas (uang, barang, diskon, tiket) yang <b>berhubungan dengan jabatan dan berlawanan dengan kewajiban</b>. Wajib lapor KPK maksimal <b>30 hari kerja</b>.</td>\n              <td>Warga memberi parcel mewah kepada pejabat setelah urusan sertifikat tanahnya selesai sebagai \"tanda terima kasih\".</td>\n            </tr>\n          </tbody>\n        </table>"
+        "html": "\n        <div class=\"callout\"><b>⚠️ Soal Jebakan Terfavorit TWK Integritas:</b> Pahami perbedaan aktor inisiator dan motif transaksi di bawah ini:</div>\n        <table class=\"table table-sm\">\n          <thead><tr><th>Tindak Pidana</th><th>Inisiator / Pelaku</th><th>Karakteristik &amp; Unsur Kunci</th><th>Contoh Kasus Nyata</th></tr></thead>\n          <tbody>\n            <tr>\n              <td><b>Pemerasan</b></td>\n              <td><b>Pejabat / ASN Aktif</b> meminta dengan ancaman (<b>Pasal 12 huruf e UU Tipikor</b>)</td>\n              <td>Pegawai negeri <b>meminta sesuatu atau memaksa orang lain</b> memberikan uang/barang dengan menyalahgunakan kekuasaan atau ancaman menghambat layanan.</td>\n              <td>Petugas perizinan menolak memproses berkas bila pemohon tidak mentransfer \"uang pelicin\" Rp 10 juta.</td>\n            </tr>\n            <tr>\n              <td><b>Suap (Penyuapan)</b></td>\n              <td><b>Kesepakatan bersama</b> (transaksional di muka; <b>Pasal 5 &amp; Pasal 12 UU Tipikor</b>)</td>\n              <td>Adanya <b>perjanjian (meeting of minds) / timbal balik (quid pro quo)</b> untuk melakukan atau tidak melakukan sesuatu yang bertentangan dengan kewajiban jabatan.</td>\n              <td>Pengusaha memberi uang Rp 50 juta kepada panitia lelang agar perusahaannya dimenangkan dalam proyek pengadaan.</td>\n            </tr>\n            <tr>\n              <td><b>Gratifikasi</b></td>\n              <td>Pihak luar memberi hadiah secara pasif tanpa janji di muka (<b>Pasal 12B &amp; Pasal 12C UU Tipikor</b>)</td>\n              <td>Pemberian dalam arti luas (uang, barang, diskon, tiket) yang <b>berhubungan dengan jabatan dan berlawanan dengan kewajiban</b>. Wajib lapor KPK maksimal <b>30 hari kerja</b>.</td>\n              <td>Warga memberi parcel mewah kepada pejabat setelah urusan sertifikat tanahnya selesai sebagai \"tanda terima kasih\".</td>\n            </tr>\n          </tbody>\n        </table>"
       },
       {
         "title": "Core Values ASN: BerAKHLAK (SE MenPANRB No. 20/2021)",

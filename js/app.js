@@ -623,7 +623,8 @@ function packsFor(group) {
   }
   if (SKD_GROUPS[group]) {
     const cat = group.replace('SKD_', '');
-    return chunk(ordered(group), CAT_SIZE).map((qs, i) => ({
+    const pool = group === 'SKD_TKP' ? interleaveTryoutPool(group) : ordered(group);
+    return chunk(pool, CAT_SIZE).map((qs, i) => ({
       key: `${group}-${i + 1}`, group, no: i + 1, kind: 'CAT', mode: 'SKD', title: `${cat} Paket ${i + 1}`,
       compose: `${qs.length} soal ${cat}`, questions: qs, minutes: Math.max(10, qs.length)
     }));
@@ -2276,6 +2277,69 @@ function lxQuestionTokens(q) {
   if (!s) { s = lxTokens([q.q, q.options.join(' '), q.trick, q.explanation].join(' ')); lxQTok.set(q.id, s); }
   return s;
 }
+function lxPasals(rawHtml, includeTableCol = true) {
+  const res = new Set();
+  const text = String(rawHtml || '').replace(/<\/?(?:tr|td|th|li|p|div|br)\b[^>]*>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const uuStatuteRe = /(?:uu\s*(?:no\.?|nomor)?\s*\d+(?:\/\d+)?|uu\s+(?:tipikor|pdp|psdn|asn|pemda)|undang-undang\s+(?:no\.?|nomor|tindak|pelindungan|aparatur|pemerintahan)|perppu\s*(?:no\.?|nomor)?\s*\d|pp\s*(?:no\.?|nomor)?\s*\d|perpres\s*(?:no\.?|nomor)?\s*\d)/i;
+  const tagScope = (idx, endIdx) => {
+    const preRaw = text.slice(Math.max(0, idx - 60), idx);
+    const postRaw = text.slice(endIdx, Math.min(text.length, endIdx + 40));
+    const pre = preRaw.split(/[.|;!?]/).pop();
+    const post = postRaw.split(/[.|;!?]/)[0];
+    if (/^\s*(?:ayat\s*\([^)]+\)\s*)?(?:uud|konstitusi)/i.test(post)) return 'uud:';
+    if (uuStatuteRe.test(post)) return 'uu:';
+    if (!/\buud\b|undang-undang dasar/i.test(pre) && uuStatuteRe.test(pre)) return 'uu:';
+    return 'uud:';
+  };
+  const re = /\b(?:pasal|ps\.?)\s+(\d+[a-z]?(?:\s*(?:,|dan|atau|&|\/|vs\.?)\s*\d+[a-z]?)*)/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const endIdx = m.index + m[0].length;
+    const after = text.slice(endIdx, endIdx + 6);
+    const items = [...m[1].matchAll(/\b(\d+[a-z]?)\b/gi)];
+    if (/^\s*[-–—]|^\s*s\.?d\.?\s/i.test(after) && items.length === 1) continue;
+    const sc = tagScope(m.index, endIdx);
+    items.forEach(x => res.add(sc + x[1].toLowerCase()));
+  }
+  if (includeTableCol && typeof rawHtml === 'string' && rawHtml.includes('<table')) {
+    const strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const tblRe = /<table[\s\S]*?<\/table>/gi;
+    let tm;
+    while ((tm = tblRe.exec(rawHtml)) !== null) {
+      const ths = [...tm[0].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(x => strip(x[1]));
+      const pasalCol = ths.findIndex(h => /\bpasal\b/.test(h));
+      if (pasalCol >= 0) {
+        const trs = [...tm[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+        for (const tr of trs) {
+          const tds = [...tr[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(x => strip(x[1]));
+          if (!tds[pasalCol]) continue;
+          const cell = tds[pasalCol];
+          const sc = uuStatuteRe.test(cell) ? 'uu:' : 'uud:';
+          const rng = cell.match(/^(\d+)([a-z]?)\s*[-–—]\s*(\d+)([a-z]?)$/);
+          if (rng) {
+            if (rng[1] === rng[3] && rng[2] && rng[4] && rng[4].charCodeAt(0) - rng[2].charCodeAt(0) <= 3) {
+              for (let c = rng[2].charCodeAt(0); c <= rng[4].charCodeAt(0); c++) res.add(sc + rng[1] + String.fromCharCode(c));
+            }
+            continue;
+          }
+          const withoutAyat = cell.replace(/\([^)]*\)/g, ' ').replace(/\b(?:uu|no|nomor|tahun)\s*\d+/gi, ' ');
+          [...withoutAyat.matchAll(/\b(\d+[a-z]?)\b/gi)].forEach(mm => res.add(sc + mm[1].toLowerCase()));
+        }
+      }
+    }
+  }
+  return res;
+}
+function lxFamOwners() {
+  const map = new Map();
+  (MATERI || []).forEach(m => {
+    materiTopicFams(m).forEach(f => {
+      if (!map.has(f)) map.set(f, new Set());
+      map.get(f).add(m.id);
+    });
+  });
+  return map;
+}
 const lxPlans = new Map();
 const lxChoices = new Map();
 function inlineLessonQuestions(t, st, i) {
@@ -2289,16 +2353,43 @@ function inlineLessonQuestions(t, st, i) {
 function lessonChoices(t) {
   if (lxChoices.has(t.id)) return lxChoices.get(t.id);
   const fams = materiTopicFams(t);
+  const famOwners = lxFamOwners();
+  const steps = lessonSteps(t);
   const pool = materiPool(t).filter(q => questions.valid(q) && (t.allowLong || (q.fam && fams.has(q.fam)) || q.q.length <= 650));
-  const choices = lessonSteps(t).map((st, i) => {
+  const stepPasList = steps.map(st => st.kind === 'tips' ? new Set() : lxPasals((st.title || '') + ' ' + (st.html || ''), true));
+  const topicPasals = new Set();
+  stepPasList.forEach(s => s.forEach(p => topicPasals.add(p)));
+  const allStepFams = new Set();
+  steps.forEach(st => [].concat(st.fam || []).forEach(f => allStepFams.add(f)));
+
+  const choices = steps.map((st, i) => {
     const stFams = st.fam ? [].concat(st.fam) : [];
     const want = lxTokens(st.kind === 'tips' ? (st.tips || []).join(' ') : st.title + ' ' + st.html);
-    const ranked = pool.filter(q => !(t.famOnly && stFams.length && !stFams.includes(q.fam))).map(q => {
-      let sc = 0;
-      lxQuestionTokens(q).forEach(w => { if (want.has(w)) sc++; });
-      if (q.fam && stFams.includes(q.fam)) sc += 100;
+    const allowedPasals = st.kind === 'tips' ? new Set([...topicPasals, ...lxPasals((st.tips || []).join(' '), false)]) : stepPasList[i];
+    const otherStepFams = new Set([...allStepFams].filter(f => !stFams.includes(f)));
+
+    const filtered = pool.filter(q => {
+      if (t.famOnly && stFams.length && !stFams.includes(q.fam)) return false;
+      const qPas = lxPasals((q.q || '') + ' ' + (q.explanation || ''), false);
+      for (const p of qPas) {
+        if (!allowedPasals.has(p)) return false;
+      }
+      if (t.group === 'TWK') {
+        if (q.fam && !fams.has(q.fam) && famOwners.has(q.fam)) return false;
+        if (st.kind !== 'tips' && q.fam && otherStepFams.has(q.fam)) return false;
+      }
+      return true;
+    });
+
+    const ranked = filtered.map(q => {
+      let tok = 0;
+      lxQuestionTokens(q).forEach(w => { if (want.has(w)) tok++; });
+      const inFam = Boolean(q.fam && stFams.includes(q.fam));
+      if (tok === 0 && !inFam) return null;
+      let sc = tok + (inFam ? 200 : (!q.fam || st.kind === 'tips' || !otherStepFams.has(q.fam) ? 40 : 0));
+      lxPasals((q.q || '') + ' ' + (q.explanation || ''), false).forEach(p => { if (allowedPasals.has(p)) sc += 15; });
       return { q, sc, h: hashStr(q.id + '|' + t.id) };
-    }).filter(r => r.sc > 0).sort((a, b) => (b.sc - a.sc) || (a.h - b.h));
+    }).filter(Boolean).sort((a, b) => (b.sc - a.sc) || (a.h - b.h));
     return inlineLessonQuestions(t, st, i).concat(ranked.map(r => r.q));
   });
   lxChoices.set(t.id, choices);
@@ -3543,10 +3634,43 @@ function planUsedKeys(cfg, excludeSlot = '') {
   return out;
 }
 
-function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set()) {
-  const p1 = planPickStratified(BANK.SKD_TWK || [], nTwk, seed + 'twk', preferSubs, blockedKeys);
-  const p2 = planPickStratified(BANK.SKD_TIU || [], nTiu, seed + 'tiu', preferSubs, blockedKeys);
-  const p3 = planPickStratified(BANK.SKD_TKP || [], nTkp, seed + 'tkp', preferSubs, blockedKeys);
+function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], bucket = '', fallbackExclKeys = new Set()) {
+  if (!preferTopicIds.length || count <= 0) return planPickStratified(pool, count, seed, preferSubs, blockedKeys);
+  const used = new Set(blockedKeys || []);
+  const byTopic = new Map();
+  const want = new Set(preferTopicIds);
+  pool.forEach(q => {
+    if (!questions.valid(q)) return;
+    const b = bucket || (q.category ? 'SKD_' + q.category : 'SKB_' + (planCfg?.cat || ''));
+    const t = materiForQuestionBest(q, b);
+    if (!t || !want.has(t.id)) return;
+    if (!byTopic.has(t.id)) byTopic.set(t.id, []);
+    byTopic.get(t.id).push(q);
+  });
+  const must = [];
+  const perTopic = byTopic.size > 4 ? 1 : 2;
+  preferTopicIds.forEach(id => {
+    const sorted = (byTopic.get(id) || []).slice().sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed));
+    const takeFrom = (excl) => {
+      let n = 0;
+      for (const q of sorted) {
+        if (must.length >= count || n >= perTopic) break;
+        const k = questions.key(q);
+        if (excl.has(k) || must.some(x => questions.key(x) === k)) continue;
+        must.push(q); used.add(k); n++;
+      }
+      return n;
+    };
+    if (takeFrom(used) === 0 && fallbackExclKeys) takeFrom(fallbackExclKeys);
+  });
+  const rest = must.length < count ? planPickStratified(pool, count - must.length, seed, preferSubs, used) : [];
+  return shuffle(must.concat(rest), seed + 'wt');
+}
+
+function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], fallbackExclKeys = new Set()) {
+  const p1 = planPickWithTopics(BANK.SKD_TWK || [], nTwk, seed + 'twk', preferSubs, blockedKeys, preferTopicIds, 'SKD_TWK', fallbackExclKeys);
+  const p2 = planPickWithTopics(BANK.SKD_TIU || [], nTiu, seed + 'tiu', preferSubs, blockedKeys, preferTopicIds, 'SKD_TIU', fallbackExclKeys);
+  const p3 = planPickWithTopics(BANK.SKD_TKP || [], nTkp, seed + 'tkp', preferSubs, blockedKeys, preferTopicIds, 'SKD_TKP', fallbackExclKeys);
   return [...p1, ...p2, ...p3];
 }
 
@@ -3662,13 +3786,15 @@ function planPackByKey(key) {
     const phase = day.kind === 'learn' ? 'retest' : day.kind;
     const prevSnap = cfg.phases?.[day.phaseFrom ? day.phaseFrom - 1 : 1];
     const preferSubs = prevSnap?.weakSubs || [];
+    const preferTopics = phase === 'retest' ? (prevSnap?.weakIds || []) : [];
+    const diagExcl = preferTopics.length ? new Set(((planQ?.sets?.['G-SKD-1'] || []).concat(planQ?.sets?.['G-SKB-1'] || [])).map(id => planQIndex().get(questions.resolve(id))).filter(Boolean).map(questions.key)) : new Set();
     if (!isSkb) {
       if (phase === 'final') {
         const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKD', forceTimed: true, title: `Final Try Out SKD · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
+      const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`), preferTopics, diagExcl));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKD',
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -3684,7 +3810,7 @@ function planPackByKey(key) {
       return { key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKB', forceTimed: true, title: `Final Try Out SKB ${short} · Hari ${dayNo}`, compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: Math.max(20, qs.length) };
     }
     const targetN = phase === 'diagnostic' ? Math.min(30, pool.length) : Math.min(45, pool.length);
-    const qs = planEnsureSlotQs(cfg, `G-SKB-${dayNo}`, () => planPickStratified(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`)));
+    const qs = planEnsureSlotQs(cfg, `G-SKB-${dayNo}`, () => planPickWithTopics(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`), preferTopics, field, diagExcl));
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKB',
       title: phase === 'diagnostic' ? `Tes Kelemahan Awal SKB ${short} · Hari 1` : `Evaluasi Ulang SKB ${short} · Hari ${dayNo}`,
@@ -3701,13 +3827,15 @@ function planPackByKey(key) {
     const phase = day.kind;
     const prevSnap = day.phaseFrom ? cfg.phases?.[day.phaseFrom - 1] : null;
     const preferSubs = prevSnap?.weakSubs || [];
+    const preferTopics = phase === 'retest' ? (prevSnap?.weakIds || []) : [];
+    const diagExcl = preferTopics.length ? new Set((planQ?.sets?.['CHK-1'] || []).map(id => planQIndex().get(questions.resolve(id))).filter(Boolean).map(questions.key)) : new Set();
     if (cfg.test === 'SKD') {
       if (phase === 'final') {
         const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', forceTimed: true, title: `Try Out Final SKD Lengkap · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP) standar CAT BKN`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
+      const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, diagExcl));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase,
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Try Out Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -3717,7 +3845,7 @@ function planPackByKey(key) {
     }
     const field = 'SKB_' + cfg.cat, pool = BANK[field] || [], short = skbMeta(field).short;
     const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : Math.min(50, pool.length);
-    const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planPickStratified(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
+    const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planPickWithTopics(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, field, diagExcl));
     if (!qs.length) return null;
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase,

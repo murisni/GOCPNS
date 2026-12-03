@@ -28,7 +28,7 @@
         fam: ['twk69-integritas', 'twk69-bela-negara'],
         html: '<p>Soal TWK kasus integritas &amp; bela negara kini selalu menguji perbedaan antara <b>solusi prosedural sah</b> versus sikap pasif atau reaktif emosional:</p>'
           + '<ul>'
-          + '<li><b>Batas Wajib 30 Hari Kerja (Gratifikasi Rekanan):</b> Bingkisan hari raya, jamuan hotel, atau hadiah dari pemenang tender/mitra kerja dikategorikan <i>berhubungan dengan jabatan</i>. Kunci aman: <b>tolak sejak awal</b> atau <b>laporkan ke KPK/UPG maksimal 30 hari kerja</b> (bukan dikembalikan diam-diam tanpa catatan atau dibagikan ke panti asuhan sendiri).</li>'
+          + '<li><b>Batas Wajib 30 Hari Kerja (Pasal 12B &amp; Pasal 12C UU Tipikor):</b> Bingkisan hari raya, jamuan hotel, atau hadiah dari pemenang tender/mitra kerja dikategorikan <i>berhubungan dengan jabatan</i> (Pasal 12B). Kunci aman: <b>tolak sejak awal</b> atau <b>laporkan ke KPK/UPG maksimal 30 hari kerja</b> agar gugur ancaman pidananya sesuai <b>Pasal 12C</b> (bukan dikembalikan diam-diam tanpa catatan atau dibagikan ke panti asuhan sendiri).</li>'
           + '<li><b>Bela Negara Nirmiliter &amp; Hoaks Berbasis AI:</b> Menghadapi infografis palsu kebijakan fiskal atau rekayasa AI bukan membalas debat emosional atau sekadar diam, melainkan: <b>tahan sebar ulang</b> + <b>verifikasi kanal resmi PPID</b> + <b>edukasi data faktual</b> + <b>eskalasi ke tim CSIRT/humas</b>.</li>'
           + '</ul>'
       },
@@ -37,8 +37,8 @@
         fam: ['twk69-konstitusi', 'twk69-nasionalisme', 'twk69-pilar'],
         html: '<p>Pahami tiga batas konseptual yang paling sering menjebak dalam soal penalaran Pilar Negara:</p>'
           + '<table class="table table-sm"><thead><tr><th>Topik Kunci</th><th>Prinsip Penentuan Pilihan Benar</th></tr></thead><tbody>'
-          + '<tr><td><b>Uji Peraturan (Ps 24A vs 24C)</b></td><td><b>UU terhadap UUD 1945</b> → wewenang <b>Mahkamah Konstitusi</b> (final &amp; mengikat). Peraturan <b>di bawah UU</b> (PP/Perpres/Perda) terhadap UU → <b>Mahkamah Agung</b>.</td></tr>'
-          + '<tr><td><b>Nasionalisme Ekonomi (Ps 33)</b></td><td>Nasionalisme Pancasila bersifat terbuka &amp; inklusif antarwarga NKRI: <b>tolak diskriminasi asal daerah/suku</b>, dorong kemitraan wajib pemberdayaan UMKM &amp; proteksi ekosistem lokal.</td></tr>'
+          + '<tr><td><b>Uji Peraturan (Pasal 24A vs Pasal 24C)</b></td><td><b>UU terhadap UUD 1945</b> → wewenang <b>Mahkamah Konstitusi</b> (Pasal 24C, final &amp; mengikat). Peraturan <b>di bawah UU</b> (PP/Perpres/Perda) terhadap UU → <b>Mahkamah Agung</b> (Pasal 24A).</td></tr>'
+          + '<tr><td><b>Nasionalisme Ekonomi (Pasal 27 &amp; Pasal 33)</b></td><td>Nasionalisme Pancasila menjamin kesetaraan kedudukan dalam hukum/ekonomi (Pasal 27) &amp; pemanfaatan kekayaan daerah untuk kemakmuran bersama (Pasal 33): <b>tolak diskriminasi asal daerah/suku</b>, dorong kemitraan wajib pemberdayaan UMKM &amp; proteksi ekosistem lokal.</td></tr>'
           + '<tr><td><b>Keadilan Sosial (Sila ke-5)</b></td><td><b>Proporsional, bukan sama rata kaku:</b> prioritaskan pemenuhan hak dasar (akses pendidikan, kesehatan, jembatan desa terisolasi) agar ketimpangan wilayah teratasi bertahap.</td></tr>'
           + '</tbody></table>'
       },

@@ -507,25 +507,25 @@
       {
         title: 'Kekuasaan Kehakiman (Pasal 24–24C)',
         html: tbl(['Lembaga', 'Wewenang utama'], [
-          ['MA (24A)', 'Mengadili tingkat <b>kasasi</b>; <b>menguji peraturan di bawah UU terhadap UU</b>; empat lingkungan peradilan: umum, agama, militer, tata usaha negara'],
-          ['KY (24B)', '<b>Mengusulkan pengangkatan hakim agung</b>; menjaga &amp; menegakkan <b>kehormatan, keluhuran martabat, perilaku hakim</b>'],
-          ['MK (24C)', '<b>9 hakim</b> (3 dari MA, 3 dari DPR, 3 dari Presiden). Wewenang: (1) menguji <b>UU terhadap UUD</b>; (2) memutus <b>sengketa kewenangan lembaga negara</b> yang diberikan UUD; (3) memutus <b>pembubaran parpol</b>; (4) memutus <b>perselisihan hasil pemilu</b>; kewajiban: memutus pendapat DPR soal dugaan pelanggaran Presiden/Wapres']
+          ['MA (Pasal 24A)', 'Mengadili tingkat <b>kasasi</b>; <b>menguji peraturan di bawah UU terhadap UU</b>; empat lingkungan peradilan: umum, agama, militer, tata usaha negara (Pasal 24)'],
+          ['KY (Pasal 24B)', '<b>Mengusulkan pengangkatan hakim agung</b>; menjaga &amp; menegakkan <b>kehormatan, keluhuran martabat, perilaku hakim</b>'],
+          ['MK (Pasal 24C)', '<b>9 hakim</b> (3 dari MA, 3 dari DPR, 3 dari Presiden). Wewenang: (1) menguji <b>UU terhadap UUD</b>; (2) memutus <b>sengketa kewenangan lembaga negara</b> yang diberikan UUD; (3) memutus <b>pembubaran parpol</b>; (4) memutus <b>perselisihan hasil pemilu</b>; kewajiban: memutus pendapat DPR soal dugaan pelanggaran Presiden/Wapres']
         ]) + note('<b>Mnemonik MK = 4 wewenang + 1 kewajiban:</b> <b>U-S-P-P</b> + pemakzulan → Uji UU, Sengketa lembaga, Parpol bubar, Perselisihan pemilu.')
       },
       {
         title: 'Warga Negara, HAM, Pertahanan, Sosial-Ekonomi, Perubahan',
         html: tbl(['Pasal', 'Isi'], [
-          ['25A', 'NKRI adalah <b>negara kepulauan</b> berciri nusantara; wilayah &amp; batas ditetapkan dengan UU'],
-          ['27', '(1) segala warga bersamaan kedudukan dalam <b>hukum &amp; pemerintahan</b>; (2) hak atas <b>pekerjaan &amp; penghidupan layak</b>; (3) hak &amp; kewajiban <b>bela negara</b>'],
-          ['28A–28J', '<b>Bab XA HAM</b> (A-II): hak hidup, berkeluarga, anak, pendidikan, kepastian hukum, berserikat, bebas dari penyiksaan, dst; 28J: kewajiban menghormati HAM orang lain'],
-          ['29', 'Negara berdasar Ketuhanan Yang Maha Esa; jaminan <b>kemerdekaan memeluk agama &amp; beribadat</b>'],
-          ['30', '<b>Sishankamrata</b> (pertahanan &amp; keamanan rakyat semesta); TNI alat negara bidang pertahanan; Polri alat negara menjaga kamtibmas'],
-          ['31', '(1) hak pendidikan; (2) <b>wajib pendidikan dasar</b>, pemerintah wajib membiayai; (3) satu sistem pendidikan nasional; (4) <b>anggaran pendidikan ≥20% APBN &amp; APBD</b>; (5) kemajuan iptek'],
-          ['32', 'Memajukan <b>kebudayaan nasional</b>; negara menghormati &amp; memelihara <b>bahasa daerah</b>'],
-          ['33', '(1) perekonomian usaha bersama, <b>asas kekeluargaan</b>; (2) cabang produksi penting &amp; hajat hidup orang banyak <b>dikuasai negara</b>; (3) bumi, air, kekayaan alam <b>dikuasai negara</b> untuk kemakmuran rakyat; (4) demokrasi ekonomi: kebersamaan, efisiensi berkeadilan, berkelanjutan, berwawasan lingkungan, kemandirian, keseimbangan'],
-          ['34', '<b>Fakir miskin &amp; anak terlantar</b> dipelihara negara; pengembangan <b>sistem jaminan sosial</b>'],
-          ['36', 'Bahasa negara = <b>bahasa Indonesia</b>; 36A lambang negara <b>Garuda Pancasila</b> berselogan <b>Bhinneka Tunggal Ika</b>; 36B lagu kebangsaan <b>Indonesia Raya</b>'],
-          ['37', 'Usul perubahan: <b>≥1/3 anggota MPR</b> secara tertulis; sidang dihadiri <b>≥2/3</b> anggota; putusan <b>≥50% + 1</b>; bentuk <b>NKRI tidak dapat diubah</b>']
+          ['Pasal 25A', 'NKRI adalah <b>negara kepulauan</b> berciri nusantara; wilayah &amp; batas ditetapkan dengan UU'],
+          ['Pasal 27', '(1) segala warga bersamaan kedudukan dalam <b>hukum &amp; pemerintahan</b>; (2) hak atas <b>pekerjaan &amp; penghidupan layak</b>; (3) hak &amp; kewajiban <b>bela negara</b>'],
+          ['Bab XA (28A–28J)', '<b>Bab XA HAM</b> (A-II): hak hidup, berkeluarga, anak, pendidikan, kepastian hukum, berserikat, bebas dari penyiksaan, dst; Pasal 28J: kewajiban menghormati HAM orang lain'],
+          ['Pasal 29', 'Negara berdasar Ketuhanan Yang Maha Esa; jaminan <b>kemerdekaan memeluk agama &amp; beribadat</b>'],
+          ['Pasal 30', '<b>Sishankamrata</b> (pertahanan &amp; keamanan rakyat semesta); TNI alat negara bidang pertahanan; Polri alat negara menjaga kamtibmas'],
+          ['Pasal 31', '(1) hak pendidikan; (2) <b>wajib pendidikan dasar</b>, pemerintah wajib membiayai; (3) satu sistem pendidikan nasional; (4) <b>anggaran pendidikan ≥20% APBN &amp; APBD</b>; (5) kemajuan iptek'],
+          ['Pasal 32', 'Memajukan <b>kebudayaan nasional</b>; negara menghormati &amp; memelihara <b>bahasa daerah</b>'],
+          ['Pasal 33', '(1) perekonomian usaha bersama, <b>asas kekeluargaan</b>; (2) cabang produksi penting &amp; hajat hidup orang banyak <b>dikuasai negara</b>; (3) bumi, air, kekayaan alam <b>dikuasai negara</b> untuk kemakmuran rakyat; (4) demokrasi ekonomi: kebersamaan, efisiensi berkeadilan, berkelanjutan, berwawasan lingkungan, kemandirian, keseimbangan'],
+          ['Pasal 34', '<b>Fakir miskin &amp; anak terlantar</b> dipelihara negara; pengembangan <b>sistem jaminan sosial</b>'],
+          ['Pasal 36, 36A, 36B', 'Bahasa negara = <b>bahasa Indonesia</b>; Pasal 36A lambang negara <b>Garuda Pancasila</b> berselogan <b>Bhinneka Tunggal Ika</b>; Pasal 36B lagu kebangsaan <b>Indonesia Raya</b>'],
+          ['Pasal 37', 'Usul perubahan: <b>≥1/3 anggota MPR</b> secara tertulis; sidang dihadiri <b>≥2/3</b> anggota; putusan <b>≥50% + 1</b>; bentuk <b>NKRI tidak dapat diubah</b>']
         ])
       }
     ],
@@ -591,7 +591,23 @@
           'Contoh sikap: bangga produk dalam negeri, melestarikan budaya, disiplin, ikut menjaga persatuan; contoh yang <b>bukan</b>: mengutamakan kelompok/SARA, bangga berlebihan hingga menutup diri.'])
       }
     ],
-    tips: ['Urutan paling sering ditanya: <b>1908 → 1928 → 1945 → 1949</b>.', '<b>Linggarjati</b> = de facto Jawa-Madura-Sumatra; <b>Renville</b> = di kapal; <b>Roem-Roijen</b> = kembali ke Yogya; <b>KMB</b> = kedaulatan.', 'Tokoh ↔ organisasi: Wahidin/Soetomo-Budi Utomo; Tjokroaminoto-SI; Tiga Serangkai-Indische Partij; Ki Hajar-Taman Siswa.']
+    tips: ['Urutan paling sering ditanya: <b>1908 → 1928 → 1945 → 1949</b>.', '<b>Linggarjati</b> = de facto Jawa-Madura-Sumatra; <b>Renville</b> = di kapal; <b>Roem-Roijen</b> = kembali ke Yogya; <b>KMB</b> = kedaulatan.', 'Tokoh ↔ organisasi: Wahidin/Soetomo-Budi Utomo; Tjokroaminoto-SI; Tiga Serangkai-Indische Partij; Ki Hajar-Taman Siswa.'],
+    tipsQuiz: [
+      {
+        id: 'LQ-SEJ-TIP-1',
+        q: 'Urutan perjanjian diplomasi mempertahankan kemerdekaan Indonesia dari yang paling awal hingga pengakuan kedaulatan RIS di Den Haag adalah...',
+        options: [
+          'A. Renville → Linggarjati → Roem-Roijen → Konferensi Meja Bundar',
+          'B. Linggarjati → Renville → Roem-Roijen → Konferensi Meja Bundar',
+          'C. Roem-Roijen → Linggarjati → Renville → Konferensi Meja Bundar',
+          'D. Linggarjati → Roem-Roijen → Renville → Konferensi Meja Bundar',
+          'E. Konferensi Meja Bundar → Linggarjati → Renville → Roem-Roijen'
+        ],
+        ans: 1,
+        trick: 'Ingat urutan L-R-R-K: Linggarjati (1946/47) → Renville (1948) → Roem-Roijen (Mei 1949) → KMB (Des 1949).',
+        explanation: 'Kronologi diplomasi RI–Belanda berurutan: Linggarjati (de facto Jawa-Madura-Sumatra), Renville (di kapal USS Renville), Roem-Roijen (pemulangan RI ke Yogyakarta), dan Konferensi Meja Bundar (penyerahan kedaulatan 27 Des 1949).'
+      }
+    ]
   });
 
   twkFull.push({
@@ -605,7 +621,7 @@
           ['UUD 1945 Pasal 27 ayat 3', 'Setiap warga negara berhak dan <b>wajib</b> ikut serta dalam upaya pembelaan negara'],
           ['UUD 1945 Pasal 30', 'Hak dan kewajiban usaha pertahanan &amp; keamanan negara; sistem <b>Sishankamrata</b>; TNI (pertahanan), Polri (kamtibmas)'],
           ['UU 3/2002', 'Pertahanan Negara — Pasal 9: bela negara melalui (1) <b>pendidikan kewarganegaraan</b>, (2) <b>pelatihan dasar kemiliteran</b> (wajib), (3) <b>pengabdian sebagai prajurit TNI</b> (sukarela/wajib), (4) <b>pengabdian sesuai profesi</b>'],
-          ['UU 23/2019', 'Pengelolaan Sumber Daya Nasional untuk Pertahanan Negara (PSDN): komponen utama (TNI), cadangan, pendukung']
+          ['UU 23/2019', 'Pengelolaan Sumber Daya Nasional untuk Pertahanan Negara (PSDN): Pasal 7 memuat 5 nilai dasar bela negara; komponen utama (TNI), cadangan, pendukung']
         ]) +
           tbl(['5 Nilai dasar bela negara'], [['1. Cinta tanah air'], ['2. Sadar berbangsa dan bernegara'], ['3. Yakin Pancasila sebagai ideologi negara'], ['4. Rela berkorban untuk bangsa dan negara'], ['5. Memiliki kemampuan awal bela negara']]) +
           note('<b>Mnemonik:</b> <b>C-S-Y-R-K</b> — Cinta, Sadar, Yakin, Rela, Kemampuan awal.')
