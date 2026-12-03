@@ -12,7 +12,7 @@
       if(!share) return;
       var have=imgs(nw);
       var add=(old.sections||[]).filter(function(s){var m=(s.html||'').match(/img\/[a-z0-9\-]+\.png/g);return m&&m.some(function(x){return have.indexOf(x)<0})});
-      if(add.length){nw.sections=(nw.sections||[]).slice(0,1).concat(add.map(function(s){return {title:s.title,html:s.html}}),(nw.sections||[]).slice(1))}
+      if(add.length){nw.sections=(nw.sections||[]).slice(0,1).concat(add.map(function(s){return Object.assign({},s)}),(nw.sections||[]).slice(1))}
     });
   });
 })();

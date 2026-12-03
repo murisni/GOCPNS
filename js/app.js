@@ -2317,7 +2317,7 @@ function activeLessonResume(topicId = null) {
   return { ...d, t, step: st, totalSteps: lessonSteps(t).length };
 }
 function lessonSteps(t) {
-  const steps = (t.sections || []).map(s => ({ kind: 'sec', title: s.title, html: s.html, quiz: s.quiz, fam: s.fam }));
+  const steps = (t.sections || []).map(s => ({ kind: 'sec', title: s.title, html: s.html || s.body || '', quiz: s.quiz, fam: s.fam }));
   if ((t.tips || []).length) steps.push({ kind: 'tips', title: 'Cara Menjawab Cepat', tips: t.tips, quiz: t.tipsQuiz });
   return steps;
 }
@@ -2364,7 +2364,7 @@ function unfinishedMateriList(filterFn = null) {
 }
 
 /* --- pemilihan soal per langkah: yang paling nyambung dengan isi langkah, tanpa duplikat --- */
-const LX_STOP = new Set(['yang', 'dengan', 'dalam', 'untuk', 'pada', 'dari', 'adalah', 'atau', 'oleh', 'akan', 'juga', 'sebagai', 'karena', 'tidak', 'dapat', 'bahwa', 'tersebut', 'antara', 'secara', 'merupakan', 'kepada', 'sebuah', 'seorang', 'sedang', 'harus', 'lebih', 'paling', 'manakah', 'berikut', 'berdasarkan', 'seluruh', 'setiap']);
+const LX_STOP = new Set(['yang', 'dengan', 'dalam', 'untuk', 'pada', 'dari', 'adalah', 'atau', 'oleh', 'akan', 'juga', 'sebagai', 'karena', 'tidak', 'dapat', 'bahwa', 'tersebut', 'antara', 'secara', 'merupakan', 'kepada', 'sebuah', 'seorang', 'sedang', 'harus', 'lebih', 'paling', 'manakah', 'berikut', 'berdasarkan', 'seluruh', 'setiap', 'indonesia', 'negara', 'pemerintah', 'warga', 'masyarakat', 'tahun', 'orang', 'pegawai', 'waktu', 'sistem', 'dasar', 'upaya', 'sesuai', 'bukan', 'melalui', 'menurut', 'tentang', 'memiliki', 'menjadi', 'terhadap', 'antara']);
 function lxTokens(s) {
   const out = new Set();
   String(s || '').toLowerCase().replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/[^a-z0-9]+/)
@@ -2380,7 +2380,7 @@ function lxQuestionTokens(q) {
 function lxPasals(rawHtml, includeTableCol = true) {
   const res = new Set();
   const text = String(rawHtml || '').replace(/<\/?(?:tr|td|th|li|p|div|br)\b[^>]*>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').toLowerCase();
-  const uuStatuteRe = /(?:uu\s*(?:no\.?|nomor)?\s*\d+(?:\/\d+)?|uu\s+(?:tipikor|pdp|psdn|asn|pemda)|undang-undang\s+(?:no\.?|nomor|tindak|pelindungan|aparatur|pemerintahan)|perppu\s*(?:no\.?|nomor)?\s*\d|pp\s*(?:no\.?|nomor)?\s*\d|perpres\s*(?:no\.?|nomor)?\s*\d)/i;
+  const uuStatuteRe = /(?:\bpph\b|\bppn\b|\bkup\b|\bhpp\b|\bpmk\b|kuhp(?:erdata)?|tipikor|uu\s*(?:no\.?|nomor)?\s*\d+(?:\/\d+)?|uu\s+(?:tipikor|pdp|psdn|asn|pemda|kup|pph|ppn|hap|hpp)|undang-undang\s+(?:no\.?|nomor|tindak|pelindungan|aparatur|pemerintahan)|perppu\s*(?:no\.?|nomor)?\s*\d|pp\s*(?:no\.?|nomor)?\s*\d|perpres\s*(?:no\.?|nomor)?\s*\d|pmk\s*(?:no\.?|nomor)?\s*\d|pph\s*(?:ps\.?|pasal)|ppn\s*(?:ps\.?|pasal))/i;
   const tagScope = (idx, endIdx) => {
     const preRaw = text.slice(Math.max(0, idx - 60), idx);
     const postRaw = text.slice(endIdx, Math.min(text.length, endIdx + 40));
@@ -2391,15 +2391,47 @@ function lxPasals(rawHtml, includeTableCol = true) {
     if (!/\buud\b|undang-undang dasar/i.test(pre) && uuStatuteRe.test(pre)) return 'uu:';
     return 'uud:';
   };
-  const re = /\b(?:pasal|ps\.?)\s+(\d+[a-z]?(?:\s*(?:,|dan|atau|&|\/|vs\.?)\s*\d+[a-z]?)*)/gi;
+  const addRangeOrToken = (sc, expr) => {
+    expr.split(/\s*(?:,|dan|atau|&|\/|vs\.?)\s*/i).forEach(part => {
+      const p = part.trim();
+      if (!p) return;
+      const rng = p.match(/^(\d+)([a-z]?)\s*(?:[-–—]|s\.?d\.?|sampai)\s*(?:(\d+))?([a-z]?)$/i);
+      if (rng) {
+        const n1 = parseInt(rng[1], 10);
+        const l1 = (rng[2] || '').toLowerCase();
+        const n2 = rng[3] ? parseInt(rng[3], 10) : n1;
+        const l2 = (rng[4] || '').toLowerCase();
+        if (n1 === n2) {
+          const fromCh = l1 ? l1.charCodeAt(0) : 'a'.charCodeAt(0);
+          if (!l1) res.add(sc + n1);
+          if (l2 && l2.charCodeAt(0) >= fromCh && l2.charCodeAt(0) - fromCh <= 12) {
+            for (let c = fromCh; c <= l2.charCodeAt(0); c++) res.add(sc + n1 + String.fromCharCode(c));
+          } else {
+            res.add(sc + n1 + l1);
+            if (l2) res.add(sc + n2 + l2);
+          }
+        } else if (n2 > n1) {
+          if (n2 - n1 <= 5) {
+            for (let n = n1; n <= n2; n++) res.add(sc + n);
+            if (l2) {
+              for (let c = 'a'.charCodeAt(0); c <= l2.charCodeAt(0); c++) res.add(sc + n2 + String.fromCharCode(c));
+            }
+          } else {
+            res.add(sc + n1 + l1);
+            res.add(sc + n2 + l2);
+          }
+        }
+        return;
+      }
+      [...p.matchAll(/\b(\d+[a-z]?)\b/gi)].forEach(mm => res.add(sc + mm[1].toLowerCase()));
+    });
+  };
+  const re = /\b(?:pasal|ps\.?)\s+(\d+[a-z]?(?:\s*(?:[-–—]|s\.?d\.?|sampai|,|dan|atau|&|\/|vs\.?)\s*(?:\d+[a-z]?|[a-z]))*)/gi;
   let m;
   while ((m = re.exec(text)) !== null) {
     const endIdx = m.index + m[0].length;
-    const after = text.slice(endIdx, endIdx + 6);
-    const items = [...m[1].matchAll(/\b(\d+[a-z]?)\b/gi)];
-    if (/^\s*[-–—]|^\s*s\.?d\.?\s/i.test(after) && items.length === 1) continue;
     const sc = tagScope(m.index, endIdx);
-    items.forEach(x => res.add(sc + x[1].toLowerCase()));
+    addRangeOrToken(sc, m[1]);
   }
   if (includeTableCol && typeof rawHtml === 'string' && rawHtml.includes('<table')) {
     const strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -2417,7 +2449,7 @@ function lxPasals(rawHtml, includeTableCol = true) {
           const sc = uuStatuteRe.test(cell) ? 'uu:' : 'uud:';
           const rng = cell.match(/^(\d+)([a-z]?)\s*[-–—]\s*(\d+)([a-z]?)$/);
           if (rng) {
-            if (rng[1] === rng[3] && rng[2] && rng[4] && rng[4].charCodeAt(0) - rng[2].charCodeAt(0) <= 3) {
+            if (rng[1] === rng[3] && rng[2] && rng[4] && rng[4].charCodeAt(0) - rng[2].charCodeAt(0) <= 12) {
               for (let c = rng[2].charCodeAt(0); c <= rng[4].charCodeAt(0); c++) res.add(sc + rng[1] + String.fromCharCode(c));
             }
             continue;
@@ -2461,6 +2493,7 @@ function lessonChoices(t) {
   stepPasList.forEach(s => s.forEach(p => topicPasals.add(p)));
   const allStepFams = new Set();
   steps.forEach(st => [].concat(st.fam || []).forEach(f => allStepFams.add(f)));
+  const isSkdTopic = ['TWK', 'TIU', 'TKP'].includes(t.group);
 
   const choices = steps.map((st, i) => {
     const stFams = st.fam ? [].concat(st.fam) : [];
@@ -2470,11 +2503,12 @@ function lessonChoices(t) {
 
     const filtered = pool.filter(q => {
       if (t.famOnly && stFams.length && !stFams.includes(q.fam)) return false;
-      const qPas = lxPasals((q.q || '') + ' ' + (q.explanation || ''), false);
+      const ansOpt = (Array.isArray(q.options) && Number.isInteger(q.ans)) ? (q.options[q.ans] || '') : '';
+      const qPas = lxPasals((q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt, false);
       for (const p of qPas) {
         if (!allowedPasals.has(p)) return false;
       }
-      if (t.group === 'TWK') {
+      if (isSkdTopic) {
         if (q.fam && !fams.has(q.fam) && famOwners.has(q.fam)) return false;
         if (st.kind !== 'tips' && q.fam && otherStepFams.has(q.fam)) return false;
       }
@@ -2486,8 +2520,11 @@ function lessonChoices(t) {
       lxQuestionTokens(q).forEach(w => { if (want.has(w)) tok++; });
       const inFam = Boolean(q.fam && stFams.includes(q.fam));
       if (tok === 0 && !inFam) return null;
-      let sc = tok + (inFam ? 200 : (!q.fam || st.kind === 'tips' || !otherStepFams.has(q.fam) ? 40 : 0));
-      lxPasals((q.q || '') + ' ' + (q.explanation || ''), false).forEach(p => { if (allowedPasals.has(p)) sc += 15; });
+      const isRoteTempl = /^(Seorang analis kebijakan sedang menyusun naskah akademik|Dalam sistem ketatanegaraan Republik Indonesia berdasarkan UUD NRI)/i.test(q.q || '');
+      const hotsBonus = isRoteTempl ? -150 : (q.level === 'HOTS' ? 60 : isHotsQuestion(q) ? 45 : 0);
+      let sc = tok * 3 + hotsBonus + (inFam ? 220 : (!q.fam || st.kind === 'tips' || !otherStepFams.has(q.fam) ? 40 : 0)) + (tok === 1 && !inFam ? -35 : 0);
+      const ansOpt = (Array.isArray(q.options) && Number.isInteger(q.ans)) ? (q.options[q.ans] || '') : '';
+      lxPasals((q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt, false).forEach(p => { if (allowedPasals.has(p)) sc += 15; });
       return { q, sc, h: hashStr(q.id + '|' + t.id) };
     }).filter(Boolean).sort((a, b) => (b.sc - a.sc) || (a.h - b.h));
     return inlineLessonQuestions(t, st, i).concat(ranked.map(r => r.q));
@@ -2664,10 +2701,13 @@ function lessonOpen(id, i, opts = {}) {
   const plan = lessonPlan(t);
   const reserved = new Set(plan.flatMap((qs, n) => n === i ? [] : qs.map(questions.key)));
   const choices = lessonChoices(t)[i];
+  const choiceKeys = new Set(choices.map(questions.key));
   const ordered = (plan[i] || []).concat(choices.filter(q => !reserved.has(questions.key(q))), choices);
   const idx = planQIndex();
   const used = new Set((srcPart?.used || []).map(questions.resolve));
-  const saved = Array.isArray(srcPart?.queue) ? srcPart.queue.map(qid => idx.get(questions.resolve(qid))).filter(Boolean) : [];
+  const saved = Array.isArray(srcPart?.queue)
+    ? srcPart.queue.map(qid => idx.get(questions.resolve(qid))).filter(q => q && choiceKeys.has(questions.key(q)))
+    : [];
   const savedKeys = new Set();
   const queue = saved.filter(q => {
     const key = questions.key(q);

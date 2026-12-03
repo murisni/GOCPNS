@@ -146,7 +146,8 @@
         }
       ],
       tips: [
-        'Pada soal UUD, pisahkan cepat tugas yudikatif: <b>UU vs UUD = MK</b>, sedangkan <b>Perda/PP/Perpres vs UU = MA</b>.',
+        'Pada soal UUD, pisahkan cepat tugas yudikatif: <b>UU vs UUD = MK (Pasal 24C)</b>, sedangkan <b>Perda/PP/Perpres vs UU = MA (Pasal 24A)</b>.',
+        'Bedakan <b>Pasal 28I ayat (1)</b> (7 hak <i>non-derogable</i> yang tidak dapat dikurangi dalam keadaan apa pun) vs <b>Pasal 28J ayat (2)</b> (pembatasan HAM dengan UU demi ketertiban umum &amp; hak orang lain), serta ingat <b>Pasal 27 ayat (3) &amp; Pasal 30</b> (bela negara &amp; Sishankamrata sebagai hak sekaligus kewajiban seluruh warga).',
         'Sila 1 bukan hanya soal rajin ibadah (vertikal), melainkan <b>kerukunan sosial antarumat (horizontal)</b>; Sila 5 ialah keadilan <b>proporsional</b>, bukan sama rata.',
         'Batas pelaporan gratifikasi ke KPK adalah <b>30 hari kerja</b> (bukan kalender), dan <b>netralitas ASN berlaku 24 jam</b> termasuk di media sosial pribadi.',
         'Bedakan gabungan kata dasar (<b>warga negara, tanggung jawab</b> tetap terpisah) vs konfiks serangkai (<b>kewarganegaraan, mempertanggungjawabkan</b>).',

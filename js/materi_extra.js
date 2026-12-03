@@ -374,17 +374,18 @@
     sections: [
       {
         title: 'Teknik Analitis',
-        html: ul(['Buat <b>tabel/garis posisi</b>; isi petunjuk yang pasti (ujung, hari tetap) terlebih dahulu.',
-          'Petunjuk "tepat di sebelah" → perlakukan sebagai blok.',
-          'Soal jujur–bohong: asumsikan satu orang jujur, cek kontradiksi.',
-          '<b>Kondisional:</b> p→q. Modus ponens: p benar ⟹ q benar. <b>Modus tollens: q tidak ⟹ p tidak.</b> Kontraposisi: ¬q→¬p. <b>Hati-hati:</b> q benar ⟹ p belum tentu benar.'])
+        fam: 'tiu-extra-analitis',
+        html: ul(['<b>Buat tabel, kotak posisi, atau diagram urutan bernomor (1..N)</b>: jangan dihitung di kepala—isi petunjuk pasti (ujung, posisi tengah, atau hari tetap) terlebih dahulu.',
+          '<b>Blok Menempel vs Berjarak:</b> Petunjuk "tepat di sebelah" atau "berurutan langsung" perlakukan sebagai satu paket blok <code>[AB]</code> atau <code>[BA]</code>; untuk meja bundar <code>2N</code> kursi, posisi berhadapan selalu berselisih <code>N</code>.',
+          '<b>Syarat Bersyarat &amp; Kontraposisi (A → B):</b> Gunakan efek domino: bila B tidak terpilih, otomatis A gagal (<code>~B → ~A</code>). Cek selalu syarat yang paling banyak menyebut satu nama karena nama itu menjadi jangkar.',
+          '<b>Soal Jujur–Bohong &amp; Eliminasi Cabang:</b> Asumsikan salah satu pernyataan benar/jujur, lalu uji apakah menimbulkan kontradiksi pada syarat lain; jika kontradiktif, langsung gugurkan cabang tersebut.'])
       },
       {
         title: 'Silogisme & Padanan Kata',
-        html: ul(['Semua A adalah B; semua B adalah C ⟹ semua A adalah C.',
-          'Sebagian A adalah B + semua B adalah C ⟹ sebagian A adalah C.',
-          'Tidak ada A adalah B + sebagian C adalah A ⟹ sebagian C bukan B.',
-          'Padanan kata: cek makna di KBBI, bukan kesan umum (efisien = berdaya guna; transparan = terbuka, antonim tertutup).'])
+        fam: 'tiu-extra-silogisme-padanan',
+        html: ul(['<b>Hukum Kuantor (Semua vs Sebagian):</b> Jika dua premis masing-masing memakai <i>"Semua A adalah B"</i> dan <i>"Semua B adalah C"</i> → <b>Semua A adalah C</b>. Jika salah satu premis bermuatan partikular (<i>sebagian/beberapa/ada</i>), kesimpulan <b>tidak boleh memakai "Semua"</b> (contoh: <i>Sebagian C bukan B</i>).',
+          '<b>Modus Ponens, Modus Tollens &amp; De Morgan:</b> Dari <code>P → Q</code>: jika <code>P</code> benar ⇒ <code>Q</code> benar (Ponens); jika <code>~Q</code> ⇒ <code>~P</code> (Tollens). Ingkaran dari <i>"Semua X bersifat (P dan Q)"</i> adalah <b>"Ada X yang tidak P ATAU tidak Q"</b>.',
+          '<b>Padanan &amp; Relasi Kata Spesifik:</b> Cocokkan kelas kata (nomina↔nomina, verba↔verba) dan konotasi KBBI (mis. <i>efisien = berdaya guna</i>; <i>implisit = tersirat</i> ↔ <i>eksplisit = tersurat</i>), bukan sekadar kedekatan topik umum.'])
       }
     ],
     tips: ['Gambar diagram Venn untuk silogisme.', 'Kesimpulan yang <b>PASTI benar</b> sering memakai kata "sebagian".', 'Jika tidak yakin: eliminasi opsi mutlak.']
@@ -437,24 +438,26 @@
     sections: [
       {
         title: 'Sejarah Naskah & Struktur UUD',
+        fam: 'twk-uud-sejarah-struktur',
         html: tbl(['Waktu', 'Peristiwa'], [
           ['29 Mei–1 Jun 1945', 'Sidang I BPUPKI (ketua dr. Radjiman Wedyodiningrat) — Mr. Moh. Yamin, Prof. Soepomo, Ir. Soekarno (1 Juni) mengusulkan dasar negara'],
           ['22 Jun 1945', 'Panitia Sembilan menyusun Piagam Jakarta'],
           ['10–17 Jul 1945', 'Sidang II BPUPKI — membahas rancangan UUD (Panitia Perancang diketuai Soekarno; Panitia Kecil/perumus diketuai Soepomo)'],
           ['18 Agt 1945', 'PPKI (ketua Soekarno) mengesahkan UUD 1945, memilih Presiden &amp; Wapres, mengubah sila pertama'],
-          ['27 Des 1949', 'Konstitusi RIS (hasil KMB) berlaku'],
-          ['17 Agt 1950', 'UUDS 1950 berlaku'],
+          ['27 Des 1949', 'Konstitusi RIS (hasil KMB) berlaku; bentuk negara serikat/federal'],
+          ['17 Agt 1950', 'UUDS 1950 berlaku; kembali ke bentuk kesatuan sistem parlementer'],
           ['5 Jul 1959', 'Dekrit Presiden: (1) <b>kembali ke UUD 1945</b>, (2) <b>pembubaran Konstituante</b>, (3) pembentukan MPRS &amp; DPAS'],
-          ['1999–2002', 'Amandemen I–IV (MPR)']
+          ['1999–2002', 'Amandemen I–IV oleh MPR (I 1999 batasi Presiden; II 2000 Pemda &amp; Bab XA HAM; III 2001 kedaulatan rakyat, MK, KY, DPD &amp; Pilpres langsung; IV 2002 MPR = DPR+DPD, <b>DPA dihapus</b>, Pasal 31–34 &amp; 37)']
         ]) +
           ul(['<b>Sebelum amandemen:</b> Pembukaan + Batang Tubuh (16 bab, 37 pasal) + Aturan Peralihan + Aturan Tambahan + <b>Penjelasan</b>.',
-            '<b>Sesudah amandemen:</b> Penjelasan <b>dihapus</b> (isi penting dimasukkan ke batang tubuh); 21 bab, 73 pasal, 170 ayat, 3 pasal Aturan Peralihan, 2 pasal Aturan Tambahan.',
+            '<b>Sesudah amandemen:</b> Penjelasan <b>dihapus</b> (Pasal II Aturan Tambahan; isi normatif dilebur ke pasal-pasal batang tubuh); 21 bab, 73 pasal, 170 ayat, 3 pasal Aturan Peralihan, 2 pasal Aturan Tambahan.',
             '<b>Pembukaan (4 alinea):</b> (1) kemerdekaan hak segala bangsa, penjajahan harus dihapuskan; (2) perjuangan sampai pintu gerbang kemerdekaan; (3) atas berkat rahmat Allah, didorong keinginan luhur; (4) <b>tujuan negara</b>, bentuk negara, dan <b>dasar negara (Pancasila)</b>.',
             '<b>Tujuan negara (alinea 4):</b> melindungi segenap bangsa &amp; tumpah darah; memajukan kesejahteraan umum; mencerdaskan kehidupan bangsa; ikut melaksanakan ketertiban dunia (kemerdekaan, perdamaian abadi, keadilan sosial).',
-            'Pembukaan <b>tidak boleh diubah</b> menurut kesepakatan MPR; bentuk NKRI <b>tidak dapat diubah</b> (Pasal 37 ayat 5).'])
+            '<b>Mekanisme Perubahan (Pasal 37 ayat 1–5):</b> (1) usul perubahan diajukan secara tertulis oleh <b>sekurang-kurangnya 1/3 dari jumlah anggota MPR</b> disertai alasan; (2) sidang MPR dihadiri <b>sekurang-kurangnya 2/3 jumlah anggota MPR</b>; (3) putusan mengubah pasal UUD disetujui <b>sekurang-kurangnya 50% + 1 dari seluruh anggota MPR</b>; (4) Pembukaan UUD 1945 <b>tidak diubah</b> menurut kesepakatan dasar MPR, dan khusus <b>bentuk NKRI tidak dapat dilakukan perubahan (Pasal 37 ayat 5)</b>.'])
       },
       {
         title: 'Peta 4 Amandemen (Hafal Tahun, Sidang, Isi Pokok)',
+        fam: 'twk-uud-peta-amandemen',
         html: tbl(['Amandemen', 'Waktu', 'Isi pokok'], [
           ['I', '14–21 Okt 1999 (Sidang Umum MPR)', '<b>Membatasi kekuasaan Presiden</b> &amp; menguatkan DPR: Pasal 5(1), 7 (maks 2 periode), 9, 13, 14, 15, 17, 20, 21. Kekuasaan membentuk UU pindah ke DPR (Pasal 20).'],
           ['II', '7–18 Agt 2000 (Sidang Tahunan)', '<b>Daerah, DPR, wilayah, HAM, pertahanan, lambang:</b> Pasal 18–18B (pemda), 19–20A (DPR), 22A–22B, Bab IXA wilayah (25A), Bab X (26–28 warga negara), <b>Bab XA HAM (28A–28J)</b>, Bab XII (30), Bab XV (36A–36C: lambang, lagu kebangsaan).'],
@@ -464,6 +467,7 @@
       },
       {
         title: 'Pasal 1–3: Kedaulatan Rakyat (Sering Dijebak!)',
+        fam: 'twk-uud-pasal1-3',
         html: tbl(['Pasal', 'Sebelum amandemen', 'Sesudah amandemen'], [
           ['1 ayat 2', 'Kedaulatan di tangan rakyat dan <b>dilakukan sepenuhnya oleh MPR</b>', 'Kedaulatan di tangan rakyat dan <b>dilaksanakan menurut UUD</b> (diubah A-III, 9 Nov 2001)'],
           ['1 ayat 3', '— (belum ada)', '<b>Negara Indonesia adalah negara hukum</b> (A-III)'],
@@ -477,59 +481,68 @@
         title: 'Presiden & Wakil Presiden (Pasal 4–17)',
         html: tbl(['Pasal', 'Isi yang sering ditanyakan'], [
           ['4', 'Presiden memegang kekuasaan pemerintahan menurut UUD, dibantu Wakil Presiden'],
-          ['5(1)', 'Presiden berhak mengajukan RUU kepada DPR; 5(2) menetapkan PP'],
+          ['5(1)–5(2)', 'Presiden berhak mengajukan RUU kepada DPR (Pasal 5 ayat 1); menetapkan PP untuk menjalankan UU sebagaimana mestinya (Pasal 5 ayat 2)'],
+          ['6', 'Syarat calon Presiden &amp; Wapres: WNI sejak kelahirannya, tidak pernah menerima kewarganegaraan lain karena kehendaknya sendiri, tidak pernah mengkhianati negara, serta mampu secara rohani &amp; jasmani'],
           ['6A', 'Pasangan calon diusulkan parpol/gabungan sebelum pemilu; terpilih bila <b>&gt;50% suara</b> dan <b>≥20% di tiap provinsi</b>, tersebar di <b>&gt;1/2 jumlah provinsi</b>; bila tidak, putaran kedua dua suara terbanyak'],
           ['7', 'Masa jabatan <b>5 tahun</b>, dapat dipilih kembali <b>sekali</b> (maks 2 periode)'],
-          ['7A–7B', 'Pemberhentian: pengkhianatan terhadap negara, korupsi, penyuapan, tindak pidana berat lainnya, perbuatan tercela, tidak lagi memenuhi syarat. Alur: <b>DPR usul → MK memutus → DPR → MPR</b>'],
+          ['7A–7B', 'Pemberhentian atas usul DPR: pengkhianatan negara, korupsi, penyuapan, tindak pidana berat lainnya, perbuatan tercela, atau tidak lagi memenuhi syarat. Alur: <b>usul DPR (hadir ≥2/3, setuju ≥2/3) → MK wajib memutus paling lama 90 hari → sidang MPR (hadir ≥3/4, setuju ≥2/3 hadir)</b>'],
           ['7C', 'Presiden <b>tidak dapat membekukan/membubarkan DPR</b>'],
           ['8', 'Presiden &amp; Wapres berhalangan bersamaan → <b>Menlu, Mendagri, Menhan</b> sebagai pelaksana tugas maks <b>30 hari</b>; MPR memilih pengganti'],
-          ['11', 'Perang, damai, perjanjian internasional → <b>dengan persetujuan DPR</b>'],
-          ['13', 'Duta &amp; konsul: Presiden mengangkat duta (dengan pertimbangan DPR); menerima penempatan duta negara lain (dengan pertimbangan DPR)'],
-          ['14', '<b>Grasi &amp; rehabilitasi</b> → pertimbangan <b>MA</b>; <b>amnesti &amp; abolisi</b> → pertimbangan <b>DPR</b>'],
-          ['15', 'Gelar, tanda jasa, tanda kehormatan'],
-          ['17', 'Menteri diangkat dan diberhentikan oleh Presiden; membidangi urusan tertentu']
-        ]) + note('<b>Trik:</b> GR-MA (<b>G</b>rasi-<b>R</b>ehabilitasi → <b>MA</b>); A-A-DPR (<b>A</b>mnesti-<b>A</b>bolisi → <b>DPR</b>).')
+          ['9', 'Sumpah/janji Presiden &amp; Wapres di hadapan MPR (atau di hadapan DPR jika MPR tidak dapat bersidang)'],
+          ['10 &amp; 12', 'Pasal 10: Presiden memegang kekuasaan tertinggi atas <b>Angkatan Darat, Angkatan Laut, dan Angkatan Udara</b>. Pasal 12: Presiden menyatakan <b>keadaan bahaya</b> (syarat &amp; akibat diatur UU)'],
+          ['11', 'Menyatakan perang, membuat perdamaian &amp; perjanjian dengan negara lain → <b>dengan persetujuan DPR</b>'],
+          ['13', 'Duta &amp; konsul: Presiden mengangkat duta &amp; menerima penempatan duta negara lain <b>dengan memperhatikan pertimbangan DPR</b>'],
+          ['14', '<b>Grasi &amp; rehabilitasi</b> → pertimbangan <b>MA</b> (Pasal 14 ayat 1); <b>amnesti &amp; abolisi</b> → pertimbangan <b>DPR</b> (Pasal 14 ayat 2)'],
+          ['15', 'Memberi gelar, tanda jasa, dan tanda kehormatan yang diatur dengan UU'],
+          ['16 &amp; 17', 'Pasal 16: Presiden membentuk <b>Dewan Pertimbangan</b> yang bertugas memberi nasihat dan pertimbangan kepada Presiden (menggantikan DPA yang dihapus Amandemen IV). Pasal 17: Menteri diangkat dan diberhentikan oleh Presiden; membidangi urusan tertentu']
+        ]) + note('<b>Trik:</b> GR-MA (<b>G</b>rasi-<b>R</b>ehabilitasi → <b>MA</b>); A-A-DPR (<b>A</b>mnesti-<b>A</b>bolisi → <b>DPR</b>). Persetujuan perang/damai (Ps 11) &amp; pertimbangan duta (Ps 13) juga melibatkan DPR.')
       },
       {
         title: 'DPR, DPD, Pemilu, BPK, Pemda',
         html: tbl(['Pasal', 'Isi'], [
           ['18, 18A, 18B', 'Pemda provinsi, kabupaten, kota; <b>otonomi seluas-luasnya</b> &amp; <b>tugas pembantuan</b>; 18B(1) satuan pemda <b>khusus/istimewa</b>; 18B(2) pengakuan <b>kesatuan masyarakat hukum adat</b>'],
-          ['19–20', 'DPR dipilih melalui pemilu; <b>DPR memegang kekuasaan membentuk UU</b> (Pasal 20 ayat 1); RUU dibahas bersama Presiden'],
+          ['19–21', 'DPR dipilih melalui pemilu; <b>DPR memegang kekuasaan membentuk UU</b> (Pasal 20 ayat 1); tiap RUU dibahas bersama Presiden untuk persetujuan bersama; <b>Pasal 20(5):</b> bila RUU yang telah disetujui bersama tidak disahkan Presiden dalam <b>30 hari</b>, RUU sah menjadi UU dan wajib diundangkan'],
           ['20A', '<b>Fungsi DPR:</b> legislasi, anggaran, pengawasan. <b>Hak DPR:</b> interpelasi, angket, menyatakan pendapat. <b>Hak anggota:</b> mengajukan usul, menyampaikan pendapat, imunitas'],
           ['22(1)', 'Hal ihwal kegentingan memaksa → Presiden menetapkan <b>Perppu</b>'],
           ['22C–22D', '<b>DPD:</b> wakil provinsi, jumlah sama tiap provinsi, maks 1/3 jumlah DPR; dapat mengajukan RUU (otonomi daerah, hubungan pusat-daerah, SDA, perimbangan keuangan), ikut membahas, memberi pertimbangan (APBN, pajak, pendidikan, agama), mengawasi'],
           ['22E', '<b>Pemilu</b> tiap 5 tahun; asas <b>Luber-Jurdil</b>; peserta DPR/DPRD = parpol; peserta DPD = perseorangan; penyelenggara = KPU yang nasional, tetap, mandiri'],
-          ['23', 'APBN ditetapkan tiap tahun dengan UU, dilaksanakan <b>terbuka &amp; bertanggung jawab</b> untuk sebesar-besar kemakmuran rakyat'],
+          ['23', '<b>Pasal 23(1):</b> APBN ditetapkan tiap tahun dengan UU, terbuka &amp; bertanggung jawab untuk sebesar-besar kemakmuran rakyat. <b>Pasal 23(2):</b> RUU APBN diajukan Presiden dibahas bersama DPR dengan <b>pertimbangan DPD</b>. <b>Pasal 23(3):</b> apabila DPR tidak menyetujui RAPBN yang diusulkan Presiden, <b>Pemerintah menjalankan APBN tahun yang lalu</b>'],
           ['23D', 'Negara memiliki <b>bank sentral</b> (independen)'],
-          ['23E–23G', '<b>BPK</b> bebas &amp; mandiri memeriksa pengelolaan &amp; tanggung jawab keuangan negara; berkedudukan di ibu kota, ada perwakilan di tiap provinsi']
+          ['23E–23G', '<b>BPK</b> bebas &amp; mandiri memeriksa pengelolaan &amp; tanggung jawab keuangan negara; <b>Pasal 23E(2)–(3):</b> hasil pemeriksaan diserahkan kepada <b>DPR, DPD, dan DPRD</b> sesuai kewenangannya dan ditindaklanjuti lembaga perwakilan/badan sesuai UU; berkedudukan di ibu kota dan ada perwakilan di tiap provinsi']
         ])
       },
       {
         title: 'Kekuasaan Kehakiman (Pasal 24–24C)',
-        html: tbl(['Lembaga', 'Wewenang utama'], [
-          ['MA (Pasal 24A)', 'Mengadili tingkat <b>kasasi</b>; <b>menguji peraturan di bawah UU terhadap UU</b>; empat lingkungan peradilan: umum, agama, militer, tata usaha negara (Pasal 24)'],
-          ['KY (Pasal 24B)', '<b>Mengusulkan pengangkatan hakim agung</b>; menjaga &amp; menegakkan <b>kehormatan, keluhuran martabat, perilaku hakim</b>'],
-          ['MK (Pasal 24C)', '<b>9 hakim</b> (3 dari MA, 3 dari DPR, 3 dari Presiden). Wewenang: (1) menguji <b>UU terhadap UUD</b>; (2) memutus <b>sengketa kewenangan lembaga negara</b> yang diberikan UUD; (3) memutus <b>pembubaran parpol</b>; (4) memutus <b>perselisihan hasil pemilu</b>; kewajiban: memutus pendapat DPR soal dugaan pelanggaran Presiden/Wapres']
-        ]) + note('<b>Mnemonik MK = 4 wewenang + 1 kewajiban:</b> <b>U-S-P-P</b> + pemakzulan → Uji UU, Sengketa lembaga, Parpol bubar, Perselisihan pemilu.')
+        html: tbl(['Pasal / Lembaga', 'Ketentuan &amp; Wewenang Utama'], [
+          ['Pasal 24 ayat (1)–(3)', '<b>Ayat (1):</b> Kekuasaan kehakiman merupakan kekuasaan yang merdeka untuk menyelenggarakan peradilan guna menegakkan hukum dan keadilan. <b>Ayat (2):</b> Dilakukan oleh sebuah <b>Mahkamah Agung (MA)</b> dan badan peradilan di bawahnya (peradilan umum, agama, militer, tata usaha negara) serta oleh sebuah <b>Mahkamah Konstitusi (MK)</b>. <b>Ayat (3):</b> Badan-badan lain yang fungsinya berkaitan dengan kekuasaan kehakiman diatur dalam undang-undang (mis. Kepolisian, Kejaksaan, Advokat).'],
+          ['MA (Pasal 24A)', 'Mengadili pada tingkat <b>kasasi</b>; <b>menguji peraturan perundang-undangan di bawah UU terhadap UU</b> (PP, Perpres, Perda → MA, bukan MK); empat lingkungan peradilan di bawahnya (umum, agama, militer, tata usaha negara); Hakim Agung harus berintegritas, adil, profesional, &amp; berpengalaman.'],
+          ['KY (Pasal 24B)', 'Mandiri; <b>mengusulkan pengangkatan Hakim Agung</b> kepada DPR; menjaga &amp; menegakkan <b>kehormatan, keluhuran martabat, dan perilaku hakim</b>. <i>Catatan Putusan MK No. 005/PUU-IV/2006:</i> pengawasan etik KY berlaku pada Hakim Agung &amp; hakim di empat peradilan di bawah MA, <b>tidak</b> mencakup hakim konstitusi di MK.'],
+          ['MK (Pasal 24C)', '<b>9 hakim konstitusi</b> (3 diajukan MA, 3 DPR, 3 Presiden — Pasal 24C ayat 3). <b>Pasal 24C(1) 4 wewenang:</b> (1) menguji <b>UU terhadap UUD</b>; (2) memutus <b>sengketa kewenangan lembaga negara</b> yang diberikan UUD; (3) memutus <b>pembubaran parpol</b>; (4) memutus <b>perselisihan hasil pemilu</b>. <b>Pasal 24C(2) 1 kewajiban:</b> memutus pendapat DPR soal dugaan pelanggaran Presiden/Wapres.']
+        ]) + note('<b>Mnemonik MK = 4 wewenang + 1 kewajiban:</b> <b>U-S-P-P</b> + pemakzulan → Uji UU (thdp UUD), Sengketa lembaga, Parpol bubar, Perselisihan pemilu. Jika menguji <b>Perda/Perpres/PP terhadap UU</b>, itu wewenang <b>MA (Pasal 24A)</b>!')
       },
       {
         title: 'Warga Negara, HAM, Pertahanan, Sosial-Ekonomi, Perubahan',
         html: tbl(['Pasal', 'Isi'], [
           ['Pasal 25A', 'NKRI adalah <b>negara kepulauan</b> berciri nusantara; wilayah &amp; batas ditetapkan dengan UU'],
+          ['Pasal 26', '(1) Warga negara = orang bangsa Indonesia asli &amp; orang bangsa lain yang disahkan UU; (2) Penduduk = WNI &amp; orang asing yang bertempat tinggal di Indonesia'],
           ['Pasal 27', '(1) segala warga bersamaan kedudukan dalam <b>hukum &amp; pemerintahan</b>; (2) hak atas <b>pekerjaan &amp; penghidupan layak</b>; (3) hak &amp; kewajiban <b>bela negara</b>'],
-          ['Bab XA (28A–28J)', '<b>Bab XA HAM</b> (A-II): hak hidup, berkeluarga, anak, pendidikan, kepastian hukum, berserikat, bebas dari penyiksaan, dst; Pasal 28J: kewajiban menghormati HAM orang lain'],
+          ['Bab XA (28A–28J)', '<b>Bab XA HAM</b> (A-II): hak hidup (28A), berkeluarga (28B), pendidikan/iptek (28C), kepastian hukum yang adil &amp; sama di hadapan hukum (28D), kebebasan beragama/berserikat/pendapat (28E), komunikasi/informasi (28F), perlindungan diri &amp; bebas penyiksaan (28G), kesejahteraan &amp; jaminan sosial (28H). <b>Pasal 28I ayat (1) — 7 Hak Non-Derogable:</b> (1) hidup, (2) tidak disiksa, (3) kemerdekaan pikiran &amp; hati nurani, (4) beragama, (5) tidak diperbudak, (6) diakui sebagai pribadi di hadapan hukum, (7) tidak dituntut atas dasar hukum yang berlaku surut (<i>non-retroaktif</i>). <b>Pasal 28J(2):</b> pembatasan HAM hanya dengan UU demi menghormati hak orang lain, moral, nilai agama, keamanan, dan ketertiban umum'],
           ['Pasal 29', 'Negara berdasar Ketuhanan Yang Maha Esa; jaminan <b>kemerdekaan memeluk agama &amp; beribadat</b>'],
           ['Pasal 30', '<b>Sishankamrata</b> (pertahanan &amp; keamanan rakyat semesta); TNI alat negara bidang pertahanan; Polri alat negara menjaga kamtibmas'],
-          ['Pasal 31', '(1) hak pendidikan; (2) <b>wajib pendidikan dasar</b>, pemerintah wajib membiayai; (3) satu sistem pendidikan nasional; (4) <b>anggaran pendidikan ≥20% APBN &amp; APBD</b>; (5) kemajuan iptek'],
-          ['Pasal 32', 'Memajukan <b>kebudayaan nasional</b>; negara menghormati &amp; memelihara <b>bahasa daerah</b>'],
-          ['Pasal 33', '(1) perekonomian usaha bersama, <b>asas kekeluargaan</b>; (2) cabang produksi penting &amp; hajat hidup orang banyak <b>dikuasai negara</b>; (3) bumi, air, kekayaan alam <b>dikuasai negara</b> untuk kemakmuran rakyat; (4) demokrasi ekonomi: kebersamaan, efisiensi berkeadilan, berkelanjutan, berwawasan lingkungan, kemandirian, keseimbangan'],
-          ['Pasal 34', '<b>Fakir miskin &amp; anak terlantar</b> dipelihara negara; pengembangan <b>sistem jaminan sosial</b>'],
+          ['Pasal 31', '(1) setiap warga berhak mendapat pendidikan; (2) <b>wajib mengikuti pendidikan dasar</b> &amp; pemerintah wajib membiayainya; (3) satu sistem pendidikan nasional meningkatkan iman, takwa &amp; akhlak mulia; (4) <b>anggaran pendidikan ≥20% APBN &amp; APBD</b>; (5) pemerintah memajukan iptek dengan menjunjung nilai agama &amp; persatuan'],
+          ['Pasal 32', '(1) negara memajukan <b>kebudayaan nasional</b> di tengah peradaban dunia; (2) negara menghormati &amp; memelihara <b>bahasa daerah</b> sebagai kekayaan budaya nasional'],
+          ['Pasal 33', '(1) perekonomian usaha bersama, <b>asas kekeluargaan</b>; (2) cabang produksi penting &amp; hajat hidup orang banyak <b>dikuasai negara</b>; (3) bumi, air, kekayaan alam <b>dikuasai negara</b> untuk sebesar-besar kemakmuran rakyat; (4) demokrasi ekonomi: kebersamaan, efisiensi berkeadilan, berkelanjutan, berwawasan lingkungan, kemandirian, keseimbangan; (5) diatur lebih lanjut dalam UU'],
+          ['Pasal 34', '(1) <b>fakir miskin &amp; anak terlantar</b> dipelihara negara; (2) negara mengembangkan <b>sistem jaminan sosial</b> bagi seluruh rakyat; (3) negara bertanggung jawab atas penyediaan fasilitas pelayanan kesehatan &amp; pelayanan umum yang layak; (4) diatur UU'],
           ['Pasal 36, 36A, 36B', 'Bahasa negara = <b>bahasa Indonesia</b>; Pasal 36A lambang negara <b>Garuda Pancasila</b> berselogan <b>Bhinneka Tunggal Ika</b>; Pasal 36B lagu kebangsaan <b>Indonesia Raya</b>'],
-          ['Pasal 37', 'Usul perubahan: <b>≥1/3 anggota MPR</b> secara tertulis; sidang dihadiri <b>≥2/3</b> anggota; putusan <b>≥50% + 1</b>; bentuk <b>NKRI tidak dapat diubah</b>']
+          ['Pasal 37', '<b>Ayat (1)–(2):</b> usul perubahan oleh <b>≥1/3 anggota MPR</b> secara tertulis + alasan; <b>Ayat (3):</b> sidang dihadiri <b>≥2/3 anggota MPR</b>; <b>Ayat (4):</b> putusan <b>≥50% + 1 dari seluruh anggota MPR</b>; <b>Ayat (5):</b> khusus mengenai <b>bentuk NKRI tidak dapat dilakukan perubahan</b>']
         ])
       }
     ],
-    tips: ['Soal "kapan/di tangan siapa kedaulatan": <b>Pasal 1(2)</b>, diubah <b>A-III (9 Nov 2001)</b>: dari "dilakukan sepenuhnya oleh MPR" → "dilaksanakan menurut UUD".', 'Hafal 4 baris peta amandemen (tahun + tema) — itu menjawab ±40% soal.', 'Perhatikan siapa memberi <b>pertimbangan</b>: MA (grasi/rehabilitasi) vs DPR (amnesti/abolisi/duta).']
+    tips: [
+      '<b>Peta cepat Amandemen I–IV:</b> I (1999: batasi Presiden &amp; Pasal 7/20), II (2000: Pemda Pasal 18–18B &amp; Bab XA HAM Pasal 28A–28J), III (2001: kedaulatan Pasal 1(2), DPD, Pilpres 6A, MK/KY Pasal 24–24C), IV (2002: MPR = DPR+DPD Pasal 2(1), <b>DPA dihapus Pasal 16</b>, pendidikan/sosial-ekonomi Pasal 31–34, perubahan Pasal 37).',
+      '<b>Jebakan pembagian wewenang:</b> <b>Pasal 7A–7B</b> (usul DPR → MK memutus maks 90 hari → MPR), <b>Pasal 14</b> (Grasi/Rehabilitasi → pertimbangan MA; Amnesti/Abolisi → pertimbangan DPR), <b>Pasal 23(3)</b> (RAPBN ditolak DPR → pakai APBN tahun lalu), <b>Pasal 24A vs 24C</b> (uji Perda/PP/Perpres thdp UU = MA; uji UU thdp UUD = MK).',
+      '<b>Jebakan HAM &amp; Ketahanan Konstitusi:</b> bedakan <b>Pasal 28I ayat (1)</b> (7 hak <i>non-derogable</i>) vs <b>Pasal 28J ayat (2)</b> (pembatasan HAM dengan UU demi ketertiban umum), serta ingat kuorum <b>Pasal 37</b>: usul ≥1/3, hadir ≥2/3, sah ≥50%+1 seluruh anggota MPR, sedangkan bentuk NKRI (Pasal 37 ayat 5) tidak dapat diubah.'
+    ]
   });
 
   twkFull.push({
@@ -553,6 +566,7 @@
       },
       {
         title: 'Menuju Proklamasi & Perang Kemerdekaan',
+        fam: 'twk-sejarah-proklamasi',
         html: tbl(['Waktu', 'Peristiwa'], [
           ['1942', 'Jepang menduduki Indonesia'],
           ['1 Mar 1945', 'BPUPKI dibentuk (dilantik 28 Mei 1945)'],
@@ -570,6 +584,7 @@
       },
       {
         title: 'Perjanjian dengan Belanda & Pasca-Kemerdekaan',
+        fam: 'twk-sejarah-perjanjian',
         html: tbl(['Perjanjian', 'Waktu', 'Isi pokok'], [
           ['<b>Linggarjati</b>', 'Nov 1946', 'Belanda mengakui <b>de facto</b> Jawa, Madura, Sumatra'],
           ['<b>Renville</b>', 'Jan 1948 (kapal USS Renville)', 'Wilayah RI makin menyempit; garis Van Mook'],
@@ -709,6 +724,7 @@
       },
       {
         title: 'Ide Pokok Paragraf & Struktur',
+        fam: 'twk-bahasa-ide-pokok',
         html: tbl(['Jenis paragraf', 'Letak kalimat utama'], [['Deduktif', 'Di <b>awal</b> paragraf (umum → khusus)'], ['Induktif', 'Di <b>akhir</b> paragraf (khusus → umum)'], ['Campuran', 'Di <b>awal dan akhir</b>'], ['Ineratif/deskriptif', 'Tersebar, tidak ada kalimat utama tunggal']]) +
           ul(['Ide pokok = gagasan utama; bisa dicari dengan membaca kalimat pertama/terakhir dan menguji "apakah kalimat lain menjelaskan ini?".',
             '<b>Kalimat penjelas</b>: contoh, data, alasan. <b>Simpulan</b> harus logis dari isi paragraf.',

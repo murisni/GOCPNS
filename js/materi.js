@@ -47,6 +47,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "Lambang Negara Garuda Pancasila & Filosofi Helai Bulu",
+        "fam": "twk-pancasila-garuda",
         "html": "\n        <figure class=\"materi-figure\">\n          <img src=\"img/garuda-pancasila.png\" alt=\"Garuda Pancasila Lambang Negara Indonesia\" class=\"img-garuda\">\n          <figcaption>Lambang Negara Garuda Pancasila: Dirancang Sultan Hamid II, Diatur dalam Pasal 36A UUD 1945 &amp; UU No. 24 Tahun 2009</figcaption>\n        </figure>\n        <ul>\n          <li><b>Sayap</b>: 17 helai bulu pada masing-masing sayap (tanggal kemerdekaan).</li>\n          <li><b>Ekor</b>: 8 helai bulu pada ekor (bulan Agustus).</li>\n          <li><b>Pangkal Ekor</b>: 19 helai bulu di bawah perisai/pangkal ekor (tahun 19..).</li>\n          <li><b>Leher</b>: 45 helai bulu pada leher (tahun ..45) &rarr; Melambangkan <b>17 Agustus 1945</b>.</li>\n          <li><b>Kepala</b>: Menoleh lurus ke sebelah kanan (dari sudut pandang Garuda) yang bermakna kebaikan, kebenaran, dan pandangan ke depan.</li>\n          <li><b>Semboyan</b>: Mencengkeram pita putih bertuliskan <i>BHINNEKA TUNGGAL IKA</i> (berbeda-beda tetapi tetap satu jua), dikutip dari <b>Kakawin Sutasoma</b> karya <b>Mpu Tantular</b> pada masa Kerajaan Majapahit.</li>\n        </ul>"
       },
       {
@@ -212,8 +213,7 @@ window.MATERI = [
       "SKD_TWK"
     ],
     "subs": [
-      "Integritas",
-      "Pilar Negara"
+      "Integritas"
     ],
     "sections": [
       {
@@ -274,6 +274,7 @@ window.MATERI = [
       },
       {
         "title": "Rumus Sakti Diagram Venn (Himpunan)",
+        "fam": "tiu-cerita-venn",
         "html": "\n        <figure class=\"materi-figure\">\n          <img src=\"img/diagram-venn-tiu.png\" alt=\"Rumus Sakti Diagram Venn TIU\">\n          <figcaption>Rumus Cepat Soal Cerita Himpunan: Isi Irisan Pusat Terlebih Dahulu</figcaption>\n        </figure>\n        <ul>\n          <li><b>Rumus 2 Himpunan (Paling Sering Keluar)</b>:\n            <div class=\"callout\"><b>Total = Suka A + Suka B − Suka Keduanya + Tidak Suka Keduanya</b></div>\n            <i>Contoh Cepat:</i> Dari 40 siswa, 25 suka MTK, 20 suka IPA, 5 tidak suka keduanya. Berapa suka keduanya?<br>\n            40 = 25 + 20 − x + 5 &rarr; 40 = 50 − x &rarr; <b>x = 10 siswa</b>.\n          </li>\n          <li><b>Rumus 3 Himpunan</b>:\n            <div class=\"callout\"><b>Total = (A + B + C) − (Irisan 2) + Irisan Ketiganya + Luar</b></div>\n          </li>\n        </ul>"
       },
       {
@@ -322,6 +323,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "Trik Membuat Kalimat Jembatan yang Spesifik",
+        "fam": "tiu-v25-analogi-jembatan",
         "html": "\n        <ul>\n          <li><b>Metode Kalimat Jembatan</b>: Hubungkan kata pertama dan kedua menjadi kalimat utuh yang logis. Kalimat yang sama harus berlaku persis pada pasangan opsi jawaban.</li>\n          <li><b>6 Tipe Hubungan Utama</b>:\n            <ol>\n              <li><i>Fungsi / Kegunaan</i>: Pisau : Memotong = Pensil : Menulis.</li>\n              <li><i>Sebab - Akibat</i>: Hujan : Banjir = Api : Panas.</li>\n              <li><i>Derajat / Intensitas</i>: Dingin : Beku = Hangat : Panas.</li>\n              <li><i>Bagian dari Keseluruhan</i>: Bab : Buku = Kamar : Rumah.</li>\n              <li><i>Tempat / Habitat</i>: Harimau : Hutan = Paus : Laut.</li>\n              <li><i>Asosiasi Karakteristik</i>: Bunglon : Kamuflase = Singa : Predator.</li>\n            </ol>\n          </li>\n        </ul>"
       }
     ],
@@ -344,7 +346,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "3 Kaidah Penarikan Kesimpulan Sah",
-        "html": "\n        <table class=\"table table-sm\">\n          <thead><tr><th>Metode</th><th>Premis 1</th><th>Premis 2</th><th>Kesimpulan Sah</th></tr></thead>\n          <tbody>\n            <tr><td><b>Modus Ponens</b></td><td>Jika $P$ maka $Q$ ($P \rightarrow Q$)</td><td>Terjadi $P$</td><td><b>Maka terjadi $Q$</b></td></tr>\n            <tr><td><b>Modus Tollens</b></td><td>Jika $P$ maka $Q$ ($P \rightarrow Q$)</td><td>Tidak $Q$ ($sim Q$)</td><td><b>Maka tidak $P$ ($sim P$)</b></td></tr>\n            <tr><td><b>Silogisme</b></td><td>$P \rightarrow Q$</td><td>$Q \rightarrow R$</td><td><b>Maka $P \rightarrow R$</b></td></tr>\n          </tbody>\n        </table>"
+        "html": "\n        <table class=\"table table-sm\">\n          <thead><tr><th>Metode</th><th>Premis 1</th><th>Premis 2</th><th>Kesimpulan Sah</th><th>Contoh Kasus CAT BKN</th></tr></thead>\n          <tbody>\n            <tr><td><b>Modus Ponens</b></td><td>Jika $P$ maka $Q$ ($P \\rightarrow Q$)</td><td>Terjadi $P$</td><td><b>Maka terjadi $Q$</b></td><td>Jika anggaran disetujui maka proyek jalan. Anggaran disetujui → Proyek jalan.</td></tr>\n            <tr><td><b>Modus Tollens</b></td><td>Jika $P$ maka $Q$ ($P \\rightarrow Q$)</td><td>Tidak $Q$ ($\\sim Q$)</td><td><b>Maka tidak $P$ ($\\sim P$)</b></td><td>Jika lulus verifikasi maka mendapat kartu ujian. Tidak mendapat kartu → Berkas tidak lulus verifikasi.</td></tr>\n            <tr><td><b>Silogisme Berantai</b></td><td>$P \\rightarrow Q$</td><td>$Q \\rightarrow R$</td><td><b>Maka $P \\rightarrow R$</b></td><td>Jika pegawai disiplin maka kinerja naik; jika kinerja naik maka tunjangan cair → Jika disiplin maka tunjangan cair.</td></tr>\n          </tbody>\n        </table>\n        <div class=\"callout\"><b>⚠️ Jebakan Logika Terfavorit BKN (Sesat Pikir / Fallacy):</b><br>• <i>Afirmasi Konsekuen:</i> Dari $P \\rightarrow Q$ dan terjadi $Q$, kita <b>TIDAK boleh</b> menyimpulkan $P$ (bisa ada sebab lain menuju $Q$).<br>• <i>Negasi Anteseden:</i> Dari $P \\rightarrow Q$ dan terjadi $\\sim P$, kita <b>TIDAK dapat</b> menyimpulkan $\\sim Q$.<br>• <i>Kontraposisi Ekuivalen:</i> Pernyataan $P \\rightarrow Q$ selalu bernilai sama persis dengan <b>$\\sim Q \\rightarrow \\sim P$</b>.</div>"
       },
       {
         "title": "Aturan Hukum Kuantor (Semua vs Sebagian)",
@@ -370,10 +372,12 @@ window.MATERI = [
     "sections": [
       {
         "title": "Perbandingan Senilai vs Berbalik Nilai",
+        "fam": "tiu-pk-senilai-berbalik",
         "html": "\n        <table class=\"table table-sm\">\n          <thead><tr><th>Jenis Perbandingan</th><th>Konsep Cepat</th><th>Pola Perkalian</th><th>Contoh Soal Nyata</th></tr></thead>\n          <tbody>\n            <tr>\n              <td><b>Perbandingan Senilai</b></td>\n              <td>Jika variabel A naik &rarr; variabel B <b>ikut naik</b></td>\n              <td><b>Perkalian Silang</b>:<br>$A_1 \times B_2 = A_2 \times B_1$</td>\n              <td>Jarak tempuh dengan bensin, jumlah barang dengan total harga pembelian, porsi makanan dengan orang.</td>\n            </tr>\n            <tr>\n              <td><b>Perbandingan Berbalik Nilai</b></td>\n              <td>Jika variabel A naik &rarr; variabel B <b>malah turun</b></td>\n              <td><b>Perkalian Lurus</b>:<br>$A_1 \times B_1 = A_2 \times B_2$</td>\n              <td>Jumlah pekerja dengan waktu penyelesaian proyek, kecepatan kendaraan dengan waktu tempuh, persediaan pakan ternak.</td>\n            </tr>\n          </tbody>\n        </table>"
       },
       {
         "title": "Aritmetika Sosial: Diskon Bertingkat & Untung Rugi",
+        "fam": "tiu-pk-aritmetika-sosial",
         "html": "\n        <ul>\n          <li><b>Trik Diskon Ganda (Diskon $A% + B%$)</b>:\n            Diskon total BUKAN dijumlahkan langsung!\n            <div class=\"callout\"><b>Diskon Total = (A + B) − (A &times; B / 100)%</b><br><i>Contoh Diskon 50% + 20%:</i> (50 + 20) − (50 &times; 20 / 100) = 70 − 10 = <b>60%</b> (bukan 70%)!</div>\n          </li>\n          <li><b>Untung dan Rugi</b>:\n            Persentase untung selalu dihitung terhadap <b>Harga Beli (Modal)</b>, bukan harga jual!\n            $$% \text{Untung} = \frac{\text{Harga Jual} - \text{Harga Beli}}{\text{Harga Beli}} \times 100%$$\n          </li>\n        </ul>"
       }
     ],
@@ -460,7 +464,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "Formula Kolaborasi Antar-Rekan Kerja",
-        "html": "\n        <ul>\n          <li>Konflik pendapat dengan rekan: <b>Bicarakan secara langsung dari hati ke hati</b>, fokus pada tujuan bersama tim, cari titik temu win-win solution.</li>\n          <li>Bekerja sama lintas instansi: Terbuka berbagi informasi yang relevan demi kelancaran program bersama.</li>\n        </ul>"
+        "html": "\n        <ul>\n          <li><b>Konflik pendapat antarrekan / lintas bidang:</b> Bicarakan langsung secara terbuka dan objektif dari hati ke hati, fokus pada tujuan pelayanan publik bersama, lalu rancang <i>win-win solution</i> berbasis data tanpa menyudutkan pihak mana pun.</li>\n          <li><b>Kemitraan &amp; berbagi informasi lintas instansi:</b> Proaktif berbagi data/dokumen relevan yang sah sesuai batas kewenangan (bukan menutup-nutupi karena ego sektoral), menghargai masukan mitra eksternal maupun rekan junior, serta mengoordinasikan tindak lanjut agar program bersama berjalan tepat waktu.</li>\n          <li><b>Batas eskalasi profesional:</b> Selesaikan persuasi internal terlebih dahulu sebelum membawa perselisihan teknis secara santun dan terstruktur kepada atasan langsung.</li>\n        </ul>"
       }
     ],
     "tips": [
@@ -482,7 +486,7 @@ window.MATERI = [
     "sections": [
       {
         "title": "Adaptasi Keberagaman Budaya",
-        "html": "\n        <ul>\n          <li>Ditempatkan di daerah baru: <b>Pelajari adat istiadat lokal, bersikap santun, dan aktif berbaur</b> dalam kegiatan kemasyarakatan.</li>\n          <li>Hormati perbedaan keyakinan dan hindari memaksakan norma pribadi.</li>\n        </ul>"
+        "html": "\n        <ul>\n          <li><b>Adaptasi &amp; Penghormatan Adat Lokal:</b> Saat ditempatkan di daerah dengan bahasa, dialek, dan adat berbeda, proaktiflah <b>mempelajari kebiasaan setempat, bersikap santun, dan ikut berbaur</b> dalam kegiatan warga selama tidak melanggar hukum maupun kode etik ASN.</li>\n          <li><b>Prinsip Kesetaraan &amp; Layanan Publik Bebas Diskriminasi:</b> Hormati perbedaan agama, suku, bahasa, maupun latar sosial rekan kerja dan masyarakat penerima layanan; hindari memaksakan norma daerah asal, stereotip, atau candaan bernuansa SARA.</li>\n          <li><b>Menjembatani Konflik Lintas Budaya:</b> Apabila terjadi kesalahpahaman antarkelompok di unit kerja atau masyarakat, fasilitasi <b>dialog terbuka yang setara dan solutif</b> untuk merawat kohesi sosial.</li>\n        </ul>"
       }
     ],
     "tips": [
@@ -655,7 +659,7 @@ window.MATERI = [
       },
       {
         "title": "Hukum Administrasi Negara & 8 Asas AUPB (UU 30/2014)",
-        "html": "\n        <ul>\n          <li><b>8 Asas Umum Pemerintahan yang Baik (AUPB)</b>: Kepastian hukum, Kemanfaatan, Ketidakberpihakan, Kecermatan, Tidak menyalahgunakan kewenangan, Keterbukaan, Kepentingan umum, Pelayanan yang baik.</li>\n          <li><b>Diskresi Pejabat</b>: Keputusan/tindakan yang diambil pejabat pemerintahan untuk mengatasi persoalan konkret ketika perundang-undangan belum mengatur, tidak jelas, atau stagnan. Syarat diskresi: Sesuai tujuan wewenang, tidak bertentangan dengan AUPB, dan berdasar alasan objektif.</li>\n          <li><b>Gugatan PTUN</b>: Objek sengketa adalah KTUN (Keputusan Tata Usaha Negara) yang bersifat <b>Konkret, Individual, Final</b>. Batas waktu mengajukan gugatan ke PTUN adalah <b>90 hari</b> sejak keputusan diterima/diumumkan.</li>\n        </ul>"
+        "html": "\n        <ul>\n          <li><b>8 Asas Umum Pemerintahan yang Baik (AUPB)</b>: Kepastian hukum, Kemanfaatan, Ketidakberpihakan, Kecermatan, Tidak menyalahgunakan kewenangan, Keterbukaan, Kepentingan umum, Pelayanan yang baik.</li>\n          <li><b>Diskresi Pejabat</b>: Keputusan/tindakan yang diambil pejabat pemerintahan untuk mengatasi persoalan konkret ketika perundang-undangan belum mengatur, tidak jelas, atau stagnan. Syarat diskresi: Sesuai tujuan wewenang, tidak bertangan dengan AUPB, dan berdasar alasan objektif.</li>\n          <li><b>Gugatan PTUN</b>: Objek sengketa adalah KTUN (Keputusan Tata Usaha Negara) yang bersifat <b>Konkret, Individual, Final</b>. Batas waktu mengajukan gugatan ke PTUN adalah <b>90 hari</b> sejak keputusan diterima/diumumkan.</li>\n          <li><b>Benturan Kepentingan (Pasal 42–45 UU 30/2014)</b>: Pejabat pemerintahan yang memiliki kepentingan pribadi/keluarga/afiliasi dalam pengambilan keputusan atau pengawasan dilarang memutus dan <b>wajib memberitahukan serta menyerahkan keputusan kepada atasan langsung</b>.</li>\n        </ul>"
       },
       {
         "title": "Pengadaan Barang/Jasa Pemerintah (Perpres 16/2018 jo 12/2021)",
@@ -664,7 +668,7 @@ window.MATERI = [
     ],
     "tips": [
       "<b>Hierarki Hukum:</b> Ingat urutan Pasal 7 UU 12/2011: UUD 1945 &rarr; TAP MPR &rarr; UU/Perppu &rarr; PP &rarr; Perpres &rarr; Perda Prov &rarr; Perda Kab/Kota.",
-      "<b>Gugatan PTUN:</b> Batas waktu gugatan KTUN adalah <b>90 hari</b> sejak diterima atau diumumkan."
+      "<b>Gugatan PTUN &amp; PBJ:</b> Batas waktu gugatan KTUN adalah <b>90 hari</b> sejak diterima atau diumumkan; batas Pengadaan Langsung (Pasal 38 Perpres 16/2018 jo 46/2025) hingga Rp200 juta (barang/jasa lainnya) dan Rp400 juta (konstruksi)."
     ]
   },
   {

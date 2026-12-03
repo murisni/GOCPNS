@@ -97,11 +97,12 @@
     title: 'Strategi 30 Hari Menuju CAT CPNS & Panduan SKB Non-CAT',
     summary: 'Peta jalan persiapan intensif 4 pekan sebelum tes (cara memadukan Mode CAT Ketat, Simulasi 500++, Tryout BKN eksternal, serta kesiapan SKB Non-CAT seperti wawancara, microteaching, psikotes, dan praktik kerja).',
     buckets: ['SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL'],
-    subs: null,
+    subs: ['Strategi CAT & SKB Non-CAT'],
+    famOnly: true,
     sections: [
       {
         title: 'Peta Jalan 4 Pekan (30 Hari Terakhir) Agar Skor Tembus 450–500++',
-        fam: [],
+        fam: ['str58-roadmap'],
         html: '<p>Satu bulan terakhir bukan waktu membaca semua buku dari nol, melainkan mengunci <b>akurasi HOTS</b>, <b>manajemen waktu 100 menit</b>, dan <b>menambal subtes terlemah</b>:</p>'
           + '<table class="table table-sm"><thead><tr><th>Rentang Waktu</th><th>Fokus Utama &amp; Target</th><th>Aktivitas Praktis di Aplikasi &amp; Luar Aplikasi</th></tr></thead><tbody>'
           + '<tr><td><b>Pekan 1 (Hari 1–7)<br>Diagnosis &amp; Fondasi HOTS</b></td><td>Petakan kelemahan TWK/TIU/TKP; kuasai materi jebakan terbaru.</td><td>Kerjakan <b>Simulasi HOTS &amp; Visual BKN 500++</b> (wajib nyalakan <b>Mode CAT BKN Ketat</b>). Baca modul <i>Bedah HOTS E-Book</i> + <i>Penalaran Induktif</i> + cek menu Ulasan Kelemahan.</td></tr>'
@@ -112,7 +113,7 @@
       },
       {
         title: 'Manajemen Waktu 100 Menit CAT BKN & Taktik Saat Terjebak Wacana Panjang',
-        fam: [],
+        fam: ['str58-manajemen-waktu'],
         html: '<p>Banyak peserta pintar gagal bukan karena tidak bisa, melainkan kehabisan waktu di 25 soal terakhir akibat memaksakan satu soal hitung rumit selama 4 menit:</p>'
           + '<ul>'
           + '<li><b>Pembagian Ideal 100 Menit (110 Soal):</b> <b>TKP 30 menit</b> (kerjakan cepat di awal saat pikiran segar atau selesaikan dengan target ~40 detik/soal, JANGAN ada yang kosong karena 1 poin pun berarti), <b>TWK 22–25 menit</b>, <b>TIU 38–40 menit</b>, sisa <b>5–8 menit</b> untuk putaran kedua soal yang ditandai ragu-ragu.</li>'
@@ -122,7 +123,7 @@
       },
       {
         title: 'Mengenal & Mempersiapkan SKB Non-CAT Instansi Pusat maupun Pemda',
-        fam: [],
+        fam: ['str58-skb-noncat'],
         html: '<p>Selain SKB CAT BKN (umumnya berbobot 50%–100% sesuai pengumuman instansi), sejumlah Kementerian/Lembaga dan Pemda mengadakan <b>SKB Tambahan / Non-CAT</b> dengan bobot terukur:</p>'
           + '<table class="table table-sm"><thead><tr><th>Bentuk SKB Tambahan</th><th>Umumnya Berlaku Untuk</th><th>Persiapan Taktis yang Harus Dilakukan</th></tr></thead><tbody>'
           + '<tr><td><b>1. Wawancara Kompetensi &amp; Komitmen</b></td><td>Kemenkeu, Kemenkumham, Kemenlu, Kemendikbud/Dosen, banyak K/L pusat.</td><td>Siapkan jawaban terstruktur metode <b>STAR</b> (<i>Situation–Task–Action–Result</i>), pahami tugas pokok jabatan (PermenPANRB Jabfung), serta nilai ASN <b>BerAKHLAK</b> dan wawasan isu aktual instansi tujuan.</td></tr>'

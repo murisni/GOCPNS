@@ -55,7 +55,7 @@
       }
     ],
     "tips": [
-      "<b>Baca pertanyaan ujungnya dulu:</b> bedakan apakah soal menanyakan <i>pasal/dasar hukum</i>, <i>sikap ASN paling tepat</i>, atau <i>kesimpulan bacaan</i>.",
+      "<b>Baca pertanyaan ujungnya dulu:</b> bedakan apakah soal menanyakan <i>pasal/dasar hukum</i> (mis. Pasal 27 ayat 3 &amp; Pasal 30 Sishankamrata serta hak non-derogable Pasal 28I ayat 1 vs Pasal 28J ayat 2), <i>sikap ASN paling tepat</i>, atau <i>kesimpulan bacaan</i>.",
       "<b>Hati-hati jebakan kemiripan Sila 2 vs 5:</b> empati/martabat manusia = <b>Sila 2</b>; keadilan sosial/pemerataan hak publik = <b>Sila 5</b>.",
       "<b>Pada soal Integritas &amp; Netralitas:</b> sikap \"diam saja\" atau \"mengembalikan diam-diam\" kalah nilai dari <b>menolak + mengungkapkan + melaporkan lewat jalur resmi</b>.",
       "<b>Pada soal Kalimat Efektif EYD V:</b> cek 3 hal dalam 10 detik: ada subjek-predikat jelas, tidak ada kata ganda bermakna sama, dan tanda koma tidak memotong S–P."

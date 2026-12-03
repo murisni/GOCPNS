@@ -31,9 +31,10 @@
   /* =================================================================== 0. STRATEGI */
   list.push(T('tiu-strategi-nilai-v25', 'Strategi Nilai TIU Tercepat: Target, Urutan & Waktu',
     'Berapa soal harus benar, urutan pengerjaan 3 putaran, jatah waktu tiap jenis soal, dan rencana latihan 7 hari.',
-    null, [
+    ['Numerik - Berhitung Cepat', 'Numerik - Deret Angka', 'Numerik - Perbandingan Kuantitatif', 'Verbal - Silogisme', 'Verbal - Analogi'], [
       {
         title: 'Hitung Target: Berapa Soal Harus Benar?',
+        fam: 'tiu-v25-str-target',
         html: tbl(['Hal', 'Angka penting'], [
           ['Jumlah soal TIU', '35 soal (SKD seluruhnya 110 soal, waktu 100 menit)'],
           ['Skor TIU', 'Benar = <b>5</b>, salah atau kosong = <b>0</b> (tidak ada pengurangan) → maksimal 175'],
@@ -48,6 +49,7 @@
       },
       {
         title: 'Peta Soal: Mana yang Cepat, Mana yang Mahal',
+        fam: 'tiu-v25-str-peta',
         html: tbl(['Jenis soal', 'Target waktu', 'Putaran'], [
           ['Deret angka & huruf', '30–45 detik', '1'],
           ['Padanan kata & analogi', '30–45 detik', '1'],
@@ -62,6 +64,7 @@
       },
       {
         title: '3 Putaran: Urutan Pengerjaan Tercepat',
+        fam: 'tiu-v25-str-3putaran',
         html: rumus('Putaran 1 MUDAH → Putaran 2 SEDANG → Putaran 3 TEBAK') + ul([
           '<b>Putaran 1:</b> kerjakan hanya soal yang langsung kamu tahu caranya (deret, padanan kata, X vs Y, silogisme jelas). Soal yang butuh lebih dari <b>60 detik</b> → tandai ragu, lanjut.',
           '<b>Putaran 2:</b> kembali ke soal tertandai (soal cerita, himpunan, figural). Batas <b>90 detik</b> per soal.',
@@ -72,6 +75,7 @@
       },
       {
         title: 'Studi Kasus: Budi vs Sari, Waktu Sama Skor Beda',
+        fam: 'tiu-v25-str-waktu',
         html: kasus('Dua peserta, satu ruang ujian',
           'Budi mengerjakan TIU berurutan dari nomor 1. Di soal kombinatorik nomor 9 ia macet 6 menit sampai merasa harus ketemu jawabannya. Akibatnya 8 soal terakhir (ada deret angka dan padanan kata mudah) dijawab asal-asalan. Sari memakai 3 putaran: soal 9 ia tandai, lanjut, dan baru kembali di putaran 2.',
           '<b>Budi:</b> 14 soal benar = 70 poin (di bawah 80).<br><b>Sari:</b> 22 soal benar = 110 poin (lolos).<br>Keduanya sama pintar, bedanya hanya <b>urutan dan disiplin waktu</b>.',
@@ -80,6 +84,7 @@
       },
       {
         title: 'Rencana Latihan 7 Hari (Waktu Mepet)',
+        fam: 'tiu-v25-str-7hari',
         html: tbl(['Hari', 'Fokus', 'Target'], [
           ['1', 'Pecahan, persen, desimal', 'Hafal tabel pecahan-persen'],
           ['2', 'Deret angka & huruf', '15 soal, ≤ 40 detik per soal'],
@@ -104,6 +109,7 @@
     ['Numerik - Berhitung Cepat'], [
       {
         title: 'Tabel Pecahan = Persen = Desimal (Hafal Sekali)',
+        fam: 'tiu-v25-pecahan-tabel',
         html: tbl(['Pecahan', 'Persen & desimal'], [
           [fr(1, 2), '50% = 0,5'], [fr(1, 3), '33,33% = 0,333…'], [fr(2, 3), '66,67% = 0,666…'],
           [fr(1, 4), '25% = 0,25'], [fr(3, 4), '75% = 0,75'], [fr(1, 5), '20% = 0,2'],
@@ -119,6 +125,7 @@
       },
       {
         title: 'Membandingkan Pecahan Tanpa Menghitung Penuh',
+        fam: 'tiu-v25-pecahan-banding',
         html: tbl(['Situasi', 'Cara cepat', 'Contoh'], [
           ['Pembilang sama', 'Penyebut lebih kecil = nilai lebih besar', fr(3, 7) + ' &gt; ' + fr(3, 9)],
           ['Dua pecahan biasa', '<b>Kali silang</b>: a×d lawan c×b', fr(5, 7) + ' vs ' + fr(7, 10) + ': 5×10 = 50 &gt; 7×7 = 49 → ' + fr(5, 7) + ' lebih besar'],
@@ -130,6 +137,7 @@
       },
       {
         title: 'Trik Persen: Kasus Gaji, Diskon & Naik-Turun',
+        fam: 'tiu-v25-persen-trik',
         html: ul([
           '<b>10% = geser koma satu angka.</b> 15% dari 240: 10% = 24, 5% = 12 → <b>36</b>.',
           '<b>Persen bisa ditukar:</b> x% dari y = y% dari x. 8% dari 75 sama dengan 75% dari 8 = <b>6</b>.',
@@ -145,6 +153,7 @@
       },
       {
         title: 'Deret Pecahan Teleskopik (Soal Favorit)',
+        fam: 'tiu-v25-pecahan-teleskopik',
         html: rumus(fr(1, 'n(n+1)') + ' = ' + fr(1, 'n') + ' − ' + fr(1, 'n+1')) +
           '<p>Hasilnya saling mencoret ("teleskop"), tersisa suku pertama dan suku terakhir. Jumlah n suku pertama = <b>' + fr('n', 'n+1') + '</b>.</p>' +
           kasus('Jumlah yang Saling Menghapus',
@@ -170,6 +179,7 @@
     ['Numerik - Perbandingan Kuantitatif'], [
       {
         title: '4 Jawaban & 3 Langkah Cepat',
+        fam: 'tiu-v25-pk-langkah',
         html: tbl(['Pilihan', 'Artinya'], [
           ['X &gt; Y', 'X pasti lebih besar'], ['X &lt; Y', 'X pasti lebih kecil'],
           ['X = Y', 'Selalu sama'], ['Tidak dapat ditentukan', 'Hasilnya berubah-ubah tergantung nilai variabel']
@@ -184,6 +194,7 @@
       },
       {
         title: 'Kasus-Kasus Pengingat (Tukar, Bagi, Desimal)',
+        fam: 'tiu-v25-pk-kasus',
         html: kasus('Persen Tukar Tempat',
           'X = 36% dari 250 dan Y = 250% dari 36.',
           '36% × 250 = 90 dan 250% × 36 = 90 → <b>X = Y</b>.',
@@ -203,6 +214,7 @@
       },
       {
         title: 'Jebakan x² vs x dan Cek Nilai Uji',
+        fam: 'tiu-v25-pk-uji',
         html: tbl(['Nilai x', 'x²', 'Bandingkan dengan x'], [
           ['x = 2', '4', 'x² &gt; x'],
           ['x = ' + fr(1, 2), fr(1, 4), 'x² &lt; x'],
@@ -258,6 +270,7 @@
       },
       {
         title: 'Usia (Kasus Ayah dan Anak)',
+        fam: 'tiu-v25-cerita-usia',
         html: kasus('Selisih Umur Tidak Pernah Berubah',
           'Umur ayah 4 kali umur anak. Lima tahun lagi umur ayah 3 kali umur anak. Berapa umur ayah sekarang?',
           'Anak = B, ayah = 4B. Lima tahun lagi: 4B + 5 = 3(B + 5) → 4B + 5 = 3B + 15 → B = 10.<br>Ayah = <b>40 tahun</b>. Cek: 5 tahun lagi 45 = 3 × 15. ✔',
@@ -453,6 +466,7 @@
     ['Verbal - Analogi', 'Verbal - Padanan Kata'], [
       {
         title: 'Kalimat Jembatan (Tiga Kasus)',
+        fam: 'tiu-v25-analogi-jembatan',
         html: rumus('A + kalimat jembatan = B &nbsp;→&nbsp; C + kalimat yang sama = D') +
           kasus('Alat dan Fungsi',
             'palu : memukul = pisau : ?',
@@ -468,6 +482,7 @@
       },
       {
         title: 'Jenis Hubungan yang Paling Sering Keluar',
+        fam: 'tiu-v25-analogi-hubungan',
         html: tbl(['Hubungan', 'Contoh'], [
           ['Alat – fungsi', 'palu : memukul'],
           ['Profesi – tempat', 'dokter : rumah sakit'],
@@ -479,6 +494,7 @@
       },
       {
         title: 'Padanan Kata (Sinonim) & Lawan Kata (Antonim)',
+        fam: 'tiu-v25-padanan-sinonim',
         html: tbl(['Kata', 'Sinonim', 'Antonim'], [
           ['efektif', 'berdaya guna, tepat sasaran', 'tidak berdaya guna'],
           ['gigih', 'tekun, ulet', 'mudah menyerah'],

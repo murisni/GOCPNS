@@ -141,7 +141,7 @@
         ['28G', 'Perlindungan diri pribadi, keluarga, kehormatan; bebas dari penyiksaan; suaka politik'], ['28H', 'Hidup sejahtera, lingkungan sehat, pelayanan kesehatan, jaminan sosial, hak milik pribadi'],
         ['28I', '<b>Hak yang tidak dapat dikurangi dalam keadaan apa pun</b> (non-derogable)'], ['28J', '<b>Kewajiban asasi</b>: menghormati HAM orang lain, tunduk pada pembatasan oleh UU']
       ]) +
-      '<p><b>Hak yang tidak dapat dikurangi (Pasal 28I ayat 1):</b> hak untuk hidup, hak untuk tidak disiksa, hak kemerdekaan pikiran dan hati nurani, hak beragama, hak untuk tidak diperbudak, hak diakui sebagai pribadi di hadapan hukum, dan hak untuk tidak dituntut atas dasar hukum yang berlaku surut.</p>' +
+      '<p><b>Hak yang tidak dapat dikurangi (Pasal 28I ayat 1):</b> hak untuk hidup, hak untuk tidak disiksa, hak kemerdekaan pikiran dan hati nurani, hak beragama, hak untuk tidak diperbudak, hak diakui sebagai pribadi di hadapan hukum, dan hak untuk tidak dituntut atas dasar hukum yang berlaku surut. Ketentuan Bab XA HAM ini tercantum dalam <b>Pasal 28A–28J</b> (termasuk <b>Pasal 28D</b> tentang pengakuan, jaminan, perlindungan, kepastian hukum yang adil &amp; perlakuan sama di hadapan hukum).</p>' +
       '<p><b>Hak & kewajiban warga di luar Bab XA:</b> Pasal 27 ayat 1 (kedudukan sama di hadapan hukum dan pemerintahan, wajib menjunjung hukum), ayat 2 (pekerjaan dan penghidupan layak), ayat 3 (bela negara); Pasal 28 (kemerdekaan berserikat, berkumpul, mengeluarkan pikiran yang diatur UU); Pasal 29 (agama); Pasal 30 (pertahanan dan keamanan); Pasal 31 (pendidikan); Pasal 34 (fakir miskin dan anak terlantar dipelihara negara).</p>' +
       JEB('Pembatasan HAM oleh UU (Pasal 28J ayat 2) hanya boleh untuk menjamin pengakuan hak orang lain, moral, nilai agama, keamanan, ketertiban umum, dan tidak berlaku untuk hak non-derogable.') +
       K(3, 'Hak yang tidak dapat dikurangi', { soal: 'Dalam keadaan darurat sekalipun, negara tetap tidak boleh mengurangi hak-hak tertentu. Di antara hak berikut, yang MASIH DAPAT dibatasi dengan undang-undang adalah...',
@@ -182,6 +182,7 @@
         ['34', 'Fakir miskin dan anak-anak terlantar dipelihara oleh negara; negara mengembangkan sistem jaminan sosial bagi seluruh rakyat'],
         ['36–36C', 'Bahasa Negara (36); Lambang Negara Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika (36A); Lagu Kebangsaan Indonesia Raya (36B); aturan lambang diatur UU (36C)']
       ]) +
+      '<p><b>Ringkasan ayat kunci:</b> <b>Pasal 29</b> (ketuhanan &amp; kebebasan beragama), <b>Pasal 31</b> (pendidikan &amp; anggaran ≥20%), <b>Pasal 32</b> (memajukan kebudayaan nasional serta menghormati dan memelihara bahasa daerah), <b>Pasal 33</b> (asas kekeluargaan, cabang produksi &amp; SDA dikuasai negara, demokrasi ekonomi), serta <b>Pasal 34</b> (fakir miskin, jaminan sosial, fasilitas kesehatan &amp; umum).</p>' +
       JEB('Pasal 33 ayat 3 menyebut "dikuasai negara" bukan "dimiliki negara". Frasa "sebesar-besar kemakmuran rakyat" (bukan kemakmuran pemerintah atau pemodal). Pasal 34 ayat 1 menyebut "dipelihara", bukan "dihapuskan".') +
       ING('Pasal 33: ayat 2 = cabang produksi, ayat 3 = bumi-air-kekayaan alam. Pasal 31: wajib belajar pendidikan dasar + 20% anggaran.')
     }

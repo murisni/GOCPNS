@@ -36,7 +36,7 @@
   ['XV Simbol Negara','35 / 36 / 36A–C','35 Sang Merah Putih; 36 Bahasa Indonesia; 36A Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika; 36B Indonesia Raya; 36C diatur UU'],
   ['XVI Perubahan','37','Usul perubahan diajukan <b>≥ 1/3</b> anggota MPR; sidang dihadiri <b>≥ 2/3</b>; putusan disetujui <b>≥ 50% + 1</b>; <b>bentuk NKRI tidak dapat diubah</b>']
   ];
-  var h='<table class="table table-sm"><thead><tr><th>Bab</th><th>Pasal</th><th>Isi inti</th></tr></thead><tbody>'+R.map(function(r){return '<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table><div class="callout"><b>Sering keluar:</b> 24C (empat wewenang MK), 7A–7C (pemberhentian Presiden), 14 (grasi/amnesti), 20A (hak DPR), 22 (Perppu), 22E (pemilu), 27(3) &amp; 30 (bela negara), 31(4) (20%), 33, 37.</div>';
+  var h='<table class="table table-sm"><thead><tr><th>Bab</th><th>Pasal</th><th>Isi inti</th></tr></thead><tbody>'+R.map(function(r){return '<tr><td>'+r[0]+'</td><td><b>Pasal '+r[1]+'</b></td><td>'+r[2]+'</td></tr>'}).join('')+'</tbody></table><div class="callout"><b>Sering keluar:</b> Pasal 24C (empat wewenang MK), Pasal 7A–7C (pemberhentian Presiden), Pasal 14 (grasi/amnesti), Pasal 20A (hak DPR), Pasal 22 (Perppu), Pasal 22E (pemilu), Pasal 24B (KY), Pasal 27(3) &amp; Pasal 30 (bela negara), Pasal 31(4) (20%), Pasal 33, Pasal 37.</div>';
   (window.MATERI||[]).forEach(function(m){
     if(m.id==='twk-uud-lengkap'||m.id==='uud-1945'){
       if((m.sections||[]).some(function(s){return s.title==='Peta Pasal UUD 1945 per Bab'})) return;

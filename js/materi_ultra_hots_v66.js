@@ -70,9 +70,9 @@
       }
     ],
     tips: [
-      'Cek selalu batas <code>1</code> pada domain positif saat membandingkan pangkat berbeda (<code>k²</code> vs <code>k³</code>).',
-      'Ingkaran <code>P → (C ∨ D)</code> adalah <b><code>P ∧ ~C ∧ ~D</code></b> (kata "atau" berubah jadi "dan" saat diingkari!).',
-      'Jaring Z-zigzag: cari dulu 3 pasang sisi berhadapan lalu gugurkan opsi yang menyatukannya.'
+      '<b>Analitis Domino:</b> Gunakan inisial 1 huruf &amp; kontraposisi (<code>K → M</code> dan <code>K → ~P ⇒ ~O</code>); untuk meja bundar 8 kursi selalu ingat pasangan berhadapan berselisih <b>4</b> (<code>1↔5, 2↔6, 3↔7, 4↔8</code>).',
+      '<b>Kuantitatif Domain &amp; Akar Ganda:</b> Hitung selalu selisih aljabar <code>P − Q</code>, cek titik batas <code>k = 1</code> pada domain positif (<code>k² vs k³</code>), dan taruh akar lebih besar di depan saat menghitung <code>√(P − 2√Q)</code>.',
+      '<b>De Morgan &amp; Figural Cepat:</b> Ingkaran <code>(A ∧ B) → (C ∨ D)</code> adalah <b><code>A ∧ B ∧ ~C ∧ ~D</code></b>; pada jaring kubus Z-zigzag coret opsi yang menyatukan sisi berhadapan, dan pada matriks XOR elemen kembar saling menghapus.'
     ]
   });
 

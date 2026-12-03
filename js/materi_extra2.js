@@ -200,7 +200,7 @@
       ]) + ul(['Urutan presiden: Soekarno → Soeharto → B.J. Habibie → Abdurrahman Wahid → Megawati Soekarnoputri → S.B. Yudhoyono → Joko Widodo → Prabowo Subianto (dilantik 20 Okt 2024).',
         'Pemilu langsung presiden pertama: <b>2004</b>; Pilkada langsung: 2005.'])
     }
-  ], ['Urusan absolut: <b>PPKYMA</b>.', 'Hierarki: <b>UUD → TAP MPR → UU/Perppu → PP → Perpres → Perda Prov → Perda Kab/Kota</b>.', 'Dekonsentrasi = wakil pusat (gubernur); tugas pembantuan = penugasan.']));
+  ], ['Urusan absolut (UU 23/2014): <b>PPKYMA</b>.', 'Dasar konstitusional Pemda ada pada <b>Pasal 18, 18A, dan 18B UUD 1945</b> (otonomi seluas-luasnya kecuali 6 urusan absolut pusat, serta asas desentralisasi, dekonsentrasi gubernur, dan tugas pembantuan).', 'Hierarki (UU 12/2011 jo UU 13/2022): <b>UUD → TAP MPR → UU/Perppu → PP → Perpres → Perda Prov → Perda Kab/Kota</b>.']));
 
   add('twk-sejarah-tokoh', M('TWK', 'twk-sejarah-tanggal', 'Tonggak Sejarah: Tanggal, Peristiwa & Makna (Pola Soal "Tonggak")',
     'Daftar tonggak yang sering muncul pada soal: BPUPKI, Panitia Sembilan, PPKI, KMB, Roem-Roijen, Renville, Linggarjati, KAA, Taman Siswa, Indische Partij, dll.',
@@ -236,10 +236,11 @@
     },
     {
       title: 'Lembaga Antikorupsi & Penunjang yang Sering Dipasangkan pada Soal Sejarah',
-      html: ul(['<b>KPK</b> — UU 30/2002 jo UU 19/2019 — tugas pencegahan, koordinasi, supervisi, monitoring, penyelidikan, penyidikan, penuntutan.',
-        '<b>LHKPN</b> — UU 28/1999 (penyelenggara negara bersih).',
-        '<b>SPIP</b> — PP 60/2008 (sistem pengendalian intern pemerintah).',
-        '<b>Ombudsman</b> — UU 37/2008 (pengawas pelayanan publik); <b>UU Pelayanan Publik</b> 25/2009; <b>UU Keterbukaan Informasi Publik</b> 14/2008.'])
+      fam: 'twk-sejarah-lembaga-antikorupsi',
+      html: ul(['<b>KPK</b> — UU 30/2002 jo UU 19/2019 — dibentuk di era Reformasi (2002) sebagai lembaga negara rumpun eksekutif independen dengan tugas pencegahan, koordinasi, supervisi, monitoring, penyelidikan, penyidikan, dan penuntutan tindak pidana korupsi.',
+        '<b>LHKPN</b> — UU 28/1999 (Penyelenggaraan Negara yang Bersih dan Bebas KKN) — instrumen transparansi kekayaan penyelenggara negara (sebelum menjabat, berkala tiap tahun, dan saat berhenti).',
+        '<b>SPIP</b> — PP 60/2008 — Sistem Pengendalian Intern Pemerintah dengan 5 unsur utama: lingkungan pengendalian, penilaian risiko, kegiatan pengendalian, informasi &amp; komunikasi, serta pemantauan.',
+        '<b>Ombudsman RI</b> — UU 37/2008 (pengawas penyelenggaraan pelayanan publik); beriringan dengan <b>UU Pelayanan Publik</b> 25/2009 dan <b>UU Keterbukaan Informasi Publik (KIP)</b> 14/2008 serta <b>LPSK</b> (UU 13/2006 jo UU 31/2014) pelindung saksi/whistleblower.'])
     }
   ], ['Hafal <b>tiga tanggal 1945</b>: 22 Juni (Piagam), 17 Agt (Proklamasi), 18 Agt (UUD).', 'KMB 23 Agt–2 Nov 1949; Roem-Roijen 7 Mei 1949; KAA 18–24 April 1955.']));
 
@@ -410,7 +411,7 @@
 
   add('analogi', M('TIU', 'tiu-analogi-lengkap', 'Analogi, Padanan Kata & Penalaran Verbal',
     '14 jenis hubungan analogi, cara membuat kalimat jembatan, sinonim–antonim umum, dan analisis pernyataan.',
-    ['Verbal - Analogi', 'Verbal - Padanan Kata', 'Verbal - Analitis'], [
+    ['Verbal - Analogi', 'Verbal - Padanan Kata'], [
     {
       title: '14 Jenis Hubungan & Kalimat Jembatan',
       html: tbl(['Jenis', 'Contoh', 'Kalimat jembatan'], [
@@ -434,6 +435,7 @@
     },
     {
       title: 'Sinonim–Antonim yang Sering Muncul',
+      fam: 'tiu-v25-padanan-sinonim',
       html: tbl(['Kata', 'Sinonim', 'Antonim'], [
         ['Efektif', 'berhasil guna, mangkus', 'sia-sia'],
         ['Efisien', 'hemat, sangkil', 'boros'],
@@ -983,7 +985,7 @@
   if (src) {
     ['twk-nkri-lengkap', 'twk-bela-negara-lengkap', 'twk-integritas-lengkap', 'twk-pancasila-lengkap', 'twk-uud-lengkap', 'twk-otda-hierarki', 'twk-sejarah-tokoh'].forEach(function (id) {
       var m = byId(id);
-      if (m) m.sections.push({ title: 'Lampiran: Tabel Tonggak Sejarah (sering muncul di semua sub-topik TWK)', html: src.sections[0].html });
+      if (m) m.sections.push({ title: 'Lampiran: Tabel Tonggak Sejarah (sering muncul di semua sub-topik TWK)', fam: 'twk-lampiran-tonggak-sejarah', html: src.sections[0].html });
     });
   }
 
@@ -1097,6 +1099,8 @@
 
   addSec('prakom-keamanan', {
     title: 'Ringkas: CIA, IDS/IPS & Faktor Autentikasi',
-    html: ul(['<b>CIA</b> = Kerahasiaan, Integritas, Ketersediaan. <b>IDS</b> mendeteksi &amp; memberi peringatan; <b>IPS</b> dapat memblokir lalu lintas. <b>Something you have</b> = token OTP/kartu pintar; <b>know</b> = kata sandi; <b>are</b> = biometrik.'])
+    html: ul(['<b>Segitiga Keamanan CIA Triad:</b> <b>Confidentiality</b> (kerahasiaan agar data tak diakses pihak tak berwenang lewat enkripsi/hak akses), <b>Integrity</b> (keutuhan data agar tak dimodifikasi ilegal lewat hashing/digital signature), dan <b>Availability</b> (ketersediaan layanan &amp; data bagi pengguna sah lewat redundansi, backup, dan mitigasi DDoS).',
+      '<b>IDS vs IPS:</b> <b>IDS (Intrusion Detection System)</b> bekerja pasif memantau lalu lintas/log, mendeteksi anomali atau signature serangan, lalu mengirim <i>alert</i> ke administrator tanpa memutus koneksi. <b>IPS (Intrusion Prevention System)</b> terpasang <i>inline</i> sehingga mampu langsung memblokir/menjatuhkan paket berbahaya secara otomatis.',
+      '<b>Multi-Factor Authentication (MFA):</b> Menggabungkan minimal dua kategori independen: <i>Something you know</i> (kata sandi/PIN), <i>Something you have</i> (token TOTP, kartu pintar, hardware key), <i>Something you are</i> (sidik jari, pemindaian wajah/iris), serta konteks <i>somewhere you are</i> (lokasi/IP tepercaya).'])
   });
 })();
