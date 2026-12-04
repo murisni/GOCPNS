@@ -346,13 +346,7 @@ const DEFAULT_ROLES = {
   SKB_PERKANTORAN: 'Pengadministrasi Perkantoran — Kanwil Kemenkum',
   SKB_INGGRIS: 'Analis Kebijakan Internasional / Bahasa'
 };
-const DEFAULT_ROLE_SET = new Set(Object.values(DEFAULT_ROLES));
-const isRoleFromOtherBucket = (roleStr, bucket) => {
-  const clean = String(roleStr || '').trim().toLowerCase();
-  if (!clean) return true;
-  if (DEFAULT_ROLE_SET.has(String(roleStr || '').trim()) && clean !== (DEFAULT_ROLES[bucket] || '').toLowerCase()) return true;
-  return Object.keys(DEFAULT_ROLES).some(k => k !== bucket && [DEFAULT_ROLES[k], SKB_META[k]?.short, SKB_META[k]?.name].filter(Boolean).some(lbl => lbl.toLowerCase() === clean));
-};
+const formasiRole = bucket => bucket ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : '';
 const isGradedQ = q => Boolean(q && (q.category === 'TKP' || (Array.isArray(q.scores) && q.scores.some(s => s > 0 && s < 5))));
 const targetSkbKeys = () => skbKeys().filter(key => key !== 'SKB_SKD' && /^SKB_[A-Z0-9_]+$/.test(key));
 let studyTarget = store.get(TARGET_KEY, null);
@@ -362,15 +356,9 @@ if (studyTarget && studyTarget.jalur && JALUR_META[studyTarget.jalur] && !store.
 function targetPreference() {
   if (studyTarget) {
     const b = String(studyTarget.bucket || '');
-    let r = String(studyTarget.role || '');
-    if (b && DEFAULT_ROLES[b] && isRoleFromOtherBucket(r, b)) {
-      r = DEFAULT_ROLES[b];
-      studyTarget.role = r;
-      try { store.set(TARGET_KEY, studyTarget); } catch (_) {}
-    }
     return {
       name: String(studyTarget.name || ''),
-      role: r,
+      role: formasiRole(b),
       bucket: b,
       confirmed: !!(studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.bucket)
     };
@@ -409,15 +397,13 @@ function syncPlanCategoryToTarget(validBucket) {
   }
   return false;
 }
-function saveStudyTarget(role, bucket, name = targetPreference().name, jalur = studyJalur) {
+function saveStudyTarget(bucket, name = targetPreference().name, jalur = studyJalur) {
   const previous = targetPreference();
   const prevJalur = studyJalur;
   if (jalur && JALUR_META[jalur]) { studyJalur = jalur; store.set(JALUR_KEY, jalur); }
   const cleanBucket = targetSkbKeys().includes(bucket) ? bucket : '';
-  let cleanRole = String(role || '').trim().slice(0, 100);
-  if (!cleanRole && cleanBucket) cleanRole = DEFAULT_ROLES[cleanBucket] || skbMeta(cleanBucket).name;
-  const next = { name: String(name || '').trim().slice(0, 80), role: cleanRole, bucket: cleanBucket };
-  const changed = previous.name !== next.name || previous.role !== next.role || previous.bucket !== next.bucket || prevJalur !== studyJalur || !studyTarget || !studyTarget.confirmed;
+  const next = { name: String(name || '').trim().slice(0, 80), role: formasiRole(cleanBucket), bucket: cleanBucket };
+  const changed = previous.name !== next.name || previous.bucket !== next.bucket || prevJalur !== studyJalur || !studyTarget || !studyTarget.confirmed;
   if (changed) {
     studyTarget = { ...next, jalur: studyJalur, confirmed: true, at: Date.now() };
     store.set(TARGET_KEY, studyTarget);
@@ -438,7 +424,6 @@ function skbTargetChoicesHTML(selectedBucket = targetPreference().bucket) {
 function formasiSelectorHTML(opts = {}) {
   const current = targetPreference();
   const selBucket = targetSkbKeys().includes(opts.bucket) ? opts.bucket : (current.bucket || (opts.suggestDefault ? 'SKB_AUDITOR' : ''));
-  const selRole = opts.role !== undefined ? opts.role : (current.role || (selBucket ? (DEFAULT_ROLES[selBucket] || '') : ''));
   const selName = opts.name !== undefined ? opts.name : current.name;
   const idPre = opts.idPrefix || 'pf';
   const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
@@ -472,9 +457,6 @@ function formasiSelectorHTML(opts = {}) {
         <select id="${idPre}-jalur" name="targetJalur" class="select select-bordered select-sm mt-1 w-full">${jalurChoices}</select>
       </div>
     </div>
-    <label class="mt-2.5 block text-xs font-bold" for="${idPre}-role">4. Jabatan &amp; Instansi Spesifik yang Diincar</label>
-    <input id="${idPre}-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full"
-      maxlength="100" value="${esc(selRole)}" placeholder="Misal: Auditor Ahli Pertama — BPKP">
     <p class="mt-2 text-xs text-base-content/70">Seluruh <b>Materi SKB</b>, <b>Tryout SKB</b>, <b>Flashcard</b>, dan <b>Planning</b> otomatis disaring agar fokus 100% pada formasi pilihanmu.${activePlan}</p>
     <div class="pf-editor-actions">
       ${opts.skipBtnHtml || ''}
@@ -1198,7 +1180,7 @@ function renderHots(catParam) {
       <div class="mx-auto max-w-xl">
         <a href="#/hots" class="mt-3 inline-flex items-center gap-1.5 min-h-10 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 active:scale-95 sm:hidden">${icon('back', 'h-3.5 w-3.5 text-primary')}<span>HOTS!</span></a>
         <div class="lx-hero lx-hero-${meta.tone} mt-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="flex flex-wrap items-center gap-1.5">
               <span class="badge border-0 bg-white/20 font-extrabold text-white">${cat} HOTS</span>
               <span class="text-xs font-bold text-white/90">${cs.doneCount}/${cs.totalSteps} Step · ${cs.totalQ} Soal Terbaru</span>
@@ -1263,7 +1245,7 @@ function renderHots(catParam) {
     const passOk = cs.avgPct != null && cs.avgPct >= cs.meta.benchmark;
     return `
       <div class="hots-sub-row">
-        <div class="flex items-center justify-between text-xs font-bold">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-bold">
           <span class="text-slate-800">${c} <span class="font-semibold text-slate-500">(${cs.doneCount}/${cs.totalSteps} step · target ≥${cs.meta.benchmark}%)</span></span>
           <span class="${cs.avgPct == null ? 'text-slate-400' : passOk ? 'text-emerald-700' : 'text-amber-700'}">${cs.avgPct != null ? `Rata ${cs.avgPct}% · Best ${cs.bestPct}%` : 'Belum diuji'}</span>
         </div>
@@ -1276,12 +1258,12 @@ function renderHots(catParam) {
          <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Riwayat Nilai Step Terakhir</div>
          <div class="mt-2 space-y-1.5">
            ${ov.recent.map(h => `
-             <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs">
+             <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs">
                <div class="min-w-0">
                  <span class="font-extrabold text-slate-800">${esc(h.cat)} · Step ${h.no}</span>
                  <span class="ml-1.5 text-[0.7rem] text-slate-500">${h.correct}/${h.total} benar · ${fmtClock(h.elapsed || 0)}</span>
                </div>
-               <div class="flex items-center gap-2 shrink-0">
+               <div class="flex flex-wrap items-center gap-2">
                  <span class="font-extrabold ${h.pct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${h.score}/${h.max} (${h.pct}%)</span>
                  <button type="button" class="btn btn-ghost btn-xs" onclick="App.openStart('${esc(h.id)}')">Buka</button>
                </div>
@@ -1296,13 +1278,12 @@ function renderHots(catParam) {
       <a href="#/" class="mt-3 inline-flex items-center gap-1.5 min-h-10 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs ring-1 ring-slate-200 active:scale-95 sm:hidden">${icon('back', 'h-3.5 w-3.5 text-primary')}<span>Beranda</span></a>
 
       <div class="hots-hero mt-3">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <span class="hots-hero-badge">🔥 Mode Khusus · Soal HOTS Terbaru Standar CAT BKN</span>
-            <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-white">Zona HOTS! — TWK · TIU · TKP</h1>
-            <p class="mt-1 text-xs leading-relaxed text-white/90 sm:text-sm">Uji soal HOTS terbaru secara berurutan per <b>Step</b> (maks. ${HOTS_STEP_SIZE} soal/step · <b>1 menit/soal</b>). Penambahan soal HOTS baru selalu membentuk <b>Step baru terpisah</b> sehingga step lama tidak tercampur dan tidak diulang.</p>
+        <div class="study-card-header">
+          <div class="study-card-copy">
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Zona HOTS</h1>
+            <p class="mt-1 text-sm leading-relaxed text-white/90">Latihan TWK, TIU, dan TKP berurutan. Maks. <b>${HOTS_STEP_SIZE} soal per step</b> dan <b>1 menit per soal</b>. Soal tambahan masuk ke step baru.</p>
           </div>
-          <button type="button" class="btn btn-sm hots-add-btn shrink-0 rounded-full font-extrabold" onclick="App.openHotsCreator('TWK')">+ Tambah / Buat Soal HOTS</button>
+          <button type="button" class="btn btn-sm hots-add-btn rounded-full font-extrabold" onclick="App.openHotsCreator('TWK')">+ Tambah soal HOTS</button>
         </div>
       </div>
 
@@ -1327,10 +1308,7 @@ function renderHots(catParam) {
       </section>
 
       <section class="mt-4" aria-label="Pilih Kategori Soal HOTS">
-        <div class="mb-2.5 flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-slate-900">Pilih Bidang HOTS! (Berurutan per Step)</h2>
-          <span class="text-xs font-semibold text-slate-500">40 soal/step · 1 menit/soal</span>
-        </div>
+        <h2 class="mb-2.5 text-base font-extrabold text-slate-900">Pilih bidang HOTS</h2>
         <div class="hots-cat-grid">${catCards}</div>
       </section>
     </div>
@@ -1605,8 +1583,8 @@ function openKelemahanMateri(scope = 'ALL') {
     const subTxt = w.subs && w.subs.length ? w.subs.slice(0, 3).map(esc).join(', ') : esc(t.summary || '');
     return `
       <div class="km-weak-item">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="materi-weak-badge">⚠ ${esc(badge)}${w.pct != null ? ` · ${w.pct}%` : ''}</span>
               <span class="text-[0.68rem] font-semibold text-slate-500">${esc(w.source)}</span>
@@ -2096,13 +2074,13 @@ function renderSkd() {
     const hp = skdHotsPack(), hr = results[hp.key], up = skdUltraPack('SKD_FULL'), ur = results[up.key];
     return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-indigo-300 bg-gradient-to-br from-primary to-secondary p-4 text-white">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase">Mode HOTS &amp; Visual BKN · Target Elit 500++</span>
             <h2 class="mt-1.5 text-lg font-extrabold leading-snug">${esc(hp.title)}</h2>
             <p class="mt-0.5 text-xs text-white/85">${esc(hp.compose)} · Memprioritaskan soal visual SVG, tabel, figural matriks, dan wacana panjang BKN sulit.${hr ? ` · Terbaik HOTS: <b>${hr.best.score}/550</b>` : ''}${ur ? ` · Ultra-HOTS: <b>${ur.best.score}/550</b>` : ''}</p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="study-card-actions">
             <button type="button" class="btn btn-sm border-0 bg-white/20 text-white" onclick="App.openAnalytics('SKD_FULL')">📈 Lihat Tren</button>
             <button type="button" class="btn btn-sm border-0 bg-white/95 font-extrabold text-indigo-700 hover:bg-white" onclick="App.openStart('SKD_ULTRA-1')">📜 Ultra-HOTS Panjang</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('SKD_HOTS-1')">${icon('play', 'h-5 w-5')} ${hr ? 'Ulangi HOTS 500++' : 'Mulai Tryout HOTS'}</button>
@@ -2113,8 +2091,8 @@ function renderSkd() {
     const up = skdUltraPack(ui.skdTab), ur = results[up.key];
     return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-3.5 text-slate-900">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-800">Mode Soal Panjang &amp; Tingkat Kesulitan Tinggi</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(up.title)}</h2>
             <p class="mt-0.5 text-xs text-slate-600">${esc(up.compose)}${ur ? ` · Skor Terbaik: <b class="text-indigo-700">${ur.best.score}</b>` : ''}</p>
@@ -2178,8 +2156,8 @@ function renderSkb(rawKey) {
     const fPct = fullRes ? Math.round((fullRes.best.score / fMax) * 100) : 0;
     return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-indigo-300 bg-gradient-to-br from-primary to-secondary p-4 text-white">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase">Simulasi Standar CAT BKN · ${fullPack.questions.length} Soal</span>
             <h2 class="mt-1.5 text-lg font-extrabold leading-snug">${esc(fullPack.title)}</h2>
             <p class="mt-0.5 text-xs text-white/85">Durasi ${fullPack.minutes} menit · soal proporsional seluruh subtopik ${esc(m.name)} (target >= 90%).</p>
@@ -2234,8 +2212,8 @@ function renderSkb(rawKey) {
       const psiBestPct = pr?.best?.max ? Math.round(pr.best.score / pr.best.max * 100) : null;
       return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Fokus Formasi BPKP · PermenPANRB 48/2022 &amp; SKB Tambahan</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(ap.title)}</h2>
             <p class="mt-0.5 text-xs text-slate-600">${esc(ap.compose)}${ar ? ` · Skor Terbaik: <b class="text-indigo-700">${ar.best.score}/${ap.questions.length * 5}</b>` : ''}</p>
@@ -2245,15 +2223,15 @@ function renderSkb(rawKey) {
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-psikotes-v62">🎙️ Panduan Wawancara &amp; SJT</a>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="study-card-actions">
             <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Lab Wawancara BPKP</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
           </div>
         </div>
       </div>
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-sky-300 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 text-slate-900">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-sky-900">Psikotes Auditor BPKP (Passing Grade) &amp; Wawancara Khusus IT</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(pp.title)}</h2>
             <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Estimasi Nilai Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang Lulus ~60-an (Target Aman >=75–80)'}</p>
@@ -2263,7 +2241,7 @@ function renderSkb(rawKey) {
               <button type="button" class="btn btn-xs btn-outline rounded-lg font-bold" onclick="App.openNonCat('pauli', 'SKB_AUDITOR')">⌨️ Tes Kraepelin/Pauli</button>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="study-card-actions">
             <button type="button" class="lx-btn lx-blue sm:w-auto shrink-0 px-4" onclick="App.openStart('${pp.key}')">${icon('play', 'h-5 w-5')} ${psiBestPct !== null ? `Ulangi Psikotes (${psiBestPct}/100)` : `Simulasi Psikotes (${pp.questions.length} Soal)`}</button>
           </div>
         </div>
@@ -2273,8 +2251,8 @@ function renderSkb(rawKey) {
       const ppk = skbPerkantoranUltraPack(), pkr = results[ppk.key];
       return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
+        <div class="study-card-header">
+          <div class="study-card-copy">
             <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Fokus Formasi Kemenkum Kanwil · SLTA Sederajat &amp; HOTS</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(ppk.title)}</h2>
             <p class="mt-0.5 text-xs text-slate-600">${esc(ppk.compose)}${pkr ? ` · Skor Terbaik: <b class="text-indigo-700">${pkr.best.score}/${ppk.questions.length * 5}</b>` : ''}</p>
@@ -2285,7 +2263,7 @@ function renderSkb(rawKey) {
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/prk81-asn-disiplin-studi-kasus">⚖️ Disiplin &amp; In-Basket</a>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="study-card-actions">
             <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_PERKANTORAN')">🎙️ Lab Wawancara &amp; In-Basket</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ppk.key}')">${icon('play', 'h-5 w-5')} ${pkr ? 'Ulangi Paket Kemenkum' : `Latih ${ppk.questions.length} Soal HOTS`}</button>
           </div>
@@ -2524,8 +2502,7 @@ function openIdentityModal() {
     <div class="modal-box max-w-md">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-lg font-extrabold text-neutral">Ubah Nama &amp; Jabatan Tujuan</h3>
-          <p class="mt-0.5 text-xs text-base-content/70">Ditampilkan di Beranda, Header Profil &amp; Laporan Cetak PDF.</p>
+          <h3 id="identity-title" class="text-lg font-extrabold text-neutral">Ubah nama panggilan</h3>
         </div>
         <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-identity').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
       </div>
@@ -2534,10 +2511,6 @@ function openIdentityModal() {
           <label class="block text-xs font-bold" for="id-name">Nama Panggilan</label>
           <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}" placeholder="Misal: Murisni">
         </div>
-        <div>
-          <label class="block text-xs font-bold" for="id-role">Jabatan &amp; Instansi Spesifik</label>
-          <input id="id-role" name="targetRole" class="input input-bordered input-sm mt-1 w-full" maxlength="100" value="${esc(cur.role)}" placeholder="Misal: Auditor Ahli Pertama — BPKP">
-        </div>
         <div class="modal-action">
           <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-identity').close()">Batal</button>
           <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
@@ -2545,6 +2518,7 @@ function openIdentityModal() {
       </form>
     </div>
     <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+  d.setAttribute('aria-labelledby', 'identity-title');
   if (!d.open) d.showModal();
   setTimeout(() => $('#id-name')?.focus(), 40);
 }
@@ -2584,7 +2558,7 @@ function renderProfil(scopeOverride = null) {
           </button>
           <button type="button" class="pfm-row" onclick="App.openIdentityModal()">
             <span class="pfm-ric sky">🪪</span>
-            <span class="pfm-rbody"><b>Nama &amp; Jabatan Tujuan</b><small>${esc(name)} · ${esc(preferred.role || 'Belum diisi')}</small></span>
+            <span class="pfm-rbody"><b>Nama panggilan</b><small>${esc(name)}</small></span>
             <span class="pfm-rval"><span class="pfm-rnote">Ubah</span><span class="pfm-chev" aria-hidden="true">›</span></span>
           </button>
           <div class="pfm-row pfm-row-wrap">
@@ -2662,7 +2636,7 @@ function renderProfil(scopeOverride = null) {
               <span class="pfm-chip">${esc(jalur.label.split(' ')[0])} · ${jalur.targetSkd}+</span>
             </div>
           </div>
-          <button type="button" class="pfm-hero-edit" onclick="App.openIdentityModal()" aria-label="Ubah nama atau jabatan">✏️ Ubah</button>
+          <button type="button" class="pfm-hero-edit" onclick="App.openIdentityModal()" aria-label="Ubah nama panggilan">✏️ Ubah</button>
         </div>
         ${b ? `
         <div class="pfm-quick-bar">
@@ -4860,8 +4834,8 @@ function planPaintSetup() {
   const skbSub = actM ? `Khusus ${esc(actM.short)}` : 'Satu bidang formasi';
   const gabSub = actM ? `5–30 hari · SKD + ${esc(actM.short)} terarah` : '5–30 hari · tes awal, materi & evaluasi berkala';
   const skbPickerBlock = actB
-    ? `<div class="mt-2 flex items-center justify-between gap-2 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 px-3 py-2.5 text-xs">
-         <div class="min-w-0 flex-1">
+    ? `<div class="study-card-header mt-2 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 px-3 py-2.5 text-xs">
+         <div class="study-card-copy">
            <div class="font-extrabold text-indigo-900">🎯 ${esc(pref.role || actM.name)}</div>
            <div class="text-[0.7rem] text-slate-600">Bidang SKB mengikuti Formasi Profil (${esc(actM.short)})</div>
          </div>
@@ -5101,7 +5075,7 @@ const planApi = {
     if (exam?.pack?.plan) exam = null;
     planEnded = { reset: true, at: c.at };
     store.set(PLAN_ENDED_KEY, planEnded);
-    if (c.cat && !activeSkbBucket()) saveStudyTarget(targetPreference().role, 'SKB_' + c.cat);
+    if (c.cat && !activeSkbBucket()) saveStudyTarget('SKB_' + c.cat);
     if (c.test === 'GABUNG' && planHasSkbBank(c)) reserveFinalSkb(c);
     const d = $('#dlg-plan'); if (d && d.open) d.close();
     toast(`Planning ${c.days} Hari dibuat. Mulai dari Tes Kelemahan Hari 1!`);
@@ -6875,12 +6849,6 @@ const App = {
       el.setAttribute('aria-pressed', String(on));
     });
     if (form.elements.targetBucket) form.elements.targetBucket.value = bucket;
-    const roleEl = form.elements.targetRole;
-    const prevB = form.dataset?.curBucket || targetPreference().bucket;
-    if (roleEl && (prevB !== bucket || isRoleFromOtherBucket(roleEl.value, bucket))) {
-      roleEl.value = DEFAULT_ROLES[bucket] || skbMeta(bucket).name;
-    }
-    if (form.dataset) form.dataset.curBucket = bucket;
     const prevEl = form.querySelector('[data-pick-preview]');
     if (prevEl) prevEl.textContent = 'Dipilih: ' + skbMeta(bucket).short;
   },
@@ -6891,9 +6859,7 @@ const App = {
   },
   selectFormasiQuick(bucket) {
     if (!targetSkbKeys().includes(bucket)) return;
-    const cur = targetPreference();
-    const role = (cur.bucket !== bucket || isRoleFromOtherBucket(cur.role, bucket)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
-    saveStudyTarget(role, bucket, cur.name, studyJalur);
+    saveStudyTarget(bucket);
     const d = $('#dlg-formasi');
     if (d && d.open) d.close();
     toast(`Fokus diperbarui ke ${skbMeta(bucket).short}! Materi, SKB & Planning tersinkron.`);
@@ -6904,10 +6870,10 @@ const App = {
     event.preventDefault();
     const form = event.currentTarget;
     const cur = targetPreference();
-    saveStudyTarget(form.elements.targetRole?.value || cur.role, cur.bucket, form.elements.targetName?.value || '', studyJalur);
+    saveStudyTarget(cur.bucket, form.elements.targetName.value);
     const d = $('#dlg-identity');
     if (d && d.open) d.close();
-    toast('Nama & jabatan tujuan diperbarui.');
+    toast('Nama panggilan diperbarui.');
     if (!exam || exam.finished) route();
     return false;
   },
@@ -6919,9 +6885,7 @@ const App = {
   },
   selectSkbAndFocus(bucket) {
     if (!targetSkbKeys().includes(bucket)) return;
-    const cur = targetPreference();
-    const role = (cur.bucket !== bucket || isRoleFromOtherBucket(cur.role, bucket)) ? (DEFAULT_ROLES[bucket] || skbMeta(bucket).name) : cur.role;
-    saveStudyTarget(role, bucket, cur.name, studyJalur);
+    saveStudyTarget(bucket);
     toast(`Fokus Profil diset ke ${skbMeta(bucket).short}.`);
     go('#/skb/' + bucket);
   },
@@ -6946,7 +6910,7 @@ const App = {
       if (st) st.textContent = 'Pilih salah satu kartu formasi SKB terlebih dahulu.';
       return false;
     }
-    const saved = saveStudyTarget(form.elements.targetRole.value, pickedBucket, form.elements.targetName?.value, form.elements.targetJalur?.value);
+    const saved = saveStudyTarget(pickedBucket, form.elements.targetName?.value, form.elements.targetJalur?.value);
     const dialog = form.closest?.('#dlg-profile') || $('#dlg-profile');
     const shortLbl = skbMeta(saved.bucket).short;
     if (!exam || exam.finished) route();

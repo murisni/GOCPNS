@@ -287,6 +287,16 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 #app .lx-hero .lx-btn { background: #e0eee2; color: #233b2d; border-color: #c7decb; }
 #lesson .materi-body { line-height: 1.7; }
 
+.study-card-header {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem;
+}
+.study-card-copy { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
+.study-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 100%; }
+.study-card-header > :is(.btn, .lx-btn), .study-card-actions > :is(.btn, .lx-btn) { max-width: 100%; }
+@media (max-width: 639px) { .study-card-copy { flex-basis: 100%; } }
+@media (min-width: 768px) { .study-card-actions { max-width: 50%; } }
+.hots-cat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+
 /* Question controls, hints and result feedback. */
 .study-question { max-width: 78ch; font-size: clamp(1rem, 1.24vw, 1.125rem); line-height: 1.68; }
 #x-q { scroll-margin-top: 6.25rem; border-color: var(--ui-line); box-shadow: none; }
