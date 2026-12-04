@@ -1717,9 +1717,9 @@ const NAV_ALL = NAV_MAIN.concat([PROFIL_LINK]);
 const isNavOn = (active, item) => active === item || (item === 'tryout' && (active === 'skd' || active === 'skb'));
 
 function navbar(active) {
-  const li = NAV_MAIN.map(([h, t]) => {
+  const li = NAV_MAIN.map(([h, t, ic]) => {
     const on = isNavOn(active, h);
-    return `<li><a href="#/${h}" class="${on ? 'bg-primary/10 font-bold text-primary' : 'font-medium text-slate-600 hover:text-slate-900'}" ${on ? 'aria-current="page"' : ''}>${t}</a></li>`;
+    return `<li><a href="#/${h}" class="${on ? 'bg-primary/10 font-bold text-primary' : 'font-medium text-slate-600 hover:text-slate-900'}" ${on ? 'aria-current="page"' : ''}>${icon(ic, 'h-4 w-4')} ${t}</a></li>`;
   }).join('');
   const au = window.Auth, srv = !!(au && au.hasServer), usr = au ? au.user() : null;
   const b = activeSkbBucket(), pref = targetPreference();
@@ -1744,7 +1744,7 @@ function navbar(active) {
     </div>
   </div>
   <header class="app-top sticky top-0 z-30 hidden border-b border-slate-200/80 bg-white/95 backdrop-blur-md sm:block">
-    <div class="navbar mx-auto min-h-14 max-w-6xl px-3 sm:px-4 md:min-h-16">
+    <div class="navbar study-navbar mx-auto min-h-14 max-w-6xl px-3 sm:px-4 md:min-h-16">
       <div class="navbar-start">
         <a href="#/" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-neutral active:scale-98 transition">
           <img src="icons/icon-192.png?v=40" width="36" height="36" class="rounded-xl" alt="">
@@ -1789,9 +1789,9 @@ function breadcrumb(items) {
     h ? `<li><a href="${h}">${t}</a></li>` : `<li class="font-semibold text-slate-800">${t}</li>`).join('')}</ul></div>`;
 }
 function pageHead(title, sub, extra = '') {
-  return `<div class="mb-4 mt-2 sm:mb-6 sm:mt-1 flex flex-wrap items-end justify-between gap-3">
-    <div><h1 class="text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-3xl">${title}</h1>
-    <p class="mt-1 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600">${sub}</p></div>${extra}</div>`;
+  return `<div class="study-page-head">
+    <div><h1 class="font-extrabold tracking-tight text-slate-900">${title}</h1>
+    <p class="mt-1 max-w-2xl leading-relaxed text-slate-600">${sub}</p></div>${extra}</div>`;
 }
 
 /* ---------- BERANDA ---------- */
@@ -1955,44 +1955,21 @@ function renderHome() {
   const allPacks = groups.reduce((a, g) => a.concat(packsFor(g)), []);
   const packDone = allPacks.filter(p => results[p.key]).length;
 
-  /* --- header & target formasi bergaya Mobile App + KPI mini ringkas --- */
   const rawName = String(preferred.name || '').trim();
-  const initials = (rawName ? rawName.split(/\s+/).map(w => w[0]).join('').slice(0, 2) : (actMeta ? actMeta.short.slice(0, 2) : 'GO')).toUpperCase();
-  const homeTargetStrip = actBucket
-    ? `<div class="home-target-strip mh-target">
-         <div class="min-w-0 flex-1">
-           <span class="home-target-k">🎯 Fokus Profil Aktif</span>
-           <div class="home-target-v">${esc(preferred.role || actMeta.name)}</div>
-         </div>
-         <a href="#/profil" class="btn btn-xs btn-outline rounded-full font-bold shrink-0">Ubah</a>
-       </div>`
-    : `<div class="home-target-strip mh-target warn">
-         <div class="min-w-0 flex-1">
-           <span class="home-target-k">⚠ Formasi Tujuan Belum Dipilih</span>
-           <div class="home-target-v">Pilih formasi di Profil agar Materi, Tryout SKB &amp; Planning terfokus.</div>
-         </div>
-         <button type="button" class="btn btn-xs btn-warning font-extrabold rounded-full shrink-0" onclick="Auth.openOnboarding()">Pilih</button>
-       </div>`;
-
-  const miniStats = `
-    <div class="mh-ministats" aria-label="Ringkasan progres">
-      <span class="mh-mpill"><b class="text-teal-700">${topicDone}/${visibleMateri.length}</b> Materi</span>
-      <span class="mh-mpill"><b class="text-sky-700">${packDone}/${allPacks.length}</b> Paket</span>
-      <span class="mh-mpill"><b class="text-amber-700">${fmtNum(seen.size)}</b> Soal dibuka</span>
-    </div>`;
-
-  const mobileHeroHeader = `
-    <header class="mh-topcard">
-      <div class="mh-toprow">
-        <div class="mh-avatar" aria-hidden="true">${esc(initials)}</div>
-        <div class="min-w-0 flex-1">
-          <div class="mh-kicker">GOCPNS · Beranda Mobile</div>
-          <h1 class="mh-greet">${sapa}${rawName ? `, ${esc(rawName)}` : ''}!</h1>
-        </div>
-        <a href="#/profil" class="mh-badge-btn" aria-label="Buka Profil">${icon('user', 'h-4 w-4')}<span>${actBucket ? esc(actMeta.short) : 'Profil'}</span></a>
+  const homeHeader = `
+    <header class="study-welcome">
+      <div class="study-welcome-copy">
+        <h1>${sapa}${rawName ? `, ${esc(rawName)}` : ''}!</h1>
+        <a href="#/profil" class="study-welcome-target">
+          ${icon('user', 'h-4 w-4')}
+          <span>${actBucket ? esc(preferred.role || actMeta.name) : 'Pilih formasi tujuan'}</span>
+        </a>
       </div>
-      ${homeTargetStrip}
-      ${miniStats}
+      <dl class="study-progress" aria-label="Ringkasan progres">
+        <div><dt>Materi selesai</dt><dd>${topicDone}<span> / ${visibleMateri.length}</span></dd></div>
+        <div><dt>Paket selesai</dt><dd>${packDone}<span> / ${allPacks.length}</span></dd></div>
+        <div><dt>Soal dibuka</dt><dd>${fmtNum(seen.size)}</dd></div>
+      </dl>
     </header>`;
 
   /* --- tombol menu bulat-bulat (mobile app super-launcher) --- */
@@ -2012,16 +1989,16 @@ function renderHome() {
     </${tag}>`;
   };
   const quickCircles = `
-    <section class="mh-qwrap" aria-label="Menu cepat mobile">
+    <section class="mh-qwrap study-shortcuts" aria-labelledby="study-shortcuts-heading">
       <div class="mh-qhead">
-        <h2 class="mh-qh">Akses Cepat</h2>
+        <h2 class="study-heading" id="study-shortcuts-heading">Akses cepat</h2>
         <span class="mh-qmeta">${unfinMateriAll.length ? `${unfinMateriAll.length} materi berjalan` : `${visibleMateri.length} topik · ${allPacks.length} paket`}</span>
       </div>
       <div class="mh-qgrid">
-        ${circleBtn({ href: '#/materi', tone: 'teal', ic: 'book', label: 'Materi', badge: `${topicDone}/${visibleMateri.length}` })}
-        ${circleBtn({ href: '#/tryout', tone: 'sky', ic: 'clipboard', label: 'Tryout', badge: `${packDone}/${allPacks.length}` })}
-        ${circleBtn({ href: '#/planning', tone: 'indigo', ic: 'calendar', label: 'Planning', badge: planInfo ? `H${planInfo.targetDay.no}` : 'Baru' })}
-        ${circleBtn({ onClick: `App.openNonCat('wawancara', '${esc(actBucket)}')`, tone: 'amber', ic: 'mic', label: 'Non-CAT', badge: 'STAR' })}
+        ${circleBtn({ href: '#/materi', tone: 'teal', ic: 'book', label: 'Materi' })}
+        ${circleBtn({ href: '#/tryout', tone: 'sky', ic: 'clipboard', label: 'Tryout' })}
+        ${circleBtn({ href: '#/planning', tone: 'indigo', ic: 'calendar', label: 'Planning', badge: planInfo ? `H${planInfo.targetDay.no}` : '' })}
+        ${circleBtn({ onClick: `App.openNonCat('wawancara', '${esc(actBucket)}')`, tone: 'amber', ic: 'mic', label: 'Non-CAT' })}
         ${circleBtn({ onClick: "App.openFlashcards('UNREAD')", tone: 'violet', ic: 'bolt', label: 'Flashcard' })}
         ${circleBtn({ onClick: 'App.openVault()', tone: 'rose', ic: 'bookmark', label: 'Bank Salah', badge: (wrongCnt + bmCnt) ? String(wrongCnt + bmCnt) : '' })}
         ${circleBtn({ onClick: `App.openAnalytics('${esc(actBucket || 'SKD_FULL')}')`, tone: 'cyan', ic: 'chart', label: 'Analitik' })}
@@ -2117,9 +2094,10 @@ function renderHome() {
   let cont = '';
   if (heroes.length) {
     cont = `
-    <section class="mb-3.5" aria-label="Lanjutkan belajar" aria-roledescription="carousel">
-      <div id="homeCar" class="lx-car" tabindex="0">${heroes.map(heroCard).join('')}</div>
-      <div class="lx-dots" id="homeDots">${heroes.map((h, i) => `<button type="button" class="lx-dot${i === 0 ? ' on' : ''}" aria-label="Kartu ${h.g === 'PLAN' ? 'Planning' : h.g}" data-i="${i}"></button>`).join('')}</div>
+    <section class="study-deck" aria-labelledby="study-deck-heading">
+      <h2 class="study-heading" id="study-deck-heading">Lanjutkan belajar</h2>
+      <div class="study-deck-links" id="homeDots" aria-label="Pilih kartu belajar">${heroes.map((h, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}">${h.g === 'PLAN' ? 'Planning' : h.g}</button>`).join('')}</div>
+      <div id="homeCar" class="lx-car" tabindex="0" aria-label="Kartu Planning dan materi">${heroes.map(heroCard).join('')}</div>
     </section>`;
   }
 
@@ -2166,22 +2144,21 @@ function renderHome() {
       </a>
     </section>`;
 
-  const hasWideRight = Boolean(resume || weakSection);
   shell('', `
-    <div class="home-wrap mx-auto w-full max-w-xl pb-2 pt-1 sm:pt-5">
-      ${mobileHeroHeader}
-      ${quickCircles}
-      ${hotsButtonBlock}
-      ${hasWideRight ? `<div class="home-grid">
-        <div class="home-col home-col-left">
+    <div class="study-home">
+      ${homeHeader}
+      <div class="study-home-grid">
+        <div class="study-home-column">
+          ${resume}
           ${cont}
           ${weakSection}
         </div>
-        <div class="home-col home-col-right">
-          ${resume}
+        <div class="study-home-column">
+          ${quickCircles}
+          ${hotsButtonBlock}
           ${compactHafalanStrip}
         </div>
-      </div>` : `${cont}${compactHafalanStrip}`}
+      </div>
     </div>
   `);
   initHomeCarousel();
@@ -2271,31 +2248,21 @@ function renderTryout() {
 }
 
 /* v29: kartu beranda bergeser otomatis tiap 2 detik; berhenti saat disentuh/di-hover, lanjut lagi setelah dilepas */
-let homeCarTimer = null;
 function initHomeCarousel() {
-  if (homeCarTimer) { clearInterval(homeCarTimer); homeCarTimer = null; }
-  const car = document.getElementById('homeCar'), dots = document.getElementById('homeDots');
-  if (!car) return;
+  const car = document.getElementById('homeCar'), controls = document.getElementById('homeDots');
+  if (!car || !controls) return;
   const slides = Array.from(car.children);
-  if (slides.length < 2) { if (dots) dots.style.display = 'none'; return; }
-  let idx = 0, hold = false, holdTimer = null;
-  const mark = i => { idx = i; if (dots) Array.from(dots.children).forEach((d, k) => d.classList.toggle('on', k === i)); };
-  const go = (i, smooth) => { car.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); mark(i); };
-  const pause = ms => { hold = true; clearTimeout(holdTimer); holdTimer = setTimeout(() => { hold = false; }, ms); };
+  const buttons = Array.from(controls.children);
+  const offset = i => slides[i].offsetLeft - slides[0].offsetLeft;
   car.addEventListener('scroll', () => {
-    const w = slides[1].offsetLeft - slides[0].offsetLeft || car.clientWidth;
-    const i = Math.max(0, Math.min(slides.length - 1, Math.round(car.scrollLeft / w)));
-    if (i !== idx) mark(i);
+    const i = slides.reduce((nearest, _, k) =>
+      Math.abs(offset(k) - car.scrollLeft) < Math.abs(offset(nearest) - car.scrollLeft) ? k : nearest, 0);
+    buttons.forEach((button, k) => button.setAttribute('aria-pressed', String(k === i)));
   }, { passive: true });
-  ['touchstart', 'pointerdown', 'wheel'].forEach(ev => car.addEventListener(ev, () => pause(5000), { passive: true }));
-  car.addEventListener('mouseenter', () => { hold = true; clearTimeout(holdTimer); });
-  car.addEventListener('mouseleave', () => pause(800));
-  if (dots) dots.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { pause(5000); go(+b.dataset.i, true); } });
-  homeCarTimer = setInterval(() => {
-    if (!document.getElementById('homeCar')) { clearInterval(homeCarTimer); homeCarTimer = null; return; }
-    if (hold || document.hidden) return;
-    go((idx + 1) % slides.length, true);
-  }, 2000);
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    car.scrollTo({ left: offset(i), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }));
 }
 
 /* ---------- kartu paket ---------- */
@@ -2570,7 +2537,7 @@ function renderSkb(rawKey) {
 function renderPanduanSkd(group) {
   const guides = Object.entries(window.PANDUAN_SKD || {}).filter(([key]) => group === 'ALL' || group === key);
   return guides.map(([key, guide]) => `
-    <details class="mb-3 rounded-2xl border border-base-300 bg-base-100 p-3.5" ${group === key ? 'open' : ''}>
+    <details class="study-guide mb-3 rounded-2xl border border-base-300 bg-base-100 p-3.5" ${group === key ? 'open' : ''}>
       <summary class="cursor-pointer font-extrabold text-primary">${esc(guide.title)}</summary>
       <p class="mt-2 text-sm">${esc(guide.intro)}</p>
       <div class="mt-2 divide-y divide-base-300">
@@ -2671,7 +2638,7 @@ function renderMateri(id) {
     const badgeLabel = t.group === 'SKB' ? (t.skbCategory ? `SKB ${t.skbCategory}` : 'SKB') : t.group;
     const ic = t.group === 'SKB' ? (skbIcons[t.skbCategory] || 'briefcase') : (groupIcons[t.group] || 'book');
     return `
-    <a href="#/materi/${t.id}" class="flex min-w-0 items-center gap-3.5 rounded-3xl border-2 border-b-4 p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-primary/40 ${wInfo ? 'materi-card-weak' : fin ? 'border-green-300 bg-green-50/60' : 'border-slate-200 bg-white'}">
+    <a href="#/materi/${t.id}" class="study-topic flex min-w-0 items-center gap-3.5 rounded-3xl border-2 border-b-4 p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-primary/40 ${wInfo ? 'materi-card-weak' : fin ? 'border-green-300 bg-green-50/60' : 'border-slate-200 bg-white'}">
       <span class="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${wInfo ? 'bg-amber-500' : st.bar}">${icon(ic, 'h-7 w-7')}${fin && !wInfo ? `<span class="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-green-500 ring-2 ring-white">${icon('tick', 'h-3.5 w-3.5')}</span>` : ''}</span>
       <span class="min-w-0 flex-1">
         <span class="flex flex-wrap items-center gap-1.5">
@@ -3575,10 +3542,12 @@ function lessonPaint() {
     }
   } else {
     const nextI = L.i + 1, hasNext = nextI < L.steps.length;
-    const conf = Array.from({ length: 22 }, (_, n) => `<i style="left:${(n * 4.6 + (n % 3) * 1.3).toFixed(1)}%;background:${['#fde047', '#16a34a', '#0b7fd4', '#e0364f', '#a78bfa'][n % 5]};animation-delay:${((n % 7) * 0.12).toFixed(2)}s"></i>`).join('');
-    main = `<div class="lx-wrap lx-done"><div class="lx-conf" aria-hidden="true">${conf}</div>
-        <div class="lx-medal">${hasNext ? '⭐' : '🏆'}</div>
+    const perfect = L.answered > 0 && L.correct === L.answered;
+    main = `<div class="lx-wrap lx-done">
+        ${perfect ? scoreConfetti() : ''}
+        <div class="lx-medal" aria-hidden="true">${hasNext ? '⭐' : '🏆'}</div>
         <h2 class="mt-5 text-2xl font-black text-neutral">${hasNext ? 'Langkah selesai!' : 'Semua langkah selesai!'}</h2>
+        ${perfect ? '<p class="study-perfect-note">Semua jawaban tepat</p>' : ''}
         <p class="mt-1 text-sm text-slate-600">${esc(L.t.title)}</p>
         ${L.total ? `<div class="mt-5 flex justify-center gap-3"><div class="lx-stat"><b>${L.correct}/${L.answered}</b><span>Skor (benar/dijawab)</span></div><div class="lx-stat"><b>${L.i + 1}/${L.steps.length}</b><span>Langkah</span></div></div>` : ''}
         <p class="mt-5 text-sm text-slate-600">${hasNext ? 'Langkah berikutnya sudah terbuka. Terus semangat!' : (materiPool(L.t).length ? 'Saatnya uji dirimu lewat Tantangan Akhir.' : 'Seluruh bagian panduan sudah tuntas dipelajari.')}</p></div>`;
@@ -5919,7 +5888,7 @@ function paintQuestion() {
         <span class="w-full text-xs text-base-content/60 sm:ml-auto sm:w-auto sm:text-base-content/50">${rule}<span id="x-pace">${paceHtml()}</span>${exam.finished && q.category === 'TIU' && exam.spent[exam.idx] ? ` · Waktu ${fmtClock(exam.spent[exam.idx])}` : ''}</span>
       </div>
       ${isDiag && !exam.finished ? planDiagRuleHTML('exam', isDk) : ''}
-      <div class="whitespace-pre-line break-words text-[1.08rem] font-medium leading-relaxed text-neutral sm:text-[1.05rem]">${escQ(q)}</div>
+      <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk) : ''}
@@ -6332,9 +6301,19 @@ function saveExamHistory(r) {
   store.set(HISTORY_KEY, examHistory);
 }
 
-function openResult() {
+function scoreConfetti() {
+  const colors = ['#fac868', '#7fe8c5', '#85baff', '#f696aa'];
+  const pieces = Array.from({ length: 20 }, (_, i) => {
+    const left = 4 + i * 4.8;
+    const drift = (i % 2 ? -1 : 1) * (16 + (i % 5) * 7);
+    return `<i style="--left:${left}%;--drift:${drift}px;--delay:${i % 5 * 36}ms;--piece:${colors[i % colors.length]}"></i>`;
+  });
+  return `<span class="study-confetti" aria-hidden="true">${pieces.join('')}</span>`;
+}
+function openResult({ animate = false } = {}) {
   if (!exam) return;
   const r = computeResult();
+  const perfect = r.max > 0 && r.total === r.max;
   const split = scoreByExposure();
   const tiu = Object.entries(tiuScores());
   const pct = Math.round((r.total / r.max) * 100);
@@ -6349,7 +6328,7 @@ function openResult() {
     return `<div class="rounded-xl border ${ok ? 'border-success/50 bg-success/5' : 'border-base-300 bg-base-100'} p-3">
       <div class="flex items-baseline justify-between gap-2"><span class="font-bold text-neutral">${lbl}</span>
         <span class="text-xl font-extrabold text-neutral">${o.score}</span></div>
-      <div class="text-xs text-base-content/60">${pg != null ? `Ambang ${jl.id} ${pg}` : (full ? `Khusus ${jl.id} (tanpa PG subtes)` : 'Maks ' + o.max)} • maks ${o.max}</div>
+      <div class="text-xs text-base-content/60">${pg != null ? `Ambang ${jl.id} ${pg} · ` : full ? `Khusus ${jl.id} · ` : ''}Maks ${o.max}</div>
       <progress class="progress ${ok ? 'progress-success' : 'progress-primary'} mt-2 h-2 w-full" value="${p}" max="100"></progress>
       ${pg != null ? `<div class="mt-1 text-xs ${ok ? 'text-success' : 'text-error'} font-semibold">${ok ? 'Memenuhi passing grade' : `Kurang ${pg - o.score} poin dari passing grade`}</div>` : ''}
     </div>`;
@@ -6381,8 +6360,11 @@ function openResult() {
           : '🚨 Risiko Gugur Ambang Batas Psikotes (<60/100) — wajib perbaiki pilar kognitif, klerikal KKA/IT, dan konsistensi SJT di materi Psikotes!';
     verdict = `<div role="alert" class="alert ${pct >= 70 ? 'border-success/40 bg-success/10' : 'border-warning/50 bg-warning/15'} text-sm"><span>${msg}</span></div>`;
   } else {
-    const msg = pct >= 90 ? 'Sangat unggul (>=90%) — siap amankan bobot 60% SKB!' : pct >= 80 ? 'Baik — dorong ke >=90% untuk mendominasi perangkingan.' : pct >= 60 ? 'Cukup baik — pelajari pembahasan soal yang kurang tepat.' : 'Masih perlu latihan — baca materi terkait lalu ulangi paket ini.';
-    verdict = `<div role="alert" class="alert border-primary/30 bg-primary/10 text-sm"><span>${msg}</span></div>`;
+    const msg = perfect ? '' : pct >= 90 ? 'Sangat baik. Tinjau pembahasan untuk soal yang masih meragukan.'
+      : pct >= 80 ? 'Baik. Tinjau jawaban yang kurang tepat untuk meningkatkan hasil.'
+      : pct >= 60 ? 'Cukup baik. Pelajari pembahasan soal yang kurang tepat.'
+      : 'Pelajari materi terkait, lalu coba paket ini lagi.';
+    verdict = msg ? `<div role="alert" class="alert border-primary/30 bg-primary/10 text-sm"><span>${msg}</span></div>` : '';
   }
 
   const field = exam.pack.skbBucket || exam.pack.group;
@@ -6448,16 +6430,19 @@ function openResult() {
 
   const d = $('#dlg-result');
   d.innerHTML = `
-  <div class="modal-box max-w-2xl p-0">
-    <div class="bg-gradient-to-br from-primary to-secondary p-5 text-primary-content sm:p-6">
-      <div class="flex items-center gap-4 sm:gap-5">
-        <div class="radial-progress shrink-0 bg-white/15 font-extrabold text-white" style="--value:${pct};--size:5.75rem;--thickness:.55rem" role="img" aria-label="${pct} persen">${pct}%</div>
-        <div class="min-w-0"><div class="break-words text-sm leading-snug text-white/90">${esc(exam.pack.title)}</div>
-          <div class="text-4xl font-extrabold leading-tight">${r.total} <span class="text-lg font-semibold text-white/85">/ ${r.max}</span></div>
-          <div class="text-sm text-white/90">Waktu terpakai ${fmtClock(exam.elapsed)}</div></div>
+  <div class="modal-box study-result-box max-w-2xl p-0">
+    <header class="study-result-head${perfect ? ' is-perfect' : ''}${animate ? ' is-new' : ''}">
+      ${animate && perfect ? scoreConfetti() : ''}
+      <button type="button" class="study-result-close" aria-label="Tutup hasil" onclick="$('#dlg-result').close()">${icon('x', 'h-5 w-5')}</button>
+      <div class="study-result-copy">
+        <h2 id="study-result-title">${perfect ? `${icon('trophy', 'h-5 w-5')} Skor sempurna` : 'Hasil latihan'}</h2>
+        <p class="study-result-pack">${esc(exam.pack.title)}</p>
+        <p class="study-result-points">${r.total} <span>/ ${r.max}</span></p>
+        <p class="study-result-time">Waktu terpakai ${fmtClock(exam.elapsed)}</p>
       </div>
-    </div>
-    <div class="safe-pad space-y-4">
+      <div class="study-result-percent" role="img" aria-label="${pct} persen" style="--score:${pct}%"><span>${pct}%</span></div>
+    </header>
+    <div class="safe-pad study-result-body space-y-4">
       ${jalurPills}
       ${verdict}
       ${psiReportHtml}
@@ -6585,7 +6570,7 @@ function finishExam() {
   if (exam.pack.plan) planOnCheckpointFinish(exam, r, curWeakFromExam);
   if (exam.pack.plan && exam.pack.planDay) planTouchDay(exam.pack.planDay);
   paintAll();
-  openResult();
+  openResult({ animate: true });
 }
 
 /* ---------- dialog: konfirmasi ---------- */
