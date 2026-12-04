@@ -1910,6 +1910,8 @@ function homeStudyLinks(topics) {
 function paintHomePanel(panel, entries) {
   const dialog = $('#dlg-home-actions');
   const recent = panel === 'recent';
+  const summary = panel === 'summary';
+  const title = recent ? 'Terakhir dibuka' : summary ? 'Rangkuman' : 'Alat belajar';
   let content;
   if (recent) {
     content = entries.length ? `<ul class="home-recent-list">${entries.map(item => `
@@ -1922,6 +1924,25 @@ function paintHomePanel(panel, entries) {
         <button type="button" class="home-recent-remove" data-key="${esc(item.key)}" onclick="${item.remove}"
           aria-label="${esc(item.removeLabel + ': ' + item.title)}" title="${item.removeLabel}">${icon(item.type === 'Latihan' ? 'trash' : 'x', 'h-4 w-4')}</button>
       </li>`).join('')}</ul>` : '<p class="home-panel-empty">Materi, sesi latihan, dan rangkuman yang bisa dilanjutkan akan muncul di sini.</p>';
+  } else if (summary) {
+    const groups = ['TWK', 'TIU', 'TKP', activeSkbBucket() || 'SKB'];
+    const buttons = groups.map(group => {
+      const meta = rkGlobalMetaFor(group);
+      const count = rkGlobalTopics(group).length;
+      if (!count) return '';
+      const label = group.startsWith('SKB_') ? `SKB · ${skbMeta(group).short}` : group;
+      return `<button type="button" data-group="${esc(group)}" onclick="this.closest('dialog').close(); App.rangkumanGlobal(this.dataset.group)">
+        ${icon(meta.icon, 'h-5 w-5')}<span><strong>${esc(label)}</strong><small>${count} topik</small></span>
+      </button>`;
+    }).join('');
+    content = `<section class="home-summary" aria-labelledby="home-summary-global">
+      <h3 id="home-summary-global">Rangkuman Global</h3>
+      <div class="home-tools-grid">${buttons}</div>
+    </section>
+    <section class="home-summary" aria-labelledby="home-summary-guide">
+      <h3 id="home-summary-guide">Panduan cepat SKD</h3>
+      ${renderPanduanSkd()}
+    </section>`;
   } else {
     const target = activeSkbBucket();
     const tools = [
@@ -1929,8 +1950,7 @@ function paintHomePanel(panel, entries) {
       ['bookmark', 'Hafalan', 'App.openHafalan()'],
       ['mic', 'Non-CAT', `App.openNonCat('wawancara', '${target}')`],
       ['sliders', 'Skor 40:60', 'App.openCalc()'],
-      ['printer', 'Diktat & PDF', 'App.openReport()'],
-      ...['TWK', 'TIU', 'TKP'].map(group => ['book', 'Rangkuman ' + group, `App.rangkumanGlobal('${group}')`])
+      ['printer', 'Diktat & PDF', 'App.openReport()']
     ];
     const hasReview = reviewIssues('ALL').length > 0;
     if (weakMateriList('ALL').length || hasReview) {
@@ -1945,7 +1965,7 @@ function paintHomePanel(panel, entries) {
   const scrollTop = refreshing ? dialog.querySelector('.modal-box')?.scrollTop || 0 : 0;
   dialog.dataset.panel = panel;
   dialog.innerHTML = `<div class="modal-box home-panel-box">
-    <header><h2 id="home-panel-title">${recent ? 'Terakhir dibuka' : 'Alat belajar'}</h2>
+    <header><h2 id="home-panel-title">${title}</h2>
       <button type="button" class="home-panel-close" autofocus aria-label="Tutup" onclick="this.closest('dialog').close()">${icon('x', 'h-5 w-5')}</button>
     </header>
     ${content}
@@ -1967,6 +1987,7 @@ function renderHome() {
   const shortcuts = [
     { label: 'Materi', ic: 'book', tone: 'leaf', href: '#/materi' },
     { label: 'Tryout', ic: 'clipboard', tone: 'clay', href: '#/tryout' },
+    { label: 'Rangkuman', ic: 'book', tone: 'sage', action: "App.openHomePanel('summary')", panel: true },
     { label: 'Planning', ic: 'calendar', tone: 'sky', action: 'App.goLastPlanning()' },
     { label: 'Terakhir dibuka', ic: 'clock', tone: 'leaf', action: "App.openHomePanel('recent')", panel: true, count: entries.length },
     { label: 'HOTS', ic: 'bolt', tone: 'clay', href: '#/hots' },
@@ -2281,9 +2302,8 @@ function renderSkb(rawKey) {
 }
 
 /* ---------- MATERI ---------- */
-function renderPanduanSkd(group) {
-  const guides = Object.entries(window.PANDUAN_SKD || {}).filter(([key]) => group === 'ALL' || group === key);
-  return guides.map(([, guide]) => `
+function renderPanduanSkd() {
+  return Object.values(window.PANDUAN_SKD || {}).map(guide => `
     <details class="study-guide mb-3 rounded-2xl border border-base-300 bg-base-100 p-3.5">
       <summary class="cursor-pointer font-extrabold text-primary">${esc(guide.title)}</summary>
       <p class="mt-2 text-sm">${esc(guide.intro)}</p>
@@ -2405,7 +2425,6 @@ function renderMateri(id) {
     ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${list.length} topik selesai</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / list.length * 100)}%"></div></div></div></div>`
     : '';
 
-  const skbGlobalScope = actBucket || (ui.materiSkbGroup === 'ALL' || ui.materiSkbGroup === 'WEAK' ? 'SKB' : ('SKB_' + ui.materiSkbGroup));
   const skbSubtitle = actBucket ? esc(pref.role || actMeta.name) : '';
   const skbPickAlert = !isSkd && !actBucket
     ? `<div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
@@ -2434,8 +2453,6 @@ function renderMateri(id) {
     ${renderExamResumeCard(s => s.pack.group === 'MATERI')}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
-    ${isSkd ? renderPanduanSkd(ui.materiGroup) : ''}
-    ${rkGlobalPanel(isSkd ? ui.materiGroup : skbGlobalScope)}
     ${sum}
     ${cards
       ? `<div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>`
@@ -3138,13 +3155,6 @@ function renderMateriDetail(t) {
         <div class="lx-track mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog.live}"><div class="lx-fill" style="width:${Math.max(prog.live, 4)}%"></div></div>
         ${cta}
       </div>
-      ${(() => {
-        const rkGrp = t.group === 'SKB' ? (t.skbCategory ? 'SKB_' + t.skbCategory : (t.buckets && t.buckets[0]) || 'SKB') : t.group;
-        const m = rkGlobalMetaFor(rkGrp);
-        if (!m) return '';
-        const st = rkGlobalStats(m.id);
-        return `<div class="rkg-detail-bar"><div class="min-w-0 flex-1 text-xs text-slate-600"><b class="block text-sm text-slate-900">Ingin baca semua materi ${esc(m.subtitle || rkGrp)} sekaligus?</b>Gabungan ${st.count} pecahan materi (${st.parts} bagian).</div><button type="button" class="lx-sum" onclick="App.rangkumanGlobal('${esc(m.id)}')" aria-label="Buka ${esc(m.title)}">${icon('book', 'h-4 w-4')} GLOBAL ${esc(rkGrp.replace('SKB_', ''))}</button></div>`;
-      })()}
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
       ${renderLessonResumeCard(t.id, 'mt-3')}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>

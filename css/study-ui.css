@@ -144,7 +144,7 @@ body, html.dark body { background: var(--ui-paper) !important; color: var(--ui-i
 .ui-muted-link svg { flex: none; }
 
 .home-launcher {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: center;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: center;
   gap: .45rem clamp(.25rem, 2vw, 1rem); max-width: 41rem; margin: 0 auto;
   padding: clamp(.75rem, 2.5vw, 1.4rem) clamp(.25rem, 2vw, 1rem);
   background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 1.35rem;
@@ -216,6 +216,11 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
   border: 1px solid var(--ui-line); border-radius: .7rem; text-align: left; font-size: .85rem;
 }
 .home-tools-grid svg { flex: none; }
+.home-summary + .home-summary { margin-top: 1rem; }
+.home-summary h3 { margin: 0 0 .5rem; font-size: .875rem; font-weight: 800; color: var(--ui-muted); }
+.home-summary button span { min-width: 0; overflow-wrap: anywhere; }
+.home-summary button small { display: block; font-size: .75rem; color: var(--ui-muted); }
+.home-summary .study-guide { margin-bottom: .45rem; padding: .35rem .65rem; border-radius: .7rem; }
 
 .ui-topic-icon { display: grid; place-items: center; width: 2.65rem; height: 2.65rem; flex: none; border-radius: .75rem; background: var(--ui-soft); color: var(--ui-ink); }
 .ui-row-body { min-width: 0; flex: 1; }
