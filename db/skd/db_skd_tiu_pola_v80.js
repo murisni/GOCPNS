@@ -125,7 +125,7 @@ window.registerCPNSQuestions({
     {
       id: 'SKD-TIU-V8008', examType: 'SKD', category: 'TIU', sub: 'Numerik - Deret Angka',
       materi: '6 Pola Deret Angka', fam: 'v80-deret-geometri', level: 'HOTS',
-      q: 'Pada barisan geometri 2, 6, 18, 54, X, Y, berapakah selisih nilai antara suku ketujuh (keseluruhan ke-6, Y) dan suku kelima (X), yaitu Y - X?',
+      q: 'Pada barisan geometri 2, 6, 18, 54, X, Y, berapakah selisih nilai antara suku keenam (Y) dan suku kelima (X), yaitu Y - X?',
       options: [
         'A. 108',
         'B. 162',
@@ -370,13 +370,13 @@ window.registerCPNSQuestions({
         'E. Pukul 08.30 pada jarak 40 km dari Kota A'
       ],
       ans: 1, scores: [0, 5, 0, 0, 0],
-      trick: 'Rumus kilat berpapasan: t = Jarak / (V_A + V_B) = 150 / (40+60) = 1,5 jam. Jarak dari A = V_A x t.',
+      trick: 'Dalam 1 jam A dan B menutup 40 + 60 = 100 km. Sisa 50 km tertutup dalam ½ jam. A sendiri sudah bergerak 1½ jam, jadi jaraknya dari titik awal 40 + 20 = 60 km.',
       explanation: 'Waktu bertemu t = Jarak total / (V_A + V_B) = 150 / (40 + 60) = 1,5 jam = 1 jam 30 menit. Mereka bertemu pukul 07.30 + 01.30 = 09.00 pada jarak S_A = 40 x 1,5 = 60 km dari Kota A.'
     },
     {
       id: 'SKD-TIU-V8024', examType: 'SKD', category: 'TIU', sub: 'Numerik - Soal Cerita',
       materi: '6 Pola Soal Cerita', fam: 'v80-cerita-jarak', level: 'HOTS',
-      q: 'Jarak dua pos pengawasan adalah 270 km. Kendaraan A melaju 40 km/jam berangkat pukul 07.00, sedangkan kendaraan B dari arah berlawanan melaju 60 km/jam baru berangkat pukul 08.00. Dalam perjalanan, kendaraan A sempat berhenti istirahat selama 30 menit sementara B tetap berjalan konstan. Pada pukul berapa keduanya berpapasan?',
+      q: 'Jarak dua pos pengawasan adalah 270 km. Kendaraan A melaju 40 km/jam berangkat pukul 07.00, sedangkan kendaraan B dari arah berlawanan melaju 60 km/jam baru berangkat pukul 08.00. Pukul 08.30–09.00 kendaraan A berhenti untuk beristirahat, sementara kendaraan B tetap melaju. Pada pukul berapa keduanya berpapasan?',
       options: [
         'A. Pukul 10.00',
         'B. Pukul 10.18',
@@ -385,7 +385,7 @@ window.registerCPNSQuestions({
         'E. Pukul 11.00'
       ],
       ans: 2, scores: [0, 0, 5, 0, 0],
-      trick: 'Hitung jarak A sendirian (07.00-08.00 = 40 km) + jarak B sendirian saat A istirahat 30 mnt (30 km), lalu sisa / (V_A+V_B).',
+      trick: 'Pukul 09.00, A sudah bergerak total 1½ jam (60 km) dan B 1 jam (60 km). Sisa 150 km tertutup 100 km setiap jam, jadi mereka bertemu 1½ jam kemudian.',
       explanation: 'Pukul 07.00–08.00 (1 jam): A menempuh 40 km -> sisa 230 km. Selama A berhenti 0,5 jam, B tetap melaju 0,5 x 60 = 30 km -> sisa jarak gerak bersama = 230 - 30 = 200 km. Waktu tempuh bersama = 200 / (40 + 60) = 2 jam. Total waktu sejak B berangkat (08.00) adalah 0,5 + 2 = 2,5 jam -> bertemu pukul 08.00 + 02.30 = 10.30.'
     },
     {
@@ -400,7 +400,7 @@ window.registerCPNSQuestions({
         'E. Pukul 13.00 pada jarak 240 km'
       ],
       ans: 2, scores: [0, 0, 5, 0, 0],
-      trick: 'Menyusul (searah): t = Selisih Jarak Awal / (V_susul - V_depan) = 45 / (60 - 45) = 3 jam sejak pukul 09.00.',
+      trick: 'Budi unggul 45 km pada pukul 09.00. Setiap jam Andi mengambil kembali 15 km. Tiga kali 15 km menutup keunggulan itu, jadi Andi menyusul pada pukul 12.00.',
       explanation: 'Pukul 09.00 Budi sudah menempuh jarak awal 45 x 1 = 45 km. Kecepatan susul relatif = 60 - 45 = 15 km/jam. Waktu menyusul t = 45 / 15 = 3 jam setelah pukul 09.00, yakni pukul 12.00 pada jarak 60 x 3 = 180 km.'
     },
 
@@ -408,7 +408,7 @@ window.registerCPNSQuestions({
     {
       id: 'SKD-TIU-V8026', examType: 'SKD', category: 'TIU', sub: 'Numerik - Soal Cerita',
       materi: '6 Pola Soal Cerita', fam: 'v80-cerita-kerja', level: 'HOTS',
-      q: 'Tukang A dapat menyelesaikan pekerjaan sendirian dalam 6 hari, sedangkan B dalam 3 hari (waktu bersama = 2 hari). Jika keduanya memulai bekerja bersama hanya selama 1 hari lalu B berhalangan sehingga sisanya diselesaikan A sendirian, berapa total hari yang dibutuhkan hingga pekerjaan tuntas seluruhnya?',
+      q: 'Tukang A dapat menyelesaikan pekerjaan sendirian dalam 6 hari, sedangkan B dalam 3 hari. Jika keduanya memulai bekerja bersama hanya selama 1 hari lalu B berhalangan sehingga sisanya diselesaikan A sendirian, berapa total hari yang dibutuhkan hingga pekerjaan tuntas seluruhnya?',
       options: [
         'A. 2 hari',
         'B. 3 hari',
@@ -417,7 +417,7 @@ window.registerCPNSQuestions({
         'E. 6 hari'
       ],
       ans: 2, scores: [0, 0, 5, 0, 0],
-      trick: 'Rumus penuh = (6x3)/(6+3) = 2 hari. Karena baru kerja bersama 1 hari (= 1/2 proyek), sisa 1/2 proyek dikerjakan A (6 hari/full) = 3 hari -> total 1+3 = 4 hari.',
+      trick: 'Bayangkan 6 unit pekerjaan. Hari pertama A dan B menyelesaikan 1 + 2 = 3 unit. A mengerjakan 3 unit sisanya dalam 3 hari, jadi total 4 hari.',
       explanation: 'Laju gabungan A+B = (6+3)/(6x3) = 1/2 proyek/hari (penuh dalam 2 hari). Setelah 1 hari bersama, selesai 1/2 bagian; sisa 1/2 bagian dikerjakan A seorang diri (laju 1/6 per hari) butuh (1/2) / (1/6) = 3 hari. Total waktu = 1 + 3 = 4 hari.'
     },
     {
@@ -511,7 +511,7 @@ window.registerCPNSQuestions({
         'E. 46 km/jam karena hambatan pulang dikurangi 4 km/jam'
       ],
       ans: 1, scores: [0, 5, 0, 0, 0],
-      trick: 'Jebakan abadi! Jarak sama pergi-pulang WAJIB pakai harmonik: V_rata = (2 x 60 x 40)/(60 + 40) = 48 km/jam.',
+      trick: 'Pilih jarak yang habis dibagi 60 dan 40, misalnya 120 km sekali jalan. Pergi 2 jam, pulang 3 jam. Jarak total 240 km dalam 5 jam berarti 48 km/jam.',
       explanation: 'Karena jarak pergi = jarak pulang tetapi waktu tempuh pulang (lebih pelan) memakan durasi lebih panjang, rata-rata tidak boleh memakai (60+40)/2 = 50. Untuk jarak sama berlaku V_rata = (2 x V1 x V2)/(V1 + V2) = (2 x 60 x 40)/100 = 4.800/100 = 48 km/jam.'
     },
     {
@@ -558,7 +558,7 @@ window.registerCPNSQuestions({
         'E. Baru terisi 1/2 bak sehingga butuh 6 jam tambahan dengan A saja'
       ],
       ans: 1, scores: [0, 5, 0, 0, 0],
-      trick: 'Rumus isi-kuras: t_penuh = (6 x 12) / (12 - 6) = 12 jam. Setelah 9 jam baru 9/12 = 3/4 bak; sisa 1/4 bak diisi A (1/6 per jam) = 1,5 jam.',
+      trick: 'Anggap bak 12 unit. A menambah 2 per jam dan B membuang 1 per jam. Setelah 9 jam ada 9 unit. Begitu B ditutup, 3 unit tersisa diisi dengan laju 2 per jam, jadi perlu 1½ jam lagi.',
       explanation: 'Laju bersih saat A mengisi dan B menguras: 1/6 - 1/12 = 1/12 bak/jam (waktu penuh dari kosong = 12 jam). Dalam 9 jam terisi 9/12 = 3/4 bak. Setelah B ditutup, sisa 1/4 bak diisi A saja (laju 1/6 bak/jam) butuh (1/4)/(1/6) = 1,5 jam.'
     },
     {
@@ -605,7 +605,7 @@ window.registerCPNSQuestions({
         'E. Harga beli Rp81.000; jual Rp97.200'
       ],
       ans: 1, scores: [0, 5, 0, 0, 0],
-      trick: 'Jebakan 90.000+9.000 = 99.000 SALAH! Rumus kilat: HB = 90.000 x 100 / (100 - 10) = Rp100.000 -> untung 20% = Rp120.000.',
+      trick: 'Harga jual ketika rugi ialah 9 bagian dari 10 bagian modal. Rp90.000 dibagi 9 berarti Rp10.000 per bagian. Modal 10 bagian, dan harga jual saat untung 20% adalah 12 bagian.',
       explanation: 'Harga jual rugi 10% berarti harga jual hanya 90% dari harga beli: Harga Beli = 90.000 x 100 / 90 = Rp100.000. Untuk memperoleh keuntungan 20%, harga jual baru = 120% x Rp100.000 = Rp120.000.'
     },
     {

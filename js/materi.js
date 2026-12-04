@@ -22,7 +22,7 @@ window.MATERI_GROUPS = [
     "id": "TKP",
     "name": "TKP",
     "full": "Tes Karakteristik Pribadi",
-    "desc": "Pola mindset memilih jawaban skor 5 di enam pilar BerAKHLAK."
+    "desc": "Enam indikator TKP dan cara membedakan opsi berdasarkan tindakan, wewenang, dan dampaknya."
   },
   {
     "id": "SKB",

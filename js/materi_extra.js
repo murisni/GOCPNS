@@ -681,7 +681,7 @@
         title: 'Tanda Baca, Angka & Penulisan Kata',
         html: ul(['<b>Koma</b> dipakai: pada rincian/pemerincian (A, B, dan C); sebelum <i>tetapi, melainkan, sedangkan</i>; setelah anak kalimat yang mendahului induk kalimat (<i>Jika hujan, rapat ditunda.</i>); setelah <i>oleh karena itu, jadi, namun</i> di awal kalimat. <b>Tidak</b> dipakai bila anak kalimat mengikuti induk (<i>Rapat ditunda jika hujan.</i>).',
           '<b>Titik dua</b> setelah pernyataan <b>lengkap</b> yang diikuti rincian; <b>tidak</b> dipakai setelah kata kerja/preposisi (salah: "Syaratnya adalah: KTP, ijazah").',
-          '<b>Angka:</b> bilangan ≤ sepuluh umumnya dengan huruf; kalimat <b>tidak dimulai dengan angka</b>; tanggal: <i>17 Agustus 1945</i>; waktu: <i>pukul 09.30</i>.',
+          '<b>Angka:</b> bilangan yang dapat ditulis dalam satu kata memakai huruf kecuali dalam perincian berurutan. Angka dipakai antara lain untuk ukuran, uang, dan persentase. Jika bilangan dengan lebih dari satu kata berada di awal kalimat, awali dengan <i>sebanyak</i>, <i>sejumlah</i>, atau <i>sebesar</i>, atau ubah susunan kalimat. Rujukan: <a href="https://ejaan.kemendikdasmen.go.id/eyd/penulisan-kata/angka-dan-bilangan/" target="_blank" rel="noopener">EYD V</a>.',
           '<b>Kata depan di, ke, dari</b> ditulis <b>terpisah</b> (di Jakarta, ke Bandung); <b>awalan di-</b> serangkai (dipindahkan, dikirim).',
           '<b>Partikel</b> -lah, -kah, -tah, -pun serangkai: <i>adapun, bagaimanapun, walaupun, sekalipun</i>; tetapi <i>apa pun, siapa pun, ke mana pun</i> dipisah.',
           '<b>Tanda hubung:</b> ke-5, se-Indonesia, pan-Afrika, anti-Pancasila (huruf kapital); gabungan dengan awalan serangkai: antikorupsi, nonblok, subbagian, ekstrakurikuler.',

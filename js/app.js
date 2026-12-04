@@ -171,7 +171,10 @@ function rkSavedSummary() {
   const saved = items.filter(x => x.read).sort((a, b) => b.at - a.at);
   return { items, saved, totalAll: items.length, byGroup, last: saved[0] || null };
 }
-const SLOW_TIU_SECONDS = 90;
+const SKD_REVIEW_SECONDS = { TWK: 60, TIU: 90 };
+function isSlowSkdQuestion(q, seconds) {
+  return seconds > (SKD_REVIEW_SECONDS[q.category] ?? Infinity);
+}
 const seenBefore = q => seen.has(questions.resolve(q.id)) || seenKeys.has(questions.key(q));
 function markSeen(q) {
   const id = questions.resolve(q.id);
@@ -1481,7 +1484,7 @@ function syncWeakMateriFromExam(r, curExam = exam) {
     const a = curExam.answers[i];
     const dk = !!(curExam.dontKnow && curExam.dontKnow[i]);
     const sc = (a === null || dk) ? 0 : (q.scores[a] || 0);
-    const slow = !dk && q.category === 'TIU' && (curExam.spent[i] || 0) > SLOW_TIU_SECONDS;
+    const slow = !dk && a !== null && isSlowSkdQuestion(q, curExam.spent[i]);
     const miss = dk || (isGradedQ(q) ? sc < 4 : sc < 5);
     entry.n++;
     entry.scoreSum += sc;
@@ -1495,7 +1498,7 @@ function syncWeakMateriFromExam(r, curExam = exam) {
   let changed = false;
   byMat.forEach(e => {
     const pct = e.maxSum ? Math.round((e.scoreSum / e.maxSum) * 100) : 0;
-    if (e.dkCount > 0 || pct < 80 || (e.slowCount > 0 && pct < 90)) {
+    if (e.dkCount > 0 || pct < 80 || e.slowCount > 0) {
       const prev = weakMateri[e.t.id];
       const subs = [...new Set([...e.missSubs, ...((prev && prev.subs) || [])])].slice(0, 6);
       weakMateri[e.t.id] = {
@@ -2564,6 +2567,30 @@ function renderSkb(rawKey) {
 }
 
 /* ---------- MATERI ---------- */
+function renderPanduanSkd(group) {
+  const guides = Object.entries(window.PANDUAN_SKD || {}).filter(([key]) => group === 'ALL' || group === key);
+  return guides.map(([key, guide]) => `
+    <details class="mb-3 rounded-2xl border border-base-300 bg-base-100 p-3.5" ${group === key ? 'open' : ''}>
+      <summary class="cursor-pointer font-extrabold text-primary">${esc(guide.title)}</summary>
+      <p class="mt-2 text-sm">${esc(guide.intro)}</p>
+      <div class="mt-2 divide-y divide-base-300">
+        ${guide.topics.map(item => `
+          <details class="py-2">
+            <summary class="cursor-pointer text-sm font-bold">${esc(item.name)}</summary>
+            <p class="mb-2 mt-2 text-sm">${esc(item.method)}</p>
+            <p class="mb-1 text-sm font-semibold">${esc(item.prompt)}</p>
+            <details class="mb-2 rounded-xl bg-base-200 p-2 text-sm">
+              <summary class="cursor-pointer font-semibold">Lihat cara menjawab</summary>
+              <p class="mt-1">${esc(item.answer)}</p>
+            </details>
+            <a href="#/materi/${esc(item.id)}" class="link link-primary text-sm font-bold">Buka materi dan latihan</a>
+          </details>
+        `).join('')}
+      </div>
+    </details>
+  `).join('');
+}
+
 function renderMateri(id) {
   const topic = id && id !== 'skd' && id !== 'skb' && MATERI.find(t => t.id === id);
   if (topic) return renderMateriDetail(topic);
@@ -2695,6 +2722,7 @@ function renderMateri(id) {
     ${renderExamResumeCard(s => s.pack.group === 'MATERI')}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
+    ${isSkd ? renderPanduanSkd(ui.materiGroup) : ''}
     ${rkGlobalPanel(isSkd ? ui.materiGroup : skbGlobalScope)}
     ${sum}
     ${cards
@@ -4808,13 +4836,20 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
   const weakIds = curWeakFromExam.map(w => w.t.id);
   const dkIds = curWeakFromExam.filter(w => (w.dkCount || 0) > 0).map(w => w.t.id);
   const dkCountTotal = Array.isArray(curExam.dontKnow) ? curExam.dontKnow.filter(Boolean).length : 0;
-  const testedTopicIds = new Set();
-  curExam.qs.forEach(q => {
+  const testedTopics = new Map();
+  curExam.qs.forEach((q, i) => {
     const t = materiForQuestionBest(q, curExam.pack?.skbBucket || curExam.pack?.group || '');
-    if (t) testedTopicIds.add(t.id);
+    if (!t) return;
+    const evidence = testedTopics.get(t.id) || { topic: t, total: 0, clean: 0 };
+    evidence.total++;
+    if (!curExam.dontKnow?.[i] && !curExam.doubts?.[i] && q.scores[curExam.answers[i]] === 5
+        && !isSlowSkdQuestion(q, curExam.spent[i])) evidence.clean++;
+    testedTopics.set(t.id, evidence);
   });
   const curWeakSet = new Set(weakIds);
-  const curMastered = [...testedTopicIds].filter(id => !curWeakSet.has(id));
+  const curMastered = [...testedTopics.values()].filter(({ topic, total, clean }) =>
+    !curWeakSet.has(topic.id) && (!['TWK', 'TIU'].includes(topic.group) || (clean >= 2 && clean === total))
+  ).map(({ topic }) => topic.id);
   const curMasteredSet = new Set(curMastered);
   // Jika topik teruji bersih saat retest, bersihkan juga sisa tanda lemah lamanya di weakMateri
   if (curMastered.length) {
@@ -4859,7 +4894,7 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
     ? (mergedDkTotal
         ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${allWeakTitles.slice(0, 4).join(', ')}`
         : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
-    : `Skor ${pct}% — materi sudah dikuasai, jadwal disiapkan untuk penguatan & recall ringan.`;
+    : `Skor ${pct}% — lanjutkan penguatan dan ulasan berkala.`;
   planCfg.phases = planCfg.phases || {};
   planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, summary };
   store.set(PLAN_KEY, planCfg);
@@ -5705,7 +5740,7 @@ function paceHtml() {
   const q = exam.qs[exam.idx];
   if (!q) return '';
   const sec = exam.spent[exam.idx] || 0;
-  const lim = q.category === 'TIU' ? 90 : 60;
+  const lim = SKD_REVIEW_SECONDS[q.category] ?? 60;
   if (sec >= lim) {
     return `<span class="ml-1.5 inline-flex items-center rounded-md bg-warning/20 px-1.5 py-0.5 font-semibold text-warning-content tabular-nums">⏱️ ${fmtClock(sec)} · Lewati dulu?</span>`;
   }
@@ -5791,15 +5826,14 @@ function paintScores() {
 }
 
 /* panel soal */
-function formatExplanationText(q) {
-  let exp = String(q.explanation || '');
-  if (q._letterMap && exp) {
-    exp = exp.replace(/\b([A-E])(?=\s*\(\s*[1-5]\s*\))/g, (_, L) => {
-      const nIdx = q._letterMap[LETTERS.indexOf(L)];
-      return nIdx != null ? LETTERS[nIdx] : L;
-    });
-  }
-  return exp;
+function formatOptionReferences(q, text) {
+  const value = String(text || '');
+  if (!q._letterMap) return value;
+  const reference = /(\b(?:[Oo]psi|[Pp]ilihan|[Jj]awaban(?: yang benar)?(?: adalah)?|[Kk]unci(?: jawaban)?(?:nya)?|[Ss]kor [1-5])(?:\s*[:=]\s*|\s+))([A-E])\b|\b([A-E])(?=\s*\(\s*[1-5]\s*\))/g;
+  return value.replace(reference, (_, prefix, named, scored) => {
+    const letter = named || scored;
+    return (prefix || '') + (LETTERS[q._letterMap[LETTERS.indexOf(letter)]] || letter);
+  });
 }
 function feedbackHtml(q, chosen, isDk = false) {
   const key = LETTERS[q.ans];
@@ -5818,12 +5852,12 @@ function feedbackHtml(q, chosen, isDk = false) {
   }
   const mt = materiForQuestion(q);
   const source = typeof q.source === 'string' && q.source.startsWith('https://jdih.lkpp.go.id/') ? q.source : '';
-  const expText = formatExplanationText(q);
+  const expText = formatOptionReferences(q, q.explanation);
   return `
   <div class="overflow-hidden rounded-2xl border border-base-300 fade-in">
     <div class="break-words px-4 py-3 text-[0.95rem] font-bold leading-snug ${cls}" role="status">${head}</div>
     <div class="grid gap-3 bg-base-200/50 p-3 text-[0.95rem] sm:p-4 md:grid-cols-2">
-      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${esc(q.trick) || '—'}</div></div>
+      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${esc(formatOptionReferences(q, q.trick)) || '—'}</div></div>
       <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="break-words leading-relaxed">${esc(expText) || '—'}</div></div>
     </div>
     ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">Rujukan JDIH LKPP</a></p>` : ''}
@@ -5981,7 +6015,7 @@ function examIssues() {
     const answer = exam.answers[i], time = exam.spent[i];
     const isDk = !!(exam.dontKnow && exam.dontKnow[i]);
     const score = (answer === null || isDk) ? 0 : q.scores[answer];
-    const slow = !isDk && q.category === 'TIU' && time > SLOW_TIU_SECONDS;
+    const slow = !isDk && answer !== null && isSlowSkdQuestion(q, time);
     if (score === 5 && !exam.doubts[i] && !slow && !isDk) return [];
     return [{ id: q.id, bucket, no: i + 1, sub: q.sub, fam: q.fam || '', score, empty: answer === null && !isDk, dontKnow: isDk, doubt: exam.doubts[i], slow, time }];
   });
@@ -6065,15 +6099,15 @@ function reviewSummary(scope) {
   if (!list.length) return '';
   const slow = list.filter(i => i.slow).sort((a, b) => b.time - a.time);
   const slowRows = slow.map(i => {
-    const q = planQIndex().get(questions.resolve(i.id));
+    const q = scope === 'sesi' ? exam.qs[i.no - 1] : planQIndex().get(questions.resolve(i.id));
     return `<li class="mt-2 text-sm"><b>Soal ${i.no} · ${esc(i.sub)} · ${fmtClock(i.time)}</b>
       ${scope === 'sesi' ? `<button type="button" class="link link-primary" onclick="$('#dlg-result').close(); App.goto(${i.no - 1})">Buka soal</button>
         <button type="button" class="link link-primary" onclick="App.startWeakness('sesi', ${i.no})">Coba soal sejenis</button>` : ''}
-      ${q?.trick ? `<p>${esc(q.trick)}</p>` : ''}</li>`;
+      ${q?.trick ? `<p>${esc(formatOptionReferences(q, q.trick))}</p>` : ''}</li>`;
   }).join('');
   return `<div class="rounded-xl border border-base-300 p-3">
     <h4 class="font-extrabold">Latihan berikutnya</h4>
-    <p class="text-sm text-base-content/70">${list.length} soal perlu ditinjau · ${slow.length} soal TIU di atas ${SLOW_TIU_SECONDS} detik</p>
+    <p class="text-sm text-base-content/70">${list.length} soal perlu ditinjau · ${slow.length} soal melewati batas latihan (TWK ${SKD_REVIEW_SECONDS.TWK} dtk, TIU ${SKD_REVIEW_SECONDS.TIU} dtk)</p>
     ${slowRows ? `<details class="mb-2"><summary class="cursor-pointer text-sm font-bold">Lihat soal lambat dan cara cepat</summary><ul>${slowRows}</ul></details>` : ''}
     ${scope !== 'sesi' ? `<details class="mb-2"><summary class="cursor-pointer text-sm font-bold">Lihat kelemahan yang belum dikuasai</summary><ul>${list.slice().sort((a, b) => issueWeight(b) - issueWeight(a)).map(i =>
       `<li class="mt-1 text-sm"><b>${esc(i.sub)}</b> · ${issueLabel(i)}</li>`).join('')}</ul></details>` : ''}
