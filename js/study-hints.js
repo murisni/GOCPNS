@@ -328,7 +328,32 @@
       'Pisahkan opsi pemeriksaan kelengkapan dari opsi persetujuan akhir.']
   };
 
+  const intuition = {
+    'Waktu berpapasan setelah keduanya bergerak = sisa jarak ÷ (laju A + laju B)': 'Bagi perjalanan menurut siapa yang bergerak. Saat satu berhenti, hanya yang lain menutup jarak. Saat keduanya berjalan, gabungkan jarak yang ditutup per jam.',
+    'Waktu berpapasan = jarak tersisa ÷ (laju A + laju B)': 'Cari jarak yang masih memisahkan mereka ketika keduanya mulai bergerak. Tiap jam mereka menutup bagian jarak dari dua sisi.',
+    'Waktu menyusul = jarak awal ÷ (laju pengejar − laju di depan)': 'Bayangkan celah sebagai utang jarak. Dalam satu jam, pengejar hanya mengurangi celah sebesar jarak ekstra yang ia tempuh.',
+    'Laju rata-rata = total jarak ÷ total waktu': 'Bayangkan meratakan seluruh jarak ke seluruh waktu perjalanan. Bagian yang memakan waktu lebih lama punya pengaruh lebih besar.',
+    'Jarak = laju × waktu aktif': 'Baca laju sebagai jumlah kilometer dalam satu jam. Untuk setengah atau seperempat jam, ambil bagian yang sama dari jaraknya.',
+    'Isi bersih per satuan waktu = isi masuk − isi keluar': 'Catat apa yang masuk dan keluar dalam satu menit. Selisih itu yang benar-benar bertambah atau berkurang di wadah.',
+    'Harga baru = harga awal × (1 − persentase diskon)': 'Bayangkan harga awal 100. Potongan 25% berarti sisa 75 bagian. Jika ada diskon kedua, potong dari harga yang tersisa.',
+    '% untung = (harga jual − modal) ÷ modal × 100%': 'Cari uang yang benar-benar bertambah dari modal. Lalu ukur bagian untung itu terhadap modal awal.',
+    'Berbalik nilai: besaran pertama × besaran kedua tetap': 'Jika tugas sama dan jumlah pekerja menjadi dua kali, waktu menjadi setengah selama tiap pekerja sama cepat.',
+    'Nilai 1 bagian = total ÷ jumlah bagian': 'Gambar kotak sebanyak bagian rasio. Bagi total sama rata ke kotak, lalu ambil bagian yang diminta.',
+    'Median = nilai tengah setelah data diurutkan': 'Susun data dari kecil ke besar. Coret berpasangan dari kedua ujung untuk melihat nilai tengah.',
+    'Jumlah nilai = rata-rata × banyak data': 'Bayangkan semua anggota tadinya mendapat jatah nilai rata. Kembalikan jatah itu ke jumlah semula, lalu masukkan perubahan.',
+    'Jumlah zat terlarut = volume × kadar': 'Pisahkan jumlah zat dari ukuran wadah. Menambah air memperbesar total campuran tanpa menambah zat terlarut.',
+    'Jumlah yang ikut salah satu atau keduanya = A + B − irisan': 'Bayangkan dua lingkaran. Orang di daerah tengah masuk hitungan dua kali ketika kedua daftar dijumlahkan.',
+    'Peluang = hasil yang memenuhi ÷ seluruh hasil yang sama mungkin': 'Daftar hasil yang sama mungkin. Tandai hasil yang memenuhi permintaan soal sebelum menghitung bagiannya.',
+    'Untuk barisan geometri, tiap suku = suku sebelumnya × rasio': 'Tanya suku berikutnya menjadi berapa kali suku sebelumnya. Uji pengali yang sama pada dua perpindahan.',
+    'Suku ke-n = suku awal + (n − 1) × beda': 'Hitung berapa lompatan dari suku pertama ke posisi tujuan. Posisi pertama sendiri belum memakai lompatan.',
+    'log basis a dari b = c berarti a pangkat c = b': 'Bacalah log sebagai pertanyaan: basis harus dipangkatkan berapa kali untuk mencapai angka tujuan?',
+    'Volume prisma = luas alas × tinggi': 'Bayangkan bangun sebagai tumpukan lapisan. Cari isi satu lapisan lalu hitung tinggi tumpukannya.',
+    'Jumlah sudut dalam segitiga = 180°': 'Bayangkan tiga sudut segitiga disusun bersebelahan membentuk garis lurus. Sudut yang belum diketahui mengisi bagian kosong.',
+    'Pada segitiga siku-siku, sisi miring² = jumlah kuadrat dua sisi lainnya': 'Tandai sisi yang berhadapan dengan sudut siku-siku. Bayangkan persegi yang dibangun pada tiap sisi. Luas dua persegi kecil mengisi persegi terbesar.'
+  };
+
   window.studyHintFor = (q, group) => {
+    if (q.studyHint) return q.studyHint;
     const category = Object.hasOwn(hints, q.category) ? q.category : Object.hasOwn(hints, group) ? group : 'SKB';
     const topic = [q.fam, q.sub].filter(Boolean).join(' ');
     const stem = q.q || '';
@@ -339,6 +364,7 @@
       (category === 'TWK' && /ide pokok|gagasan utama|simpulan paragraf|kalimat efektif/i.test(stem));
     const chosen = (preferStem && match(stem)) || match(topic) || match(stem);
     const [rule, example, ...steps] = chosen ? chosen.slice(1) : fallback[category];
-    return { rule, example, steps };
+    const movement = category === 'TIU' ? intuition[rule] : '';
+    return { rule: movement || rule, example, steps, formula: movement ? rule : '' };
   };
 })();

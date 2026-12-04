@@ -478,3 +478,13 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 .ui-package .btn { min-inline-size: 5.25rem; margin-top: .35rem; }
 .ui-package-best { display: grid; width: 100%; grid-template-columns: 1fr auto; gap: .35rem; font-size: .8125rem; color: var(--ui-muted); }
 .ui-package-best .progress { grid-column: 1 / -1; height: .3rem; }
+
+.study-core-method {
+  padding: 1rem; border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-panel);
+}
+.study-core-method h3:first-child { margin-top: 0; }
+.study-core-schedule { padding: .1rem .85rem .25rem; border: 1px solid var(--ui-line); border-radius: .75rem; background: var(--ui-panel); }
+.study-core-schedule p { margin-bottom: .65rem; font-size: .875rem; color: var(--ui-muted); }
+#app .lx-node.ready:not(.final) { --b: var(--ui-soft); --s: var(--ui-line); color: var(--ui-ink); }
+.ui-hint-formula { margin-top: .65rem; padding: .65rem .75rem; border-left: 3px solid var(--ui-focus); background: var(--ui-soft); }
+.ui-hint-formula p { margin-top: .2rem; font-size: .875rem; overflow-wrap: anywhere; }

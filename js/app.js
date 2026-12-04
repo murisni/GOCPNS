@@ -160,7 +160,7 @@ function rkSavedSummary() {
   MATERI.forEach(t => {
     if (!isMateriVisibleForTarget(t)) return;
     const grp = byGroup[t.group] ? t.group : 'SKB';
-    lessonSteps(t).forEach((st, idx) => {
+    referenceLessonSteps(t).forEach((st, idx) => {
       const at = rkRead[rkReadKey(t.id, st.title)] || 0;
       const read = !!at;
       byGroup[grp].total++;
@@ -1361,7 +1361,7 @@ function rkGlobalTopics(grp) {
 }
 function rkGlobalStats(grp) {
   const topics = rkGlobalTopics(grp);
-  const parts = topics.reduce((sum, t) => sum + lessonSteps(t).length, 0);
+  const parts = topics.reduce((sum, t) => sum + referenceLessonSteps(t).length, 0);
   return { topics, count: topics.length, parts };
 }
 function rkGlobalPanel(activeGroup) {
@@ -1416,6 +1416,48 @@ function materiPool(t) {
   });
   const reserved = new Set(reservedFinalKeys());
   return customQuestions(t).concat(out).filter(q => !reserved.has(questions.key(q)));
+}
+// Topic drills use exclusive ownership. A base topic can own a general
+// label shared with a survey topic. Explicit question families take priority.
+let corePracticeByTopic = null;
+function materiPracticePool(t) {
+  if (!coreLesson(t)) return materiPool(t);
+  if (!corePracticeByTopic) {
+    const families = new Map(), labels = new Map();
+    const tagKey = (group, tag) => group + ':' + String(tag || '').trim().toLowerCase();
+    const add = (index, group, tag, id) => {
+      const key = tagKey(group, tag);
+      if (!index.has(key)) index.set(key, new Set());
+      index.get(key).add(id);
+    };
+    MATERI.filter(coreLesson).forEach(topic => {
+      materiTopicFams(topic).forEach(fam => add(families, topic.group, fam, topic.id));
+      if (!topic.famOnly) (topic.subs || []).forEach(sub => add(labels, topic.group, sub, topic.id));
+    });
+    for (const sub of ['Teknologi Informasi dan Komunikasi', 'Teknologi Informasi dan Komunikasi (TIK)']) {
+      labels.set(tagKey('TKP', sub), new Set(['tkp-tik-lengkap']));
+    }
+    corePracticeByTopic = new Map();
+    const added = new Set();
+    for (const group of ['TWK', 'TIU', 'TKP']) {
+      for (const q of BANK['SKD_' + group] || []) {
+        if (!questions.valid(q)) continue;
+        const byFamily = families.get(tagKey(group, q.fam));
+        const byLabel = labels.get(tagKey(group, q.sub));
+        const preferred = window.SKD_CORE.priorities[group];
+        const owners = byFamily || (byLabel?.size > 1 ? new Set([...byLabel].filter(id => preferred.includes(id))) : byLabel);
+        if (owners?.size !== 1) continue;
+        const [id] = owners;
+        const key = questions.key(q);
+        if (added.has(key)) continue;
+        if (!corePracticeByTopic.has(id)) corePracticeByTopic.set(id, []);
+        corePracticeByTopic.get(id).push(q);
+        added.add(key);
+      }
+    }
+  }
+  const reserved = new Set(reservedFinalKeys());
+  return (corePracticeByTopic.get(t.id) || []).filter(q => !reserved.has(questions.key(q)));
 }
 function materiForQuestion(q) {
   const b = bucketOfId[q.id];
@@ -1959,7 +2001,7 @@ function renderHome() {
   const preferred = targetPreference();
   const target = activeSkbBucket();
   const topics = MATERI.filter(t => isMateriVisibleForTarget(t) && (t.group !== 'SKB' || target))
-    .map(t => ({ t, progress: lessonProgress(t), at: lessonStore[t.id]?.at || 0 }));
+    .map(t => ({ t, progress: lessonProgress(t), at: lessonEntry(t)?.at || lessonStore[t.id]?.at || 0 }));
   const done = topics.filter(({ progress }) => progress.total && progress.pct === 100).length;
   const entries = homeRecentItems();
   const shortcuts = [
@@ -2370,13 +2412,20 @@ function renderMateri(id) {
       : skbAll;
   }
 
+  if (isSkd && ui.materiGroup !== 'WEAK') {
+    const rank = t => {
+      const index = window.SKD_CORE?.priorities[t.group]?.indexOf(t.id) ?? -1;
+      return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+    };
+    list.sort((a, b) => rank(a) - rank(b));
+  }
   const skbIcons = { PRAKOM: 'db', INGGRIS: 'book', KESEHATAN: 'check', HUKUM: 'clipboard', KEUANGAN: 'trophy', PENDIDIKAN: 'book', KEBIJAKAN: 'sliders', SDMA: 'user', AUDITOR: 'check', TEKNIK: 'sliders', STATISTIK: 'grid', SOSIAL: 'user', PERKANTORAN: 'clipboard' };
   const groupIcons = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb' };
   let nDone = 0;
   const cards = list.map(t => {
     const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
-    const n = materiPool(t).length;
     const pr = lessonProgress(t);
+    const n = coreLesson(t) ? pr.total : materiPool(t).length;
     const fin = pr.total > 0 && pr.pct === 100;
     const wInfo = weakMap.get(t.id);
     if (fin) nDone++;
@@ -2393,7 +2442,7 @@ function renderMateri(id) {
         </span>
         <span class="mt-1 block text-[0.95rem] font-extrabold leading-snug text-slate-900">${esc(t.title)}</span>
         <span class="mt-2 flex items-center gap-2.5"><span class="lx-track !h-2.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.live}"><span class="lx-fill block" style="width:${pr.live}%"></span></span><span class="shrink-0 text-[0.7rem] font-bold text-slate-600">${pr.done}/${pr.total} langkah${pr.cur ? ` · soal ${pr.cur.solved}/${pr.cur.total}` : ''}</span></span>
-        <span class="mt-1 block text-[0.7rem] text-slate-500">${n ? `${n} soal latihan` : 'Panduan belajar · rangkuman'}</span>
+        <span class="mt-1 block text-[0.7rem] text-slate-500">${n ? `${n} ${coreLesson(t) ? 'cek pemahaman' : 'soal latihan'}` : 'Panduan belajar · rangkuman'}</span>
       </span>
       ${icon('arrowR', 'h-5 w-5 shrink-0 text-slate-400')}
     </a>`;
@@ -2432,6 +2481,12 @@ function renderMateri(id) {
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
     ${sum}
+    ${isSkd && ui.materiGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
+      <summary>Urutan belajar 5–30 hari</summary>
+      <p><b>Hari 1–5</b> · Pilih satu topik TWK, TIU, dan TKP setiap hari. Coba jelaskan cara berpikirnya tanpa melihat contoh.</p>
+      <p><b>Hari 6–14</b> · Latihan dengan waktu. Buka Bank Salah keesokan hari dan beberapa hari sesudahnya. Fokus pada soal yang salah atau lambat.</p>
+      <p><b>Hari 15–30</b> · Kerjakan Tryout campuran, lalu fokus pada dua kelemahan terbesar. Gunakan Pendalaman dan HOTS setelah dasar mulai lancar.</p>
+    </details>` : ''}
     ${cards
       ? `<div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>`
       : `<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>`}
@@ -2691,9 +2746,20 @@ const LESSON_QS = 3;                         // soal per langkah
 let lessonStore = store.get(LESSON_KEY, {});
 let lesson = null;                           // sesi langkah yang sedang dibuka
 
-const lessonDone = t => (lessonStore[t.id] && lessonStore[t.id].done) || {};
+const coreLesson = t => window.SKD_CORE?.lessons[t.id];
+const lessonKey = t => coreLesson(t) ? 'inti:' + t.id : t.id;
+const lessonEntry = t => lessonStore[lessonKey(t)];
+function lessonDone(t) {
+  const current = lessonEntry(t)?.done || {};
+  const old = coreLesson(t) && lessonStore[t.id]?.done;
+  if (old && referenceLessonSteps(t).every((_, index) => old[index])) {
+    return Object.fromEntries(lessonSteps(t).map((_, index) => [index, 1]));
+  }
+  return current;
+}
 function lessonMarkDone(t, i) {
-  const e = lessonStore[t.id] || (lessonStore[t.id] = { done: {} });
+  const key = lessonKey(t);
+  const e = lessonStore[key] || (lessonStore[key] = { done: {} });
   e.done[i] = 1; e.at = Date.now();
   if (e.part) delete e.part[i];
   delete e.hiddenHome;
@@ -2705,10 +2771,11 @@ function lessonMarkDone(t, i) {
 }
 /* v26: kemajuan SEBAGIAN satu langkah = materi sudah dibaca, soal baru terjawab benar `solved` dari `total` (mis. 2/3).
    Langkah baru dianggap selesai (centang) hanya setelah semua soalnya benar. */
-const lessonPart = (t, i) => ((lessonStore[t.id] && lessonStore[t.id].part) || {})[i] || null;
+const lessonPart = (t, i) => lessonEntry(t)?.part?.[i] || null;
 function lessonSetPart(L) {
   if (lessonDone(L.t)[L.i]) return;
-  const e = lessonStore[L.t.id] || (lessonStore[L.t.id] = { done: {} });
+  const key = lessonKey(L.t);
+  const e = lessonStore[key] || (lessonStore[key] = { done: {} });
   (e.part || (e.part = {}))[L.i] = {
     solved: L.solved, total: L.total, queue: L.queue.map(q => q.id),
     used: [...L.used], answered: L.answered, correct: L.correct,
@@ -2722,6 +2789,7 @@ function saveLessonDraft(openState = true) {
   if (!lesson || !lesson.t || lesson.phase === 'result') return;
   draftStore.set(LESSON_DRAFT_KEY, {
     v: 1,
+    core: !!coreLesson(lesson.t),
     id: lesson.t.id,
     i: lesson.i,
     phase: lesson.phase,
@@ -2744,7 +2812,13 @@ function loadLessonDraft() {
   const d = draftStore.get(LESSON_DRAFT_KEY, null);
   if (!d || !d.id || !Number.isInteger(d.i)) return null;
   const t = MATERI.find(x => x.id === d.id);
-  if (!t || !lessonSteps(t)[d.i]) { clearLessonDraft(); return null; }
+  if (!t) { clearLessonDraft(); return null; }
+  if (coreLesson(t) && !d.core) {
+    const i = lessonSteps(t).findIndex((_, index) => !lessonDone(t)[index]);
+    if (i < 0) { clearLessonDraft(); return null; }
+    return { id: d.id, i, phase: 'read', open: d.open, at: d.at, core: true };
+  }
+  if (!lessonSteps(t)[d.i]) { clearLessonDraft(); return null; }
   if (d.phase === 'quiz' && lessonDone(t)[d.i]) { clearLessonDraft(); return null; }
   return d;
 }
@@ -2757,11 +2831,12 @@ function activeLessonResume(topicId = null) {
   if (!t || !st) return null;
   return { ...d, t, step: st, totalSteps: lessonSteps(t).length };
 }
-function lessonSteps(t) {
+function referenceLessonSteps(t) {
   const steps = (t.sections || []).map(s => ({ kind: 'sec', title: s.title, html: s.html || s.body || '', quiz: s.quiz, fam: s.fam }));
   if ((t.tips || []).length) steps.push({ kind: 'tips', title: 'Cara Menjawab Cepat', tips: t.tips, quiz: t.tipsQuiz });
   return steps;
 }
+function lessonSteps(t) { return coreLesson(t) || referenceLessonSteps(t); }
 /* ringkasan progres topik: dipakai juga oleh halaman daftar / beranda */
 function lessonProgress(t) {
   const total = lessonSteps(t).length, d = lessonDone(t);
@@ -2776,18 +2851,19 @@ function unfinishedMateriList(filterFn = null) {
   MATERI.filter(t => isMateriVisibleForTarget(t) && (!filterFn || filterFn(t))).forEach(t => {
     const p = lessonProgress(t);
     if (!p.total || p.pct >= 100) return;
-    const e = lessonStore[t.id] || {};
+    const e = lessonEntry(t) || {};
+    const prior = coreLesson(t) ? lessonStore[t.id] : null;
     if (e.hiddenHome) return;
     const isDraft = !!(ld && ld.id === t.id);
     const hasLast = Number.isInteger(e.lastStep) && !lessonDone(t)[e.lastStep];
-    if (!p.done && !p.cur && !hasLast && !isDraft) return;
+    if (!p.done && !p.cur && !hasLast && !isDraft && !prior?.at) return;
     const steps = lessonSteps(t), done = lessonDone(t);
     const firstOpen = steps.findIndex((_, i) => !done[i]);
     let targetIdx = firstOpen >= 0 ? firstOpen : 0;
-    if (isDraft && Number.isInteger(ld.i) && !done[ld.i] && (ld.i === 0 || done[ld.i - 1])) targetIdx = ld.i;
-    else if (p.cur) targetIdx = p.cur.i;
-    else if (hasLast && (e.lastStep === 0 || done[e.lastStep - 1])) targetIdx = e.lastStep;
-    const at = Math.max(e.at || 0, isDraft ? (ld.at || 0) : 0);
+    if (isDraft && Number.isInteger(ld.i) && !done[ld.i] && (coreLesson(t) || ld.i === 0 || done[ld.i - 1])) targetIdx = ld.i;
+    else if (p.cur && (coreLesson(t) || p.cur.i === 0 || done[p.cur.i - 1])) targetIdx = p.cur.i;
+    else if (hasLast && (coreLesson(t) || e.lastStep === 0 || done[e.lastStep - 1])) targetIdx = e.lastStep;
+    const at = Math.max(e.at || 0, prior?.at || 0, isDraft ? (ld.at || 0) : 0);
     out.push({ t, p, stepIdx: targetIdx, at });
   });
   return out.sort((a, b) => b.at - a.at);
@@ -2931,6 +3007,7 @@ function inlineLessonQuestions(t, st, i) {
   }).filter(questions.valid);
 }
 function lessonChoices(t) {
+  if (coreLesson(t)) return lessonSteps(t).map((st, i) => inlineLessonQuestions(t, st, i));
   if (lxChoices.has(t.id)) return lxChoices.get(t.id);
   const fams = materiTopicFams(t);
   const famOwners = lxFamOwners();
@@ -3069,15 +3146,16 @@ function renderMateriDetail(t) {
   const badgeLabel = isSkb ? (t.skbCategory ? `SKB ${t.skbCategory}` : 'SKB') : t.group;
 
   const steps = lessonSteps(t), done = lessonDone(t), prog = lessonProgress(t);
+  const core = !!coreLesson(t);
   const nowIdx = steps.findIndex((_, i) => !done[i]);           // -1 = semua selesai
   const allDone = nowIdx === -1;
-  const pool = materiPool(t);
+  const pool = materiPracticePool(t);
   const XS = [0, 40, 66, 40, 0, -40, -66, -40];
 
   const nodes = steps.map((s, i) => {
-    const isDone = !!done[i], isNow = i === nowIdx, locked = !isDone && !isNow;
+    const isDone = !!done[i], isNow = i === nowIdx, locked = !core && !isDone && !isNow;
     const pt = isNow ? lessonPart(t, i) : null;                  // materi sudah dibaca, soal belum tuntas
-    const cls = isDone ? 'done' : isNow ? (pt ? 'now part' : 'now') : 'lock';
+    const cls = isDone ? 'done' : isNow ? (pt ? 'now part' : 'now') : locked ? 'lock' : 'ready';
     const ic = isDone ? 'tick' : locked ? 'lock' : (s.kind === 'tips' ? 'bolt' : 'book');
     return `
       <div class="lx-step" style="--x:${XS[i % XS.length]}px">
@@ -3089,12 +3167,16 @@ function renderMateriDetail(t) {
   }).join('');
 
   const hasFinalQuiz = pool.length > 0;
+  const canPractice = core || hasFinalQuiz;
+  const finalLabel = core ? (hasFinalQuiz ? 'Latihan topik' : 'Latihan HOTS ' + t.group) : 'Tantangan Akhir';
+  const finalOpen = allDone || core;
   const finalNode = `
       <div class="lx-step" style="--x:${XS[steps.length % XS.length]}px">
-        <button type="button" class="lx-node final ${allDone ? 'now' : 'lock'}" onclick="${hasFinalQuiz ? `App.lessonFinal('${t.id}')` : `App.rangkuman('${t.id}')`}" aria-label="${hasFinalQuiz ? 'Tantangan akhir' : 'Ringkasan panduan'}${allDone ? '' : ' (terkunci)'}">
-          ${allDone ? `<span class="lx-bubble">${hasFinalQuiz ? 'COBA!' : 'TUNTAS'}</span>` : ''}${icon(allDone ? (hasFinalQuiz ? 'trophy' : 'book') : 'lock', 'h-8 w-8')}
+        <button type="button" class="lx-node final ${core ? 'ready' : allDone ? 'now' : 'lock'}" onclick="${canPractice ? `App.lessonFinal('${t.id}')` : `App.rangkuman('${t.id}')`}" aria-label="${canPractice ? finalLabel : 'Ringkasan panduan'}${finalOpen ? '' : ' (terkunci)'}">
+          ${!core && allDone ? `<span class="lx-bubble">${hasFinalQuiz ? 'COBA!' : 'TUNTAS'}</span>` : ''}
+          ${icon(finalOpen ? (canPractice ? 'trophy' : 'book') : 'lock', 'h-8 w-8')}
         </button>
-        <div class="lx-label ${allDone ? '' : 'dim'}">${hasFinalQuiz ? `Tantangan Akhir · ${Math.min(10, pool.length)} soal` : 'Panduan Selesai'}</div>
+        <div class="lx-label ${finalOpen ? '' : 'dim'}">${canPractice ? finalLabel : 'Panduan Selesai'}${hasFinalQuiz ? ` · ${Math.min(core ? 6 : 10, pool.length)} soal` : ''}</div>
       </div>`;
 
   const cta = t.psiAuditor
@@ -3103,8 +3185,8 @@ function renderMateriDetail(t) {
          <button class="lx-btn lx-green sm:flex-1" onclick="${allDone ? `App.lessonFinal('${t.id}')` : `App.lessonOpen('${t.id}',${nowIdx})`}">${icon(allDone ? 'trophy' : 'book', 'h-5 w-5')} ${allDone ? 'Tantangan 10 Soal' : (prog.done || prog.cur ? 'Lanjutkan Materi' : 'Baca Materi')}</button>
        </div>`
     : (allDone
-        ? (hasFinalQuiz
-            ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} Mulai Tantangan Akhir</button>`
+        ? (canPractice
+            ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
             : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
         : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
 
@@ -3122,7 +3204,7 @@ function renderMateriDetail(t) {
         <div class="flex items-center justify-between gap-2">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span class="badge border-0 bg-white/20 font-bold text-white">${badgeLabel}</span>
           <span class="text-xs font-bold text-white/90">${prog.done}/${prog.total} langkah${prog.cur ? ` · soal ${prog.cur.solved}/${prog.cur.total}` : ''}</span></span>
-          <button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')" aria-label="Buka rangkuman materi ${esc(t.title)}">${icon('book', 'h-4 w-4')} RANGKUMAN</button>
+          <button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')" aria-label="Buka ${core ? 'pendalaman' : 'rangkuman'} materi ${esc(t.title)}">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>
         </div>
         <h1 class="mt-2 text-xl font-extrabold leading-snug">${esc(t.title)}</h1>
         <p class="mt-1 text-xs leading-relaxed text-white/85">${esc(t.summary)}</p>
@@ -3131,6 +3213,7 @@ function renderMateriDetail(t) {
       </div>
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
       ${renderLessonResumeCard(t.id, 'mt-3')}
+      ${core ? '<p class="mt-3 text-sm text-slate-600">Satu contoh dan satu cek pemahaman per langkah. Buka bagian yang ingin kamu kuasai lebih dulu.</p>' : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
     </div>
@@ -3141,7 +3224,7 @@ function renderMateriDetail(t) {
 function lessonOpen(id, i, opts = {}) {
   const t = MATERI.find(x => x.id === id); if (!t) return;
   const steps = lessonSteps(t); if (!steps[i]) return;
-  if (i > 0 && !lessonDone(t)[i - 1]) { toast('Selesaikan langkah sebelumnya dulu ya 🔒'); return; }
+  if (!coreLesson(t) && i > 0 && !lessonDone(t)[i - 1]) { toast('Selesaikan langkah sebelumnya dulu ya 🔒'); return; }
   const ld = loadLessonDraft();
   const ldMatch = ld && ld.id === id && ld.i === i ? ld : null;
   const pt = lessonDone(t)[i] ? null : lessonPart(t, i);
@@ -3179,7 +3262,8 @@ function lessonOpen(id, i, opts = {}) {
     answered: resumeQuiz ? (srcPart.answered ?? solved) : 0,
     correct: resumeQuiz ? (srcPart.correct ?? solved) : 0, pending };
   if (!lessonDone(t)[i]) {
-    const stEntry = lessonStore[id] || (lessonStore[id] = { done: {} });
+    const key = lessonKey(t);
+    const stEntry = lessonStore[key] || (lessonStore[key] = { done: {} });
     stEntry.lastStep = i;
     stEntry.at = Date.now();
     delete stEntry.hiddenHome;
@@ -3216,6 +3300,7 @@ window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true)
 function lessonPaint(react = false) {
   const el = $('#lesson'); if (!el || !lesson) return;
   const L = lesson, st = L.steps[L.i];
+  const core = st.kind === 'core';
   const oldBody = el.querySelector('.lx-body'), keep = oldBody ? oldBody.scrollTop : 0, keepKey = el.dataset.k;
   const key = L.phase + ':' + (L.queue[0] ? L.queue[0].id : '') + ':' + L.i;
   const pct = L.phase === 'result' ? 100 : L.phase === 'quiz' ? Math.round(L.solved / Math.max(L.total, 1) * 100) : 0;
@@ -3223,7 +3308,7 @@ function lessonPaint(react = false) {
     <div class="lx-top">
       <button type="button" class="lx-x" onclick="App.lessonClose()" aria-label="Tutup">${icon('x', 'h-6 w-6')}</button>
       <div class="lx-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="lx-fill" style="width:${Math.max(pct, L.phase === 'result' ? 100 : 5)}%"></div></div>
-      <button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkuman('${L.t.id}')" aria-label="Buka rangkuman">${icon('book', 'h-4 w-4')} RANGKUMAN</button>
+      <button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkuman('${L.t.id}')" aria-label="Buka ${core ? 'pendalaman' : 'rangkuman'}">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>
     </div>`;
   let main = '', foot = '';
 
@@ -3234,7 +3319,7 @@ function lessonPaint(react = false) {
     main = `<div class="lx-wrap">
         <span class="lx-chip ${st.kind === 'tips' ? 'tips' : ''}">${icon(st.kind === 'tips' ? 'bolt' : 'book', 'h-4 w-4')} Langkah ${L.i + 1} dari ${L.steps.length}</span>
         <h2 class="lx-title">${esc(st.title)}</h2>${body}</div>`;
-    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
+    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${core ? 'Cek pemahaman' : L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
   } else if (L.phase === 'quiz') {
     const q = L.queue[0];
     markSeen(q);
@@ -3254,13 +3339,16 @@ function lessonPaint(react = false) {
       foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-green" ${L.picked === null ? 'disabled' : ''} onclick="App.lessonCheck()">Periksa</button></div></div>`;
     } else {
       foot = `<div class="lx-sheet ${L.ok ? 'ok' : 'bad'}" role="status" aria-live="polite"><div class="lx-sheet-in">
-          <h3 class="ui-feedback-heading">${reactionMark(L.ok ? 'ok' : 'retry', react)} ${L.ok ? 'Tepat' : 'Belum tepat'}</h3>
-          <div class="lx-why">${!L.ok ? `<div><b>Jawaban benar:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans])}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${esc(q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5"><b>🔁 Berikutnya:</b> ${L.pending ? 'soal ini diganti soal baru dengan konsep yang sama, supaya kamu belajar dari kesalahan.' : 'baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${esc(q.trick)}</div>` : ''}</div>
+          <h3 class="ui-feedback-heading">${reactionMark(L.ok ? 'ok' : 'retry', react)} ${core && L.t.group === 'TKP' ? `Skor ${q.scores[L.picked]}/5` : L.ok ? 'Tepat' : 'Belum tepat'}</h3>
+          <div class="lx-why">${!L.ok ? `<div><b>${L.t.group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans])}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${esc(q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5">${core ? 'Disimpan di Bank Salah untuk diulang nanti.' : L.pending ? 'Soal ini diganti soal baru dengan konsep yang sama.' : 'Baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${esc(q.trick)}</div>` : ''}</div>
           <button class="lx-btn ${L.ok ? 'lx-green' : 'lx-red'} mt-3" onclick="App.lessonNext()">${L.ok ? 'Lanjut' : 'Mengerti, lanjut'}</button>
         </div></div>`;
     }
   } else {
-    const nextI = L.i + 1, hasNext = nextI < L.steps.length;
+    const nextI = core ? L.steps.findIndex((_, index) => !lessonDone(L.t)[index]) : L.i + 1;
+    const hasNext = nextI >= 0 && nextI < L.steps.length;
+    const drillSize = materiPracticePool(L.t).length;
+    const finalLabel = core ? (drillSize ? 'Latihan topik' : 'Latihan HOTS ' + L.t.group) : 'Tantangan Akhir';
     const perfect = L.answered > 0 && L.correct === L.answered;
     main = `<div class="lx-wrap lx-done">
         ${perfect ? scoreConfetti() : ''}
@@ -3269,11 +3357,11 @@ function lessonPaint(react = false) {
         ${perfect ? '<p class="study-perfect-note">Semua jawaban tepat</p>' : ''}
         <p class="mt-1 text-sm text-slate-600">${esc(L.t.title)}</p>
         ${L.total ? `<div class="mt-5 flex justify-center gap-3"><div class="lx-stat"><b>${L.correct}/${L.answered}</b><span>Skor (benar/dijawab)</span></div><div class="lx-stat"><b>${L.i + 1}/${L.steps.length}</b><span>Langkah</span></div></div>` : ''}
-        <p class="mt-5 text-sm text-slate-600">${hasNext ? 'Langkah berikutnya sudah terbuka. Terus semangat!' : (materiPool(L.t).length ? 'Saatnya uji dirimu lewat Tantangan Akhir.' : 'Seluruh bagian panduan sudah tuntas dipelajari.')}</p></div>`;
-    const canFinal = !hasNext && materiPool(L.t).length > 0;
+        <p class="mt-5 text-sm text-slate-600">${hasNext ? (core ? 'Lanjutkan ke langkah yang belum selesai.' : 'Langkah berikutnya sudah terbuka.') : (core || drillSize ? `Kamu bisa lanjut ke ${finalLabel}.` : 'Seluruh bagian panduan sudah tuntas dipelajari.')}</p></div>`;
+    const canFinal = !hasNext && (core || drillSize > 0);
     foot = `<div class="lx-foot"><div class="lx-foot-in">
         ${hasNext ? `<button class="lx-btn lx-green" onclick="App.lessonOpen('${L.t.id}',${nextI})">Langkah berikutnya ${icon('arrowR', 'h-5 w-5')}</button>`
-                  : canFinal ? `<button class="lx-btn lx-gold" onclick="App.lessonFinalFromDone()">${icon('trophy', 'h-5 w-5')} Mulai Tantangan Akhir</button>`
+                  : canFinal ? `<button class="lx-btn lx-gold" onclick="App.lessonFinalFromDone()">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
                   : `<button class="lx-btn lx-gold" onclick="const tid=lesson?.t?.id; App.lessonClose(); if(tid) App.rangkuman(tid)">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`}
         <button class="lx-btn lx-ghost" onclick="App.lessonClose()">Kembali ke jalur</button></div></div>`;
   }
@@ -3307,8 +3395,12 @@ const lessonApi = {
     const q = lesson.queue[0];
     if (!q) return;
     const ok = lesson.picked === q.ans;
+    const core = !!coreLesson(lesson.t);
+    if (core && updateWrongQuestion(q, q.scores[lesson.picked], 'SKD_' + lesson.t.group, Date.now(), 5)) {
+      store.set(WRONG_KEY, wrongMap);
+    }
     let pending = null;
-    if (!ok) {
+    if (!ok && !core) {
       try { pending = lessonReplacement(lesson, q); }
       catch (err) { console.error('lessonReplacement error:', err); }
     }
@@ -3339,7 +3431,7 @@ const lessonApi = {
   lessonFinal(id) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
     const prog = lessonProgress(t);
-    if (prog.done < prog.total) { toast('Selesaikan semua langkah dulu untuk membuka Tantangan Akhir 🔒'); return; }
+    if (!coreLesson(t) && prog.done < prog.total) { toast('Selesaikan semua langkah dulu untuk membuka Tantangan Akhir 🔒'); return; }
     App.startMateriPractice(id);
   },
   lessonFinalFromDone() { if (!lesson) return; const id = lesson.t.id; try { if (history.state && history.state.lx) history.replaceState(null, '', location.href); } catch (e) { /* abaikan */ } lessonClose(true); App.lessonFinal(id); }
@@ -3381,12 +3473,17 @@ function rkQuestion(q, n) {
   return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${why}${trick}</div>`;
 }
 function rkBody(t, reserved = new Set(reservedFinalKeys())) {
-  const steps = lessonSteps(t), plan = lessonPlan(t), d = lessonDone(t);
+  const steps = referenceLessonSteps(t), core = !!coreLesson(t);
+  const plan = core ? null : lessonPlan(t), d = lessonStore[t.id]?.done || {};
   const items = steps.map((st, i) => {
-    const content = st.kind === 'tips'
+    const sharedHistory = core && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
+    const content = sharedHistory
+      ? `<div class="materi-body"><p><button type="button" class="btn btn-outline btn-sm" onclick="App.rangkumanGoTopic('twk-sejarah-tanggal')">Buka materi Tonggak Sejarah</button></p></div>`
+      : st.kind === 'tips'
       ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${x}</span></li>`).join('')}</ol>`
       : `<div class="materi-body">${wrapTables(st.html)}</div>`;
-    const qs = (plan[i] || []).filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
+    const examples = sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
+    const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1)).join('')}</div>` : '';
     const readOn = isRkRead(t.id, st.title);
     const sumReadBtn = `<button type="button" class="rk-sum-read${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" title="Tandai sub-bab ini sudah hafal / dikuasai" onclick="event.preventDefault();event.stopPropagation();App.rangkumanToggleRead(this)">${readOn ? '✓ Hafal' : 'Tandai hafal'}</button>`;
@@ -3414,8 +3511,8 @@ function rkOpen(id, chapter, restoreScroll = 0) {
   rk = { mode: 'topic', t, ch: Number.isInteger(chapter) ? chapter : null, scrollTop: restoreScroll };
   saveRkDraft(true);
   const el = rkEnsureOverlay();
-  const n = lessonSteps(t).length;
-  const readN = lessonSteps(t).filter(st => isRkRead(t.id, st.title)).length;
+  const n = referenceLessonSteps(t).length;
+  const readN = referenceLessonSteps(t).filter(st => isRkRead(t.id, st.title)).length;
   const rkGrp = t.group === 'SKB' ? (t.skbCategory ? 'SKB_' + t.skbCategory : (t.buckets && t.buckets[0]) || 'SKB') : t.group;
   const rkMeta = rkGlobalMetaFor(rkGrp);
   const globalCta = rkMeta
@@ -3426,7 +3523,7 @@ function rkOpen(id, chapter, restoreScroll = 0) {
     : '';
   el.innerHTML = `
     <div class="lx-top"><button type="button" class="lx-x" onclick="App.rangkumanClose()" aria-label="Tutup rangkuman">${icon('x', 'h-6 w-6')}</button>
-      <div class="rk-head"><div class="rk-kicker">RANGKUMAN</div><div class="rk-title">${esc(t.title)}</div></div></div>
+      <div class="rk-head"><div class="rk-kicker">${coreLesson(t) ? 'PENDALAMAN' : 'RANGKUMAN'}</div><div class="rk-title">${esc(t.title)}</div></div></div>
     <div class="lx-body" id="rk-scroll"><div class="lx-wrap">
       <p class="rk-intro">Semua materi, rumus, studi kasus, dan contoh soal beserta cara mengerjakannya ada di sini. Ketuk judul untuk membuka atau klik <b>Tandai hafal</b> di kanan judul (<b id="rk-read-counter">${readN}/${n}</b> bagian ditandai hafal).</p>
       ${globalCta}
@@ -3454,7 +3551,7 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
   const reserved = new Set(reservedFinalKeys());
   let totalParts = 0, doneParts = 0, readParts = 0;
   const chapters = topics.map((t, ti) => {
-    const steps = lessonSteps(t);
+    const steps = referenceLessonSteps(t);
     const pr = lessonProgress(t);
     const chapRead = steps.filter(st => isRkRead(t.id, st.title)).length;
     const chapAll = chapRead === steps.length && steps.length > 0;
@@ -3466,7 +3563,7 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
         <div class="rkg-chap-head ${meta.tone}">
           <div class="rkg-chap-meta">
             <span>Topik ${ti + 1} dari ${topics.length}</span>
-            <span>${pr.done}/${steps.length} langkah · <span class="rkg-chap-readstat" data-chap-read="${t.id}">✓ ${chapRead}/${steps.length} hafal</span></span>
+            <span>${pr.done}/${pr.total} langkah · <span class="rkg-chap-readstat" data-chap-read="${t.id}">✓ ${chapRead}/${steps.length} hafal</span></span>
           </div>
           <h2 class="rkg-chap-title">${ti + 1}. ${esc(t.title)}</h2>
           <p class="rkg-chap-sum">${esc(t.summary)}</p>
@@ -3500,7 +3597,7 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
       <div class="rk-head"><div class="rk-kicker">${isSkbMode ? 'RANGKUMAN GLOBAL SKB' : 'RANGKUMAN GLOBAL SKD'}</div><div class="rk-title">${esc(meta.title)} · ${topics.length} Topik (${totalParts} Bagian)</div></div></div>
     <div class="lx-body" id="rk-scroll"><div class="lx-wrap">
       <div class="rkg-tabs" role="tablist" aria-label="Pilih Rangkuman Global">${tabs}</div>
-      <p class="rk-intro">${esc(meta.desc)} Klik <b>Tandai hafal</b> di kanan tiap judul sub-bab atau <b>✓ Tandai bab ini hafal</b>. Progres: <b id="rk-read-counter">${readParts}/${totalParts}</b> bagian ditandai hafal · <b>${doneParts}/${totalParts}</b> langkah kuis selesai.</p>
+      <p class="rk-intro">${esc(meta.desc)} Klik <b>Tandai hafal</b> di kanan tiap judul sub-bab atau <b>✓ Tandai bab ini hafal</b>. Progres: <b id="rk-read-counter">${readParts}/${totalParts}</b> bagian ditandai hafal · <b>${doneParts}</b> langkah kuis selesai.</p>
       <div class="rkg-search-wrap">
         <span class="rkg-search-ic">${icon('search', 'h-4 w-4')}</span>
         <input id="rk-search" type="search" class="rkg-search" placeholder="Cari sub-bab, rumus, UU, atau kata kunci..." oninput="App.rangkumanFilter(this.value)" aria-label="Cari di ${esc(meta.title)}">
@@ -3770,7 +3867,7 @@ const rangkumanApi = {
   },
   rangkumanToggleChapRead(tId) {
     const t = MATERI.find(x => x.id === tId); if (!t) return;
-    const steps = lessonSteps(t);
+    const steps = referenceLessonSteps(t);
     const allRead = steps.length > 0 && steps.every(st => isRkRead(t.id, st.title));
     const target = !allRead;
     steps.forEach(st => setRkReadState(t.id, st.title, target));
@@ -3892,7 +3989,7 @@ const planDlg = id => {
   if (!d) { d = document.createElement('dialog'); d.id = id; d.className = 'modal modal-bottom sm:modal-middle'; document.body.appendChild(d); }
   return d;
 };
-const stepCount = t => (t.sections || []).length + ((t.tips || []).length ? 1 : 0);
+const stepCount = t => lessonSteps(t).length;
 const planSkbCats = () => MATERI.reduce((a, t) => { if (t.group === 'SKB' && t.skbCategory && !a.includes(t.skbCategory)) a.push(t.skbCategory); return a; }, []);
 const planCatName = c => skbMeta('SKB_' + c).name;
 const planFieldOptions = test => {
@@ -4175,7 +4272,8 @@ function planQIndex() {
   Object.values(BANK).forEach(arr => arr.forEach(q => planIdx.set(q.id, q)));
   MATERI.forEach(t => {
     customQuestions(t).forEach(q => planIdx.set(q.id, q));
-    lessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
+    referenceLessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
+    coreLesson(t)?.forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
   });
   planIdxN = n;
   return planIdx;
@@ -5508,22 +5606,24 @@ function formatOptionReferences(q, text) {
   });
 }
 function questionHint(q, group, inExam = false) {
-  const { rule, example, steps } = window.studyHintFor(q, group);
+  const { rule, example, steps, formula } = window.studyHintFor(q, group);
+  const isTiu = (q.category || group) === 'TIU';
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
       <div class="ui-hint-lead">
         <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
         <div>
-          <span class="ui-hint-label">Pegangan</span>
+          <span class="ui-hint-label">${isTiu ? 'Logika dulu' : 'Pegangan'}</span>
           <strong>${esc(rule)}</strong>
         </div>
       </div>
       <div class="ui-hint-example">
         <span class="ui-hint-label">Contoh lain</span>
         <p>${esc(example)}</p>
-        <ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+        ${steps.length ? `<ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : ''}
       </div>
+      ${formula ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${esc(formula)}</p></div>` : ''}
       ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
     </div>
   </details>`;
@@ -6040,7 +6140,7 @@ function saveExamHistory(r) {
     score: r.total, max: r.max, parts,
     fresh: scoreByExposure()[0].max / 5, assisted: exam.assisted || exam.pauseUsed || false,
     lessons: MATERI.filter(t => group === 'SKD_FULL' ? t.group !== 'SKB' : 'SKB_' + t.skbCategory === group)
-      .reduce((n, t) => n + Object.values(lessonStore[t.id]?.done || {}).filter(Boolean).length, 0)
+      .reduce((n, t) => n + lessonProgress(t).done, 0)
   }].slice(-160);
   store.set(HISTORY_KEY, examHistory);
 }
@@ -6273,32 +6373,37 @@ function openResult({ animate = false } = {}) {
   <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
   if (!d.open) d.showModal();
 }
+function updateWrongQuestion(q, score, bucket, now, missBelow) {
+  const dayMs = 86400000;
+  const id = questions.resolve(q.id);
+  const prev = wrongMap[id];
+  if (score < missBelow) {
+    wrongMap[id] = {
+      id, bucket, sub: q.sub || '', count: (prev?.count || 0) + 1,
+      wrongAt: now, interval: 1, nextDueAt: now + dayMs, lastScore: score
+    };
+    return true;
+  }
+  if (score !== 5 || !prev) return false;
+  if ((prev.interval || 1) >= 3) {
+    delete wrongMap[id];
+    window.Auth?.tombstone?.('wrong', id);
+  } else {
+    prev.interval = (prev.interval || 1) * 3;
+    prev.nextDueAt = now + prev.interval * dayMs;
+    prev.lastScore = 5;
+  }
+  return true;
+}
 function recordWrongQuestions() {
-  const now = Date.now(), dayMs = 86400000;
+  const now = Date.now();
   let changed = false;
   exam.qs.forEach((q, i) => {
     const a = exam.answers[i];
     if (a === null) return;
-    const rid = questions.resolve(q.id);
-    const sc = q.scores[a];
-    const miss = isGradedQ(q) ? sc < 4 : sc < 5;
-    if (miss) {
-      const prev = wrongMap[rid] || { count: 0, interval: 1 };
-      wrongMap[rid] = {
-        id: rid, bucket: reviewBucket(q, exam.pack) || '', sub: q.sub || '',
-        count: prev.count + 1, wrongAt: now, interval: 1, nextDueAt: now + dayMs, lastScore: sc
-      };
-      changed = true;
-    } else if (sc === 5 && wrongMap[rid]) {
-      if ((wrongMap[rid].interval || 1) >= 3) { delete wrongMap[rid]; window.Auth?.tombstone?.('wrong', rid); }
-      else {
-        const nextInt = (wrongMap[rid].interval || 1) * 3;
-        wrongMap[rid].interval = nextInt;
-        wrongMap[rid].nextDueAt = now + nextInt * dayMs;
-        wrongMap[rid].lastScore = 5;
-      }
-      changed = true;
-    }
+    const core = q.id.startsWith('INTI-');
+    const missBelow = isGradedQ(q) && !core ? 4 : 5;
+    if (updateWrongQuestion(q, q.scores[a], reviewBucket(q, exam.pack) || '', now, missBelow)) changed = true;
   });
   if (changed) store.set(WRONG_KEY, wrongMap);
 }
@@ -6750,9 +6855,14 @@ const App = {
   },
   startMateriPractice(id) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
-    const pool = materiPool(t).filter(questions.valid);
-    if (!pool.length) { toast('Belum ada soal untuk topik ini.'); return; }
-    const qs = selectQuestions(shuffle(pool), 10);
+    const core = !!coreLesson(t);
+    const pool = materiPracticePool(t).filter(questions.valid);
+    if (!pool.length) {
+      if (core) go('#/hots/' + t.group);
+      else toast('Belum ada soal untuk topik ini.');
+      return;
+    }
+    const qs = selectQuestions(shuffle(pool), core ? 6 : 10);
     startExam({
       key: 'MATERI-' + id, group: 'MATERI', kind: 'LATIHAN', mode: 'LATIHAN', preserveMix: true, returnHash: '#/materi/' + id, noSave: true, minutes: 0,
       title: 'Latihan: ' + t.title, compose: `${qs.length} soal latihan topik`, questions: qs
@@ -6992,7 +7102,10 @@ const App = {
     lessonOpen(id, idx >= 0 ? idx : 0);
   },
   dismissUnfinishedMateri(id) {
-    const st = lessonStore[id] || (lessonStore[id] = { done: {} });
+    const topic = MATERI.find(t => t.id === id);
+    if (!topic) return;
+    const key = lessonKey(topic);
+    const st = lessonStore[key] || (lessonStore[key] = { done: {} });
     st.hiddenHome = Date.now();
     store.set(LESSON_KEY, lessonStore);
     if (loadLessonDraft()?.id === id) clearLessonDraft();
@@ -7241,6 +7354,7 @@ function init() {
     document.head.appendChild(s);
   });
   function updateBankIndex() {
+    corePracticeByTopic = null;
     indexBuckets();
     const ids = Array.from(seen, questions.resolve);
     seen.clear();
