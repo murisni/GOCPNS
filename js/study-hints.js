@@ -2,6 +2,42 @@
 (function () {
   const hints = {
     TIU: [
+      [/latihan-selisih-bertingkat/i,
+        'Tulis selisih tiap pasangan, lalu periksa selisih antara angka-angka itu',
+        'Coba 1, 3, 8, 17. Apa kelanjutannya?',
+        'Selisihnya +2, +5, +9. Kenaikan antar selisih adalah +3, +4.',
+        'Jika kenaikan berikutnya +5, selisih berikutnya +14. Tambahkan pada 17 untuk mendapat 31.'],
+      [/latihan-rasio/i,
+        'Pisahkan pola tanda dan perbandingan nilai mutlak',
+        'Coba 54, −36, 24, −16.',
+        'Tandanya berganti. Besarnya selalu menjadi ⅔ dari besar suku sebelumnya.',
+        'Berikutnya positif, sebesar 16 × ⅔ = 32/3.'],
+      [/latihan-larik/i,
+        'Bandingkan angka yang posisinya berjarak sama',
+        'Coba 4, 81, 6, 64, 10, 49, 16, 36.',
+        'Posisi ganjil naik +2, +4, +6. Berikutnya naik +8 menjadi 24.',
+        'Posisi genap adalah kuadrat 9, 8, 7, 6. Berikutnya 5² = 25.'],
+      [/latihan-fibonacci/i,
+        'Bandingkan suku ketiga dengan jumlah dua suku di belakangnya',
+        'Coba 1, 3, 5, 9, 15.',
+        '1 + 3 = 4 dan suku berikutnya 5. Uji: 3 + 5 = 8, lalu muncul 9.',
+        'Tambahan tetapnya 1. Maka suku baru 9 + 15 + 1 = 25.'],
+      [/latihan-kubik/i,
+        'Coba tetangga bilangan kubik, lalu bandingkan selisihnya',
+        'Coba 4, 10, 28, 64.',
+        'Bandingkan dengan 1, 8, 27, 64. Tambahannya +3, +2, +1, 0.',
+        'Suku kelima 125 − 1 = 124.'],
+      [/latihan-siklus/i,
+        'Tandai perubahan dengan panah dan ulangi satu putaran penuh',
+        'Coba 8, 24, 28, 14, 42, 46, 23.',
+        '8 → 24 → 28 → 14 berarti ×3, +4, ÷2. Uji lagi pada 14 → 42 → 46 → 23.',
+        'Putaran baru dimulai lagi dari ×3. Jadi 23 × 3 = 69.'],
+      [/latihan-persentase|persen-balik/i,
+        'Nilai yang berkurang menjadi dasar baru untuk kenaikan',
+        'Nilai awal 100 dipotong 25%. Berapa persen kenaikan agar kembali ke 100?',
+        'Setelah dipotong, nilai menjadi 75. Kenaikan yang diperlukan 25.',
+        'Ukur kenaikan terhadap 75: 25/75 = ⅓ atau 33⅓%.'],
+
       [/(?=[\s\S]*(?:berpapasan|arah berlawanan))(?=[\s\S]*(?:istirahat|berhenti))/i,
         'Waktu berpapasan setelah keduanya bergerak = sisa jarak ÷ (laju A + laju B)',
         'Jarak 128 km. A melaju 48 km/jam selama 30 menit. Ketika B mulai dari arah berlawanan dengan laju 32 km/jam, A beristirahat 30 menit.',
@@ -362,9 +398,9 @@
     const rules = hints[category];
     const match = value => rules.find(([pattern]) => pattern.test(value));
     const preferStem =
-      (category === 'TIU' && /berpapasan|saling mendekat|arah berlawanan|menyusul|kecepatan rata|keran|kran|debit|diskon|median|konsentrasi|peluang|dadu|koin|irisan|logaritma|√|volume|sisi miring|[0-9]+\s*\/\s*[0-9]+\s*[+−-]\s*[0-9]+\s*\/\s*[0-9]+/i.test(stem)) ||
+      (category === 'TIU' && /berpapasan|saling mendekat|arah berlawanan|menyusul|kecepatan rata|keran|kran|debit|diskon|dipotong.{0,6}%|median|konsentrasi|peluang|dadu|koin|irisan|logaritma|√|volume|sisi miring|[0-9]+\s*\/\s*[0-9]+\s*[+−-]\s*[0-9]+\s*\/\s*[0-9]+/i.test(stem)) ||
       (category === 'TWK' && /ide pokok|gagasan utama|simpulan paragraf|kalimat efektif/i.test(stem));
-    const chosen = (preferStem && match(stem)) || match(topic) || match(stem);
+    const chosen = (/^latihan-/.test(q.fam || '') && match(topic)) || (preferStem && match(stem)) || match(topic) || match(stem);
     const [rule, example, ...steps] = chosen ? chosen.slice(1) : fallback[category];
     const movement = category === 'TIU' ? intuition[rule] : '';
     return { rule: movement || rule, example, steps, formula: movement ? rule : '' };

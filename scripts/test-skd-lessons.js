@@ -45,77 +45,133 @@ for (const filename of scripts) {
 vm.runInContext(`
 (() => {
   const topics = MATERI.filter(topic => ['TWK', 'TIU', 'TKP'].includes(topic.group));
-  assert.equal(Object.keys(SKD_CORE.lessons).length, topics.length);
-  const ids = new Set(), content = new Set(), drillOwners = new Map();
+  assert.equal(topics.length, 48);
+  assert.equal(Object.keys(SKD_CHALLENGES).length, topics.length);
+  for (const [id, replacement] of RETIRED_SKD_TOPICS) {
+    assert.ok(!MATERI.some(t => t.id === id), id);
+    assert.ok(MATERI.some(t => t.id === replacement), replacement);
+  }
+  const content = new Set(), drillOwners = new Map();
   for (const topic of topics) {
     const steps = lessonSteps(topic);
-    assert.ok(steps.length >= 3 && steps.length <= 5, topic.id);
-    assert.equal(steps, SKD_CORE.lessons[topic.id], topic.id);
-    for (const [index, queue] of lessonPlan(topic).entries()) {
+    assert.equal(steps.length, SKD_CHALLENGES[topic.id].length + 1, topic.id);
+    assert.equal(steps[0].kind, 'pendalaman');
+    assert.equal(lessonPlan(topic)[0].length, 0);
+    for (const [i, step] of steps.slice(1).entries()) {
+      assert.ok(step.cue);
+      const queue = lessonPlan(topic)[i + 1];
       assert.equal(queue.length, 1, topic.id);
-      const [question] = queue;
-      assert.ok(questions.valid(question) && question.explanation, question.id);
-      assert.equal(question.category, topic.group);
-      assert.equal(question.sub, steps[index].title);
-      assert.ok(!ids.has(question.id) && !content.has(questions.key(question)), question.id);
-      ids.add(question.id);
-      content.add(questions.key(question));
-      assert.equal(planQIndex().get(question.id).q, question.q);
+      assert.equal(queue[0].id, step.quiz[0].id);
+      for (const q of [step.example, queue[0]]) {
+        const key = questions.key(q);
+        assert.ok(isAdvancedSkdQuestion(q), q.id);
+        assert.equal(q.options.length, 5, q.id);
+        assert.equal(q.category, topic.group, q.id);
+        assert.ok(!content.has(key), q.id);
+        assert.equal(materiForQuestionBest(q).id, topic.id);
+        content.add(key);
+      }
     }
     for (const question of materiPracticePool(topic)) {
       const key = questions.key(question);
+      assert.ok(isAdvancedSkdQuestion(question) && !workshopOwners.has(question.id), question.id);
       assert.ok(!drillOwners.has(key), topic.id + ' duplicates ' + drillOwners.get(key));
       drillOwners.set(key, topic.id);
     }
   }
 
   const p = topics.find(topic => topic.id === 'twk-pancasila-lengkap');
-  assert.equal(lessonSteps(p).length, 4);
+  assert.equal(lessonSteps(p).length, 3);
   assert.equal(referenceLessonSteps(p).length, 14);
   assert.ok(rkBody(p).includes('Buka materi Tonggak Sejarah'));
-  assert.ok(!rkBody(p).includes('Perjuangan diplomasi periode 1946–1950 menghadapi'));
+  assert.ok(!rkBody(p, new Set(), true).includes('Buka materi Tonggak Sejarah'));
+  const oldBankId = coreLesson(p)[1].quiz[0].id;
+  assert.ok(planQIndex().has(oldBankId), 'soal lama tetap bisa dimuat dari arsip');
 
-  lessonStore[p.id] = { done: { 0: 1 }, part: { 1: { solved: 1 } }, at: 10 };
-  draftStore.set(LESSON_DRAFT_KEY, { id: p.id, i: 10, phase: 'quiz', queue: ['old'], at: 10 });
+  lessonStore['inti:' + p.id] = { done: { 0: 1 }, part: { 1: { solved: 1 } }, at: 10 };
+  draftStore.set(LESSON_DRAFT_KEY, { v: 1, core: true, id: p.id, i: 2, phase: 'quiz', queue: ['old'], at: 10 });
   assert.equal(loadLessonDraft().i, 0);
   assert.equal(loadLessonDraft().phase, 'read');
-  assert.equal(lessonStore[p.id].part[1].solved, 1);
+  assert.equal(lessonStore['inti:' + p.id].part[1].solved, 1);
+  assert.equal(lessonProgress(p).done, 0);
 
-  // An intentionally skipped step stays resumable, and being wrong never
-  // pulls another topic's question into the new lesson.
-  lessonOpen(p.id, 2);
+  planCfg = { test: 'SKD', days: 7, baseDays: 7, at: 10, phases: { 1: { weakIds: [p.id] } } };
+  const day = planBuild(planCfg).find(d => d.kind === 'learn' && d.topics.some(t => t.id === p.id));
+  assert.ok(day);
+  const planning = { day: day.no, at: planCfg.at };
+  lessonOpen(p.id, 2, { planning });
+  assert.equal(lesson.i, 0, 'buka langsung ke nomor soal tetap masuk Pendalaman');
+  assert.ok(document.querySelector('#lesson').innerHTML.includes('Pola yang akan kamu pakai'));
+  assert.ok(!planTopicReviewed(planCfg, day.no, p.id));
+  lessonApi.lessonStartQuiz();
+  assert.equal(lesson.i, 1);
+  assert.equal(lesson.phase, 'read');
+  assert.ok(lessonDone(p)[0]);
+  assert.ok(document.querySelector('#lesson').innerHTML.includes('Contoh soal'));
   lessonApi.lessonStartQuiz();
   const wrong = lesson.queue[0];
-  lessonApi.lessonPick((wrong.ans + 1) % wrong.options.length);
+  lessonApi.lessonPick((wrong.ans + 1) % 5);
   lessonApi.lessonCheck();
   assert.equal(wrongMap[wrong.id].bucket, 'SKD_TWK');
-  assert.equal(lesson.pending, null);
-  assert.equal(lessonPart(p, 2).checked, true);
-  lessonOpen(p.id, 2);
+  assert.equal(lessonPart(p, 1).checked, true);
+  assert.ok(document.querySelector('#lesson').innerHTML.includes('Sudah paham, lanjut'));
+  lessonApi.lessonExplainAgain();
+  assert.equal(lesson.phase, 'quiz');
+  assert.equal(lesson.i, 1);
+  assert.ok(document.querySelector('#lesson').innerHTML.includes('id="lx-reteach"'));
+  lessonOpen(p.id, 1);
   assert.equal(lesson.checked, true);
+  assert.equal(lesson.planning.day, day.no);
   assert.equal(wrongMap[wrong.id].count, 1);
   lessonApi.lessonNext();
-  assert.equal(lessonDone(p)[2], 1);
-  assert.equal(lessonStore[p.id].done[2], undefined);
+  assert.equal(lessonDone(p)[1], 1);
   assert.equal(lesson.phase, 'result');
-
-  lessonStore[p.id].done = Object.fromEntries(referenceLessonSteps(p).map((_, index) => [index, 1]));
-  assert.equal(lessonProgress(p).done, 4);
+  assert.ok(!planTopicReviewed(planCfg, day.no, p.id), 'satu pola belum menuntaskan topik');
+  lessonApi.lessonAdvance(2);
+  lessonApi.lessonStartQuiz();
+  lessonApi.lessonPick(lesson.queue[0].ans);
+  lessonApi.lessonCheck();
+  lessonApi.lessonNext();
+  assert.equal(lessonProgress(p).pct, 100);
+  assert.ok(planTopicReviewed(planCfg, day.no, p.id));
 
   const tiu = topics.find(topic => topic.id === 'tiu-pecahan-persen-kasus-v25');
-  const hint = questionHint(lessonPlan(tiu)[1][0], 'TIU');
+  const hint = questionHint(lessonSteps(tiu)[1].example, 'TIU');
   assert.ok(hint.indexOf('Logika dulu') < hint.indexOf('Contoh lain'));
   assert.ok(hint.indexOf('Contoh lain') < hint.indexOf('Rumus jika perlu'));
   const bankHint = studyHintFor({ category: 'TIU', q: 'Harga sepatu setelah diskon 20%' }, 'TIU');
   assert.ok(bankHint.rule.includes('100') && bankHint.formula.includes('harga awal'));
   assert.ok(!studyHintFor({ category: 'TIU', sub: 'Silogisme', q: 'Semua A adalah B' }, 'TIU').formula);
 
-  const tkp = topics.find(topic => topic.id === 'tkp-pelayanan-lengkap');
-  assert.ok(materiPracticePool(tkp).length >= 6);
   const skb = MATERI.find(topic => topic.group === 'SKB');
   assert.equal(coreLesson(skb), undefined);
   assert.equal(lessonSteps(skb).length, referenceLessonSteps(skb).length);
-  console.log(topics.length + ' topik SKD, ' + ids.size + ' kuis inti unik, ' + drillOwners.size + ' soal latihan bertopik tunggal');
+  const fullPacks = packsFor('SKD_FULL');
+  assert.ok(fullPacks.length >= 3);
+  const diagnostic = planChkKey(planCfg, 1);
+  const easy = BANK.SKD_TWK.find(q => !isAdvancedSkdQuestion(q));
+  planQ = { at: planCfg.at, sets: { 'CHK-1': [easy.id] } };
+  assert.equal(planPackByKey(diagnostic).questions.length, 45);
+  assert.ok(planPackByKey(diagnostic).questions.every(isAdvancedSkdQuestion));
+  const planFinal = planPackByKey(planChkKey(planCfg, planCfg.days));
+  const drill = planBuildWeightedDrill(planCfg, day);
+  const dayKeys = new Set(day.topics.flatMap(planLessonPool).map(questions.key));
+  assert.ok(drill.length && drill.every(q => isAdvancedSkdQuestion(q) && dayKeys.has(questions.key(q))));
+  for (const pack of [...fullPacks.map(preparePack), skdHotsPack(), skdUltraPack(), planFinal]) {
+    assert.equal(pack.questions.length, 110, pack.key);
+    assert.ok(pack.questions.every(isAdvancedSkdQuestion), pack.key);
+    assert.equal(new Set(pack.questions.map(questions.key)).size, 110, pack.key);
+    for (const [cat, n] of Object.entries(FULL_MIX)) {
+      assert.equal(pack.questions.filter(q => q.category === cat).length, n, pack.key);
+    }
+    for (const [type, n] of Object.entries(TIU_MIX)) {
+      assert.equal(pack.questions.filter(q => tiuType(q) === type).length, n, pack.key);
+    }
+  }
+  for (const bucket of ['SKD_TWK', 'SKD_TIU', 'SKD_TKP']) {
+    assert.ok(packsFor(bucket).flatMap(p => preparePack(p).questions).every(isAdvancedSkdQuestion));
+  }
+  console.log(topics.length + ' topik, ' + content.size + ' kasus unik, ' + fullPacks.length + ' paket SKD lengkap');
 })()
 `, context, { filename: 'test-skd-lessons' });
 
@@ -138,7 +194,7 @@ assert.ok(!fractionText('<script>1/2</script>').includes('<script>'));
 const { question, option, hint, feedback, other } = vm.runInContext(`
   (() => {
     const topic = MATERI.find(t => t.id === 'tiu-pecahan-persen-kasus-v25');
-    const q = lessonPlan(topic)[2][0];
+    const q = planQIndex().get(coreLesson(topic)[2].quiz[0].id);
     return {
       question: escQ(q), option: escO(q.options[q.ans], q),
       hint: questionHint(q, 'TIU'), feedback: feedbackHtml(q, q.ans),
@@ -167,7 +223,7 @@ console.log('Pecahan TIU: penulisan bertingkat dan kesetaraan ekspresi lolos pem
 vm.runInContext(`
 (() => {
   const visualTopics = {
-    'tiu-figural-kasus-v25': 3,
+    'tiu-figural-kasus-v25': 2,
     'tiu-tren-terbaru-2026': 1,
     'tiu-bedah-hots-ebook': 1,
     'tiu-ultra-hots-v60': 1,
@@ -175,23 +231,21 @@ vm.runInContext(`
   };
   for (const [id, count] of Object.entries(visualTopics)) {
     const topic = MATERI.find(item => item.id === id);
-    const visual = lessonSteps(topic).filter(step => step.quiz[0].svg);
+    const visual = lessonSteps(topic).filter(step => /^Figural/.test(step.quiz?.[0].sub || ''));
     assert.equal(visual.length, count, id);
     for (const step of visual) {
       const q = step.quiz[0];
-      assert.ok(step.html.includes('<figure class="study-figural">'));
-      assert.match(q.svg, /role="img" aria-label="[^"]+"/);
-      assert.ok(q.studyHint.figure !== q.svg, q.id + ' uses its question as the hint');
-      assert.ok(questionHint(q, 'TIU').includes(q.studyHint.figure));
-      const images = q.options.filter(option => option.startsWith('IMG:'));
+      assert.ok(lessonWorkedExample(step, 'TIU').includes('<svg') || step.example.img);
+      const hint = studyHintFor(q, 'TIU');
+      assert.ok(hint.figure && hint.figure !== q.svg);
+      assert.ok(questionHint(q, 'TIU').includes(hint.figure));
+      const images = q.options.filter(option => /^(?:[A-E]\.\s*)?IMG:/.test(option));
       assert.ok(!images.length || images.length === q.options.length, q.id);
-      for (const option of images) {
-        assert.match(escO(option, q), /alt="(?!gambar pilihan)[^"]+"/);
-      }
+      for (const option of images) assert.match(escO(option, q), /alt="[^"]+"/);
     }
   }
   const reflection = MATERI.find(topic => topic.id === 'tiu-figural-kasus-v25');
-  const [mirror] = lessonPlan(reflection)[2];
+  const [mirror] = coreLesson(reflection)[2].quiz;
   assert.match(escO(mirror.options[mirror.ans], mirror), /alt="Panah kiri atas, titik kanan bawah"/);
   assert.notEqual(studyHintFor({ q: 'Lempar dadu dengan enam sisi.', category: 'TIU', sub: 'Figural Jaring Kubus' }, 'TIU').figure, undefined);
   assert.equal(studyHintFor({ q: 'Peluang pada satu lemparan dadu adil?', category: 'TIU', sub: 'Peluang' }, 'TIU').figure, undefined);

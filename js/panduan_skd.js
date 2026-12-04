@@ -126,7 +126,7 @@ window.PANDUAN_SKD = {
         method: 'Untuk pelayanan, cek kepastian solusi bagi warga. Untuk jejaring dan sosial budaya, cek koordinasi serta inklusi. Untuk TIK, cek perlindungan data. Untuk profesionalisme, cek akuntabilitas. Untuk anti-radikalisme, periksa fakta dan tanggapi secara proporsional melalui jalur yang sesuai.',
         prompt: 'Sistem loket mati dan warga menunggu. Mana lebih kuat: memberi kabar gangguan atau memberi kabar sekaligus mengatur tindak lanjut yang sah?',
         answer: 'Pilihan kedua lebih kuat jika tindak lanjutnya sesuai SOP dan dapat dijalankan. Contohnya memberi perkiraan waktu, menjelaskan antrean, dan menawarkan penjadwalan ulang atau kanal layanan resmi yang tersedia.',
-        id: 'tkp-teknik-skor-v38'
+        id: 'tkp-profesional-lengkap'
       }
     ]
   }
