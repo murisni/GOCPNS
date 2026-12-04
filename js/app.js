@@ -3048,10 +3048,11 @@ function lxQuestionTokens(q) {
 function lxPasals(rawHtml, includeTableCol = true) {
   const res = new Set();
   const text = String(rawHtml || '').replace(/<\/?(?:tr|td|th|li|p|div|br)\b[^>]*>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').toLowerCase();
-  const uuStatuteRe = /(?:\bpph\b|\bppn\b|\bkup\b|\bhpp\b|\bpmk\b|kuhp(?:erdata)?|tipikor|uu\s*(?:no\.?|nomor)?\s*\d+(?:\/\d+)?|uu\s+(?:tipikor|pdp|psdn|asn|pemda|kup|pph|ppn|hap|hpp)|undang-undang\s+(?:no\.?|nomor|tindak|pelindungan|aparatur|pemerintahan)|perppu\s*(?:no\.?|nomor)?\s*\d|pp\s*(?:no\.?|nomor)?\s*\d|perpres\s*(?:no\.?|nomor)?\s*\d|pmk\s*(?:no\.?|nomor)?\s*\d|pph\s*(?:ps\.?|pasal)|ppn\s*(?:ps\.?|pasal))/i;
+  const uuStatuteRe = /(?:\bpph\b|\bppn\b|\bkup\b|\bhpp\b|\bpmk\b|kuhp(?:erdata)?|tipikor|uu\s*(?:no\.?|nomor)?\s*\d+(?:\/\d+)?|uu\s+(?:tipikor|pdp|psdn|asn|pemda|kup|pph|ppn|hap|hpp)|undang-undang\s+(?:no\.?|nomor|tindak|pelindungan|aparatur|pemerintahan)|perppu\s*(?:no\.?|nomor)?\s*\d|pp\s*(?:no\.?|nomor)?\s*\d|perpres\s*(?:no\.?|nomor)?\s*\d|permenpanrb\s*(?:no\.?|nomor)?\s*\d|pmk\s*(?:no\.?|nomor)?\s*\d|pph\s*(?:ps\.?|pasal)|ppn\s*(?:ps\.?|pasal))/i;
   const tagScope = (idx, endIdx) => {
-    const preRaw = text.slice(Math.max(0, idx - 60), idx);
-    const postRaw = text.slice(endIdx, Math.min(text.length, endIdx + 40));
+    const cleanAbbr = s => s.replace(/\b(no|nomor|ps|jo|hlm)\./gi, '$1').replace(/s\.d\./gi, 'sd');
+    const preRaw = cleanAbbr(text.slice(Math.max(0, idx - 65), idx));
+    const postRaw = cleanAbbr(text.slice(endIdx, Math.min(text.length, endIdx + 55)));
     const pre = preRaw.split(/[.|;!?]/).pop();
     const post = postRaw.split(/[.|;!?]/)[0];
     if (/^\s*(?:ayat\s*\([^)]+\)\s*)?(?:uud|konstitusi)/i.test(post)) return 'uud:';
@@ -3130,6 +3131,23 @@ function lxPasals(rawHtml, includeTableCol = true) {
   }
   return res;
 }
+function lxStatutes(rawHtml) {
+  const res = new Set();
+  const text = String(rawHtml || '').replace(/<\/?(?:tr|td|th|li|p|div|br)\b[^>]*>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const re = /\b(uu(?:\s+prp)?|undang-undang(?!\s+dasar)|pp|peraturan\s+pemerintah|perppu|perpres|keppres|inpres|tap\s+mprs?|pmk|perma|pojk|pbi|se\s+menpanrb)\b(?:\s+(?:no\.?|nomor|ri|pdp|asn|tipikor|kip|tpks|psdn|pemda|ku[hp])){0,3}\s*(\d+|[ivx]+)\s*(?:tahun\s*|\/\s*(?:mprs?\/)?\s*)(\d{2,4})\b/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    let kind = m[1].replace(/\s+/g, ' ').trim();
+    if (kind === 'undang-undang') kind = 'uu';
+    else if (kind === 'peraturan pemerintah') kind = 'pp';
+    else if (kind === 'uu prp') kind = 'uu';
+    const num = m[2].toUpperCase();
+    let yr = m[3];
+    if (yr.length === 2) yr = (parseInt(yr, 10) > 40 ? '19' : '20') + yr;
+    res.add(kind.toUpperCase() + ' ' + num + '/' + yr);
+  }
+  return res;
+}
 function lxFamOwners() {
   const map = new Map();
   (MATERI || []).forEach(m => {
@@ -3156,9 +3174,8 @@ function lessonChoices(t) {
   const famOwners = lxFamOwners();
   const steps = lessonSteps(t);
   const pool = materiPool(t).filter(q => questions.valid(q) && (t.allowLong || (q.fam && fams.has(q.fam)) || q.q.length <= 650));
-  const stepPasList = steps.map(st => st.kind === 'tips' ? new Set() : lxPasals((st.title || '') + ' ' + (st.html || ''), true));
-  const topicPasals = new Set();
-  stepPasList.forEach(s => s.forEach(p => topicPasals.add(p)));
+  const stepPasList = steps.map(st => lxPasals(st.kind === 'tips' ? (st.title || '') + ' ' + (st.tips || []).join(' ') : (st.title || '') + ' ' + (st.html || ''), st.kind !== 'tips'));
+  const stepStatList = steps.map(st => lxStatutes(st.kind === 'tips' ? (st.title || '') + ' ' + (st.tips || []).join(' ') : (st.title || '') + ' ' + (st.html || '')));
   const allStepFams = new Set();
   steps.forEach(st => [].concat(st.fam || []).forEach(f => allStepFams.add(f)));
   const isSkdTopic = ['TWK', 'TIU', 'TKP'].includes(t.group);
@@ -3166,15 +3183,21 @@ function lessonChoices(t) {
   const choices = steps.map((st, i) => {
     const stFams = st.fam ? [].concat(st.fam) : [];
     const want = lxTokens(st.kind === 'tips' ? (st.tips || []).join(' ') : st.title + ' ' + st.html);
-    const allowedPasals = st.kind === 'tips' ? new Set([...topicPasals, ...lxPasals((st.tips || []).join(' '), false)]) : stepPasList[i];
+    const allowedPasals = stepPasList[i];
+    const allowedStats = stepStatList[i];
     const otherStepFams = new Set([...allStepFams].filter(f => !stFams.includes(f)));
 
     const filtered = pool.filter(q => {
       if (t.famOnly && stFams.length && !stFams.includes(q.fam)) return false;
       const ansOpt = (Array.isArray(q.options) && Number.isInteger(q.ans)) ? (q.options[q.ans] || '') : '';
-      const qPas = lxPasals((q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt, false);
+      const qTxt = (q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt;
+      const qPas = lxPasals(qTxt, false);
       for (const p of qPas) {
         if (!allowedPasals.has(p)) return false;
+      }
+      const qStats = lxStatutes(qTxt);
+      for (const s of qStats) {
+        if (!allowedStats.has(s)) return false;
       }
       if (isSkdTopic) {
         if (q.fam && !fams.has(q.fam) && famOwners.has(q.fam)) return false;
@@ -3192,7 +3215,9 @@ function lessonChoices(t) {
       const hotsBonus = isRoteTempl ? -150 : (q.level === 'HOTS' ? 60 : isHotsQuestion(q) ? 45 : 0);
       let sc = tok * 3 + hotsBonus + (inFam ? 220 : (!q.fam || st.kind === 'tips' || !otherStepFams.has(q.fam) ? 40 : 0)) + (tok === 1 && !inFam ? -35 : 0);
       const ansOpt = (Array.isArray(q.options) && Number.isInteger(q.ans)) ? (q.options[q.ans] || '') : '';
-      lxPasals((q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt, false).forEach(p => { if (allowedPasals.has(p)) sc += 15; });
+      const qTxt = (q.q || '') + ' ' + (q.explanation || '') + ' ' + ansOpt;
+      lxPasals(qTxt, false).forEach(p => { if (allowedPasals.has(p)) sc += 15; });
+      lxStatutes(qTxt).forEach(s => { if (allowedStats.has(s)) sc += 15; });
       return { q, sc, h: hashStr(q.id + '|' + t.id) };
     }).filter(Boolean).sort((a, b) => (b.sc - a.sc) || (a.h - b.h));
     return inlineLessonQuestions(t, st, i).concat(ranked.map(r => r.q));
@@ -4554,16 +4579,28 @@ function planBuildWeightedDrill(cfg, day) {
   const planBlocked = planUsedKeys(cfg, 'DR-' + day.no);
   if (focusPool.length && recallPool.length) {
     const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
+    const focusTarget = PLAN_DRILL_N - recallQuota;
     const dkTopics = new Set(day.dkIds || []);
     const dkSubs = new Set();
     topics.filter(t => dkTopics.has(t.id)).forEach(t => (t.subs || []).forEach(s => dkSubs.add(s)));
     const prefSubs = [...new Set([...(day.weakSubs || []), ...dkSubs])];
-    const focusQs = planPickStratified(focusPool, PLAN_DRILL_N - recallQuota, cfg.at + 'drf' + day.no, prefSubs, planBlocked, false);
+    let focusQs = planPickStratified(focusPool, focusTarget, cfg.at + 'drf' + day.no, prefSubs, planBlocked, false);
+    if (focusQs.length < focusTarget) {
+      const fk = new Set([...planBlocked, ...focusQs.map(questions.key)]);
+      focusQs = focusQs.concat(planPickStratified(focusPool, focusTarget - focusQs.length, cfg.at + 'drf2' + day.no, prefSubs, fk, true));
+    }
     const usedKeys = new Set([...planBlocked, ...focusQs.map(questions.key)]);
-    const recallQs = planPickStratified(recallPool, PLAN_DRILL_N - focusQs.length, cfg.at + 'drr' + day.no, [], usedKeys, false);
+    const recallQs = planPickStratified(recallPool, recallQuota, cfg.at + 'drr' + day.no, [], usedKeys, false);
     const merged = [...focusQs, ...recallQs];
     if (merged.length < PLAN_DRILL_N) {
-      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, new Set(merged.map(questions.key)), true);
+      const mk = new Set(merged.map(questions.key));
+      const nonRecallPool = allPoolTopics.filter(t => !recallSet.has(t.id)).flatMap(materiPool);
+      const more = planPickStratified(nonRecallPool.length ? nonRecallPool : focusPool, PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, mk, true);
+      merged.push(...more);
+    }
+    if (merged.length < PLAN_DRILL_N) {
+      const mk = new Set(merged.map(questions.key));
+      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx2' + day.no, prefSubs, mk, true);
       merged.push(...more);
     }
     return shuffle(merged, cfg.at + 'drmix' + day.no);
