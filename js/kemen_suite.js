@@ -34,6 +34,7 @@
       SKB_TEKNIK: 'Teknik & PUPR',
       SKB_STATISTIK: 'Statistisi',
       SKB_SOSIAL: 'Sosial & Peksos',
+      SKB_PERKANTORAN: 'Adm. Perkantoran',
       SKB_INGGRIS: 'B. Inggris'
     };
     return map[bucket] || bucket.replace('SKB_', '');
@@ -179,6 +180,45 @@
         'Untuk krisis hoaks/layanan: aktivasi respon cepat Golden Hour humas dengan rilis fakta terverifikasi & kanal resmi (PPID/SRIKANDI digital) dalam satu narasi.'
       ],
       rubric: ['Menjaga netralitas & meritokrasi kepegawaian sekaligus respons krisis cepat', 'Mengerti keterkaitan dokumen merit, kearsipan SRIKANDI, dan PPID']
+    },
+    {
+      id: 'w-prk-kanwil-surat', role: 'SKB_PERKANTORAN', cat: 'Tata Naskah, SRIKANDI & Kanwil Kemenkum',
+      q: 'Anda ditempatkan di Bagian Tata Usaha dan Umum Kanwil Kementerian Hukum pasca-Perpres 155/2024. Bagaimana Anda membedakan ruang lingkup Kemenkum dengan kementerian pecahannya, menjaga ketelitian surat keluar di SRIKANDI (termasuk u.b. & Plh.), dan mencegah human-error ketik?',
+      star: [
+        'Kemenkum Kanwil fokus pada peraturan perundang-undangan/harmonisasi Ranperda, pembinaan hukum/JDIHN, AHU, dan Kekayaan Intelektual — terpisah dari Imigrasi dan Pemasyarakatan (Perpres 139/2024 & 155/2024).',
+        'S: Saat menyusun draf surat massal/resmi dengan tenggat padat, Saya memakai daftar periksa 4 titik: jenis naskah (Nota Dinas internal vs Surat Dinas eksternal), alamat langsung "Yth." tanpa "Kepada", susunan a.n./u.b. & batas kewenangan Plt./Plh. (SE BKN 1/SE/I/2021), serta metadata kode klasifikasi SRIKANDI sebelum diajukan verifikator dan TTE BSrE.',
+        'R: Surat terbit tanpa cacat format atau revisi berulang dan sah berkekuatan hukum sesuai UU ITE & PP 71/2019.'
+      ],
+      rubric: ['Menguasai mandat Kemenkum Kanwil pasca-Perpres 155/2024', 'Teliti terhadap format PerANRI 5/2021, TTE BSrE, & batas Plt./Plh.']
+    },
+    {
+      id: 'w-prk-arsip-pdp', role: 'SKB_PERKANTORAN', cat: 'Kearsipan Vital, JRA & Pelindungan Data Pribadi',
+      q: 'Ruang arsip Kanwil penuh oleh berkas lama, sementara ada pemohon meminta salinan KTP pemohon merek lain lewat WhatsApp pribadi dan terjadi insiden kebocoran lampiran data pribadi. Langkah tegas Anda?',
+      star: [
+        'Kearsipan UU 43/2009: pindahkan arsip inaktif terdata ke Records Center, lindungi Arsip Vital (sertifikat/kontrak jangka panjang) sesuai Pasal 56, dan jangan pernah memusnahkan berkas tanpa JRA + bebas perkara + persetujuan pejabat berwenang (hindari sanksi Pasal 81).',
+        'Layanan & Data: tolak pengiriman KTP lewat jalur pribadi karena masuk informasi dikecualikan UU 14/2008 & Data Pribadi UU 27/2022; arahkan permohonan resmi lewat PPID.',
+        'Jika terjadi insiden kebocoran lampiran data pribadi, eskalasi segera kepada atasan/pengendali data karena batas pemberitahuan tertulis Pasal 46 UU PDP adalah maksimal 3 × 24 jam.'
+      ],
+      rubric: ['Paham pemisahan arsip aktif/inaktif/vital & prosedur penyusutan JRA', 'Menjaga kerahasiaan data pemohon sesuai UU KIP 14/2008 & UU PDP 27/2022']
+    },
+    {
+      id: 'w-prk-integritas-loket', role: 'SKB_PERKANTORAN', cat: 'Integritas Layanan, Gratifikasi & BMN',
+      q: 'Seorang kenalan pejabat menyelipkan uang pelicin di loket layanan Kanwil agar berkasnya didahulukan, atau vendor ATK menawar BAST mundur tanggal (backdate) pada akhir Desember serta mengirim bingkisan ke meja Anda. Sikap Anda?',
+      star: [
+        'Tolak tegas namun santun pemberian uang di loket agar antrean tetap adil sesuai prinsip Zona Integritas (WBK/WBBM) sambil memprioritaskan hanya jalur inklusif disabilitas/lansia yang sah.',
+        'Tolak penandatanganan BAST backdate untuk barang yang belum tiba secara fisik dan cegah penghapusan BMN rusak berat tanpa SK KPKNL/Pengelola (PP 27/2014 jo. PP 28/2020).',
+        'Bila bingkisan vendor terlanjur dititipkan, dokumentasikan utuh tanpa dipakai lalu laporkan ke UPG Kanwil/KPK maksimal 30 hari kerja (Pasal 12B–12C UU Tipikor); bila terkait keluarga, deklarasikan benturan kepentingan dan mundur (Pasal 42 UU 30/2014).'
+      ],
+      rubric: ['Berintegritas menolak pungli, BAST fiktif, dan gratifikasi tanpa kompromi', 'Menguasai alur pelaporan UPG ≤ 30 hari kerja & benturan kepentingan']
+    },
+    {
+      id: 'w-prk-komitmen-slta', role: 'SKB_PERKANTORAN', cat: 'Prioritas In-Basket & Komitmen Pengabdian Kanwil',
+      q: 'Pekerjaan Pengadministrasi Perkantoran berijazah SLTA Sederajat penuh rutinitas persuratan dan mungkin ditempatkan di Kanwil yang jauh dari tempat tinggal. Bagaimana Anda menjaga ketelitian saat tugas menumpuk dan membuktikan komitmen tidak minta pindah dini?',
+      star: [
+        'S & A (In-Basket): Saat tamu rentan, surat Amat Segera (Kilat) berbatas jam pagi itu, dan laporan bulanan datang bersamaan, Saya tangani cepat tamu inklusif (±3 menit), eksekusi disposisi surat Kilat lewat SRIKANDI, lalu selesaikan rekap rutin memakai Excel tervalidasi (Text @ NIK, INDEX-MATCH/COUNTIFS) dan Mail Merge.',
+        'Komitmen Pengabdian: Saya memahami ikatan mengabdi CPNS sesuai PermenPANRB 6/2024 (tidak mengajukan pindah alasan pribadi min. 10 tahun sejak TMT PNS), menjunjung BerAKHLAK UU 20/2023, dan siap melayani sepenuh hati di Kanwil penempatan.'
+      ],
+      rubric: ['Skala prioritas In-Basket & literasi digital perkantoran kuat', 'Komitmen pengabdian jangka panjang tanpa agenda pindah dini']
     },
     {
       id: 'w-aud-temuan', role: 'SKB_AUDITOR', cat: 'Independensi APIP & PBJ',
@@ -465,6 +505,26 @@
         'Edukasi keluarga tanpa menghakimi bersama TPKJM/Puskesmas untuk stabilisasi obat jiwa gratis lalu pelepasan pasung aman disertai rehabilitasi komunitas.',
         'Hubungkan anak ke sekolah inklusif/kesetaraan dan Program Indonesia Pintar (PIP), serta dorong kemandirian keluarga lewat ATENSI/PENA menuju graduasi.'
       ]
+    },
+    {
+      role: 'SKB_PERKANTORAN',
+      title: 'Kemenkum In-Basket — 4 Pekerjaan Serentak, Surat Kilat Rahasia & Tamu Disabilitas',
+      prompt: 'Pukul 08.15 WIB di Bagian TU Kanwil Kemenkum: (1) tamu penyandang disabilitas di resepsionis bingung mencari loket AHU; (2) surat masuk Rahasia berlabel Amat Segera pukul 10.00 tiba; (3) mesin fotokopi ruang macet padahal bahan rapat Kadiv 25 menit lagi; (4) rekap arsip inaktif tenggat 12 hari lagi. Urutan aksi Anda?',
+      points: [
+        'Menit 1–3: sapa hangat dan arahkan tamu disabilitas ke petugas piket/jalur prioritas inklusif (layanan warga rentan langsung tertangani).',
+        'Menit 4–10: catat amplop luar surat Rahasia tanpa membuka isinya di SRIKANDI/agenda kendali lalu teruskan tersegel segera ke pimpinan untuk disposisi sebelum pukul 10.00.',
+        'Menit 11–20: pinjam cepat printer/fotokopi unit sebelah untuk menuntaskan bahan rapat Kadiv + lapor teknisi sarpras, baru lanjutkan rekap arsip bertenggat 12 hari.'
+      ]
+    },
+    {
+      role: 'SKB_PERKANTORAN',
+      title: 'Kemenkum Tata Usaha — Audit Gudang JRA, Mutasi DBR Ruangan & Impor 1.000 NIK Excel',
+      prompt: 'Gudang penuh 40 boks dokumen lama (sebagian terkait perkara PTUN), 3 printer di ruang Pelayanan Hukum dipindah tanpa dicatat beserta 5 printer rusak berat, dan impor CSV 1.000 baris NIK pemohon terpotong menjadi "6,201E+15" berakhiran 0000.',
+      points: [
+        'Tahan pemusnahan berkas yang terkait sengketa PTUN berjalan; pindahkan arsip inaktif ke Records Center dan ajukan pemusnahan hanya untuk arsip habis retensi bebas perkara via Panitia Penilai & persetujuan resmi + Berita Acara (UU 43/2009 & PP 28/2012).',
+        'Perbarui DBR sesuai lokasi riil printer di ruangan + SAKTI, dan ajukan penghapusan 5 printer rusak berat lewat panitia/KPKNL serta SK Penghapusan (dilarang menjual/membuang sendiri!).',
+        'Impor ulang CSV NIK dengan menetapkan tipe kolom Text (@) sejak awal agar presisi 16-digit utuh, lalu lindungi file memakai akses terbatas UU PDP & Backup 3-2-1.'
+      ]
     }
   ];
 
@@ -596,7 +656,7 @@
       : [
           ['AUTO', '🏛️ Umum Kemen & Pemda'],
           ['ALL_TOPICS', '📚 Semua Bidang'],
-          'SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_KEBIJAKAN', 'SKB_SDMA', 'SKB_AUDITOR', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL'
+          'SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_KEBIJAKAN', 'SKB_SDMA', 'SKB_AUDITOR', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL', 'SKB_PERKANTORAN'
         ]
     ).map(item => {
       const id = Array.isArray(item) ? item[0] : item;

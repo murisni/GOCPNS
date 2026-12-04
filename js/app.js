@@ -305,6 +305,7 @@ const SKB_META = {
   SKB_TEKNIK: { name: 'Teknik Sipil, PUPR & Penataan Ruang', short: 'Teknik & PUPR', desc: 'Struktur Beton/Gempa SNI 2847/1726, Jalan-Jembatan, Irigasi-SPAM, RDTR/KKPR OSS, PBG, EVM & SMKK.' },
   SKB_STATISTIK: { name: 'Statistisi, Pranata Data & Survei', short: 'Statistisi', desc: 'Satu Data Indonesia, Sampling PPS/Stratified, Uji Hipotesis-Regresi, EPSS/GSBPM & Indikator BPS.' },
   SKB_SOSIAL: { name: 'Pekerja Sosial, Penyuluh & Pemberdayaan', short: 'Sosial & Peksos', desc: 'UU 11/2009, 26 PPKS, Casework/Groupwork, DTSEN/PKH/ATENSI, UU SPPA/TPKS, Disabilitas & Bencana.' },
+  SKB_PERKANTORAN: { name: 'Pengadministrasi Perkantoran (Kemenkum · Instansi Pemerintah)', short: 'Adm. Perkantoran', desc: 'Kemenkum Kanwil (Perpres 155/2024), Tata Naskah Dinas & SRIKANDI, Kearsipan JRA UU 43/2009, BMN, Protokol/SPPD, KIP/PDP, Excel, Disiplin & In-Basket.' },
   SKB_INGGRIS: { name: 'Bahasa Inggris Kementerian & TI', short: 'Inggris Kemen', desc: 'Grammar/Structure, Written Expression, Reading kebijakan digital & kosakata pemerintahan.' }
 };
 const skbKeys = () => Object.keys(BANK).filter(k => k.startsWith('SKB_') && BANK[k].length);
@@ -324,6 +325,7 @@ const FORMASI_INST = {
   SKB_TEKNIK: 'Kementerian PU · Pemda Tata Ruang',
   SKB_STATISTIK: 'BPS · Wali Data Kemen/Pemda',
   SKB_SOSIAL: 'Kemensos · Dinsos · Pemberdayaan',
+  SKB_PERKANTORAN: 'Kemenkum (Kanwil) · Kementerian · Pemda',
   SKB_INGGRIS: 'Kemenlu · Kemenkeu · Kemen Pusat'
 };
 const DEFAULT_ROLES = {
@@ -338,6 +340,7 @@ const DEFAULT_ROLES = {
   SKB_TEKNIK: 'Penata Kelola Jalan/Bangunan PUPR',
   SKB_STATISTIK: 'Statistisi Ahli Pertama',
   SKB_SOSIAL: 'Pekerja Sosial / Penyuluh Sosial',
+  SKB_PERKANTORAN: 'Pengadministrasi Perkantoran — Kanwil Kemenkum',
   SKB_INGGRIS: 'Analis Kebijakan Internasional / Bahasa'
 };
 const DEFAULT_ROLE_SET = new Set(Object.values(DEFAULT_ROLES));
@@ -435,12 +438,13 @@ function formasiSelectorHTML(opts = {}) {
   const selRole = opts.role !== undefined ? opts.role : (current.role || (selBucket ? (DEFAULT_ROLES[selBucket] || '') : ''));
   const selName = opts.name !== undefined ? opts.name : current.name;
   const idPre = opts.idPrefix || 'pf';
-  const keys = targetSkbKeys().slice().sort((a, b) => Number(b === 'SKB_AUDITOR') - Number(a === 'SKB_AUDITOR'));
+  const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
+  const keys = targetSkbKeys().slice().sort((a, b) => skbPrio(b) - skbPrio(a));
   const cards = keys.map(k => {
     const m = skbMeta(k), on = k === selBucket, inst = FORMASI_INST[k] || '';
-    const isRec = k === 'SKB_AUDITOR';
+    const recTag = k === 'SKB_AUDITOR' ? 'BPKP Ready' : k === 'SKB_PERKANTORAN' ? 'Kemenkum Ready' : '';
     return `<button type="button" class="pf-fcard${on ? ' on' : ''}" data-bucket="${esc(k)}" aria-pressed="${on}" onclick="App.pickFormasiCard(this, '${esc(k)}')">
-      <span class="pf-fcard-top"><b>${esc(m.short)}</b>${isRec ? '<span class="pf-fcard-tag">BPKP Ready</span>' : ''}</span>
+      <span class="pf-fcard-top"><b>${esc(m.short)}</b>${recTag ? `<span class="pf-fcard-tag">${recTag}</span>` : ''}</span>
       ${inst ? `<span class="pf-fcard-inst">${esc(inst)}</span>` : ''}
       <span class="pf-fcard-meta">${fmtNum(bankLen(k))} soal · ${rkGlobalTopics(k).length} modul</span>
     </button>`;
@@ -596,6 +600,17 @@ function skbPsikotesAuditorPack() {
     questions: qs, minutes: 30
   };
 }
+function skbPerkantoranUltraPack() {
+  const pool = ordered('SKB_PERKANTORAN');
+  const rank = q => (/^SKB-PRK-V81/.test(q.id || '') ? 20 : 0) + (q.level === 'HOTS' ? 6 : 0) + (String(q.q || '').length >= 260 ? 4 : 0) + (!seenBefore(q) ? 3 : 0);
+  const qs = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, Math.min(75, pool.length));
+  return {
+    key: 'SKB_ULTRA_PERKANTORAN-1', group: 'SKB_PERKANTORAN', no: 'KEMENKUM', kind: 'SKB', mode: 'SKB', skbBucket: 'SKB_PERKANTORAN', preserveMix: true, hots: true,
+    title: 'Simulasi Khusus Kemenkum · Pengadministrasi Perkantoran (HOTS)',
+    compose: `${qs.length} soal Perpres 155/2024 Kanwil, Tata Naskah PerANRI 5/2021, SRIKANDI/TTE BSrE, Arsip JRA UU 43/2009, BMN, Protokol/SPPD, KIP/PDP, Excel, Disiplin PP 94/2021 & In-Basket`,
+    questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
+  };
+}
 
 function packsFor(group) {
   if (group === 'SKD_FULL') {
@@ -662,6 +677,7 @@ function findPack(key) {
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
   if (key === 'SKB_PSI_AUDITOR-1') return skbPsikotesAuditorPack();
   if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
+  if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
   if (ULTRA_KEY_TO_GROUP[key]) return skdUltraPack(ULTRA_KEY_TO_GROUP[key]);
   const i = key.lastIndexOf('-');
@@ -2392,7 +2408,8 @@ function renderSkb(rawKey) {
   const prefBucket = activeSkbBucket();
   const key = prefBucket || (rawKey && BANK[rawKey] ? rawKey : '');
   if (!key || !BANK[key]) {
-    const cards = targetSkbKeys().sort((a, b) => Number(b === 'SKB_AUDITOR') - Number(a === 'SKB_AUDITOR')).map(k => {
+    const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
+    const cards = targetSkbKeys().sort((a, b) => skbPrio(b) - skbPrio(a)).map(k => {
       const m = skbMeta(k), inst = FORMASI_INST[k] || '';
       return `
       <button type="button" onclick="App.selectSkbAndFocus('${esc(k)}')" class="flex min-w-0 items-center gap-3.5 rounded-3xl border-2 border-b-4 border-slate-200 bg-white p-4 text-left transition active:translate-y-[2px] active:border-b-2 sm:hover:border-indigo-300">
@@ -2514,6 +2531,29 @@ function renderSkb(rawKey) {
         </div>
       </div>`;
     })() : ''}
+    ${key === 'SKB_PERKANTORAN' ? (() => {
+      const ppk = skbPerkantoranUltraPack(), pkr = results[ppk.key];
+      return `
+      <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Fokus Formasi Kemenkum Kanwil · SLTA Sederajat &amp; HOTS</span>
+            <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(ppk.title)}</h2>
+            <p class="mt-0.5 text-xs text-slate-600">${esc(ppk.compose)}${pkr ? ` · Skor Terbaik: <b class="text-indigo-700">${pkr.best.score}/${ppk.questions.length * 5}</b>` : ''}</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/prk81-kelembagaan-tata-naskah">📘 Kemenkum &amp; Tata Naskah</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/prk81-kearsipan-bmn">🗄️ Arsip JRA &amp; BMN</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/prk81-rapat-layanan-tik">💻 Layanan KIP/PDP &amp; Excel</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/prk81-asn-disiplin-studi-kasus">⚖️ Disiplin &amp; In-Basket</a>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_PERKANTORAN')">🎙️ Lab Wawancara &amp; In-Basket</button>
+            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ppk.key}')">${icon('play', 'h-5 w-5')} ${pkr ? 'Ulangi Paket Kemenkum' : `Latih ${ppk.questions.length} Soal HOTS`}</button>
+          </div>
+        </div>
+      </div>`;
+    })() : ''}
     ${nonCatPanel}
     ${skbRkRow ? `<div class="mb-3">${skbRkRow}</div>` : ''}
     ${packs.length ? `<div class="mb-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="lx-track !h-2.5"><div class="lx-fill" style="width:${pct}%"></div></div><span class="shrink-0 text-xs font-bold text-slate-600">${nDone} dari ${packs.length} paket reguler</span></div>` : ''}
@@ -2563,7 +2603,8 @@ function renderMateri(id) {
         { id: 'TEKNIK', name: 'Teknik & PUPR' },
         { id: 'STATISTIK', name: 'Statistisi & Data' },
         { id: 'SOSIAL', name: 'Sosial & Peksos' },
-        { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' }
+        { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' },
+        { id: 'PERKANTORAN', name: 'Adm. Perkantoran' }
       ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
 
   if (isSkd && ui.materiGroup === 'WEAK' && !weakSkdN) ui.materiGroup = 'ALL';
@@ -2590,7 +2631,7 @@ function renderMateri(id) {
       : skbAll;
   }
 
-  const skbIcons = { PRAKOM: 'db', INGGRIS: 'book', KESEHATAN: 'check', HUKUM: 'clipboard', KEUANGAN: 'trophy', PENDIDIKAN: 'book', KEBIJAKAN: 'sliders', SDMA: 'user', AUDITOR: 'check', TEKNIK: 'sliders', STATISTIK: 'grid', SOSIAL: 'user' };
+  const skbIcons = { PRAKOM: 'db', INGGRIS: 'book', KESEHATAN: 'check', HUKUM: 'clipboard', KEUANGAN: 'trophy', PENDIDIKAN: 'book', KEBIJAKAN: 'sliders', SDMA: 'user', AUDITOR: 'check', TEKNIK: 'sliders', STATISTIK: 'grid', SOSIAL: 'user', PERKANTORAN: 'clipboard' };
   const groupIcons = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb' };
   let nDone = 0;
   const cards = list.map(t => {
@@ -2668,21 +2709,22 @@ function renderMateri(id) {
 function renderFormasiPickerCards(query = '') {
   const actB = activeSkbBucket();
   const term = String(query || '').trim().toLowerCase();
-  const keys = targetSkbKeys().slice().sort((a, b) => Number(b === actB) - Number(a === actB) || Number(b === 'SKB_AUDITOR') - Number(a === 'SKB_AUDITOR'));
+  const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
+  const keys = targetSkbKeys().slice().sort((a, b) => Number(b === actB) - Number(a === actB) || skbPrio(b) - skbPrio(a));
   const filtered = keys.filter(k => {
     if (!term) return true;
     const m = skbMeta(k), inst = FORMASI_INST[k] || '';
     return `${k} ${m.short} ${m.name} ${m.desc} ${inst}`.toLowerCase().includes(term);
   });
-  if (!filtered.length) return '<div class="rkg-empty">Formasi tidak ditemukan. Coba kata kunci lain (misal: BPKP, Prakom, Guru, Kesehatan).</div>';
+  if (!filtered.length) return '<div class="rkg-empty">Formasi tidak ditemukan. Coba kata kunci lain (misal: Kemenkum, Perkantoran, BPKP, Prakom, Guru, Kesehatan).</div>';
   return filtered.map(k => {
     const m = skbMeta(k), on = k === actB, inst = FORMASI_INST[k] || '';
-    const isRec = k === 'SKB_AUDITOR';
+    const recTag = k === 'SKB_AUDITOR' ? 'BPKP Ready' : k === 'SKB_PERKANTORAN' ? 'Kemenkum Ready' : '';
     return `<button type="button" class="pfm-fitem${on ? ' on' : ''}" data-bucket="${esc(k)}" onclick="App.selectFormasiQuick('${esc(k)}')">
       <span class="pfm-fitem-main">
         <span class="pfm-fitem-top">
           <b>${esc(m.short)}</b>
-          ${on ? '<span class="pfm-ftag active">✓ Aktif</span>' : isRec ? '<span class="pfm-ftag rec">BPKP Ready</span>' : ''}
+          ${on ? '<span class="pfm-ftag active">✓ Aktif</span>' : recTag ? `<span class="pfm-ftag rec">${recTag}</span>` : ''}
         </span>
         <span class="pfm-fitem-sub">${esc(inst || m.name)}</span>
         <span class="pfm-fitem-meta">${fmtNum(bankLen(k))} soal · ${rkGlobalTopics(k).length} modul</span>
