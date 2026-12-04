@@ -10,6 +10,7 @@
 
   function B() { return window.GocpnsBridge || {}; }
   function esc(s) { return (B().esc || (x => String(x || '')))(s); }
+  function questionText(q, value = q.q) { return B().questionText ? B().questionText(q, value) : esc(value); }
   function dlg(id, cls = 'modal-box max-w-3xl') {
     const b = B();
     const d = b.planDlg ? b.planDlg(id) : document.createElement('dialog');
@@ -975,7 +976,7 @@
             const due = (w.nextDueAt || 0) <= now;
             return `<div class="km-item"><div class="flex items-start justify-between gap-2"><span class="badge badge-sm ${due ? 'badge-error text-white' : 'badge-ghost'}">${due ? 'Perlu diulang sekarang' : 'Terjadwal ulang'}</span><button type="button" class="btn btn-ghost btn-xs text-slate-400" onclick="KemenSuite.vaultDelWrong('${esc(w.id)}')">Hapus</button></div>
               <div class="mt-1 text-xs font-bold text-slate-600">${esc(q.category)} · ${esc(q.sub)} (Salah ${w.count}×)</div>
-              <div class="mt-1 text-sm font-semibold text-slate-900 line-clamp-2">${esc(q.q)}</div></div>`;
+              <div class="mt-1 text-sm font-semibold text-slate-900 line-clamp-2">${questionText(q)}</div></div>`;
           }).join('')
         : '<div class="rkg-empty">Belum ada daftar soal salah yang tercatat. Kerjakan latihan atau tryout untuk melacak butir soal yang meleset.</div>';
       content = `
@@ -993,7 +994,7 @@
             const q = qOf(bm.id);
             return `<div class="km-item"><div class="flex items-start justify-between gap-2"><span class="badge badge-sm badge-warning">${esc(q.category)}</span><button type="button" class="btn btn-ghost btn-xs text-error" onclick="KemenSuite.vaultDelBm('${esc(bm.id)}')">Hapus</button></div>
               <div class="mt-1 text-xs font-bold text-slate-600">${esc(q.sub)}</div>
-              <div class="mt-1 text-sm font-semibold text-slate-900 line-clamp-2">${esc(q.q)}</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900 line-clamp-2">${questionText(q)}</div>
               <input type="text" class="input input-bordered input-xs mt-2 w-full" placeholder="Tulis catatan ingat pribadi..." value="${esc(bm.note || '')}" onchange="KemenSuite.vaultSaveNote('${esc(bm.id)}', this.value)"></div>`;
           }).join('')
         : '<div class="rkg-empty">Belum ada soal yang ditandai. Ketuk "☆ Simpan sulit" saat ujian atau membaca rangkuman.</div>';
@@ -1231,7 +1232,7 @@
     const idx = b.planQIndex ? b.planQIndex() : new Map();
     const wrongRows = wrongs.slice(0, 15).map(w => {
       const q = idx.get(b.questions?.resolve ? b.questions.resolve(w.id) : w.id) || idx.get(w.id);
-      return q ? `<li><b>[${esc(q.category)}] ${esc(q.sub)}:</b> ${esc(q.q)}<br><small>Kunci: ${esc(q.options?.[q.ans] || '')}${q.trick ? ' · Trik: ' + esc(q.trick) : ''}</small></li>` : '';
+      return q ? `<li><b>[${esc(q.category)}] ${esc(q.sub)}:</b> ${questionText(q)}<br><small>Kunci: ${questionText(q, q.options?.[q.ans] || '')}${q.trick ? ' · Trik: ' + questionText(q, q.trick) : ''}</small></li>` : '';
     }).filter(Boolean).join('');
     d.innerHTML = `
       <div id="km-print-report" class="modal-box max-w-2xl">
