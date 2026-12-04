@@ -11,10 +11,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
   /* v25: penanda pecahan ⟦pembilang|penyebut⟧ (dibuat js/patches_v25.js) ditampilkan bertingkat */
   .replace(/\u27E6([^|\u27E7]*)\|([^\u27E7]*)\u27E7/g, '<span class="frac"><span class="fn">$1</span><span class="fd">$2</span></span>');
 
+const quantitativeText = (value, group) => group === 'TIU' ? window.TiuFractions.text(value) : esc(value);
+const questionText = (q, value = q.q) => quantitativeText(value, q.category);
+
 // v21: dukungan gambar (SVG) pada soal figural. Opsi berformat "A. IMG:<svg ...>"; soal memakai properti q.img (string svg).
 const svgUri = v => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v);
-const escO = o => { const t = String(o == null ? '' : o).replace(/^[A-E]\.\s*/, ''); return t.startsWith('IMG:') ? `<img src="${svgUri(t.slice(4))}" alt="gambar pilihan" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">` : esc(t); };
-const escQ = q => esc(q.q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="gambar soal" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
+const escO = (o, q) => { const t = String(o == null ? '' : o).replace(/^[A-E]\.\s*/, ''); return t.startsWith('IMG:') ? `<img src="${svgUri(t.slice(4))}" alt="gambar pilihan" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">` : questionText(q, t); };
+const escQ = q => questionText(q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="gambar soal" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
 const fmtNum = n => Number(n).toLocaleString('id-ID');
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const pad2 = n => String(n).padStart(2, '0');
@@ -2323,7 +2326,7 @@ function renderSkb(rawKey) {
 
 /* ---------- MATERI ---------- */
 function renderPanduanSkd() {
-  return Object.values(window.PANDUAN_SKD || {}).map(guide => `
+  return Object.entries(window.PANDUAN_SKD || {}).map(([group, guide]) => `
     <details class="study-guide mb-3 rounded-2xl border border-base-300 bg-base-100 p-3.5">
       <summary class="cursor-pointer font-extrabold text-primary">${esc(guide.title)}</summary>
       <p class="mt-2 text-sm">${esc(guide.intro)}</p>
@@ -2331,11 +2334,11 @@ function renderPanduanSkd() {
         ${guide.topics.map(item => `
           <details class="py-2">
             <summary class="cursor-pointer text-sm font-bold">${esc(item.name)}</summary>
-            <p class="mb-2 mt-2 text-sm">${esc(item.method)}</p>
-            <p class="mb-1 text-sm font-semibold">${esc(item.prompt)}</p>
+            <p class="mb-2 mt-2 text-sm">${quantitativeText(item.method, group)}</p>
+            <p class="mb-1 text-sm font-semibold">${quantitativeText(item.prompt, group)}</p>
             <details class="mb-2 rounded-xl bg-base-200 p-2 text-sm">
               <summary class="cursor-pointer font-semibold">Lihat cara menjawab</summary>
-              <p class="mt-1">${esc(item.answer)}</p>
+              <p class="mt-1">${quantitativeText(item.answer, group)}</p>
             </details>
             <a href="#/materi/${esc(item.id)}" class="link link-primary text-sm font-bold">Buka materi dan latihan</a>
           </details>
@@ -2719,13 +2722,13 @@ function optionsStatic(q) {
     const best = q.scores[i] === 5;
     const graded = isGradedQ(q);
     const mid = graded && q.scores[i] > 0 && !best;
-    return `<div class="opt ${best ? 'is-correct' : mid ? 'is-mid' : ''} !cursor-default"><span class="letter">${LETTERS[i]}</span><span class="pt-1 text-sm">${escO(o)}</span>${graded ? `<span class="badge badge-sm ml-auto shrink-0">${q.scores[i]} poin</span>` : ''}</div>`;
+    return `<div class="opt ${best ? 'is-correct' : mid ? 'is-mid' : ''} !cursor-default"><span class="letter">${LETTERS[i]}</span><span class="pt-1 text-sm">${escO(o, q)}</span>${graded ? `<span class="badge badge-sm ml-auto shrink-0">${q.scores[i]} poin</span>` : ''}</div>`;
   }).join('');
 }
 /* Tabel materi: di HP tabel 3 kolom+ ditampilkan sebagai kartu bertumpuk (label di atas tiap nilai),
    tabel 2 kolom tetap tabel biasa tetapi bisa digeser bila perlu. Di layar lebar tampil normal. */
-function wrapTables(html) {
-  return String(html).replace(/<table\b[\s\S]*?<\/table>/g, tb => {
+function wrapTables(html, group) {
+  const wrapped = String(html).replace(/<table\b[\s\S]*?<\/table>/g, tb => {
     const heads = [...tb.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, '').trim());
     if (heads.length < 3) return `<div class="tbl-wrap">${tb}</div>`;
     const labelled = tb.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, row => {
@@ -2735,6 +2738,7 @@ function wrapTables(html) {
     });
     return `<div class="tbl-wrap tbl-cards">${labelled}</div>`;
   });
+  return group === 'TIU' ? window.TiuFractions.html(wrapped) : wrapped;
 }
 /* ==========================================================================
    MATERI — jalur belajar ala Duolingo (BAGIAN 1)
@@ -3314,8 +3318,8 @@ function lessonPaint(react = false) {
 
   if (L.phase === 'read') {
     const body = st.kind === 'tips'
-      ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${x}</span></li>`).join('')}</ol></div>`
-      : `<div class="materi-body">${wrapTables(st.html)}</div>`;
+      ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${L.t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol></div>`
+      : `<div class="materi-body">${wrapTables(st.html, L.t.group)}</div>`;
     main = `<div class="lx-wrap">
         <span class="lx-chip ${st.kind === 'tips' ? 'tips' : ''}">${icon(st.kind === 'tips' ? 'bolt' : 'book', 'h-4 w-4')} Langkah ${L.i + 1} dari ${L.steps.length}</span>
         <h2 class="lx-title">${esc(st.title)}</h2>${body}</div>`;
@@ -3327,7 +3331,7 @@ function lessonPaint(react = false) {
       let c = '';
       if (L.checked) c = k === q.ans ? 'is-ok' : (k === L.picked ? 'is-bad' : '');
       else if (k === L.picked) c = 'is-pick';
-      return `<button type="button" class="lx-opt ${c}" ${L.checked ? 'disabled' : ''} onclick="App.lessonPick(${k})"><span class="lx-k">${LETTERS[k]}</span><span class="lx-t">${escO(o)}</span></button>`;
+      return `<button type="button" class="lx-opt ${c}" ${L.checked ? 'disabled' : ''} onclick="App.lessonPick(${k})"><span class="lx-k">${LETTERS[k]}</span><span class="lx-t">${escO(o, q)}</span></button>`;
     }).join('');
     main = `<div class="lx-wrap">
         <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}${L.answered ? ` · Skor ${L.correct}/${L.answered}` : ''}</span><button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button></div>
@@ -3340,7 +3344,7 @@ function lessonPaint(react = false) {
     } else {
       foot = `<div class="lx-sheet ${L.ok ? 'ok' : 'bad'}" role="status" aria-live="polite"><div class="lx-sheet-in">
           <h3 class="ui-feedback-heading">${reactionMark(L.ok ? 'ok' : 'retry', react)} ${core && L.t.group === 'TKP' ? `Skor ${q.scores[L.picked]}/5` : L.ok ? 'Tepat' : 'Belum tepat'}</h3>
-          <div class="lx-why">${!L.ok ? `<div><b>${L.t.group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans])}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${esc(q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5">${core ? 'Disimpan di Bank Salah untuk diulang nanti.' : L.pending ? 'Soal ini diganti soal baru dengan konsep yang sama.' : 'Baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${esc(q.trick)}</div>` : ''}</div>
+          <div class="lx-why">${!L.ok ? `<div><b>${L.t.group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans], q)}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${questionText(q, q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5">${core ? 'Disimpan di Bank Salah untuk diulang nanti.' : L.pending ? 'Soal ini diganti soal baru dengan konsep yang sama.' : 'Baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : ''}</div>
           <button class="lx-btn ${L.ok ? 'lx-green' : 'lx-red'} mt-3" onclick="App.lessonNext()">${L.ok ? 'Lanjut' : 'Mengerti, lanjut'}</button>
         </div></div>`;
     }
@@ -3465,9 +3469,9 @@ function loadRkDraft() {
   return d;
 }
 function rkQuestion(q, n) {
-  const opts = (q.options || []).map((o, k) => `<li class="rk-opt${k === q.ans ? ' ok' : ''}"><span class="rk-k">${LETTERS[k]}</span><span class="rk-t">${escO(o)}</span>${k === q.ans ? '<b class="rk-tick">✓</b>' : ''}</li>`).join('');
-  const why = q.explanation ? `<div class="rk-why"><b>Cara mengerjakan:</b> ${esc(q.explanation)}</div>` : '';
-  const trick = q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="rk-why"><b>Trik:</b> ${esc(q.trick)}</div>` : '';
+  const opts = (q.options || []).map((o, k) => `<li class="rk-opt${k === q.ans ? ' ok' : ''}"><span class="rk-k">${LETTERS[k]}</span><span class="rk-t">${escO(o, q)}</span>${k === q.ans ? '<b class="rk-tick">✓</b>' : ''}</li>`).join('');
+  const why = q.explanation ? `<div class="rk-why"><b>Cara mengerjakan:</b> ${questionText(q, q.explanation)}</div>` : '';
+  const trick = q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="rk-why"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : '';
   const saved = isBookmarked(q);
   const bmBtn = q.id ? `<button type="button" class="rk-bm-btn${saved ? ' on' : ''}" data-bm="${esc(q.id)}" onclick="App.toggleBookmark('${esc(q.id)}', this)">${saved ? '★ Tersimpan' : '☆ Tandai sulit'}</button>` : '';
   return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${why}${trick}</div>`;
@@ -3480,8 +3484,8 @@ function rkBody(t, reserved = new Set(reservedFinalKeys())) {
     const content = sharedHistory
       ? `<div class="materi-body"><p><button type="button" class="btn btn-outline btn-sm" onclick="App.rangkumanGoTopic('twk-sejarah-tanggal')">Buka materi Tonggak Sejarah</button></p></div>`
       : st.kind === 'tips'
-      ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${x}</span></li>`).join('')}</ol>`
-      : `<div class="materi-body">${wrapTables(st.html)}</div>`;
+      ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol>`
+      : `<div class="materi-body">${wrapTables(st.html, t.group)}</div>`;
     const examples = sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
     const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1)).join('')}</div>` : '';
@@ -5607,7 +5611,8 @@ function formatOptionReferences(q, text) {
 }
 function questionHint(q, group, inExam = false) {
   const { rule, example, steps, formula } = window.studyHintFor(q, group);
-  const isTiu = (q.category || group) === 'TIU';
+  const category = q.category || group;
+  const isTiu = category === 'TIU';
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
@@ -5615,15 +5620,15 @@ function questionHint(q, group, inExam = false) {
         <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
         <div>
           <span class="ui-hint-label">${isTiu ? 'Logika dulu' : 'Pegangan'}</span>
-          <strong>${esc(rule)}</strong>
+          <strong>${quantitativeText(rule, category)}</strong>
         </div>
       </div>
       <div class="ui-hint-example">
         <span class="ui-hint-label">Contoh lain</span>
-        <p>${esc(example)}</p>
-        ${steps.length ? `<ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>` : ''}
+        <p>${quantitativeText(example, category)}</p>
+        ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
       </div>
-      ${formula ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${esc(formula)}</p></div>` : ''}
+      ${formula ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
       ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
     </div>
   </details>`;
@@ -5662,8 +5667,8 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
       ${outcome ? reactionMark(outcome, react) : ''}<span>${head}</span>
     </div>
     <div class="grid gap-3 bg-base-200/50 p-3 text-[0.95rem] sm:p-4 md:grid-cols-2">
-      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${esc(formatOptionReferences(q, q.trick)) || '—'}</div></div>
-      <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="break-words leading-relaxed">${esc(expText) || '—'}</div></div>
+      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${questionText(q, formatOptionReferences(q, q.trick)) || '—'}</div></div>
+      <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="break-words leading-relaxed">${questionText(q, expText) || '—'}</div></div>
     </div>
     ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">Rujukan JDIH LKPP</a></p>` : ''}
     ${mt ? `<div class="border-t border-base-300 bg-base-100 px-4 py-1.5"><a class="link link-primary inline-flex min-h-[2.75rem] items-center break-words text-sm font-semibold" href="${materiLink(mt, q)}" onclick="App.leaveToMateri()">Pelajari materi: ${esc(mt.title)} →</a></div>` : ''}
@@ -5704,7 +5709,7 @@ function paintQuestion(react = false) {
       ? `<button type="button" class="opt-strike${isStruck ? ' on' : ''}" onclick="App.toggleStrike(${i})" title="${isStruck ? 'Batalkan coretan' : 'Coret opsi pengecoh'}" aria-label="${isStruck ? 'Batalkan coretan opsi ' + LETTERS[i] : 'Coret opsi ' + LETTERS[i]}">${isStruck ? '↺' : '⊘'}</button>`
       : '';
     return `<div class="opt-row"><button class="opt ${cls} max-lg:min-h-[3.75rem] max-lg:items-center max-lg:py-3" ${exam.finished ? 'disabled' : ''} onclick="App.pick(${i})" aria-pressed="${chosen === i}">
-      <span class="letter max-lg:!h-9 max-lg:!w-9 max-lg:!text-base">${LETTERS[i]}</span><span class="min-w-0 flex-1 text-base leading-snug lg:pt-1 lg:text-[0.95rem]">${escO(o)}</span>${tag}</button>${strikeBtn}</div>`;
+      <span class="letter max-lg:!h-9 max-lg:!w-9 max-lg:!text-base">${LETTERS[i]}</span><span class="min-w-0 flex-1 text-base leading-snug lg:pt-1 lg:text-[0.95rem]">${escO(o, q)}</span>${tag}</button>${strikeBtn}</div>`;
   }).join('');
   const last = exam.idx === exam.qs.length - 1;
   const nHandled = exam.answers.filter((a, i) => a !== null || (isDiag && exam.dontKnow && exam.dontKnow[i])).length;
@@ -5916,7 +5921,7 @@ function reviewSummary(scope) {
     return `<li class="mt-2 text-sm"><b>Soal ${i.no} · ${esc(i.sub)} · ${fmtClock(i.time)}</b>
       ${scope === 'sesi' ? `<button type="button" class="link link-primary" onclick="$('#dlg-result').close(); App.goto(${i.no - 1})">Buka soal</button>
         <button type="button" class="link link-primary" onclick="App.startWeakness('sesi', ${i.no})">Coba soal sejenis</button>` : ''}
-      ${q?.trick ? `<p>${esc(formatOptionReferences(q, q.trick))}</p>` : ''}</li>`;
+      ${q?.trick ? `<p>${questionText(q, formatOptionReferences(q, q.trick))}</p>` : ''}</li>`;
   }).join('');
   return `<div class="rounded-xl border border-base-300 p-3">
     <h4 class="font-extrabold">Latihan berikutnya</h4>
@@ -7267,7 +7272,7 @@ window.registerCPNSQuestions({
 };
 window.App = App;
 window.GocpnsBridge = {
-  store, BANK, questions, planDlg, planQIndex, toast, ask, esc, icon, fmtNum,
+  store, BANK, questions, planDlg, planQIndex, toast, ask, esc, questionText, icon, fmtNum,
   getTargetBucket: () => targetPreference().bucket,
   getTargetRole: () => targetPreference().role,
   skbMeta,

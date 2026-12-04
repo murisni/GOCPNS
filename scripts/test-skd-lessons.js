@@ -118,3 +118,48 @@ vm.runInContext(`
   console.log(topics.length + ' topik SKD, ' + ids.size + ' kuis inti unik, ' + drillOwners.size + ' soal latihan bertopik tunggal');
 })()
 `, context, { filename: 'test-skd-lessons' });
+
+const { text: fractionText, html: fractionHtml } = sandbox.TiuFractions;
+const half = fractionText('1/2');
+assert.match(half, /aria-label="1 per 2"/);
+assert.match(half, /class="fn"[^>]*>1<.*class="fd"[^>]*>2</);
+for (const variant of ['½', '1 ⁄ 2', '¹⁄₂', '⟦1|2⟧']) assert.equal(fractionText(variant), half);
+assert.equal(fractionText('1/2x3'), half + 'x3');
+assert.equal(fractionText('3x1/2'), '3x' + half);
+assert.match(fractionText('(3+8)/2'), /aria-label="3\+8 per 2"/);
+assert.match(fractionText('2V1V2/(V1+V2)'), /aria-label="2V1V2 per V1\+V2"/);
+assert.equal(fractionText('(1/2)/(3/4)').split('role="math"').length - 1, 3);
+assert.equal(fractionText('tanggal 12/05/2026, km/jam, m/s dan https://contoh.id/1/2'),
+  'tanggal 12/05/2026, km/jam, m/s dan https://contoh.id/1/2');
+assert.equal(fractionHtml('<a href="/1/2">½</a><code>1/2</code>'),
+  '<a href="/1/2">' + half + '</a><code>1/2</code>');
+assert.ok(!fractionText('<script>1/2</script>').includes('<script>'));
+
+const { question, option, hint, feedback, other } = vm.runInContext(`
+  (() => {
+    const topic = MATERI.find(t => t.id === 'tiu-pecahan-persen-kasus-v25');
+    const q = lessonPlan(topic)[2][0];
+    return {
+      question: escQ(q), option: escO(q.options[q.ans], q),
+      hint: questionHint(q, 'TIU'), feedback: feedbackHtml(q, q.ans),
+      other: questionText({category: 'TWK', q: 'Tanggal 1/2'})
+    };
+  })()
+`, context);
+assert.match(question, /aria-label="1 per 3×4"/);
+assert.match(option, /aria-label="1 per 6"/);
+assert.match(hint, /aria-label="1 per n\(n\+1\)"/);
+assert.match(feedback, /aria-label="1 per 6"/);
+assert.equal(other, 'Tanggal 1/2');
+
+const arithmeticSlash = /[0-9)\]]\s*[/⁄∕]\s*(?:[−-]?\d|[([])/u;
+const bank = vm.runInContext('BANK.SKD_TIU', context);
+for (const q of bank) {
+  const fields = [q.q, ...q.options, q.explanation, q.trick];
+  for (const value of fields) {
+    if (!value || !arithmeticSlash.test(value) || value.includes('<svg')) continue;
+    const visible = fractionText(value).replace(/<[^>]+>/g, '');
+    assert.ok(!arithmeticSlash.test(visible), q.id + ': ' + visible);
+  }
+}
+console.log('Pecahan TIU: penulisan bertingkat dan kesetaraan ekspresi lolos pemeriksaan');

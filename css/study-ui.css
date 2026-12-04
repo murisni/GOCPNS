@@ -488,3 +488,7 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 #app .lx-node.ready:not(.final) { --b: var(--ui-soft); --s: var(--ui-line); color: var(--ui-ink); }
 .ui-hint-formula { margin-top: .65rem; padding: .65rem .75rem; border-left: 3px solid var(--ui-focus); background: var(--ui-soft); }
 .ui-hint-formula p { margin-top: .2rem; font-size: .875rem; overflow-wrap: anywhere; }
+
+/* Keep the fraction bar as wide as its longer term, including nested fractions. */
+.frac[role="math"] { align-items: stretch; max-width: 100%; }
+.frac[role="math"] > :is(.fn, .fd) { white-space: normal; overflow-wrap: anywhere; }
