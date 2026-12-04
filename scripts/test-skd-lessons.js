@@ -163,3 +163,39 @@ for (const q of bank) {
   }
 }
 console.log('Pecahan TIU: penulisan bertingkat dan kesetaraan ekspresi lolos pemeriksaan');
+
+vm.runInContext(`
+(() => {
+  const visualTopics = {
+    'tiu-figural-kasus-v25': 3,
+    'tiu-tren-terbaru-2026': 1,
+    'tiu-bedah-hots-ebook': 1,
+    'tiu-ultra-hots-v60': 1,
+    'tiu-ultra-v66': 1
+  };
+  for (const [id, count] of Object.entries(visualTopics)) {
+    const topic = MATERI.find(item => item.id === id);
+    const visual = lessonSteps(topic).filter(step => step.quiz[0].svg);
+    assert.equal(visual.length, count, id);
+    for (const step of visual) {
+      const q = step.quiz[0];
+      assert.ok(step.html.includes('<figure class="study-figural">'));
+      assert.match(q.svg, /role="img" aria-label="[^"]+"/);
+      assert.ok(q.studyHint.figure !== q.svg, q.id + ' uses its question as the hint');
+      assert.ok(questionHint(q, 'TIU').includes(q.studyHint.figure));
+      const images = q.options.filter(option => option.startsWith('IMG:'));
+      assert.ok(!images.length || images.length === q.options.length, q.id);
+      for (const option of images) {
+        assert.match(escO(option, q), /alt="(?!gambar pilihan)[^"]+"/);
+      }
+    }
+  }
+  const reflection = MATERI.find(topic => topic.id === 'tiu-figural-kasus-v25');
+  const [mirror] = lessonPlan(reflection)[2];
+  assert.match(escO(mirror.options[mirror.ans], mirror), /alt="Panah kiri atas, titik kanan bawah"/);
+  assert.notEqual(studyHintFor({ q: 'Lempar dadu dengan enam sisi.', category: 'TIU', sub: 'Figural Jaring Kubus' }, 'TIU').figure, undefined);
+  assert.equal(studyHintFor({ q: 'Peluang pada satu lemparan dadu adil?', category: 'TIU', sub: 'Peluang' }, 'TIU').figure, undefined);
+  assert.equal(studyHintFor({ studyHint: { rule: 'Uji', figure: '<svg onload="unexpected()"></svg>' } }, 'TIU').figure, undefined);
+})()
+`, context, { filename: 'test-figural-diagrams' });
+console.log('Contoh, soal, pilihan bergambar, dan Hint diperiksa pada lima topik figural.');

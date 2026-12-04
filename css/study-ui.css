@@ -492,3 +492,9 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 /* Keep the fraction bar as wide as its longer term, including nested fractions. */
 .frac[role="math"] { align-items: stretch; max-width: 100%; }
 .frac[role="math"] > :is(.fn, .fd) { white-space: normal; overflow-wrap: anywhere; }
+
+.study-figural {
+  display: grid; place-items: center; margin-block: .65rem;
+  padding: .55rem; border: 1px solid var(--ui-line); border-radius: .7rem; background: #fff;
+}
+.study-figural svg, .q-svg svg[data-figural-diagram] { display: block; margin-inline: auto; max-width: 100%; height: auto; }
