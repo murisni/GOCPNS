@@ -1232,7 +1232,11 @@
     const idx = b.planQIndex ? b.planQIndex() : new Map();
     const wrongRows = wrongs.slice(0, 15).map(w => {
       const q = idx.get(b.questions?.resolve ? b.questions.resolve(w.id) : w.id) || idx.get(w.id);
-      return q ? `<li><b>[${esc(q.category)}] ${esc(q.sub)}:</b> ${questionText(q)}<br><small>Kunci: ${questionText(q, q.options?.[q.ans] || '')}${q.trick ? ' · Trik: ' + questionText(q, q.trick) : ''}</small></li>` : '';
+      if (!q) return '';
+      const answer = q.options?.[q.ans] || '';
+      const visualAnswer = /^(?:[A-E]\.\s*)?IMG:/.test(answer);
+      const key = visualAnswer && b.questionOption ? b.questionOption(answer, q) : questionText(q, answer);
+      return `<li><b>[${esc(q.category)}] ${esc(q.sub)}:</b> ${questionText(q)}<br><small>Kunci: ${key}${q.trick ? ' · Trik: ' + questionText(q, q.trick) : ''}</small></li>`;
     }).filter(Boolean).join('');
     d.innerHTML = `
       <div id="km-print-report" class="modal-box max-w-2xl">

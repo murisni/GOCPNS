@@ -7,7 +7,8 @@
 
 /* ---------- util ---------- */
 const $ = (s, r = document) => r.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const escText = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => escText(s)
   /* v25: penanda pecahan ⟦pembilang|penyebut⟧ (dibuat js/patches_v25.js) ditampilkan bertingkat */
   .replace(/\u27E6([^|\u27E7]*)\|([^\u27E7]*)\u27E7/g, '<span class="frac"><span class="fn">$1</span><span class="fd">$2</span></span>');
 
@@ -16,7 +17,15 @@ const questionText = (q, value = q.q) => quantitativeText(value, q.category);
 
 // v21: dukungan gambar (SVG) pada soal figural. Opsi berformat "A. IMG:<svg ...>"; soal memakai properti q.img (string svg).
 const svgUri = v => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v);
-const escO = (o, q) => { const t = String(o == null ? '' : o).replace(/^[A-E]\.\s*/, ''); return t.startsWith('IMG:') ? `<img src="${svgUri(t.slice(4))}" alt="gambar pilihan" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">` : questionText(q, t); };
+function escO(option, question) {
+  const text = String(option ?? '').replace(/^[A-E]\.\s*/, '');
+  if (!text.startsWith('IMG:')) return questionText(question, text);
+  const svg = text.slice(4);
+  const title = svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" data-figural-diagram="1"')
+    ? svg.match(/<title>([^<]*)<\/title>/)?.[1]
+    : '';
+  return `<img src="${svgUri(svg)}" alt="${escText(title || 'gambar pilihan')}" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">`;
+}
 const escQ = q => questionText(q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="gambar soal" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
 const fmtNum = n => Number(n).toLocaleString('id-ID');
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -3486,13 +3495,15 @@ function rkBody(t, reserved = new Set(reservedFinalKeys())) {
       : st.kind === 'tips'
       ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol>`
       : `<div class="materi-body">${wrapTables(st.html, t.group)}</div>`;
+    const figure = t.group === 'TIU' ? window.TiuFigural.referenceFor(st.title) : '';
+    const diagram = figure ? `<figure class="study-figural">${figure}</figure>` : '';
     const examples = sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
     const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1)).join('')}</div>` : '';
     const readOn = isRkRead(t.id, st.title);
     const sumReadBtn = `<button type="button" class="rk-sum-read${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" title="Tandai sub-bab ini sudah hafal / dikuasai" onclick="event.preventDefault();event.stopPropagation();App.rangkumanToggleRead(this)">${readOn ? '✓ Hafal' : 'Tandai hafal'}</button>`;
     const readBtn = `<div class="rk-read-row"><button type="button" class="rk-read-btn${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" onclick="App.rangkumanToggleRead(this)">${readOn ? '✓ Sudah hafal / dibaca' : 'Tandai sudah hafal'}</button></div>`;
-    return `<details class="rk-item"${steps.length === 1 ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${content}${ex}${readBtn}</div></details>`;
+    return `<details class="rk-item"${steps.length === 1 ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${diagram}${content}${ex}${readBtn}</div></details>`;
   }).join('');
   return items;
 }
@@ -5610,7 +5621,7 @@ function formatOptionReferences(q, text) {
   });
 }
 function questionHint(q, group, inExam = false) {
-  const { rule, example, steps, formula } = window.studyHintFor(q, group);
+  const { rule, example, steps, formula, figure } = window.studyHintFor(q, group);
   const category = q.category || group;
   const isTiu = category === 'TIU';
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}>
@@ -5625,6 +5636,7 @@ function questionHint(q, group, inExam = false) {
       </div>
       <div class="ui-hint-example">
         <span class="ui-hint-label">Contoh lain</span>
+        ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
         <p>${quantitativeText(example, category)}</p>
         ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
       </div>
@@ -7272,7 +7284,7 @@ window.registerCPNSQuestions({
 };
 window.App = App;
 window.GocpnsBridge = {
-  store, BANK, questions, planDlg, planQIndex, toast, ask, esc, questionText, icon, fmtNum,
+  store, BANK, questions, planDlg, planQIndex, toast, ask, esc, questionText, questionOption: escO, icon, fmtNum,
   getTargetBucket: () => targetPreference().bucket,
   getTargetRole: () => targetPreference().role,
   skbMeta,

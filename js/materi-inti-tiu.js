@@ -1,3 +1,5 @@
+const tiuVisual = window.TiuFigural.lessons;
+
 window.SKD_CORE.define('TIU', [
   'tiu-strategi-nilai-v25', 'tiu-pecahan-persen-kasus-v25', 'tiu-perbandingan-kuantitatif-kasus-v25',
   'tiu-6pola-soal-cerita-v80', 'tiu-6pola-deret-angka-v80', 'tiu-analogi-padanan-kasus-v25',
@@ -116,14 +118,17 @@ window.SKD_CORE.define('TIU', [
   ],
   'tiu-figural-kasus-v25': [
     ['fitur', 'Lacak satu fitur gambar pada satu waktu', 'Catat arah, jumlah, isi, dan posisi. Kunci satu perubahan lalu uji fitur lain supaya pilihan yang mirip cepat tersaring.',
-      '↑ •, → •, ↓ • menunjukkan putaran seperempat dan titik tetap. Berikutnya ← •.',
-      ['Urutannya ↑ ○, → ●, ↓ ○. Jika arah berputar dengan langkah tetap dan isi berganti, mana berikutnya?', '← ●', '← ○', '↑ ●', 'Arah berikutnya kiri. Simbol kosong dan penuh bergantian, jadi gunakan simbol penuh.']],
+      'Dari kiri ke kanan, panah bergerak seperempat putaran searah jarum jam. Titik tetap penuh. Panel terakhir mengarah ke kiri.',
+      ['Gambar mana yang melengkapi panel terakhir?', 'Panah kiri dengan titik penuh', 'Panah kiri dengan titik kosong', 'Panah atas dengan titik penuh',
+        'Arah berikutnya kiri. Titik kosong dan penuh bergantian, jadi pilih titik penuh.'], undefined, tiuVisual.serial],
     ['lipat', 'Jaring kubus: cek muka yang tidak bisa bertemu', 'Gambar muka pusat dan lipat tetangganya. Dua muka yang berlawanan tidak mungkin berbagi tepi.',
-      'Pada kubus berlabel pasangan berlawanan 1–6, 2–5, 3–4, pasangan 1 dan 6 tidak boleh terlihat berdampingan.',
-      ['Sebuah kubus mempunyai pasangan berlawanan A–D dan B–E. Pasangan mana mustahil bertetangga?', 'B dan E', 'A dan B', 'D dan E', 'B dan E diketahui saling berlawanan. Dua pasang lainnya boleh bertetangga.']],
-    ['cermin', 'Bedakan cermin dari rotasi', 'Rotasi mempertahankan urutan relatif ciri. Cermin membalik salah satu sisi. Pilih penanda yang asimetris.',
-      'Panah → menjadi ← di cermin vertikal. Panah ↑ tetap ↑ pada cermin yang sama.',
-      ['Jika simbol ↗ dicerminkan pada sumbu vertikal, arah panahnya menjadi …', '↖', '↘', '↙', 'Komponen kanan berubah menjadi kiri dan komponen atas tetap.']]
+      'Lipat baris empat kotak menjadi sisi-sisi kubus. Dari muka 1, hitung dua kotak ke kanan sampai muka 6. Saat dilipat, kedua muka itu berhadapan.',
+      ['Pada jaring kubus di gambar, pasangan sisi mana yang tidak mungkin bertetangga setelah dilipat?', 'B dan E', 'A dan B', 'D dan E',
+        'Pada baris tengah B–A–E–D, muka B dan E dipisahkan oleh satu muka, sehingga berhadapan saat baris dilipat. Pasangan A–B dan D–E berbagi sisi pada jaring.'], undefined, tiuVisual.net],
+    ['cermin', 'Bedakan cermin dari rotasi', 'Lacak arah panah sekaligus posisi titik. Terhadap sumbu vertikal, kiri dan kanan bertukar, sementara atas dan bawah tetap.',
+      'Garis putus-putus adalah cermin. Panah serong kanan bawah menjadi serong kiri bawah. Titik di kiri bawah ikut pindah ke kanan bawah.',
+      ['Gambar mana yang menjadi bayangan pada sisi kanan garis putus-putus?', 'Panah kiri atas dengan titik kanan bawah', 'Panah kanan bawah dengan titik kanan bawah', 'Panah kiri bawah dengan titik kiri bawah',
+        'Komponen kanan menjadi kiri dan komponen atas tetap. Titik kiri bawah berpindah ke kanan bawah.'], undefined, tiuVisual.mirror]
   ],
   'tiu-logika-analitis': [
     ['slot', 'Gambar slot dan kunci posisi pasti', 'Ubah soal menjadi daftar slot. Isi posisi tetap sebelum memeriksa urutan relatif.',
@@ -199,8 +204,9 @@ window.SKD_CORE.define('TIU', [
       'Selisih P−Q = x−1 berubah tanda saat x melewati satu.',
       ['Untuk x ≥ 3, bandingkan P = x + 2 dan Q = 5.', 'P kadang sama, kadang lebih besar', 'P selalu lebih besar', 'P selalu sama', 'Pada x = 3 keduanya sama. Untuk x > 3, P lebih besar.']],
     ['matriks', 'Matriks figural: uji penggabungan tiap elemen', 'Baca baris lengkap. Coba aturan gabung, irisan, atau hapus ganda. Gunakan aturan yang sama di setiap baris.',
-      'Jika baris menerapkan hapus ganda, {○,△} digabung {△,□} menyisakan {○,□}.',
-      ['Aturannya hapus simbol yang muncul pada kedua sel. Gabungkan {●,□,△} dan {□,△,★}.', '{●,★}', '{□,△}', '{●,□,△,★}', '□ dan △ muncul dua kali lalu dihapus. Tersisa ● dan ★.']]
+      'Segitiga ada di kedua kotak awal, sehingga hilang di kotak hasil. Lingkaran dan persegi masing-masing muncul sekali, sehingga keduanya tetap ada.',
+      ['Gambar mana yang mengisi kotak kanan bawah? Pakai aturan yang sama dengan dua baris lengkap.', 'Lingkaran dan bintang', 'Persegi dan segitiga', 'Lingkaran, persegi, segitiga, dan bintang',
+        'Pada baris terakhir, persegi dan segitiga muncul di kedua kotak awal. Lingkaran dan bintang muncul sekali, sehingga hanya keduanya yang tersisa.'], undefined, tiuVisual.matrix]
   ],
   'tiu-bedah-hots-ebook': [
     ['presisi', 'Pilih relasi yang tepat tingkatnya', 'Periksa apakah opsi menyebut alat, satuan, hasil, atau objek. Jembatan yang terlalu umum bisa cocok untuk beberapa opsi.',
@@ -211,7 +217,11 @@ window.SKD_CORE.define('TIU', [
       ['A memberi laba 120 dari 8 unit dan B laba 144 dari 12 unit. Mana laba per unit lebih tinggi?', 'A', 'B', 'Sama', 'A memberi 15 per unit, B 12 per unit meski labanya total lebih besar.']],
     ['tim', 'Lacak rantai alasan pada larangan', 'Tuliskan syarat perlu dengan panah. Jika anggota di ujung rantai dilarang, tarik larangan ke belakang.',
       'P → Q dan Q → R. Jika R tidak boleh, Q dan P juga tidak boleh.',
-      ['Jika N dipilih maka O dipilih. Jika O dipilih maka P dipilih. P dilarang. Siapa pasti gugur selain P?', 'N dan O', 'Hanya N', 'Tidak ada', 'P yang dilarang membuat O tidak mungkin, lalu N ikut tidak mungkin.']]
+      ['Jika N dipilih maka O dipilih. Jika O dipilih maka P dipilih. P dilarang. Siapa pasti gugur selain P?', 'N dan O', 'Hanya N', 'Tidak ada', 'P yang dilarang membuat O tidak mungkin, lalu N ikut tidak mungkin.']],
+    ['analogi-figural', 'Analogi figural: pindahkan dua perubahan sekaligus', 'Baca pasangan atas dari kiri ke kanan. Catat arah panah dan isi titik secara terpisah. Terapkan dua aturan itu pada pasangan bawah.',
+      'Di baris contoh, panah atas berubah menjadi kanan dan titik kosong berubah menjadi penuh.',
+      ['Pilih gambar yang melengkapi pasangan pada baris kedua.', 'Panah atas dengan titik penuh', 'Panah atas dengan titik kosong', 'Panah bawah dengan titik penuh',
+        'Pada pasangan contoh, panah berputar 90° searah jarum jam dan isi titik berubah. Panah kiri menjadi atas, dan titik kosong menjadi penuh.'], undefined, tiuVisual.analogy]
   ],
   'tiu-penalaran-induktif': [
     ['sampel', 'Tentukan populasi sebelum menyimpulkan', 'Pertanyaan penelitian dapat lebih luas daripada sampel. Simpulan yang kuat menyebut jangkauan data atau menguji perwakilannya.',
@@ -233,7 +243,11 @@ window.SKD_CORE.define('TIU', [
       ['Tugas 24 unit. Dua jam pertama bekerja dengan laju 5 unit/jam. Setelahnya laju 7 unit/jam. Berapa waktu total?', '4 jam', '2 jam', '5 jam', 'Tahap awal 10 unit. Sisa 14 unit perlu dua jam di laju tujuh. Total empat jam.']],
     ['domain', 'Uji domain sebelum memindahkan tanda', 'Untuk pecahan dan pangkat, periksa tanda serta nilai yang dilarang. Jangan mengalikan pertidaksamaan dengan bilangan bertanda belum diketahui.',
       'Mengalikan kedua sisi dengan bilangan negatif membalik tanda. Dengan bilangan positif, tanda tetap.',
-      ['Jika x < 0 dan x < −1, apa hasil setelah kedua sisi dikali −2?', '−2x > 2', '−2x < 2', '−2x < −2', 'Perkalian dengan negatif membalik tanda. Hasil ruas kanan adalah dua.']]
+      ['Jika x < 0 dan x < −1, apa hasil setelah kedua sisi dikali −2?', '−2x > 2', '−2x < 2', '−2x < −2', 'Perkalian dengan negatif membalik tanda. Hasil ruas kanan adalah dua.']],
+    ['spasial', 'Figural spasial: tiga muka di satu sudut kubus', 'Cari pasangan muka berhadapan terlebih dahulu. Tiga muka yang bertemu di satu sudut tidak boleh memuat sepasang muka berhadapan.',
+      'Pada kubus terlipat di gambar, muka A, C, dan E bertemu di sudut yang sama.',
+      ['Saat jaring pada gambar dilipat, tiga muka mana yang dapat bertemu pada satu sudut kubus?', 'D, E, dan F', 'A, C, dan D', 'B, E, dan F',
+        'A berhadapan dengan D. B berhadapan dengan E. Kedua pasangan itu menyingkirkan dua opsi. D, E, dan F bertemu di satu sudut.'], undefined, tiuVisual.spatial]
   ],
   'tiu-ultra-v66': [
     ['melingkar', 'Jangkar satu kursi di meja bundar', 'Jika hanya posisi relatif yang penting, pakai satu orang sebagai jangkar. Uji kiri, kanan, dan posisi berlawanan relatif terhadapnya.',
@@ -243,7 +257,8 @@ window.SKD_CORE.define('TIU', [
       '“Email atau pesan masuk” salah hanya ketika keduanya tidak masuk.',
       ['Ingkaran “server A aktif atau server B aktif” dengan atau inklusif?', 'Server A tidak aktif dan server B tidak aktif', 'Server A tidak aktif atau server B tidak aktif', 'Salah satu server pasti aktif', 'P ∨ Q salah hanya saat P dan Q keduanya salah.']],
     ['kubus', 'Lipat muka dan lacak arah penanda', 'Setelah tahu muka mana yang bersisian, lacak arah panah terhadap tepi yang sama. Dua pilihan bisa sama sisinya dan berbeda orientasi.',
-      'Pada gambar cermin, arah timur berubah ke barat, sedangkan atas tetap. Itu membantu membedakan rotasi dari refleksi.',
-      ['Gambar muka kubus berpanah ↑ diputar 90° searah jarum jam pada bidang mukanya. Penanda mengarah ke mana?', '→', '←', '↓', 'Seperempat putaran searah jarum jam menggeser atas ke kanan.']]
+      'Pada contoh, putaran seperempat ke kanan mengubah panah yang mengarah ke kiri menjadi panah yang mengarah ke atas.',
+      ['Muka persegi pada gambar diputar 90° searah jarum jam pada bidangnya. Pilih gambar hasilnya.', 'Panah kanan', 'Panah kiri', 'Panah bawah',
+        'Seperempat putaran searah jarum jam menggeser arah atas ke kanan.'], undefined, tiuVisual.rotate]
   ]
 });

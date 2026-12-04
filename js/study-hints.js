@@ -353,8 +353,10 @@
   };
 
   window.studyHintFor = (q, group) => {
-    if (q.studyHint) return q.studyHint;
+    if (q.studyHint) return { ...q.studyHint, figure: window.TiuFigural.trustedHintFigure(q.studyHint.figure) };
     const category = Object.hasOwn(hints, q.category) ? q.category : Object.hasOwn(hints, group) ? group : 'SKB';
+    const visual = category === 'TIU' ? window.TiuFigural.hintFor(q) : null;
+    if (visual) return visual;
     const topic = [q.fam, q.sub].filter(Boolean).join(' ');
     const stem = q.q || '';
     const rules = hints[category];
