@@ -391,8 +391,8 @@
   var tiuModCerita = {
     id: 'tiu-6pola-soal-cerita-v80',
     group: 'TIU',
-    title: '6 Pola Soal Cerita TIU CPNS & 6 Rumus Kilat',
-    summary: 'Menguasai 6 pola soal cerita yang paling sering muncul di SKD TIU CPNS (Jarak–Kecepatan–Waktu, Pekerjaan Bersama, Usia, Kecepatan Rata-Rata, Campuran/Kran Isi-Kuras, dan Untung–Rugi) lengkap dengan rumus kilat & jebakan hitung.',
+    title: '6 Pola Soal Cerita TIU dengan Logika dan Satuan',
+    summary: 'Gunakan garis waktu, satuan kerja, selisih usia, total jarak dan waktu, bagian campuran, dan patokan modal. Rumus membantu saat hitungannya lebih praktis.',
     buckets: ['SKD_TIU'],
     subs: ['Numerik - Soal Cerita'],
     famOnly: true,
@@ -401,7 +401,7 @@
       {
         title: 'Pola 1 — Jarak–Kecepatan–Waktu (Berpapasan & Menyusul)',
         fam: 'v80-cerita-jarak',
-        html: '<p><b>Rumus Induk:</b> `Waktu = Jarak ÷ Kecepatan` (`t = S ÷ V`, `S = V × t`).</p>' +
+        html: '<p><b>Mulai dari jarak yang tertutup tiap jam.</b> Saat berpapasan, keduanya mengurangi jarak. Saat menyusul, pengejar hanya menutup selisih sejauh kelebihannya per jam. Jika waktu berangkat atau istirahat berbeda, catat jarak tiap kendaraan pada garis waktu.</p>' +
           '<div class="studi"><div class="studi-h">📘 BEDAH CONTOH — Berpapasan Serentak</div>' +
           '<div class="studi-soal"><b>SOAL:</b> Jarak 150 km. A (40 km/jam) dan B (60 km/jam) berangkat berhadapan. Kapan bertemu?</div>' +
           '<ol class="studi-langkah">' +
@@ -420,7 +420,7 @@
           '<div class="studi"><div class="studi-h">📘 BEDAH CONTOH — Kerja Bersama 2 Orang</div>' +
           '<div class="studi-soal"><b>SOAL:</b> A selesai 6 hari, B selesai 3 hari. Jika bekerja bersama, berapa hari selesai?</div>' +
           '<ol class="studi-langkah">' +
-          '<li><b>Rumus Kilat 2 Orang:</b> `t = (A × B) ÷ (A + B) = (6 × 3) ÷ (6 + 3) = 18 ÷ 9 = 2 hari`.</li>' +
+          '<li><b>Pakai satuan kerja.</b> Anggap pekerjaannya 6 unit. A menyelesaikan 1 unit per hari dan B 2 unit per hari. Bersama, mereka menyelesaikan 3 unit sehari, jadi 6 unit selesai dalam 2 hari.</li>' +
           '<li><b>Cek logika cepat:</b> Waktu bersama <b>selalu lebih cepat</b> daripada pekerja tercepat (B = 3 hari → bersama = 2 hari).</li>' +
           '</ol><div class="studi-jawab">✅ <b>HASIL:</b> 2 hari selesai.</div></div>' +
           ul(['<b>3 Pekerja (A, B, C) atau Berhenti Tengah Jalan:</b> Misalkan total beban = <b>KPK</b> waktu masing-masing, hitung unit selesai per hari (`60 ÷ A`, `60 ÷ B`, `60 ÷ C`), lalu kurangi yang sudah dikerjakan.',
@@ -429,7 +429,7 @@
       {
         title: 'Pola 3 — Usia (Kunci Emas: Selisih Usia Tidak Pernah Berubah!)',
         fam: 'v80-cerita-usia',
-        html: '<p>Rahasia tercepat menyelesaikan seluruh tipe soal usia dalam 10 detik adalah memegang prinsip: <b>selisih umur dua orang selalu tetap sampai kapan pun</b>.</p>' +
+        html: '<p>Pada soal usia, mulai dari prinsip: <b>selisih umur dua orang selalu tetap sampai kapan pun</b>.</p>' +
           '<div class="studi"><div class="studi-h">📘 BEDAH CONTOH — Kapan Umur Ayah 2× Anak?</div>' +
           '<div class="studi-soal"><b>SOAL:</b> Ayah 40 tahun, anak 10 tahun. Berapa tahun lagi umur ayah 2× umur anak?</div>' +
           '<ol class="studi-langkah">' +
@@ -439,15 +439,15 @@
           ul(['<b>Dua Waktu Lampau &amp; Mendatang:</b> Jika soal membandingkan <i>a tahun lalu</i> dan <i>b tahun lagi</i>, jarak rentang waktunya adalah `a + b` tahun.'])
       },
       {
-        title: 'Pola 4 — Kecepatan Rata-Rata (Awas Jebakan Harmonik Pergi–Pulang!)',
+        title: 'Pola 4 — Kecepatan Rata-Rata (Total Jarak dan Waktu)',
         fam: 'v80-cerita-v-rata',
         html: '<p>Saat menempuh <b>jarak pergi dan pulang yang sama</b>, waktu tempuh saat pelan jauh lebih lama—sehingga rata-rata tidak boleh dihitung `(V₁ + V₂) ÷ 2`!</p>' +
           '<div class="studi"><div class="studi-h">📘 BEDAH CONTOH — Pergi 60, Pulang 40 km/jam</div>' +
           '<div class="studi-soal"><b>SOAL:</b> Pergi 60 km/jam, pulang 40 km/jam lewat rute yang sama. Berapa kecepatan rata-ratanya?</div>' +
           '<ol class="studi-langkah">' +
           '<li><b>Hindari Jebakan:</b> `(60 + 40) ÷ 2 = 50 km/jam` adalah <b>SALAH</b>!</li>' +
-          '<li><b>Rumus Kilat Jarak Sama (Harmonik):</b> `V_rata = (2 × V₁ × V₂) ÷ (V₁ + V₂) = (2 × 60 × 40) ÷ (60 + 40) = 4.800 ÷ 100 = 48 km/jam`.</li>' +
-          '</ol><div class="studi-jawab">✅ <b>HASIL:</b> 48 km/jam (selalu sedikit di bawah rata-rata biasa).</div></div>' +
+          '<li><b>Pilih jarak yang mudah.</b> Jika masing-masing arah 120 km, pergi perlu 2 jam dan pulang 3 jam. Totalnya 240 km dalam 5 jam, jadi rata-ratanya 48 km/jam.</li>' +
+          '</ol><div class="studi-jawab">✅ <b>HASIL:</b> 48 km/jam. Perjalanan dengan laju 40 km/jam mengambil porsi waktu lebih besar.</div></div>' +
           ul(['<b>Jarak Beda Antarsegmen:</b> Jangan pakai rumus harmonik apabila panjang lintasan tiap segmen berbeda! Gunakan rumus dasar mutlak: `V_rata = Total Jarak ÷ Total Waktu`.'])
       },
       {
@@ -457,7 +457,7 @@
           '<div class="studi"><div class="studi-h">📘 BEDAH CONTOH — Kran Isi 6 Jam vs Kran Kuras 12 Jam</div>' +
           '<div class="studi-soal"><b>SOAL:</b> Kran A mengisi bak 6 jam, kran B mengosongkan 12 jam. Dibuka bersamaan, penuh berapa jam?</div>' +
           '<ol class="studi-langkah">' +
-          '<li><b>Rumus Kilat Isi–Kuras:</b> `t = (A × B) ÷ (B - A) = (6 × 12) ÷ (12 - 6) = 72 ÷ 6 = 12 jam` (atau `1/t = 1/6 - 1/12 = 1/12`).</li>' +
+          '<li><b>Isi dan kuras dalam satuan yang sama.</b> Anggap bak berisi 12 unit saat penuh. Setiap jam A menambah 2 unit, B membuang 1 unit. Bak bertambah 1 unit per jam, sehingga penuh dalam 12 jam, dengan asumsi laju tetap.</li>' +
           '</ol><div class="studi-jawab">✅ <b>HASIL:</b> Penuh dalam 12 jam.</div></div>' +
           ul(['<b>Campuran Kadar / Larutan / Harga (Alligasi):</b> `Kadar/Harga Akhir = (Vol₁ × K₁ + Vol₂ × K₂) ÷ (Vol₁ + Vol₂)`. Pastikan pembagi adalah <b>total volume campuran</b>!'])
       },
@@ -469,7 +469,7 @@
           '<div class="studi-soal"><b>SOAL:</b> Dijual Rp90.000 dan rugi 10%. Berapa harga belinya?</div>' +
           '<ol class="studi-langkah">' +
           '<li>Rugi 10% artinya Harga Jual = `100% - 10% = 90%` dari Harga Beli.</li>' +
-          '<li><b>Rumus Kilat Mencari Modal:</b> `HB = HJ × 100 ÷ (100 - %Rugi) = 90.000 × 100 ÷ 90 = Rp100.000`. (Jika ingin untung 20%, tinggal kalikan `120% × 100.000 = Rp120.000`).</li>' +
+          '<li><b>Pecah modal menjadi 10 bagian.</b> Rugi 10% berarti 9 bagian bernilai Rp90.000. Satu bagian Rp10.000, modal 10 bagian Rp100.000, dan jual dengan laba 20% berarti 12 bagian atau Rp120.000.</li>' +
           '</ol><div class="studi-jawab">✅ <b>HASIL:</b> Harga beli asli Rp100.000 (bukan Rp99.000!).</div></div>' +
           tbl(['Rumus Tambahan Penting', 'Kunci Hitung Cepat'], [
             ['<b>Bila Untung `u%`</b>', '`HB = HJ × 100 ÷ (100 + u)`'],
