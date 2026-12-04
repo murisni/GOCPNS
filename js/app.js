@@ -1678,6 +1678,7 @@ function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = ROUTES[parts[0]] ? parts[0] : '';
   if (view !== 'planning') pendingPlanDay = 0;
+  if (view && $('#dlg-home-actions')?.open) $('#dlg-home-actions').close();
   if (view !== 'ujian') { const d = $('#dlg-nums'); if (d && d.open) d.close(); }
   document.documentElement.classList.toggle('in-exam', view === 'ujian');
   if (view === 'materi') {
@@ -1827,37 +1828,6 @@ function renderExamResumeCard(filterFn = null, cls = 'mb-4') {
       </div>`;
   }).join('');
 }
-function renderUnfinishedMateriCard(excludeTopicId = null, filterFn = null, cls = 'mb-3') {
-  const items = unfinishedMateriList(t => (!excludeTopicId || t.id !== excludeTopicId) && (!filterFn || filterFn(t)));
-  if (!items.length) return '';
-  const gCls = g => g === 'TWK' ? 'twk' : g === 'TIU' ? 'tiu' : g === 'TKP' ? 'tkp' : 'skb';
-  const rowsHtml = items.map(it => {
-    const tag = it.t.group === 'SKB' ? (it.t.skbCategory ? `SKB ${it.t.skbCategory}` : 'SKB') : it.t.group;
-    return `
-      <div class="mh-unfin-row">
-        <span class="mh-unfin-dot ${gCls(it.t.group)}">${esc(it.t.group)}</span>
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="mh-unfin-tag ${gCls(it.t.group)}">${esc(tag)}</span>
-            <span class="mh-unfin-title">${esc(it.t.title)}</span>
-          </div>
-          <div class="mh-unfin-sub">${esc(it.status)}</div>
-          <div class="lx-track mt-1.5 !h-1.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${it.live}"><div class="lx-fill" style="width:${it.live}%"></div></div>
-        </div>
-        <div class="ui-resume-actions flex shrink-0 items-center gap-1">
-          <button type="button" class="mh-unfin-go" onclick="App.resumeMateriTopic('${esc(it.t.id)}')">Lanjutkan</button>
-          <button type="button" class="mh-unfin-x" onclick="App.dismissUnfinishedMateri('${esc(it.t.id)}')" aria-label="Tutup pengingat materi" title="Sembunyikan">✕</button>
-        </div>
-      </div>`;
-  }).join('');
-  return `
-    <section class="mh-unfin-card ${cls}" aria-label="Materi belum selesai">
-      <div class="mh-unfin-head">
-        <h2 class="mh-unfin-h">Terakhir dibuka</h2>
-      </div>
-      <div class="mh-unfin-list">${rowsHtml}</div>
-    </section>`;
-}
 function renderRkResumeCard(cls = 'mb-3') {
   const rkd = loadRkDraft();
   if (!rkd || !rkd.at) return '';
@@ -1901,89 +1871,141 @@ function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
       </div>
     </div>`;
 }
+function homeRecentItems() {
+  const items = activeExamSummaries().map(s => ({
+    type: 'Latihan', icon: 'clipboard', key: s.pack.key, at: s.savedAt, title: s.pack.title,
+    detail: `${s.handled}/${s.total} soal`, resume: 'App.resumeExamDraft(this.dataset.key)',
+    remove: 'App.discardExamDraftPrompt(this.dataset.key)', removeLabel: 'Buang sesi'
+  }));
+  items.push(...unfinishedMateriList().map(({ t, at, p }) => ({
+    type: 'Materi', icon: 'book', key: t.id, at, title: t.title,
+    detail: `${p.done}/${p.total} langkah`, resume: 'App.resumeMateriTopic(this.dataset.key)',
+    remove: 'App.dismissUnfinishedMateri(this.dataset.key)', removeLabel: 'Sembunyikan materi'
+  })));
+  const draft = loadRkDraft();
+  if (draft?.at) {
+    items.push({
+      type: 'Rangkuman', icon: 'bookmark', at: draft.at, key: draft.key,
+      title: draft.mode === 'topic' ? MATERI.find(t => t.id === draft.key)?.title : `Rangkuman Global ${draft.key}`,
+      resume: 'App.resumeRkDraft()', remove: 'App.discardRkDraft()', removeLabel: 'Sembunyikan rangkuman'
+    });
+  }
+  return items.sort((a, b) => b.at - a.at);
+}
+
+function homeStudyLinks(topics) {
+  const icons = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb', SKB: 'briefcase' };
+  return Object.keys(icons).map(group => {
+    const relevant = topics.filter(({ t }) => t.group === group);
+    if (!relevant.length) return '';
+    const next = relevant.filter(({ progress }) => progress.pct < 100).sort((a, b) => b.at - a.at)[0];
+    const href = next ? '#/materi/' + next.t.id : '#/materi/' + (group === 'SKB' ? 'skb' : 'skd');
+    return `<a href="${esc(href)}" class="home-study-link" aria-label="Lanjut materi ${group}">
+      ${icon(icons[group], 'h-4 w-4')}<b>${group}</b>
+      <span>${relevant.filter(({ progress }) => progress.pct === 100).length}/${relevant.length}</span>
+    </a>`;
+  }).join('');
+}
+
+function paintHomePanel(panel, entries) {
+  const dialog = $('#dlg-home-actions');
+  const recent = panel === 'recent';
+  let content;
+  if (recent) {
+    content = entries.length ? `<ul class="home-recent-list">${entries.map(item => `
+      <li class="home-recent-row">
+        <button type="button" class="home-recent-open" data-key="${esc(item.key)}" onclick="this.closest('dialog').close(); ${item.resume}">
+          <span class="ui-topic-icon">${icon(item.icon, 'h-5 w-5')}</span>
+          <span class="home-recent-text"><small>${item.type}${item.detail ? ' · ' + esc(item.detail) : ''}</small><strong>${esc(item.title)}</strong></span>
+          <span class="home-recent-chevron" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="home-recent-remove" data-key="${esc(item.key)}" onclick="${item.remove}"
+          aria-label="${esc(item.removeLabel + ': ' + item.title)}" title="${item.removeLabel}">${icon(item.type === 'Latihan' ? 'trash' : 'x', 'h-4 w-4')}</button>
+      </li>`).join('')}</ul>` : '<p class="home-panel-empty">Materi, sesi latihan, dan rangkuman yang bisa dilanjutkan akan muncul di sini.</p>';
+  } else {
+    const target = activeSkbBucket();
+    const tools = [
+      ['chart', 'Analitik', `App.openAnalytics('${target || 'SKD_FULL'}')`],
+      ['bookmark', 'Hafalan', 'App.openHafalan()'],
+      ['mic', 'Non-CAT', `App.openNonCat('wawancara', '${target}')`],
+      ['sliders', 'Skor 40:60', 'App.openCalc()'],
+      ['printer', 'Diktat & PDF', 'App.openReport()'],
+      ...['TWK', 'TIU', 'TKP'].map(group => ['book', 'Rangkuman ' + group, `App.rangkumanGlobal('${group}')`])
+    ];
+    const hasReview = reviewIssues('ALL').length > 0;
+    if (weakMateriList('ALL').length || hasReview) {
+      tools.unshift(['flag', 'Tinjau kelemahan', 'App.openKelemahanMateri()']);
+      tools.push(['refresh', 'Reset kelemahan', 'App.clearWeaknessesPrompt()']);
+    }
+    if (hasReview) tools.push(['bolt', 'Latih kelemahan', 'App.openReview()']);
+    content = `<div class="home-tools-grid">${tools.map(([ic, label, action]) => `
+      <button type="button" onclick="this.closest('dialog').close(); ${action}">${icon(ic, 'h-5 w-5')} ${esc(label)}</button>`).join('')}</div>`;
+  }
+  const refreshing = recent && dialog.open;
+  const scrollTop = refreshing ? dialog.querySelector('.modal-box')?.scrollTop || 0 : 0;
+  dialog.dataset.panel = panel;
+  dialog.innerHTML = `<div class="modal-box home-panel-box">
+    <header><h2 id="home-panel-title">${recent ? 'Terakhir dibuka' : 'Alat belajar'}</h2>
+      <button type="button" class="home-panel-close" autofocus aria-label="Tutup" onclick="this.closest('dialog').close()">${icon('x', 'h-5 w-5')}</button>
+    </header>
+    ${content}
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="Tutup panel">Tutup</button></form>`;
+  if (refreshing) {
+    dialog.querySelector('.home-panel-close').focus({ preventScroll: true });
+    dialog.querySelector('.modal-box').scrollTop = scrollTop;
+  }
+}
+
 function renderHome() {
   const preferred = targetPreference();
   const target = activeSkbBucket();
-  const visible = MATERI.filter(isMateriVisibleForTarget).filter(t => t.group !== 'SKB' || target);
-  const topics = visible.map(t => ({ t, progress: lessonProgress(t), at: lessonStore[t.id]?.at || 0 }));
+  const topics = MATERI.filter(t => isMateriVisibleForTarget(t) && (t.group !== 'SKB' || target))
+    .map(t => ({ t, progress: lessonProgress(t), at: lessonStore[t.id]?.at || 0 }));
   const done = topics.filter(({ progress }) => progress.total && progress.pct === 100).length;
-  const groupIcons = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb', SKB: 'briefcase' };
-  const rows = Object.entries(groupIcons).map(([group, ic]) => {
-    const relevant = topics.filter(({ t }) => t.group === group);
-    if (!relevant.length) return '';
-    const unfinished = relevant.filter(({ progress }) => progress.pct < 100);
-    const current = unfinished.slice().sort((a, b) => b.at - a.at)[0];
-    const url = current ? '#/materi/' + current.t.id : '#/materi/' + (group === 'SKB' ? 'skb' : 'skd');
-    return `<a class="ui-topic-row" href="${url}" data-group="${group}">
-      <span class="ui-topic-icon">${icon(ic, 'h-5 w-5')}</span>
-      <span class="ui-row-body"><b>${group}</b><span>${current ? esc(current.t.title) : 'Semua topik selesai'}</span></span>
-      <span class="ui-row-count">${relevant.length - unfinished.length}/${relevant.length}</span>
-      <span class="ui-row-next" aria-hidden="true">›</span>
-    </a>`;
-  }).join('');
-
-  const plan = planLastContext();
-  const detail = plan ? `${plan.nDone} dari ${plan.totalDays} hari selesai` : 'Jadwal berdasarkan hasil latihanmu.';
-  const planTitle = plan ? (plan.allDone ? 'Planning selesai' : `Planning · Hari ${plan.targetDay.no}`) : 'Buat planning';
-  const tools = [
-    ['bolt', 'Flashcard', "App.openFlashcards('UNREAD')"],
-    ['bookmark', 'Bank salah', 'App.openVault()'],
-    ['chart', 'Analitik', `App.openAnalytics('${target || 'SKD_FULL'}')`],
-    ['book', 'Hafalan', 'App.openHafalan()'],
-    ['mic', 'Non-CAT', `App.openNonCat('wawancara', '${target}')`],
-    ['sliders', 'Skor 40:60', 'App.openCalc()'],
-    ['clipboard', 'Diktat & PDF', 'App.openReport()'],
-    ...(['TWK', 'TIU', 'TKP'].map(group => ['book', 'Rangkuman ' + group, `App.rangkumanGlobal('${group}')`]))
+  const entries = homeRecentItems();
+  const shortcuts = [
+    { label: 'Materi', ic: 'book', tone: 'leaf', href: '#/materi' },
+    { label: 'Tryout', ic: 'clipboard', tone: 'clay', href: '#/tryout' },
+    { label: 'Planning', ic: 'calendar', tone: 'sky', action: 'App.goLastPlanning()' },
+    { label: 'Terakhir dibuka', ic: 'clock', tone: 'leaf', action: "App.openHomePanel('recent')", panel: true, count: entries.length },
+    { label: 'HOTS', ic: 'bolt', tone: 'clay', href: '#/hots' },
+    { label: 'Flashcard', ic: 'puzzle', tone: 'sage', action: "App.openFlashcards('UNREAD')" },
+    { label: 'Bank salah', ic: 'bookmark', tone: 'sky', action: 'App.openVault()' },
+    { label: 'Alat belajar', ic: 'grid', tone: 'sage', action: "App.openHomePanel('tools')", panel: true }
   ];
-  const weakCount = weakMateriList('ALL').length || reviewIssues('ALL').length;
-  const hots = hotsOverallStats();
-  if (weakCount) {
-    tools.push(['refresh', 'Reset kelemahan', 'App.clearWeaknessesPrompt()']);
-    if (reviewIssues('ALL').length) tools.push(['bolt', 'Latih kelemahan', 'App.openReview()']);
-  }
-  const progress = rkSavedSummary();
+  const saved = rkSavedSummary().saved.length;
   shell('', `
     <div class="ui-home">
       <header class="ui-home-head">
-        <div>
-          <p class="ui-today">${new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</p>
-          <h1>${preferred.name ? `Halo, ${esc(preferred.name)}` : 'Ruang belajar'}</h1>
-          <a class="ui-muted-link" href="#/profil">${icon('flag', 'h-4 w-4')} ${target ? esc(preferred.role || skbMeta(target).name) : 'Pilih formasi'}</a>
-        </div>
-        <a href="#/tryout" class="ui-primary">${icon('play', 'h-4 w-4')} Mulai tryout</a>
+        <h1>${preferred.name ? `Halo, ${esc(preferred.name)}` : 'Ruang belajar'}</h1>
+        <a class="ui-muted-link" href="#/profil">${icon('flag', 'h-4 w-4')} ${target ? esc(preferred.role || skbMeta(target).name) : 'Pilih formasi'}</a>
       </header>
-      <div class="ui-home-columns">
-        <div class="ui-home-main">
-          ${renderExamResumeCard()}
-          ${renderUnfinishedMateriCard()}
-          ${loadRkDraft() ? renderRkResumeCard() : ''}
-          <section class="ui-home-section" aria-labelledby="learn-heading">
-            <div class="ui-section-head"><h2 id="learn-heading">Lanjutkan belajar</h2><a href="#/materi">Semua materi</a></div>
-            <div class="ui-topic-list">${rows}</div>
-          </section>
-          ${weakCount ? `<button type="button" class="ui-review-link" onclick="App.openKelemahanMateri()">${icon('flag', 'h-5 w-5')} Tinjau kelemahan <span>${weakCount}</span></button>` : ''}
-          <a href="#/hots" class="ui-review-link">${icon('bolt', 'h-5 w-5')} Latihan HOTS <span>${hots.doneSteps}/${hots.totalSteps}</span></a>
-        </div>
-        <div class="ui-home-side">
-          <section class="ui-progress-card" aria-labelledby="progress-heading">
-            <h2 id="progress-heading">Progres belajar</h2>
-            <dl><div><dt>Materi selesai</dt><dd>${done}<small>/${visible.length}</small></dd></div>
-                <div><dt>Soal dibuka</dt><dd>${fmtNum(seen.size)}</dd></div>
-                <div><dt>Subbab dihafal</dt><dd>${progress.saved.length}</dd></div></dl>
-          </section>
-          <button type="button" class="ui-plan-card" onclick="App.goLastPlanning()">
-            <span class="ui-topic-icon">${icon('calendar', 'h-5 w-5')}</span>
-            <span class="ui-row-body"><b>${planTitle}</b><span>${detail}</span></span>
-            <span class="ui-row-next" aria-hidden="true">›</span>
-          </button>
-          <details class="ui-tools-menu">
-            <summary>Alat belajar</summary>
-            <div>${tools.map(([ic, label, action]) => `<button type="button" onclick="${action}">${icon(ic, 'h-4 w-4')} ${label}</button>`).join('')}</div>
-          </details>
-        </div>
-      </div>
+      <nav class="home-launcher" aria-label="Pintasan beranda">
+        ${shortcuts.map(({ label, ic, href, action, tone, panel, count }) => {
+          const tag = href ? 'a' : 'button';
+          return `<${tag} class="home-launcher-item" ${href ? `href="${href}"` : `type="button" onclick="${action}"`}
+            ${panel ? 'aria-haspopup="dialog" aria-controls="dlg-home-actions"' : ''} ${count ? `aria-label="${label}, ${count} item"` : ''}>
+            <span class="home-launcher-icon" data-tone="${tone}">${icon(ic, 'h-6 w-6')}
+              ${count ? `<small class="home-launcher-count" aria-hidden="true">${count > 99 ? '99+' : count}</small>` : ''}
+            </span>
+            <span>${label}</span>
+          </${tag}>`;
+        }).join('')}
+      </nav>
+      <section class="home-continue" aria-labelledby="home-continue-title">
+        <h2 id="home-continue-title">Lanjut materi</h2>
+        <div>${homeStudyLinks(topics)}</div>
+      </section>
+      <dl class="home-stats" aria-label="Progres belajar">
+        <div><dt>Materi selesai</dt><dd>${done}<small>/${topics.length}</small></dd></div>
+        <div><dt>Soal dibuka</dt><dd>${fmtNum(seen.size)}</dd></div>
+        <div><dt>Subbab dihafal</dt><dd>${saved}</dd></div>
+      </dl>
     </div>
   `);
+  const dialog = $('#dlg-home-actions');
+  if (dialog?.open && dialog.dataset.panel === 'recent') paintHomePanel('recent', entries);
 }
 
 /* ---------- TRYOUT HUB (SKD vs SKB: 2 Card Button Besar) ---------- */
@@ -2774,19 +2796,8 @@ function unfinishedMateriList(filterFn = null) {
     if (isDraft && Number.isInteger(ld.i) && !done[ld.i] && (ld.i === 0 || done[ld.i - 1])) targetIdx = ld.i;
     else if (p.cur) targetIdx = p.cur.i;
     else if (hasLast && (e.lastStep === 0 || done[e.lastStep - 1])) targetIdx = e.lastStep;
-    const step = steps[targetIdx] || steps[0];
-    const pt = lessonPart(t, targetIdx);
-    const isQuiz = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') || !!(pt && pt.total);
-    const solved = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') ? (ld.solved || 0) : (pt ? pt.solved : 0);
-    const totalQ = (isDraft && ld.i === targetIdx && ld.phase === 'quiz') ? (ld.total || 0) : (pt ? pt.total : 0);
-    const status = isQuiz
-      ? `Langkah ${targetIdx + 1}/${p.total}: ${step?.title || ''} · kuis ${solved}/${Math.max(1, totalQ)}`
-      : p.done > 0
-        ? `${p.done} dari ${p.total} langkah tuntas · lanjut Langkah ${targetIdx + 1}`
-        : `Langkah ${targetIdx + 1}/${p.total}: ${step?.title || ''} · sedang dibaca`;
-    const live = Math.max(p.live, isQuiz ? Math.round((solved / Math.max(1, totalQ) / p.total) * 100) : Math.round((0.35 / p.total) * 100), 6);
     const at = Math.max(e.at || 0, isDraft ? (ld.at || 0) : 0);
-    out.push({ t, p, stepIdx: targetIdx, step, status, isQuiz, live, at });
+    out.push({ t, p, stepIdx: targetIdx, at });
   });
   return out.sort((a, b) => b.at - a.at);
 }
@@ -5513,16 +5524,23 @@ function formatOptionReferences(q, text) {
   });
 }
 function questionHint(q, group, inExam = false) {
-  const hint = window.studyHintFor(q, group);
+  const { rule, example, steps } = window.studyHintFor(q, group);
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
-      <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
-      <div>
-        <strong>Petunjuk</strong>
-        <p>${esc(hint)}</p>
-        ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
+      <div class="ui-hint-lead">
+        <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
+        <div>
+          <span class="ui-hint-label">Pegangan</span>
+          <strong>${esc(rule)}</strong>
+        </div>
       </div>
+      <div class="ui-hint-example">
+        <span class="ui-hint-label">Contoh lain</span>
+        <p>${esc(example)}</p>
+        <ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+      </div>
+      ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
     </div>
   </details>`;
 }
@@ -6967,6 +6985,11 @@ const App = {
     if (!ok) toast('Sesi ujian tersimpan tidak ditemukan atau sudah selesai.');
     return ok;
   },
+  openHomePanel(panel) {
+    const dialog = $('#dlg-home-actions');
+    paintHomePanel(panel, panel === 'recent' ? homeRecentItems() : []);
+    if (!dialog.open) dialog.showModal();
+  },
   resumeExamFromStart(packKey = null) {
     const key = packKey || pendingPack?.key || null;
     const d = $('#dlg-start'); if (d && d.open) d.close();
@@ -7000,7 +7023,7 @@ const App = {
     store.set(LESSON_KEY, lessonStore);
     if (loadLessonDraft()?.id === id) clearLessonDraft();
     toast('Disembunyikan dari daftar Lanjutkan.');
-    if (!exam && location.hash !== '#/ujian') route();
+    if (location.hash !== '#/ujian' && (!exam || $('#dlg-home-actions')?.open)) route();
   },
   discardLessonDraft() {
     lesson = null;
@@ -7020,7 +7043,7 @@ const App = {
     const el = $('#rangkuman'); if (el) el.remove();
     if (!lesson) document.documentElement.classList.remove('lx-open');
     clearRkDraft();
-    if (!exam && location.hash !== '#/ujian') route();
+    if (location.hash !== '#/ujian' && (!exam || $('#dlg-home-actions')?.open)) route();
   },
   confirmLeaveSave() {
     const d = $('#dlg-leave-exam'); if (d && d.open) d.close();

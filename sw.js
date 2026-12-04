@@ -1,7 +1,7 @@
 /* Service worker GOCPNS — agar bisa dipasang & dibuka offline.
    Strategi: jaringan dulu (selalu dapat versi terbaru), cadangan dari cache saat offline.
    Naikkan VERSI jika menambah/mengganti file agar cache lama dibersihkan. */
-const VERSI = 'cat-cpns-v84';
+const VERSI = 'cat-cpns-v85';
 const INTI = [
   './', './index.html', './manifest.webmanifest',
   './css/app.css', './css/study-ui.css', './js/study-hints.js', './img/pendamping-hint.webp', './css/profile.css', './js/panduan_skd.js',
