@@ -265,21 +265,17 @@ function ordered(bucket) {
   }
   return orderCache[key];
 }
-/* Sebarkan soal HOTS/Visual/Baru secara merata di Tryout Paket 1..N agar paket awal langsung setara standar BKN. */
+// Prioritaskan HOTS dan gambar, lalu sebarkan antar paket berturut-turut.
 function interleaveTryoutPool(bucket) {
-  const arr = ordered(bucket);
-  const isTier1 = q => isV60Question(q) || q.level === 'HOTS' || hasQuestionVisual(q) || String(q.q || '').length >= 220;
-  const isTier2 = q => !isTier1(q) && (String(q.q || '').length >= 120 || isHotsQuestion(q));
-  const t1 = shuffle(arr.filter(isTier1), 'tryout-h1:' + bucket);
-  const t2 = shuffle(arr.filter(isTier2), 'tryout-m2:' + bucket);
-  const t3 = shuffle(arr.filter(q => !isTier1(q) && !isTier2(q)), 'tryout-s3:' + bucket);
+  const pool = advancedSkdPool(bucket);
+  const priority = q => q.level === 'HOTS' || isV60Question(q) || hasQuestionVisual(q);
+  const main = shuffle(pool.filter(priority), 'tryout-hots:' + bucket);
+  const rest = shuffle(pool.filter(q => !priority(q)), 'tryout-advanced:' + bucket);
   const out = [];
-  let i1 = 0, i2 = 0;
-  while (i1 < t1.length || i2 < t2.length) {
-    for (let k = 0; k < 3 && i1 < t1.length; k++) out.push(t1[i1++]);
-    if (i2 < t2.length) out.push(t2[i2++]);
+  for (let i = 0; i < Math.max(Math.ceil(main.length / 3), rest.length); i++) {
+    out.push(...main.slice(i * 3, i * 3 + 3), ...rest.slice(i, i + 1));
   }
-  return out.concat(t3);
+  return out;
 }
 const bucketOfId = {};
 function indexBuckets() { Object.entries(BANK).forEach(([b, arr]) => arr.forEach(q => { bucketOfId[q.id] = b; })); }
@@ -631,17 +627,17 @@ function packsFor(group) {
       ];
       out.push({
         key: `SKD_FULL-${i + 1}`, group, no: i + 1, kind: 'FULL', mode: 'SKD', title: `Tryout Paket ${i + 1}`,
-        compose: `TWK ${FULL_MIX.TWK} · TIU ${FULL_MIX.TIU} (HOTS & Visual) · TKP ${FULL_MIX.TKP}`, questions: qs, minutes: 100
+        compose: `TWK ${FULL_MIX.TWK} · TIU ${FULL_MIX.TIU} · TKP ${FULL_MIX.TKP} · Tingkat lanjut`, questions: qs, minutes: 100
       });
     }
     return out;
   }
   if (SKD_GROUPS[group]) {
     const cat = group.replace('SKD_', '');
-    const pool = group === 'SKD_TKP' ? interleaveTryoutPool(group) : ordered(group);
+    const pool = interleaveTryoutPool(group);
     return chunk(pool, CAT_SIZE).map((qs, i) => ({
       key: `${group}-${i + 1}`, group, no: i + 1, kind: 'CAT', mode: 'SKD', title: `${cat} Paket ${i + 1}`,
-      compose: `${qs.length} soal ${cat}`, questions: qs, minutes: Math.max(10, qs.length)
+      compose: `${qs.length} soal ${cat} tingkat lanjut`, questions: qs, minutes: Math.max(10, qs.length)
     }));
   }
   if (group.startsWith('SKB_')) {
@@ -658,7 +654,7 @@ function preparePack(pack) {
   const groups = pack.kind === 'FULL' ? Object.keys(FULL_MIX).map(c => 'SKD_' + c) : [pack.group];
   const selected = groups.flatMap(bucket => {
     const base = pack.kind === 'FULL' ? pack.questions.filter(q => q.category === bucket.slice(4)) : pack.questions;
-    const pool = base.concat(pack.kind === 'FULL' ? interleaveTryoutPool(bucket) : ordered(bucket));
+    const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
     if (pack.kind !== 'FULL' || bucket !== 'SKD_TIU') return selectQuestions(pool, base.length);
     const balanced = Object.entries(TIU_MIX).flatMap(([type, n]) => selectQuestions(pool.filter(q => tiuType(q) === type), n));
     const used = new Set(balanced.map(questions.key));
@@ -1328,7 +1324,25 @@ function renderHots(catParam) {
 }
 
 /* ---------- materi ---------- */
-const MATERI = window.MATERI || [];
+const ALL_MATERI = window.MATERI || [];
+const RETIRED_SKD_TOPICS = new Map([
+  ['tiu-strategi-nilai-v25', 'tiu-6pola-deret-angka-v80'],
+  ['strategi-tkp', 'tkp-pelayanan-lengkap'],
+  ['tkp-teknik-skor-v38', 'tkp-profesional-lengkap']
+]);
+const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id));
+const skdWorkshop = window.SKD_CHALLENGES || {};
+const workshopOwners = new Map(Object.entries(skdWorkshop).flatMap(([topicId, rows]) =>
+  rows.flatMap(([, , example, test]) => [example, test].map(id => [questions.resolve(id), topicId]))));
+function isAdvancedSkdQuestion(q) {
+  return ['TWK', 'TIU', 'TKP'].includes(q?.category) && q.options?.length === 5 &&
+    Boolean(q.explanation) && questions.valid(q) &&
+    !/^strategi nilai/i.test(q.sub || '') && (workshopOwners.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
+      /level sulit|terkini|kecukupan data lanjut/i.test(q.sub || ''));
+}
+function advancedSkdPool(bucket) {
+  return ordered(bucket).filter(q => isAdvancedSkdQuestion(q) && !workshopOwners.has(q.id));
+}
 const MATERI_GROUPS = window.MATERI_GROUPS || [];
 const GROUP_STYLE = {
   TWK: { badge: 'bg-sky-100 text-sky-800', bar: 'bg-sky-500', ring: 'ring-sky-200' },
@@ -1453,7 +1467,7 @@ function materiPracticePool(t) {
     const added = new Set();
     for (const group of ['TWK', 'TIU', 'TKP']) {
       for (const q of BANK['SKD_' + group] || []) {
-        if (!questions.valid(q)) continue;
+        if (!isAdvancedSkdQuestion(q) || workshopOwners.has(q.id)) continue;
         const byFamily = families.get(tagKey(group, q.fam));
         const byLabel = labels.get(tagKey(group, q.sub));
         const preferred = window.SKD_CORE.priorities[group];
@@ -1484,7 +1498,8 @@ function materiForQuestion(q) {
 }
 function materiForQuestionBest(q, bucketHint = '') {
   if (!q) return null;
-  const exact = materiForQuestion(q);
+  const owner = workshopOwners.get(q.id);
+  const exact = owner ? MATERI.find(t => t.id === owner) : materiForQuestion(q);
   if (exact) return exact;
   const b = bucketOfId[q.id] || bucketHint || '';
   const cat = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : '';
@@ -1715,6 +1730,10 @@ function route() {
   document.documentElement.classList.toggle('in-exam', view === 'ujian');
   if (view === 'materi') {
     const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
+    if (RETIRED_SKD_TOPICS.has(sub)) {
+      location.replace('#/materi/' + RETIRED_SKD_TOPICS.get(sub));
+      return;
+    }
     if (sub === 'skd') {
       ui.materiTab = 'SKD';
       renderMateri(null);
@@ -2760,16 +2779,9 @@ let lessonStore = store.get(LESSON_KEY, {});
 let lesson = null;                           // sesi langkah yang sedang dibuka
 
 const coreLesson = t => window.SKD_CORE?.lessons[t.id];
-const lessonKey = t => coreLesson(t) ? 'inti:' + t.id : t.id;
+const lessonKey = t => coreLesson(t) ? 'pendalaman:' + t.id : t.id;
 const lessonEntry = t => lessonStore[lessonKey(t)];
-function lessonDone(t) {
-  const current = lessonEntry(t)?.done || {};
-  const old = coreLesson(t) && lessonStore[t.id]?.done;
-  if (old && referenceLessonSteps(t).every((_, index) => old[index])) {
-    return Object.fromEntries(lessonSteps(t).map((_, index) => [index, 1]));
-  }
-  return current;
-}
+const lessonDone = t => lessonEntry(t)?.done || {};
 function lessonMarkDone(t, i) {
   const key = lessonKey(t);
   const e = lessonStore[key] || (lessonStore[key] = { done: {} });
@@ -2801,8 +2813,8 @@ function lessonSetPart(L) {
 function saveLessonDraft(openState = true) {
   if (!lesson || !lesson.t || lesson.phase === 'result') return;
   draftStore.set(LESSON_DRAFT_KEY, {
-    v: 1,
-    core: !!coreLesson(lesson.t),
+    v: 2,
+    planning: lesson.planning,
     id: lesson.t.id,
     i: lesson.i,
     phase: lesson.phase,
@@ -2824,12 +2836,13 @@ function clearLessonDraft() { draftStore.del(LESSON_DRAFT_KEY); }
 function loadLessonDraft() {
   const d = draftStore.get(LESSON_DRAFT_KEY, null);
   if (!d || !d.id || !Number.isInteger(d.i)) return null;
-  const t = MATERI.find(x => x.id === d.id);
+  const id = RETIRED_SKD_TOPICS.get(d.id) || d.id;
+  const t = MATERI.find(x => x.id === id);
   if (!t) { clearLessonDraft(); return null; }
-  if (coreLesson(t) && !d.core) {
+  if (coreLesson(t) && d.v !== 2) {
     const i = lessonSteps(t).findIndex((_, index) => !lessonDone(t)[index]);
     if (i < 0) { clearLessonDraft(); return null; }
-    return { id: d.id, i, phase: 'read', open: d.open, at: d.at, core: true };
+    return { id, i, phase: 'read', open: d.open, at: d.at, v: 2 };
   }
   if (!lessonSteps(t)[d.i]) { clearLessonDraft(); return null; }
   if (d.phase === 'quiz' && lessonDone(t)[d.i]) { clearLessonDraft(); return null; }
@@ -2849,7 +2862,15 @@ function referenceLessonSteps(t) {
   if ((t.tips || []).length) steps.push({ kind: 'tips', title: 'Cara Menjawab Cepat', tips: t.tips, quiz: t.tipsQuiz });
   return steps;
 }
-function lessonSteps(t) { return coreLesson(t) || referenceLessonSteps(t); }
+function lessonSteps(t) {
+  if (!coreLesson(t)) return referenceLessonSteps(t);
+  const index = planQIndex();
+  const steps = (skdWorkshop[t.id] || []).map(([title, cue, exampleId, testId]) => ({
+    kind: 'core', title, cue, example: index.get(questions.resolve(exampleId)),
+    quiz: [index.get(questions.resolve(testId))]
+  })).filter(st => st.example && st.quiz[0]);
+  return [{ kind: 'pendalaman', title: 'Pendalaman · Baca materi lengkap' }, ...steps];
+}
 /* ringkasan progres topik: dipakai juga oleh halaman daftar / beranda */
 function lessonProgress(t) {
   const total = lessonSteps(t).length, d = lessonDone(t);
@@ -2865,7 +2886,7 @@ function unfinishedMateriList(filterFn = null) {
     const p = lessonProgress(t);
     if (!p.total || p.pct >= 100) return;
     const e = lessonEntry(t) || {};
-    const prior = coreLesson(t) ? lessonStore[t.id] : null;
+    const prior = coreLesson(t) ? (lessonStore['inti:' + t.id] || lessonStore[t.id]) : null;
     if (e.hiddenHome) return;
     const isDraft = !!(ld && ld.id === t.id);
     const hasLast = Number.isInteger(e.lastStep) && !lessonDone(t)[e.lastStep];
@@ -3166,10 +3187,10 @@ function renderMateriDetail(t) {
   const XS = [0, 40, 66, 40, 0, -40, -66, -40];
 
   const nodes = steps.map((s, i) => {
-    const isDone = !!done[i], isNow = i === nowIdx, locked = !core && !isDone && !isNow;
+    const isDone = !!done[i], isNow = i === nowIdx, locked = !isDone && !isNow && (!core || !done[0]);
     const pt = isNow ? lessonPart(t, i) : null;                  // materi sudah dibaca, soal belum tuntas
     const cls = isDone ? 'done' : isNow ? (pt ? 'now part' : 'now') : locked ? 'lock' : 'ready';
-    const ic = isDone ? 'tick' : locked ? 'lock' : (s.kind === 'tips' ? 'bolt' : 'book');
+    const ic = isDone ? 'tick' : locked ? 'lock' : (s.kind === 'tips' ? 'bolt' : s.kind === 'core' ? 'puzzle' : 'book');
     return `
       <div class="lx-step" style="--x:${XS[i % XS.length]}px">
         <button type="button" class="lx-node ${cls}" onclick="App.lessonOpen('${t.id}',${i})" aria-label="Langkah ${i + 1}: ${esc(s.title)}${isDone ? ' (selesai)' : locked ? ' (terkunci)' : pt ? ` (soal ${pt.solved} dari ${pt.total})` : ''}">
@@ -3180,12 +3201,12 @@ function renderMateriDetail(t) {
   }).join('');
 
   const hasFinalQuiz = pool.length > 0;
-  const canPractice = core || hasFinalQuiz;
-  const finalLabel = core ? (hasFinalQuiz ? 'Latihan topik' : 'Latihan HOTS ' + t.group) : 'Tantangan Akhir';
-  const finalOpen = allDone || core;
-  const finalNode = `
+  const canPractice = hasFinalQuiz;
+  const finalLabel = core ? 'Latihan tambahan' : 'Tantangan Akhir';
+  const finalOpen = allDone;
+  const finalNode = core && !hasFinalQuiz ? '' : `
       <div class="lx-step" style="--x:${XS[steps.length % XS.length]}px">
-        <button type="button" class="lx-node final ${core ? 'ready' : allDone ? 'now' : 'lock'}" onclick="${canPractice ? `App.lessonFinal('${t.id}')` : `App.rangkuman('${t.id}')`}" aria-label="${canPractice ? finalLabel : 'Ringkasan panduan'}${finalOpen ? '' : ' (terkunci)'}">
+        <button type="button" class="lx-node final ${allDone ? 'now' : 'lock'}" onclick="${canPractice ? `App.lessonFinal('${t.id}')` : `App.rangkuman('${t.id}')`}" aria-label="${canPractice ? finalLabel : 'Ringkasan panduan'}${finalOpen ? '' : ' (terkunci)'}">
           ${!core && allDone ? `<span class="lx-bubble">${hasFinalQuiz ? 'COBA!' : 'TUNTAS'}</span>` : ''}
           ${icon(finalOpen ? (canPractice ? 'trophy' : 'book') : 'lock', 'h-8 w-8')}
         </button>
@@ -3201,7 +3222,7 @@ function renderMateriDetail(t) {
         ? (canPractice
             ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
             : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
-        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
+        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${core ? (done[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman') : prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
 
   const navBtn = (x, dir) => x
     ? `<a href="#/materi/${x.id}" class="btn btn-ghost h-auto min-h-12 w-full min-w-0 flex-nowrap justify-${dir === 'p' ? 'start' : 'end'} gap-2 rounded-xl border border-slate-200/90 bg-white py-2 normal-case text-slate-700">
@@ -3217,7 +3238,7 @@ function renderMateriDetail(t) {
         <div class="flex items-center justify-between gap-2">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span class="badge border-0 bg-white/20 font-bold text-white">${badgeLabel}</span>
           <span class="text-xs font-bold text-white/90">${prog.done}/${prog.total} langkah${prog.cur ? ` · soal ${prog.cur.solved}/${prog.cur.total}` : ''}</span></span>
-          <button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')" aria-label="Buka ${core ? 'pendalaman' : 'rangkuman'} materi ${esc(t.title)}">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>
+          ${core ? '' : `<button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-4 w-4')} RANGKUMAN</button>`}
         </div>
         <h1 class="mt-2 text-xl font-extrabold leading-snug">${esc(t.title)}</h1>
         <p class="mt-1 text-xs leading-relaxed text-white/85">${esc(t.summary)}</p>
@@ -3226,7 +3247,7 @@ function renderMateriDetail(t) {
       </div>
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
       ${renderLessonResumeCard(t.id, 'mt-3')}
-      ${core ? '<p class="mt-3 text-sm text-slate-600">Satu contoh dan satu cek pemahaman per langkah. Buka bagian yang ingin kamu kuasai lebih dulu.</p>' : ''}
+      ${core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
     </div>
@@ -3237,6 +3258,7 @@ function renderMateriDetail(t) {
 function lessonOpen(id, i, opts = {}) {
   const t = MATERI.find(x => x.id === id); if (!t) return;
   const steps = lessonSteps(t); if (!steps[i]) return;
+  if (coreLesson(t) && i > 0 && !lessonDone(t)[0]) i = 0;
   if (!coreLesson(t) && i > 0 && !lessonDone(t)[i - 1]) { toast('Selesaikan langkah sebelumnya dulu ya 🔒'); return; }
   const ld = loadLessonDraft();
   const ldMatch = ld && ld.id === id && ld.i === i ? ld : null;
@@ -3272,6 +3294,7 @@ function lessonOpen(id, i, opts = {}) {
   const pending = (restoreCheck && pendingId) ? (idx.get(questions.resolve(pendingId)) || null) : null;
   lesson = { t, steps, i, phase, queue, total: solved + queue.length, solved,
     picked, checked: restoreCheck && picked !== null, ok: !!(ldMatch?.ok ?? pt?.ok), used,
+    planning: opts.planning || ldMatch?.planning || null,
     answered: resumeQuiz ? (srcPart.answered ?? solved) : 0,
     correct: resumeQuiz ? (srcPart.correct ?? solved) : 0, pending };
   if (!lessonDone(t)[i]) {
@@ -3313,7 +3336,7 @@ window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true)
 function lessonPaint(react = false) {
   const el = $('#lesson'); if (!el || !lesson) return;
   const L = lesson, st = L.steps[L.i];
-  const core = st.kind === 'core';
+  const core = !!coreLesson(L.t), reading = st.kind === 'pendalaman';
   const oldBody = el.querySelector('.lx-body'), keep = oldBody ? oldBody.scrollTop : 0, keepKey = el.dataset.k;
   const key = L.phase + ':' + (L.queue[0] ? L.queue[0].id : '') + ':' + L.i;
   const pct = L.phase === 'result' ? 100 : L.phase === 'quiz' ? Math.round(L.solved / Math.max(L.total, 1) * 100) : 0;
@@ -3321,18 +3344,20 @@ function lessonPaint(react = false) {
     <div class="lx-top">
       <button type="button" class="lx-x" onclick="App.lessonClose()" aria-label="Tutup">${icon('x', 'h-6 w-6')}</button>
       <div class="lx-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="lx-fill" style="width:${Math.max(pct, L.phase === 'result' ? 100 : 5)}%"></div></div>
-      <button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkuman('${L.t.id}')" aria-label="Buka ${core ? 'pendalaman' : 'rangkuman'}">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>
+      ${!reading ? `<button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkuman('${L.t.id}')">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>` : ''}
     </div>`;
   let main = '', foot = '';
 
   if (L.phase === 'read') {
-    const body = st.kind === 'tips'
+    const body = reading ? lessonReading(L.t, L.steps.slice(1))
+      : core ? lessonWorkedExample(st, L.t.group)
+      : st.kind === 'tips'
       ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${L.t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol></div>`
       : `<div class="materi-body">${wrapTables(st.html, L.t.group)}</div>`;
     main = `<div class="lx-wrap">
         <span class="lx-chip ${st.kind === 'tips' ? 'tips' : ''}">${icon(st.kind === 'tips' ? 'bolt' : 'book', 'h-4 w-4')} Langkah ${L.i + 1} dari ${L.steps.length}</span>
         <h2 class="lx-title">${esc(st.title)}</h2>${body}</div>`;
-    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${core ? 'Cek pemahaman' : L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
+    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${reading ? (L.steps.length > 1 ? 'Selesai membaca · ke contoh soal' : 'Selesai membaca') : core ? 'Kerjakan soal latihan' : L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
   } else if (L.phase === 'quiz') {
     const q = L.queue[0];
     markSeen(q);
@@ -3343,25 +3368,31 @@ function lessonPaint(react = false) {
       return `<button type="button" class="lx-opt ${c}" ${L.checked ? 'disabled' : ''} onclick="App.lessonPick(${k})"><span class="lx-k">${LETTERS[k]}</span><span class="lx-t">${escO(o, q)}</span></button>`;
     }).join('');
     main = `<div class="lx-wrap">
-        <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}${L.answered ? ` · Skor ${L.correct}/${L.answered}` : ''}</span><button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button></div>
+        <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} ${core ? 'Latihan · 5 pilihan' : `Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}`}</span>${!L.checked && !core ? `<button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button>` : ''}</div>
         <div class="mt-3 mb-4 whitespace-pre-line text-[1.02rem] font-bold leading-relaxed text-slate-900">${escQ(q)}</div>
         ${q.svg ? `<div class="q-svg mb-4 overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
-        ${L.checked ? '' : questionHint(q, L.t.group)}
-        <div role="group" aria-label="Pilihan jawaban">${opts}</div></div>`;
+        ${L.checked ? '' : questionHint(q, L.t.group, false, core ? st.cue : '')}
+        <div role="group" aria-label="Pilihan jawaban">${opts}</div>
+        ${L.showHelp ? `<section class="lx-reteach" id="lx-reteach" tabindex="-1"><h3>Belum paham? Uji pola pada kasus lain</h3>
+          ${questionHint(q, L.t.group, false, '', true)}
+          ${core ? `<details class="ui-hint"><summary>Lihat lagi contoh yang dibahas</summary>${lessonWorkedExample(st, L.t.group)}</details>` : ''}</section>` : ''}</div>`;
     if (!L.checked) {
       foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-green" ${L.picked === null ? 'disabled' : ''} onclick="App.lessonCheck()">Periksa</button></div></div>`;
     } else {
       foot = `<div class="lx-sheet ${L.ok ? 'ok' : 'bad'}" role="status" aria-live="polite"><div class="lx-sheet-in">
           <h3 class="ui-feedback-heading">${reactionMark(L.ok ? 'ok' : 'retry', react)} ${core && L.t.group === 'TKP' ? `Skor ${q.scores[L.picked]}/5` : L.ok ? 'Tepat' : 'Belum tepat'}</h3>
           <div class="lx-why">${!L.ok ? `<div><b>${L.t.group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans], q)}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${questionText(q, q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5">${core ? 'Disimpan di Bank Salah untuk diulang nanti.' : L.pending ? 'Soal ini diganti soal baru dengan konsep yang sama.' : 'Baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : ''}</div>
-          <button class="lx-btn ${L.ok ? 'lx-green' : 'lx-red'} mt-3" onclick="App.lessonNext()">${L.ok ? 'Lanjut' : 'Mengerti, lanjut'}</button>
+          <div class="lx-feedback-actions">
+            ${!L.ok ? `<button type="button" class="lx-btn lx-ghost" aria-expanded="${Boolean(L.showHelp)}" onclick="App.lessonExplainAgain()">${L.showHelp ? 'Tutup bantuan' : 'Belum paham'}</button>` : ''}
+            <button type="button" class="lx-btn lx-green" onclick="App.lessonNext()">${L.ok ? 'Lanjut' : 'Sudah paham, lanjut'}</button>
+          </div>
         </div></div>`;
     }
   } else {
     const nextI = core ? L.steps.findIndex((_, index) => !lessonDone(L.t)[index]) : L.i + 1;
     const hasNext = nextI >= 0 && nextI < L.steps.length;
     const drillSize = materiPracticePool(L.t).length;
-    const finalLabel = core ? (drillSize ? 'Latihan topik' : 'Latihan HOTS ' + L.t.group) : 'Tantangan Akhir';
+    const finalLabel = core ? 'Latihan tambahan' : 'Tantangan Akhir';
     const perfect = L.answered > 0 && L.correct === L.answered;
     main = `<div class="lx-wrap lx-done">
         ${perfect ? scoreConfetti() : ''}
@@ -3370,12 +3401,12 @@ function lessonPaint(react = false) {
         ${perfect ? '<p class="study-perfect-note">Semua jawaban tepat</p>' : ''}
         <p class="mt-1 text-sm text-slate-600">${esc(L.t.title)}</p>
         ${L.total ? `<div class="mt-5 flex justify-center gap-3"><div class="lx-stat"><b>${L.correct}/${L.answered}</b><span>Skor (benar/dijawab)</span></div><div class="lx-stat"><b>${L.i + 1}/${L.steps.length}</b><span>Langkah</span></div></div>` : ''}
-        <p class="mt-5 text-sm text-slate-600">${hasNext ? (core ? 'Lanjutkan ke langkah yang belum selesai.' : 'Langkah berikutnya sudah terbuka.') : (core || drillSize ? `Kamu bisa lanjut ke ${finalLabel}.` : 'Seluruh bagian panduan sudah tuntas dipelajari.')}</p></div>`;
-    const canFinal = !hasNext && (core || drillSize > 0);
+        <p class="mt-5 text-sm text-slate-600">${hasNext ? (core ? 'Lanjutkan ke langkah yang belum selesai.' : 'Langkah berikutnya sudah terbuka.') : (drillSize ? `Kamu bisa lanjut ke ${finalLabel.toLowerCase()}.` : 'Jalur belajar topik ini selesai.')}</p></div>`;
+    const canFinal = !hasNext && drillSize > 0;
     foot = `<div class="lx-foot"><div class="lx-foot-in">
-        ${hasNext ? `<button class="lx-btn lx-green" onclick="App.lessonOpen('${L.t.id}',${nextI})">Langkah berikutnya ${icon('arrowR', 'h-5 w-5')}</button>`
+        ${hasNext ? `<button class="lx-btn lx-green" onclick="App.lessonAdvance(${nextI})">Langkah berikutnya ${icon('arrowR', 'h-5 w-5')}</button>`
                   : canFinal ? `<button class="lx-btn lx-gold" onclick="App.lessonFinalFromDone()">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
-                  : `<button class="lx-btn lx-gold" onclick="const tid=lesson?.t?.id; App.lessonClose(); if(tid) App.rangkuman(tid)">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`}
+                  : core ? '' : `<button class="lx-btn lx-gold" onclick="const tid=lesson?.t?.id; App.lessonClose(); if(tid) App.rangkuman(tid)">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`}
         <button class="lx-btn lx-ghost" onclick="App.lessonClose()">Kembali ke jalur</button></div></div>`;
   }
 
@@ -3387,13 +3418,28 @@ function lessonPaint(react = false) {
 const lessonApi = {
   lessonOpen,
   lessonClose: () => lessonClose(false),
+  lessonToggleChapters(button) {
+    const open = button.getAttribute('aria-pressed') !== 'true';
+    button.closest('.lx-reading').querySelectorAll('.rk-item').forEach(item => { item.open = open; });
+    button.setAttribute('aria-pressed', String(open));
+    button.textContent = open ? 'Tutup semua subbab' : 'Buka semua subbab';
+  },
+  lessonAdvance(i) {
+    if (lesson) lessonOpen(lesson.t.id, i, { planning: lesson.planning });
+  },
   lessonStartQuiz() {
     if (!lesson) return;
+    if (lesson.steps[lesson.i].kind === 'pendalaman' && lesson.steps.length > 1) {
+      lessonMarkDone(lesson.t, lesson.i);
+      const next = lesson.steps.findIndex((_, i) => !lessonDone(lesson.t)[i]);
+      this.lessonAdvance(next < 0 ? 1 : next);
+      return;
+    }
     if (!lesson.total) { lessonMarkDone(lesson.t, lesson.i); lesson.phase = 'result'; clearLessonDraft(); }
     else { lesson.phase = 'quiz'; lessonSetPart(lesson); saveLessonDraft(true); }   // materi selesai dibaca = tersimpan
     lessonPaint();
   },
-  lessonReread() { if (!lesson || lesson.phase !== 'quiz') return; lesson.phase = 'read'; lesson.picked = null; lesson.checked = false; saveLessonDraft(true); lessonPaint(); },
+  lessonReread() { if (!lesson || lesson.phase !== 'quiz') return; lesson.phase = 'read'; lesson.picked = null; lesson.checked = false; lesson.showHelp = false; saveLessonDraft(true); lessonPaint(); },
   lessonPick(k) {
     if (!lesson || lesson.phase !== 'quiz' || lesson.checked) return;
     const q = lesson.queue[0];
@@ -3426,8 +3472,15 @@ const lessonApi = {
     saveLessonDraft(true);
     lessonPaint(true);
   },
+  lessonExplainAgain() {
+    if (!lesson?.checked || lesson.ok) return;
+    lesson.showHelp = !lesson.showHelp;
+    lessonPaint();
+    if (lesson.showHelp) $('#lx-reteach')?.focus();
+  },
   lessonNext() {
     if (!lesson || !lesson.checked) return;
+    lesson.showHelp = false;
     lesson.queue.shift();
     if (lesson.pending) {
       lesson.queue.push(lesson.pending);
@@ -3438,13 +3491,18 @@ const lessonApi = {
     lesson.pending = null;
     lesson.picked = null; lesson.checked = false; lesson.ok = false;
     if (lesson.queue.length) { lessonSetPart(lesson); saveLessonDraft(true); }
-    else { lessonMarkDone(lesson.t, lesson.i); lesson.phase = 'result'; clearLessonDraft(); }
+    else {
+      lessonMarkDone(lesson.t, lesson.i);
+      if (coreLesson(lesson.t) && lesson.steps[lesson.i].kind === 'core') lessonRecordPlanning(lesson);
+      lesson.phase = 'result';
+      clearLessonDraft();
+    }
     lessonPaint();
   },
   lessonFinal(id) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
     const prog = lessonProgress(t);
-    if (!coreLesson(t) && prog.done < prog.total) { toast('Selesaikan semua langkah dulu untuk membuka Tantangan Akhir 🔒'); return; }
+    if (prog.done < prog.total) { toast('Selesaikan jalur belajar untuk membuka latihan tambahan.'); return; }
     App.startMateriPractice(id);
   },
   lessonFinalFromDone() { if (!lesson) return; const id = lesson.t.id; try { if (history.state && history.state.lx) history.replaceState(null, '', location.href); } catch (e) { /* abaikan */ } lessonClose(true); App.lessonFinal(id); }
@@ -3477,19 +3535,33 @@ function loadRkDraft() {
   if (d.mode === 'topic' && !MATERI.find(x => x.id === d.key)) { clearRkDraft(); return null; }
   return d;
 }
-function rkQuestion(q, n) {
+function rkQuestion(q, n, logicFirst = false) {
   const opts = (q.options || []).map((o, k) => `<li class="rk-opt${k === q.ans ? ' ok' : ''}"><span class="rk-k">${LETTERS[k]}</span><span class="rk-t">${escO(o, q)}</span>${k === q.ans ? '<b class="rk-tick">✓</b>' : ''}</li>`).join('');
   const why = q.explanation ? `<div class="rk-why"><b>Cara mengerjakan:</b> ${questionText(q, q.explanation)}</div>` : '';
   const trick = q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="rk-why"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : '';
   const saved = isBookmarked(q);
   const bmBtn = q.id ? `<button type="button" class="rk-bm-btn${saved ? ' on' : ''}" data-bm="${esc(q.id)}" onclick="App.toggleBookmark('${esc(q.id)}', this)">${saved ? '★ Tersimpan' : '☆ Tandai sulit'}</button>` : '';
-  return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${why}${trick}</div>`;
+  return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${logicFirst ? trick + why : why + trick}</div>`;
 }
-function rkBody(t, reserved = new Set(reservedFinalKeys())) {
+function lessonReading(t, practice) {
+  const patterns = practice.map(st => `<li><b>${esc(st.title)}</b><p>${quantitativeText(st.cue, t.group)}</p></li>`).join('');
+  return `<div class="lx-reading">
+    <button type="button" class="lx-reread" onclick="App.lessonToggleChapters(this)" aria-pressed="false">Buka semua subbab</button>
+    ${rkBody(t, new Set(), true)}</div>
+    <section class="lx-patterns"><h3>Pola yang akan kamu pakai</h3><ul>${patterns}</ul></section>`;
+}
+function lessonWorkedExample(st, group) {
+  return `<div class="lx-patterns"><h3>${group === 'TIU' ? 'Logika dulu' : 'Cara mengenali pola'}</h3>
+    <p>${quantitativeText(st.cue, group)}</p></div>
+    ${rkQuestion(st.example, '', group === 'TIU')}
+    ${questionHint(st.example, group)}`;
+}
+function rkBody(t, reserved = new Set(reservedFinalKeys()), reading = false) {
   const steps = referenceLessonSteps(t), core = !!coreLesson(t);
   const plan = core ? null : lessonPlan(t), d = lessonStore[t.id]?.done || {};
   const items = steps.map((st, i) => {
     const sharedHistory = core && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
+    if (reading && sharedHistory) return '';
     const content = sharedHistory
       ? `<div class="materi-body"><p><button type="button" class="btn btn-outline btn-sm" onclick="App.rangkumanGoTopic('twk-sejarah-tanggal')">Buka materi Tonggak Sejarah</button></p></div>`
       : st.kind === 'tips'
@@ -3497,13 +3569,13 @@ function rkBody(t, reserved = new Set(reservedFinalKeys())) {
       : `<div class="materi-body">${wrapTables(st.html, t.group)}</div>`;
     const figure = t.group === 'TIU' ? window.TiuFigural.referenceFor(st.title) : '';
     const diagram = figure ? `<figure class="study-figural">${figure}</figure>` : '';
-    const examples = sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
+    const examples = reading || sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
     const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1)).join('')}</div>` : '';
     const readOn = isRkRead(t.id, st.title);
     const sumReadBtn = `<button type="button" class="rk-sum-read${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" title="Tandai sub-bab ini sudah hafal / dikuasai" onclick="event.preventDefault();event.stopPropagation();App.rangkumanToggleRead(this)">${readOn ? '✓ Hafal' : 'Tandai hafal'}</button>`;
     const readBtn = `<div class="rk-read-row"><button type="button" class="rk-read-btn${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" onclick="App.rangkumanToggleRead(this)">${readOn ? '✓ Sudah hafal / dibaca' : 'Tandai sudah hafal'}</button></div>`;
-    return `<details class="rk-item"${steps.length === 1 ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${diagram}${content}${ex}${readBtn}</div></details>`;
+    return `<details class="rk-item"${(reading ? i === 0 : steps.length === 1) ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${diagram}${content}${ex}${readBtn}</div></details>`;
   }).join('');
   return items;
 }
@@ -4078,10 +4150,11 @@ function planSelectDayTopics(cfg, day) {
     return { ready: false, topics: [], recallIds: [], dkIds: [], masteredIds: [], weakSubs: [], weakGroups: [], summary: '', hasWeak: false };
   }
   const snap = (cfg.phases && cfg.phases[cp]) || {};
-  const dkIdList = Array.isArray(snap.dkIds) ? snap.dkIds : [];
+  const activeIds = ids => Array.isArray(ids) ? ids.map(id => RETIRED_SKD_TOPICS.get(id) || id) : [];
+  const dkIdList = activeIds(snap.dkIds);
   const dkSet = new Set(dkIdList);
-  const weakIds = Array.isArray(snap.weakIds) ? snap.weakIds : [];
-  const masteredIds = Array.isArray(snap.masteredIds) ? snap.masteredIds : [];
+  const weakIds = activeIds(snap.weakIds);
+  const masteredIds = activeIds(snap.masteredIds);
   const masteredSet = new Set(masteredIds);
   const weakGroups = Array.isArray(snap.weakGroups) ? snap.weakGroups : [];
   const sessionWeak = new Map();
@@ -4281,11 +4354,11 @@ const planNextStep = t => { const d = lessonDone(t), n = stepCount(t); let i = 0
 /* ---------- Pengelola Soal Adaptif Planning ---------- */
 let planIdx = null, planIdxN = -1;
 function planQIndex() {
-  const n = Object.values(BANK).reduce((a, x) => a + x.length, 0) + MATERI.length;
+  const n = Object.values(BANK).reduce((a, x) => a + x.length, 0) + ALL_MATERI.length;
   if (planIdx && planIdxN === n) return planIdx;
   planIdx = new Map();
   Object.values(BANK).forEach(arr => arr.forEach(q => planIdx.set(q.id, q)));
-  MATERI.forEach(t => {
+  ALL_MATERI.forEach(t => {
     customQuestions(t).forEach(q => planIdx.set(q.id, q));
     referenceLessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
     coreLesson(t)?.forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
@@ -4378,9 +4451,13 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
 }
 
 function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], fallbackExclKeys = new Set()) {
-  const p1 = planPickWithTopics(BANK.SKD_TWK || [], nTwk, seed + 'twk', preferSubs, blockedKeys, preferTopicIds, 'SKD_TWK', fallbackExclKeys);
-  const p2 = planPickWithTopics(BANK.SKD_TIU || [], nTiu, seed + 'tiu', preferSubs, blockedKeys, preferTopicIds, 'SKD_TIU', fallbackExclKeys);
-  const p3 = planPickWithTopics(BANK.SKD_TKP || [], nTkp, seed + 'tkp', preferSubs, blockedKeys, preferTopicIds, 'SKD_TKP', fallbackExclKeys);
+  const p1 = planPickWithTopics(advancedSkdPool('SKD_TWK'), nTwk, seed + 'twk', preferSubs, blockedKeys, preferTopicIds, 'SKD_TWK', fallbackExclKeys);
+  const tiu = advancedSkdPool('SKD_TIU');
+  const pickTiu = (pool, count, salt) => planPickWithTopics(pool, count, seed + 'tiu' + salt, preferSubs, blockedKeys, preferTopicIds, 'SKD_TIU', fallbackExclKeys);
+  const p2 = nTiu === FULL_MIX.TIU
+    ? Object.entries(TIU_MIX).flatMap(([type, count]) => pickTiu(tiu.filter(q => tiuType(q) === type), count, type))
+    : pickTiu(tiu, nTiu, '');
+  const p3 = planPickWithTopics(advancedSkdPool('SKD_TKP'), nTkp, seed + 'tkp', preferSubs, blockedKeys, preferTopicIds, 'SKD_TKP', fallbackExclKeys);
   return [...p1, ...p2, ...p3];
 }
 
@@ -4418,20 +4495,24 @@ function reserveFinalSkb(cfg) {
   return planQ.sets[slot].map(id => idx.get(questions.resolve(id))).filter(q => q && bucketOfId[q.id] === field);
 }
 
-function planEnsureSlotQs(cfg, slot, builder) {
+function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
   if (!planQ || planQ.at !== cfg.at || !planQ.sets) planQ = { at: cfg.at, sets: {} };
   const idx = planQIndex();
-  let ids = planQ.sets[slot];
-  if (!Array.isArray(ids) || !ids.length) {
-    const qs = builder();
-    if (qs.length) {
-      ids = qs.map(q => q.id);
-      planQ.sets[slot] = ids;
-      store.set(PLANQ_KEY, planQ);
-    }
+  const ids = planQ.sets[slot];
+  const saved = Array.isArray(ids) ? ids.map(id => idx.get(questions.resolve(id))).filter(Boolean) : [];
+  if (saved.length && (!curriculumKey || planQ.curriculum?.[slot] === curriculumKey)) return saved;
+  const qs = builder();
+  if (qs.length) {
+    planQ.sets[slot] = qs.map(q => q.id);
+    if (curriculumKey) (planQ.curriculum ||= {})[slot] = curriculumKey;
+    store.set(PLANQ_KEY, planQ);
   }
-  const out = (ids || []).map(id => idx.get(questions.resolve(id))).filter(Boolean);
-  return out.length ? out : builder();
+  return qs;
+}
+
+function planLessonPool(t) {
+  if (!coreLesson(t)) return materiPool(t);
+  return materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || []));
 }
 
 function planBuildWeightedDrill(cfg, day) {
@@ -4444,8 +4525,8 @@ function planBuildWeightedDrill(cfg, day) {
     ? allPoolTopics.filter(t => day.masteredIds.includes(t.id))
     : [];
   const effectiveRecall = recallTopics.length ? recallTopics : snapRecallTopics;
-  const focusPool = focusTopics.flatMap(materiPool);
-  const recallPool = effectiveRecall.flatMap(materiPool);
+  const focusPool = focusTopics.flatMap(planLessonPool);
+  const recallPool = effectiveRecall.flatMap(planLessonPool);
   const planBlocked = planUsedKeys(cfg, 'DR-' + day.no);
   if (focusPool.length && recallPool.length) {
     const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
@@ -4456,26 +4537,25 @@ function planBuildWeightedDrill(cfg, day) {
     const prefSubs = [...new Set([...(day.weakSubs || []), ...dkSubs])];
     let focusQs = planPickStratified(focusPool, focusTarget, cfg.at + 'drf' + day.no, prefSubs, planBlocked, false);
     if (focusQs.length < focusTarget) {
-      const fk = new Set([...planBlocked, ...focusQs.map(questions.key)]);
-      focusQs = focusQs.concat(planPickStratified(focusPool, focusTarget - focusQs.length, cfg.at + 'drf2' + day.no, prefSubs, fk, true));
+      const fk = new Set(focusQs.map(questions.key));
+      focusQs = focusQs.concat(planPickStratified(focusPool, focusTarget - focusQs.length, cfg.at + 'drf2' + day.no, prefSubs, fk, false));
     }
     const usedKeys = new Set([...planBlocked, ...focusQs.map(questions.key)]);
     const recallQs = planPickStratified(recallPool, recallQuota, cfg.at + 'drr' + day.no, [], usedKeys, false);
     const merged = [...focusQs, ...recallQs];
     if (merged.length < PLAN_DRILL_N) {
       const mk = new Set(merged.map(questions.key));
-      const nonRecallPool = allPoolTopics.filter(t => !recallSet.has(t.id)).flatMap(materiPool);
-      const more = planPickStratified(nonRecallPool.length ? nonRecallPool : focusPool, PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, mk, true);
+      const more = planPickStratified(focusPool, PLAN_DRILL_N - merged.length, cfg.at + 'drx' + day.no, prefSubs, mk, false);
       merged.push(...more);
     }
     if (merged.length < PLAN_DRILL_N) {
       const mk = new Set(merged.map(questions.key));
-      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx2' + day.no, prefSubs, mk, true);
+      const more = planPickStratified([...focusPool, ...recallPool], PLAN_DRILL_N - merged.length, cfg.at + 'drx2' + day.no, prefSubs, mk, false);
       merged.push(...more);
     }
     return shuffle(merged, cfg.at + 'drmix' + day.no);
   }
-  const combined = focusPool.length ? focusPool : (recallPool.length ? recallPool : allPoolTopics.flatMap(materiPool));
+  const combined = focusPool.length ? focusPool : (recallPool.length ? recallPool : allPoolTopics.flatMap(planLessonPool));
   return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || [], planBlocked);
 }
 
@@ -4483,6 +4563,11 @@ function planPackByKey(key) {
   const cfg = planCfg;
   if (!cfg || !key || key.indexOf('PLAN-' + cfg.at + '-') !== 0) return null;
   const days = planBuild(cfg);
+  const useWorkshop = (cfg.test === 'SKD' || cfg.test === 'GABUNG') && /-(SKD|DRILL|(?:CHK|DR)-\d+)$/.test(key);
+  const pickPlanQuestions = (slot, builder, topics = []) => {
+    const topicKey = topics.map(t => t.id).join(',');
+    return planEnsureSlotQs(cfg, slot, builder, useWorkshop ? 'pendalaman:' + topicKey : '');
+  };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
   if (cfg.test === 'GABUNG') {
@@ -4490,7 +4575,7 @@ function planPackByKey(key) {
     if (mDrill) {
       const day = days[Number(mDrill[1]) - 1];
       if (!day || day.kind !== 'learn') return null;
-      const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => planBuildWeightedDrill(cfg, day));
+      const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
       if (!qs.length) return null;
       return {
         key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
@@ -4512,11 +4597,11 @@ function planPackByKey(key) {
     const diagExcl = preferTopics.length ? new Set(((planQ?.sets?.['G-SKD-1'] || []).concat(planQ?.sets?.['G-SKB-1'] || [])).map(id => planQIndex().get(questions.resolve(id))).filter(Boolean).map(questions.key)) : new Set();
     if (!isSkb) {
       if (phase === 'final') {
-        const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
+        const qs = pickPlanQuestions(`G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKD', forceTimed: true, title: `Final Try Out SKD · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`), preferTopics, diagExcl));
+      const qs = pickPlanQuestions(`G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`), preferTopics, diagExcl));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKD',
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -4532,7 +4617,7 @@ function planPackByKey(key) {
       return { key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKB', forceTimed: true, title: `Final Try Out SKB ${short} · Hari ${dayNo}`, compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: Math.max(20, qs.length) };
     }
     const targetN = phase === 'diagnostic' ? Math.min(30, pool.length) : Math.min(45, pool.length);
-    const qs = planEnsureSlotQs(cfg, `G-SKB-${dayNo}`, () => planPickWithTopics(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`), preferTopics, field, diagExcl));
+    const qs = pickPlanQuestions(`G-SKB-${dayNo}`, () => planPickWithTopics(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`), preferTopics, field, diagExcl));
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKB',
       title: phase === 'diagnostic' ? `Tes Kelemahan Awal SKB ${short} · Hari 1` : `Evaluasi Ulang SKB ${short} · Hari ${dayNo}`,
@@ -4553,11 +4638,11 @@ function planPackByKey(key) {
     const diagExcl = preferTopics.length ? new Set((planQ?.sets?.['CHK-1'] || []).map(id => planQIndex().get(questions.resolve(id))).filter(Boolean).map(questions.key)) : new Set();
     if (cfg.test === 'SKD') {
       if (phase === 'final') {
-        const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
-        return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', forceTimed: true, title: `Try Out Final SKD Lengkap · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP) standar CAT BKN`, questions: qs, minutes: 100 };
+        const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
+        return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', forceTimed: true, title: `Try Out Final SKD Lengkap · Hari ${dayNo}`, compose: `${qs.length} soal tingkat lanjut (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
       const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, diagExcl));
+      const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, diagExcl));
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase,
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Try Out Evaluasi Ulang SKD · Hari ${dayNo}`,
@@ -4567,7 +4652,7 @@ function planPackByKey(key) {
     }
     const field = 'SKB_' + cfg.cat, pool = BANK[field] || [], short = skbMeta(field).short;
     const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : Math.min(50, pool.length);
-    const qs = planEnsureSlotQs(cfg, `CHK-${dayNo}`, () => planPickWithTopics(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, field, diagExcl));
+    const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planPickWithTopics(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, field, diagExcl));
     if (!qs.length) return null;
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase,
@@ -4582,7 +4667,7 @@ function planPackByKey(key) {
   if (mDr) {
     const day = days[Number(mDr[1]) - 1];
     if (!day || day.kind !== 'learn') return null;
-    const qs = planEnsureSlotQs(cfg, 'DR-' + day.no, () => planBuildWeightedDrill(cfg, day));
+    const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
     if (!qs.length) return null;
     return {
       key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
@@ -5015,6 +5100,19 @@ function planPackRow(key, title, sub, rec, tag) {
         : `<button type="button" class="pl-go" onclick="App.planPack('${esc(key)}')">${rec ? 'Ulangi' : 'Mulai'}</button>`}
     </div>`;
 }
+function planLessonLabel(t, reviewed = false) {
+  if (!coreLesson(t)) return 'Belajar materi';
+  if (reviewed) return 'Ulangi materi';
+  return lessonDone(t)[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman';
+}
+function lessonRecordPlanning(L) {
+  if (!planCfg || L.planning?.at !== planCfg.at) return;
+  if (!L.planning.revisit && lessonProgress(L.t).pct !== 100) return;
+  const day = L.planning.day;
+  if (!planBuild(planCfg)[day - 1]?.topics?.some(t => t.id === L.t.id)) return;
+  (planCfg.reviewed ||= {})[day + ':' + L.t.id] = Date.now();
+  planTouchDay(day, { topicId: L.t.id });
+}
 function planDayOpen(no) {
   if (!planCfg) return;
   const days = planBuild(planCfg), day = days[no - 1];
@@ -5088,9 +5186,8 @@ function planDayOpen(no) {
           </div>
           <div class="pl-row-t mt-1">${esc(t.title)}</div>
           <div class="mt-2 flex flex-wrap gap-1.5">
-            <button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="$('#dlg-plan-day').close(); App.rangkuman('${esc(t.id)}')">📖 Rangkuman</button>
-            <button type="button" class="btn btn-outline btn-xs" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">🎓 Step Materi</button>
-            <button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-xs" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">${planLessonLabel(t, rev)}</button>
+            ${coreLesson(t) ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
           </div>
         </div>
       </div>`;
@@ -5100,7 +5197,7 @@ function planDayOpen(no) {
     cta = drillSnap
       ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
       : firstTopic
-      ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">Belajar Materi ${icon('arrowR', 'h-4 w-4')}</button>`
+      ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
       : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi Soal Kelemahan' : 'Kerjakan Soal Kelemahan'} ${icon('arrowR', 'h-4 w-4')}</button>`;
   }
   const d = planDlg('dlg-plan-day');
@@ -5206,19 +5303,19 @@ const planApi = {
     if (location.hash === '#/planning') renderPlanning(); else if (!exam) route(); else go('#/planning');
   },
   planDay: planDayOpen,
-  planStudy(id) {
+  planStudy(id, planning = null) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
     const d = $('#dlg-plan-day'); if (d && d.open) d.close();
-    const i = planNextStep(t);
-    lessonOpen(id, i);
+    const next = planNextStep(t);
+    const revisit = Boolean(planning && coreLesson(t) && lessonProgress(t).pct === 100);
+    const i = revisit ? 1 : next;
+    lessonOpen(id, i, { planning: planning ? { ...planning, revisit } : null });
   },
   planStudyDay(dayNo, id) {
-    if (planCfg) {
-      planCfg.reviewed = planCfg.reviewed || {};
-      planCfg.reviewed[`${dayNo}:${id}`] = Date.now();
-      planTouchDay(dayNo, { topicId: id });
-    }
-    this.planStudy(id);
+    const t = MATERI.find(x => x.id === id);
+    if (!planCfg || !t) return;
+    planTouchDay(dayNo, { topicId: id });
+    this.planStudy(id, { day: dayNo, at: planCfg.at });
   },
   planToggleDayTopic(dayNo, id) {
     if (!planCfg) return;
@@ -5620,18 +5717,18 @@ function formatOptionReferences(q, text) {
     return (prefix || '') + (LETTERS[q._letterMap[LETTERS.indexOf(letter)]] || letter);
   });
 }
-function questionHint(q, group, inExam = false) {
+function questionHint(q, group, inExam = false, cue = '', reveal = false) {
   const { rule, example, steps, formula, figure } = window.studyHintFor(q, group);
   const category = q.category || group;
   const isTiu = category === 'TIU';
-  return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}>
+  return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}${reveal ? ' open' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
       <div class="ui-hint-lead">
         <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
         <div>
           <span class="ui-hint-label">${isTiu ? 'Logika dulu' : 'Pegangan'}</span>
-          <strong>${quantitativeText(rule, category)}</strong>
+          <strong>${quantitativeText(cue || rule, category)}</strong>
         </div>
       </div>
       <div class="ui-hint-example">
