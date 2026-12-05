@@ -2777,6 +2777,7 @@ const LESSON_KEY = 'cpns_lesson_v1';
 const LESSON_QS = 3;                         // soal per langkah
 let lessonStore = store.get(LESSON_KEY, {});
 let lesson = null;                           // sesi langkah yang sedang dibuka
+let stopTwkPlayer = null;
 
 const coreLesson = t => window.SKD_CORE?.lessons[t.id];
 const lessonKey = t => coreLesson(t) ? 'pendalaman:' + t.id : t.id;
@@ -3181,6 +3182,7 @@ function renderMateriDetail(t) {
 
   const steps = lessonSteps(t), done = lessonDone(t), prog = lessonProgress(t);
   const core = !!coreLesson(t);
+  const animated = Boolean(lessonTwkAnimation(t));
   const nowIdx = steps.findIndex((_, i) => !done[i]);           // -1 = semua selesai
   const allDone = nowIdx === -1;
   const pool = materiPracticePool(t);
@@ -3222,7 +3224,7 @@ function renderMateriDetail(t) {
         ? (canPractice
             ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
             : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
-        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${core ? (done[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman') : prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
+        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${core ? (done[0] ? 'Lanjut ke latihan' : animated ? 'Tonton animasi' : 'Baca Pendalaman') : prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
 
   const navBtn = (x, dir) => x
     ? `<a href="#/materi/${x.id}" class="btn btn-ghost h-auto min-h-12 w-full min-w-0 flex-nowrap justify-${dir === 'p' ? 'start' : 'end'} gap-2 rounded-xl border border-slate-200/90 bg-white py-2 normal-case text-slate-700">
@@ -3238,6 +3240,7 @@ function renderMateriDetail(t) {
         <div class="flex items-center justify-between gap-2">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span class="badge border-0 bg-white/20 font-bold text-white">${badgeLabel}</span>
           <span class="text-xs font-bold text-white/90">${prog.done}/${prog.total} langkah${prog.cur ? ` · soal ${prog.cur.solved}/${prog.cur.total}` : ''}</span></span>
+          ${animated && done[0] ? `<button type="button" class="lx-sum" onclick="App.lessonOpen('${t.id}',0)">${icon('play', 'h-4 w-4')} Tonton animasi</button>` : ''}
           ${core ? '' : `<button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-4 w-4')} RANGKUMAN</button>`}
         </div>
         <h1 class="mt-2 text-xl font-extrabold leading-snug">${esc(t.title)}</h1>
@@ -3247,7 +3250,7 @@ function renderMateriDetail(t) {
       </div>
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
       ${renderLessonResumeCard(t.id, 'mt-3')}
-      ${core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
+      ${core ? `<p class="mt-3 text-sm text-slate-600">${animated ? 'Tonton inti materi, lalu coba latihan lima pilihan.' : 'Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.'}</p>` : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
     </div>
@@ -3318,6 +3321,7 @@ function lessonOpen(id, i, opts = {}) {
 }
 function lessonClose(fromPop) {
   if (!lesson) return;
+  lessonStopTwkPlayer();
   const t = lesson.t;
   if (lesson.phase === 'result') clearLessonDraft();
   else {
@@ -3343,6 +3347,13 @@ function lessonPaint(react = false) {
   const el = $('#lesson'); if (!el || !lesson) return;
   const L = lesson, st = L.steps[L.i];
   const core = !!coreLesson(L.t);
+  lessonStopTwkPlayer();
+  const animation = lessonTwkAnimation(L.t);
+  if (animation && L.phase === 'read' && st.kind === 'pendalaman' && !L.previewBook && !L.twkBook) {
+    lessonPaintTwkPlayer(el, L, animation);
+    return;
+  }
+  el.classList.remove('twk-screen');
   if (lessonBookIsOpen(L)) {
     lessonPaintBook(el, L);
     return;
@@ -3432,6 +3443,11 @@ const lessonApi = {
   lessonOpen,
   lessonClose: () => lessonClose(false),
   lessonBookMove,
+  lessonReadTwkBook() {
+    if (!lesson || !lessonTwkAnimation(lesson.t)) return;
+    lesson.twkBook = true;
+    lessonPaint();
+  },
   lessonReferenceBook() {
     if (!lesson || !coreLesson(lesson.t)) return;
     lesson.previewBook = true;
@@ -3442,6 +3458,9 @@ const lessonApi = {
     if (lesson?.previewBook) {
       lesson.previewBook = false;
       lessonPaint();
+    } else if (lesson?.twkBook) {
+      lesson.twkBook = false;
+      lessonPaint();
     } else lessonClose(false);
   },
   lessonAdvance(i) {
@@ -3450,7 +3469,7 @@ const lessonApi = {
   lessonStartQuiz() {
     if (!lesson) return;
     if (lesson.steps[lesson.i].kind === 'pendalaman') {
-      if (lessonBookPage(lesson) !== lessonBookPages(lesson).length - 1) return;
+      if (!lesson.twkFinished && lessonBookPage(lesson) !== lessonBookPages(lesson).length - 1) return;
       if (lesson.steps.length > 1) {
         lessonMarkDone(lesson.t, lesson.i);
         const next = lesson.steps.findIndex((_, i) => !lessonDone(lesson.t)[i]);
@@ -3566,7 +3585,45 @@ function rkQuestion(q, n, logicFirst = false) {
   const bmBtn = q.id ? `<button type="button" class="rk-bm-btn${saved ? ' on' : ''}" data-bm="${esc(q.id)}" onclick="App.toggleBookmark('${esc(q.id)}', this)">${saved ? '★ Tersimpan' : '☆ Tandai sulit'}</button>` : '';
   return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${logicFirst ? trick + why : why + trick}</div>`;
 }
-const lessonBookIsOpen = L => Boolean(L && (L.previewBook || (L.phase === 'read' && L.steps[L.i].kind === 'pendalaman')));
+const lessonTwkAnimation = t => window.TWK_ANIMATIONS?.[t.id];
+const lessonBookIsOpen = L => Boolean(L && (L.previewBook ||
+  (L.phase === 'read' && L.steps[L.i].kind === 'pendalaman' && (!lessonTwkAnimation(L.t) || L.twkBook))));
+
+function lessonStopTwkPlayer() {
+  stopTwkPlayer?.();
+  stopTwkPlayer = null;
+}
+function lessonPaintTwkPlayer(el, L, scenes) {
+  const next = lessonBookNextTopic(L);
+  el.classList.remove('lx-book-open');
+  el.classList.add('twk-screen');
+  el.setAttribute('aria-labelledby', 'twk-animation-topic');
+  el.innerHTML = `
+    <div class="lx-top lx-book-top">
+      <button type="button" class="lx-x" onclick="App.lessonClose()" aria-label="Tutup animasi">${icon('x', 'h-5 w-5')}</button>
+      <div class="lx-book-label"><span>Pendalaman · TWK</span><b id="twk-animation-topic" tabindex="-1">${esc(L.t.title)}</b></div>
+      <button type="button" class="twk-read-link" onclick="App.lessonReadTwkBook()">Bacaan lengkap</button>
+    </div>
+    <div class="lx-body"><div class="twk-player" data-twk-player></div></div>`;
+  const player = el.querySelector('[data-twk-player]');
+  if (!player) return;
+  el.querySelector('#twk-animation-topic')?.focus({ preventScroll: true });
+  stopTwkPlayer = window.TwkPlayer.mount(player, scenes, {
+    scene: lessonEntry(L.t)?.twkScene,
+    onScene(index) {
+      const key = lessonKey(L.t);
+      const entry = lessonStore[key] || (lessonStore[key] = { done: {} });
+      entry.twkScene = index;
+      store.set(LESSON_KEY, lessonStore);
+    },
+    onFinish() {
+      L.twkFinished = true;
+      lessonApi.lessonStartQuiz();
+    },
+    nextLabel: next ? 'Topik berikutnya · ' + next.title : '',
+    onNextTopic: next ? () => lessonContinueTopic(L, next) : null
+  });
+}
 const isSharedHistoryChapter = (t, st) => coreLesson(t) && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
 
 function lessonBookPages(L) {
@@ -3604,7 +3661,9 @@ function lessonBookMove(direction) {
     return;
   }
   const next = lessonBookNextTopic(L);
-  if (!next) return;
+  if (next) lessonContinueTopic(L, next);
+}
+function lessonContinueTopic(L, next) {
   lessonMarkDone(L.t, 0);
   const planning = L.planning ? { ...L.planning, revisit: lessonProgress(next).pct === 100 } : null;
   if (planning) planTouchDay(planning.day, { topicId: next.id });
@@ -3662,7 +3721,7 @@ function lessonPaintBook(el, L) {
   el.setAttribute('aria-labelledby', 'lx-book-topic');
   el.innerHTML = `
     <div class="lx-top lx-book-top">
-      <button type="button" class="lx-x" onclick="App.lessonBookClose()" aria-label="${L.previewBook ? 'Kembali ke latihan' : 'Tutup Pendalaman'}">${icon(L.previewBook ? 'back' : 'x', 'h-5 w-5')}</button>
+      <button type="button" class="lx-x" onclick="App.lessonBookClose()" aria-label="${L.previewBook ? 'Kembali ke latihan' : L.twkBook ? 'Kembali ke animasi' : 'Tutup Pendalaman'}">${icon(L.previewBook || L.twkBook ? 'back' : 'x', 'h-5 w-5')}</button>
       <div class="lx-book-label"><span>Pendalaman · ${esc(L.t.group)}</span><b id="lx-book-topic">${esc(L.t.title)}</b></div>
     </div>
     <div class="lx-body lx-book-body">
@@ -5242,7 +5301,7 @@ function planPackRow(key, title, sub, rec, tag) {
 function planLessonLabel(t, reviewed = false) {
   if (!coreLesson(t)) return 'Belajar materi';
   if (reviewed) return 'Ulangi materi';
-  return lessonDone(t)[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman';
+  return lessonDone(t)[0] ? 'Lanjut ke latihan' : lessonTwkAnimation(t) ? 'Tonton animasi' : 'Baca Pendalaman';
 }
 function lessonRecordPlanning(L) {
   if (!planCfg || L.planning?.at !== planCfg.at) return;

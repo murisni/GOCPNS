@@ -52,6 +52,21 @@ vm.runInContext(`
   const topics = MATERI.filter(topic => ['TWK', 'TIU', 'TKP'].includes(topic.group));
   assert.equal(topics.length, 48);
   assert.equal(Object.keys(SKD_CHALLENGES).length, topics.length);
+  const twk = topics.filter(topic => topic.group === 'TWK');
+  assert.equal(Object.keys(TWK_ANIMATIONS).length, twk.length);
+  for (const topic of topics) {
+    const scenes = lessonTwkAnimation(topic);
+    if (topic.group !== 'TWK') {
+      assert.equal(scenes, undefined);
+      continue;
+    }
+    assert.ok(scenes.length >= 4, topic.id);
+    for (const [style, title, caption, narration, cards] of scenes) {
+      assert.ok(['alur', 'linimasa', 'banding'].includes(style), topic.id);
+      assert.ok(title && caption && narration && cards.length >= 2, topic.id);
+      for (const [label, description, marker] of cards) assert.ok(label && description && marker, topic.id);
+    }
+  }
   for (const [id, replacement] of RETIRED_SKD_TOPICS) {
     assert.ok(!MATERI.some(t => t.id === id), id);
     assert.ok(MATERI.some(t => t.id === replacement), replacement);
@@ -106,6 +121,9 @@ vm.runInContext(`
   lessonOpen(p.id, 2, { planning });
   assert.equal(lesson.i, 0, 'buka langsung ke nomor soal tetap masuk Pendalaman');
   const reader = document.querySelector('#lesson');
+  assert.ok(reader.innerHTML.includes('data-twk-player'), 'TWK membuka animasi');
+  assert.ok(reader.innerHTML.includes('Bacaan lengkap'));
+  lessonApi.lessonReadTwkBook();
   const pages = lessonBookPages(lesson);
   assert.equal(pages.length, 14, 'lampiran sejarah bersama dilewati dan halaman pola tetap ada');
   assert.ok(reader.innerHTML.includes('Halaman 1 / 14'));
@@ -135,6 +153,7 @@ vm.runInContext(`
   swipe(310, 110, article);
   assert.equal(lessonBookPage(lesson), 1);
   lessonOpen(p.id, 0);
+  lessonApi.lessonReadTwkBook();
   assert.ok(reader.innerHTML.includes('Halaman 2 / 14'), 'halaman sebelumnya disimpan per topik');
   for (let i = lessonBookPage(lesson); i < pages.length - 1; i++) lessonBookMove(1);
   assert.ok(reader.innerHTML.includes('Pola yang akan kamu pakai'));
@@ -181,6 +200,7 @@ vm.runInContext(`
   assert.ok(planTopicReviewed(planCfg, day.no, p.id));
 
   lessonOpen(p.id, 0);
+  lessonApi.lessonReadTwkBook();
   assert.ok(reader.innerHTML.includes('Buka Pendalaman UUD 1945'));
   lessonBookMove(1);
   assert.equal(lesson.t.id, 'twk-uud-lengkap');
@@ -306,3 +326,65 @@ vm.runInContext(`
 })()
 `, context, { filename: 'test-figural-diagrams' });
 console.log('Contoh, soal, pilihan bergambar, dan Hint diperiksa pada lima topik figural.');
+
+vm.runInContext(`
+(() => {
+  const scenes = TWK_ANIMATIONS['twk-pancasila-lengkap'];
+  const callbacks = new Map();
+  const deadlined = new Map();
+  const actions = ['previous', 'play', 'next', 'voice', 'finish', 'nextTopic'];
+  const buttons = actions.map(twkAction => ({ dataset: { twkAction }, setAttribute() {} }));
+  const dom = new Map(['view', 'count', 'progress', 'status', 'finish'].map(key => ['[data-twk-' + key + ']', {}]));
+  const root = {
+    querySelector: key => dom.get(key),
+    querySelectorAll: () => buttons,
+    addEventListener: (key, cb) => callbacks.set(key, cb),
+    removeEventListener: key => callbacks.delete(key)
+  };
+  let serial = 0, spoken, stops = 0, finished = 0, nextTopic = 0;
+  const saved = [];
+  window.setTimeout = callback => { deadlined.set(++serial, callback); return serial; };
+  window.clearTimeout = id => deadlined.delete(id);
+  window.SpeechSynthesisUtterance = class { constructor(value) { this.text = value; } };
+  window.speechSynthesis = {
+    getVoices: () => [{ lang: 'en-US' }, { lang: 'id-ID' }],
+    speak: value => { spoken = value; },
+    cancel: () => { stops++; }
+  };
+  const dispose = TwkPlayer.mount(root, scenes, {
+    onScene: scene => saved.push(scene),
+    onFinish: () => { finished++; },
+    onNextTopic: () => { nextTopic++; }
+  });
+  const click = twkAction => callbacks.get('click')({ target: { closest: () => ({ dataset: { twkAction } }) } });
+  assert.equal(dom.get('[data-twk-count]').textContent, 'Adegan 1 dari 5');
+  assert.ok(dom.get('[data-twk-view]').innerHTML.includes('twk-meeting'));
+  assert.ok(dom.get('[data-twk-view]').innerHTML.includes('twk-aid'));
+  click('finish');
+  assert.equal(finished, 0);
+  click('play');
+  assert.equal(spoken.lang, 'id-ID');
+  assert.equal(spoken.voice.lang, 'id-ID');
+  spoken.onend();
+  [...deadlined.values()].at(-1)();
+  assert.deepEqual(saved, [1]);
+  const previousNarration = spoken;
+  click('play');
+  assert.ok(stops > 0);
+  assert.equal(previousNarration.onend, null);
+  assert.equal(deadlined.size, 0);
+  click('voice');
+  click('next');
+  click('next');
+  click('next');
+  assert.equal(dom.get('[data-twk-count]').textContent, 'Adegan 5 dari 5');
+  assert.equal(dom.get('[data-twk-finish]').hidden, false);
+  click('finish');
+  click('nextTopic');
+  assert.equal(finished, 1);
+  assert.equal(nextTopic, 1);
+  dispose();
+  assert.equal(callbacks.has('click'), false);
+})()
+`, context, { filename: 'test-twk-animation' });
+console.log('Animasi TWK: cakupan topik, narasi id-ID, penyimpanan adegan, dan kontrol pemutar lolos.');
