@@ -460,9 +460,9 @@ function formasiSelectorHTML(opts = {}) {
     <div class="pf-fgrid mt-1.5" role="group" aria-label="Pilihan Formasi SKB">${cards}</div>
     <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
       <div>
-        <label class="block text-xs font-bold" for="${idPre}-name">2. Nama Panggilan</label>
+        <label class="block text-xs font-bold" for="${idPre}-name">2. Nama panggilan (opsional)</label>
         <input id="${idPre}-name" name="targetName" class="input input-bordered input-sm mt-1 w-full"
-          maxlength="80" value="${esc(selName)}" placeholder="Misal: Raka / Peserta CPNS">
+          maxlength="80" value="${esc(selName)}">
       </div>
       <div>
         <label class="block text-xs font-bold" for="${idPre}-jalur">3. Jalur Seleksi</label>
@@ -2624,8 +2624,8 @@ function openIdentityModal() {
       </div>
       <form class="mt-3 space-y-3" onsubmit="return App.saveIdentityModal(event)">
         <div>
-          <label class="block text-xs font-bold" for="id-name">Nama Panggilan</label>
-          <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}" placeholder="Misal: Murisni">
+          <label class="block text-xs font-bold" for="id-name">Nama panggilan (opsional)</label>
+          <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}">
         </div>
         <div class="modal-action">
           <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-identity').close()">Batal</button>
