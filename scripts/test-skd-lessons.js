@@ -9,9 +9,14 @@ const noop = () => {};
 const empty = () => null;
 const storage = new Map();
 const elements = new Map();
-const createElement = () => ({ dataset: {}, querySelector: empty, setAttribute: noop });
+const createElement = () => ({
+  dataset: {}, querySelector: empty, setAttribute: noop, removeAttribute: noop,
+  listeners: new Map(),
+  addEventListener(name, handler) { this.listeners.set(name, handler); },
+  classList: { add: noop, remove: noop, contains: () => false }
+});
 const sandbox = {
-  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop,
+  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop, getSelection: empty,
   localStorage: {
     getItem: key => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
@@ -84,7 +89,6 @@ vm.runInContext(`
   assert.equal(lessonSteps(p).length, 3);
   assert.equal(referenceLessonSteps(p).length, 14);
   assert.ok(rkBody(p).includes('Buka materi Tonggak Sejarah'));
-  assert.ok(!rkBody(p, new Set(), true).includes('Buka materi Tonggak Sejarah'));
   const oldBankId = coreLesson(p)[1].quiz[0].id;
   assert.ok(planQIndex().has(oldBankId), 'soal lama tetap bisa dimuat dari arsip');
 
@@ -101,8 +105,40 @@ vm.runInContext(`
   const planning = { day: day.no, at: planCfg.at };
   lessonOpen(p.id, 2, { planning });
   assert.equal(lesson.i, 0, 'buka langsung ke nomor soal tetap masuk Pendalaman');
-  assert.ok(document.querySelector('#lesson').innerHTML.includes('Pola yang akan kamu pakai'));
+  const reader = document.querySelector('#lesson');
+  const pages = lessonBookPages(lesson);
+  assert.equal(pages.length, 14, 'lampiran sejarah bersama dilewati dan halaman pola tetap ada');
+  assert.ok(reader.innerHTML.includes('Halaman 1 / 14'));
+  assert.ok(!reader.innerHTML.includes('<details class="rk-item"'));
   assert.ok(!planTopicReviewed(planCfg, day.no, p.id));
+  lessonApi.lessonStartQuiz();
+  assert.equal(lesson.i, 0, 'latihan baru ditawarkan pada halaman akhir');
+
+  const key = name => reader.listeners.get('keydown')({
+    key: name, preventDefault() {}, target: { closest: () => null }
+  });
+  key('ArrowLeft');
+  assert.equal(lessonBookPage(lesson), 0);
+  key('ArrowRight');
+  assert.ok(reader.innerHTML.includes('Halaman 2 / 14'));
+  const swipe = (x, y, target) => {
+    reader.listeners.get('touchstart')({ touches: [{ clientX: 210, clientY: 100, identifier: 1 }], target });
+    reader.listeners.get('touchend')({ touches: [], changedTouches: [{ clientX: x, clientY: y, identifier: 1 }] });
+  };
+  const article = { closest: selector => selector === '.lx-book-page' ? {} : null };
+  swipe(194, 260, article);
+  assert.equal(lessonBookPage(lesson), 1, 'gulir vertikal tidak membalik halaman');
+  swipe(100, 120, { closest: selector => selector === '.tbl-wrap' ? { scrollWidth: 600, clientWidth: 320 } : article.closest(selector) });
+  assert.equal(lessonBookPage(lesson), 1, 'geser tabel lebar tidak membalik halaman');
+  swipe(100, 110, article);
+  assert.ok(reader.innerHTML.includes('Halaman 3 / 14'));
+  swipe(310, 110, article);
+  assert.equal(lessonBookPage(lesson), 1);
+  lessonOpen(p.id, 0);
+  assert.ok(reader.innerHTML.includes('Halaman 2 / 14'), 'halaman sebelumnya disimpan per topik');
+  for (let i = lessonBookPage(lesson); i < pages.length - 1; i++) lessonBookMove(1);
+  assert.ok(reader.innerHTML.includes('Pola yang akan kamu pakai'));
+  assert.ok(reader.innerHTML.includes('Ke latihan topik ini'));
   lessonApi.lessonStartQuiz();
   assert.equal(lesson.i, 1);
   assert.equal(lesson.phase, 'read');
@@ -111,6 +147,15 @@ vm.runInContext(`
   lessonApi.lessonStartQuiz();
   const wrong = lesson.queue[0];
   lessonApi.lessonPick((wrong.ans + 1) % 5);
+  lessonApi.lessonReferenceBook();
+  assert.ok(lesson.previewBook && reader.innerHTML.includes('Halaman 14 / 14'));
+  assert.ok(!reader.innerHTML.includes('Ke latihan topik ini'), 'baca sambil mengerjakan hanya menampilkan referensi');
+  lessonBookMove(1);
+  assert.equal(lesson.t.id, p.id);
+  lessonApi.lessonBookClose();
+  assert.ok(!lesson.previewBook && lesson.phase === 'quiz');
+  assert.equal(lesson.queue[0].id, wrong.id);
+  assert.equal(lesson.picked, (wrong.ans + 1) % 5);
   lessonApi.lessonCheck();
   assert.equal(wrongMap[wrong.id].bucket, 'SKD_TWK');
   assert.equal(lessonPart(p, 1).checked, true);
@@ -134,6 +179,14 @@ vm.runInContext(`
   lessonApi.lessonNext();
   assert.equal(lessonProgress(p).pct, 100);
   assert.ok(planTopicReviewed(planCfg, day.no, p.id));
+
+  lessonOpen(p.id, 0);
+  assert.ok(reader.innerHTML.includes('Buka Pendalaman UUD 1945'));
+  lessonBookMove(1);
+  assert.equal(lesson.t.id, 'twk-uud-lengkap');
+  assert.equal(lesson.i, 0);
+  assert.equal(lessonBookPage(lesson), 0, 'topik baru dibuka pada halaman awal');
+  assert.equal(lessonProgress(p).pct, 100, 'membuka topik berikutnya menjaga progres latihan');
 
   const tiu = topics.find(topic => topic.id === 'tiu-pecahan-persen-kasus-v25');
   const hint = questionHint(lessonSteps(tiu)[1].example, 'TIU');
