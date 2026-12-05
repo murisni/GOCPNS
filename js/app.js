@@ -3294,7 +3294,7 @@ function lessonOpen(id, i, opts = {}) {
   const pending = (restoreCheck && pendingId) ? (idx.get(questions.resolve(pendingId)) || null) : null;
   lesson = { t, steps, i, phase, queue, total: solved + queue.length, solved,
     picked, checked: restoreCheck && picked !== null, ok: !!(ldMatch?.ok ?? pt?.ok), used,
-    planning: opts.planning || ldMatch?.planning || null,
+    planning: opts.planning || ldMatch?.planning || null, bookDirection: opts.bookDirection || 0,
     answered: resumeQuiz ? (srcPart.answered ?? solved) : 0,
     correct: resumeQuiz ? (srcPart.correct ?? solved) : 0, pending };
   if (!lessonDone(t)[i]) {
@@ -3311,6 +3311,7 @@ function lessonOpen(id, i, opts = {}) {
   if (!el) {
     el = document.createElement('div'); el.id = 'lesson'; el.className = 'lx-overlay';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el);
+    lessonBindBookControls(el);
   }
   try { if (!(history.state && history.state.lx)) history.pushState({ lx: 1 }, ''); } catch (e) { /* abaikan */ }
   lessonPaint();
@@ -3326,7 +3327,12 @@ function lessonClose(fromPop) {
   lesson = null;
   const el = $('#lesson'); if (el) el.remove();
   document.documentElement.classList.remove('lx-open');
-  if (!fromPop) { try { if (history.state && history.state.lx) history.back(); } catch (e) { /* abaikan */ } }
+  if (!fromPop) {
+    try {
+      if (history.state?.lxBookTrail) history.replaceState(null, '');
+      else if (history.state?.lx) history.back();
+    } catch (e) { /* abaikan */ }
+  }
   if (location.hash.indexOf('#/materi/' + t.id) === 0) { const y = window.scrollY; renderMateriDetail(t); window.scrollTo(0, y); }
   else if (location.hash === '#/planning') { const y = window.scrollY; renderPlanning(); window.scrollTo(0, y); }   // v33: persen hari ikut diperbarui
   else if (!exam && (!location.hash || location.hash === '#/')) renderHome();
@@ -3336,7 +3342,14 @@ window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true)
 function lessonPaint(react = false) {
   const el = $('#lesson'); if (!el || !lesson) return;
   const L = lesson, st = L.steps[L.i];
-  const core = !!coreLesson(L.t), reading = st.kind === 'pendalaman';
+  const core = !!coreLesson(L.t);
+  if (lessonBookIsOpen(L)) {
+    lessonPaintBook(el, L);
+    return;
+  }
+  const returningFromBook = el.classList.contains('lx-book-open');
+  el.classList.remove('lx-book-open');
+  el.removeAttribute('aria-labelledby');
   const oldBody = el.querySelector('.lx-body'), keep = oldBody ? oldBody.scrollTop : 0, keepKey = el.dataset.k;
   const key = L.phase + ':' + (L.queue[0] ? L.queue[0].id : '') + ':' + L.i;
   const pct = L.phase === 'result' ? 100 : L.phase === 'quiz' ? Math.round(L.solved / Math.max(L.total, 1) * 100) : 0;
@@ -3344,20 +3357,19 @@ function lessonPaint(react = false) {
     <div class="lx-top">
       <button type="button" class="lx-x" onclick="App.lessonClose()" aria-label="Tutup">${icon('x', 'h-6 w-6')}</button>
       <div class="lx-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="lx-fill" style="width:${Math.max(pct, L.phase === 'result' ? 100 : 5)}%"></div></div>
-      ${!reading ? `<button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkuman('${L.t.id}')">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>` : ''}
+      <button type="button" class="lx-sum lx-sum-sm" onclick="${core ? 'App.lessonReferenceBook()' : `App.rangkuman('${L.t.id}')`}">${icon('book', 'h-4 w-4')} ${core ? 'PENDALAMAN' : 'RANGKUMAN'}</button>
     </div>`;
   let main = '', foot = '';
 
   if (L.phase === 'read') {
-    const body = reading ? lessonReading(L.t, L.steps.slice(1))
-      : core ? lessonWorkedExample(st, L.t.group)
+    const body = core ? lessonWorkedExample(st, L.t.group)
       : st.kind === 'tips'
       ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${L.t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol></div>`
       : `<div class="materi-body">${wrapTables(st.html, L.t.group)}</div>`;
     main = `<div class="lx-wrap">
         <span class="lx-chip ${st.kind === 'tips' ? 'tips' : ''}">${icon(st.kind === 'tips' ? 'bolt' : 'book', 'h-4 w-4')} Langkah ${L.i + 1} dari ${L.steps.length}</span>
         <h2 class="lx-title">${esc(st.title)}</h2>${body}</div>`;
-    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${reading ? (L.steps.length > 1 ? 'Selesai membaca · ke contoh soal' : 'Selesai membaca') : core ? 'Kerjakan soal latihan' : L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
+    foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-blue" onclick="App.lessonStartQuiz()">${core ? 'Kerjakan soal latihan' : L.total ? 'Lanjut ke soal' : 'Selesai membaca'} ${icon('arrowR', 'h-5 w-5')}</button></div></div>`;
   } else if (L.phase === 'quiz') {
     const q = L.queue[0];
     markSeen(q);
@@ -3413,27 +3425,38 @@ function lessonPaint(react = false) {
   el.dataset.k = key;
   el.innerHTML = `${top}<div class="lx-body">${main}</div>${foot}`;
   const nb = el.querySelector('.lx-body');
-  if (nb) nb.scrollTop = (keepKey === key) ? keep : 0;
+  if (nb) nb.scrollTop = returningFromBook ? (L.referenceScroll || 0) : (keepKey === key ? keep : 0);
+  if (returningFromBook) el.querySelector('.lx-sum')?.focus?.({ preventScroll: true });
 }
 const lessonApi = {
   lessonOpen,
   lessonClose: () => lessonClose(false),
-  lessonToggleChapters(button) {
-    const open = button.getAttribute('aria-pressed') !== 'true';
-    button.closest('.lx-reading').querySelectorAll('.rk-item').forEach(item => { item.open = open; });
-    button.setAttribute('aria-pressed', String(open));
-    button.textContent = open ? 'Tutup semua subbab' : 'Buka semua subbab';
+  lessonBookMove,
+  lessonReferenceBook() {
+    if (!lesson || !coreLesson(lesson.t)) return;
+    lesson.previewBook = true;
+    lesson.referenceScroll = $('#lesson .lx-body')?.scrollTop || 0;
+    lessonPaint();
+  },
+  lessonBookClose() {
+    if (lesson?.previewBook) {
+      lesson.previewBook = false;
+      lessonPaint();
+    } else lessonClose(false);
   },
   lessonAdvance(i) {
     if (lesson) lessonOpen(lesson.t.id, i, { planning: lesson.planning });
   },
   lessonStartQuiz() {
     if (!lesson) return;
-    if (lesson.steps[lesson.i].kind === 'pendalaman' && lesson.steps.length > 1) {
-      lessonMarkDone(lesson.t, lesson.i);
-      const next = lesson.steps.findIndex((_, i) => !lessonDone(lesson.t)[i]);
-      this.lessonAdvance(next < 0 ? 1 : next);
-      return;
+    if (lesson.steps[lesson.i].kind === 'pendalaman') {
+      if (lessonBookPage(lesson) !== lessonBookPages(lesson).length - 1) return;
+      if (lesson.steps.length > 1) {
+        lessonMarkDone(lesson.t, lesson.i);
+        const next = lesson.steps.findIndex((_, i) => !lessonDone(lesson.t)[i]);
+        this.lessonAdvance(next < 0 ? 1 : next);
+        return;
+      }
     }
     if (!lesson.total) { lessonMarkDone(lesson.t, lesson.i); lesson.phase = 'result'; clearLessonDraft(); }
     else { lesson.phase = 'quiz'; lessonSetPart(lesson); saveLessonDraft(true); }   // materi selesai dibaca = tersimpan
@@ -3543,12 +3566,133 @@ function rkQuestion(q, n, logicFirst = false) {
   const bmBtn = q.id ? `<button type="button" class="rk-bm-btn${saved ? ' on' : ''}" data-bm="${esc(q.id)}" onclick="App.toggleBookmark('${esc(q.id)}', this)">${saved ? '★ Tersimpan' : '☆ Tandai sulit'}</button>` : '';
   return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}<ul class="rk-opts">${opts}</ul>${logicFirst ? trick + why : why + trick}</div>`;
 }
-function lessonReading(t, practice) {
-  const patterns = practice.map(st => `<li><b>${esc(st.title)}</b><p>${quantitativeText(st.cue, t.group)}</p></li>`).join('');
-  return `<div class="lx-reading">
-    <button type="button" class="lx-reread" onclick="App.lessonToggleChapters(this)" aria-pressed="false">Buka semua subbab</button>
-    ${rkBody(t, new Set(), true)}</div>
-    <section class="lx-patterns"><h3>Pola yang akan kamu pakai</h3><ul>${patterns}</ul></section>`;
+const lessonBookIsOpen = L => Boolean(L && (L.previewBook || (L.phase === 'read' && L.steps[L.i].kind === 'pendalaman')));
+const isSharedHistoryChapter = (t, st) => coreLesson(t) && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
+
+function lessonBookPages(L) {
+  return L.bookPages ||= [
+    ...referenceLessonSteps(L.t).filter(st => !isSharedHistoryChapter(L.t, st)),
+    { title: 'Pola yang akan kamu pakai', kind: 'patterns' }
+  ];
+}
+function lessonBookPage(L) {
+  const pages = lessonBookPages(L);
+  const saved = pages.findIndex(page => page.title === lessonEntry(L.t)?.bookPage);
+  return saved < 0 ? 0 : saved;
+}
+function lessonBookNextTopic(L) {
+  if (L.previewBook) return null;
+  const topics = L.planning
+    ? (L.planning.at === planCfg?.at ? planBuild(planCfg)[L.planning.day - 1]?.topics?.filter(coreLesson) || [] : [])
+    : MATERI.filter(coreLesson);
+  const index = topics.findIndex(t => t.id === L.t.id);
+  return index < 0 ? null : topics[index + 1] || null;
+}
+function lessonBookMove(direction) {
+  const L = lesson;
+  if (!lessonBookIsOpen(L) || (direction !== -1 && direction !== 1)) return;
+  const pages = lessonBookPages(L);
+  const target = lessonBookPage(L) + direction;
+  if (target < 0) return;
+  if (target < pages.length) {
+    const key = lessonKey(L.t);
+    const entry = lessonStore[key] || (lessonStore[key] = { done: {} });
+    entry.bookPage = pages[target].title;
+    L.bookDirection = direction;
+    store.set(LESSON_KEY, lessonStore);
+    lessonPaint();
+    return;
+  }
+  const next = lessonBookNextTopic(L);
+  if (!next) return;
+  lessonMarkDone(L.t, 0);
+  const planning = L.planning ? { ...L.planning, revisit: lessonProgress(next).pct === 100 } : null;
+  if (planning) planTouchDay(planning.day, { topicId: next.id });
+  if (location.hash.startsWith('#/materi/')) {
+    try { history.replaceState({ lx: 1, lxBookTrail: true }, '', '#/materi/' + encodeURIComponent(next.id)); } catch (e) { /* abaikan */ }
+    renderMateriDetail(next);
+  }
+  lessonOpen(next.id, 0, { planning, bookDirection: 1 });
+}
+function lessonBindBookControls(el) {
+  let swipe = null;
+  el.addEventListener('touchstart', ev => {
+    const touch = ev.touches[0];
+    const table = ev.target.closest('.tbl-wrap');
+    swipe = lessonBookIsOpen(lesson) && ev.touches.length === 1 &&
+      ev.target.closest('.lx-book-page') && !ev.target.closest('a, button, input, select, textarea') &&
+      (!table || table.scrollWidth <= table.clientWidth + 1)
+      ? { id: touch.identifier, x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  el.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+  el.addEventListener('touchend', ev => {
+    const start = swipe;
+    swipe = null;
+    if (!start || ev.touches.length || window.getSelection()?.toString()) return;
+    const end = Array.from(ev.changedTouches).find(t => t.identifier === start.id);
+    if (!end) return;
+    const dx = end.clientX - start.x, dy = end.clientY - start.y;
+    if (Math.abs(dx) >= 54 && Math.abs(dx) > 1.4 * Math.abs(dy)) lessonBookMove(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  el.addEventListener('keydown', ev => {
+    if (!lessonBookIsOpen(lesson) || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.repeat ||
+        ev.target.closest('input, select, textarea, [contenteditable], .tbl-wrap')) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      lessonApi.lessonBookClose();
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      lessonBookMove(ev.key === 'ArrowRight' ? 1 : -1);
+    }
+  });
+}
+function lessonPaintBook(el, L) {
+  const pages = lessonBookPages(L), current = lessonBookPage(L), st = pages[current];
+  const last = current === pages.length - 1;
+  const next = last ? lessonBookNextTopic(L) : null;
+  const key = `book:${L.t.id}:${current}:${Boolean(L.previewBook)}`;
+  const turn = L.bookDirection;
+  L.bookDirection = 0;
+  const content = st.kind === 'patterns'
+    ? `<ul class="lx-book-patterns">${L.steps.slice(1).map(step =>
+        `<li><b>${esc(step.title)}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}</ul>`
+    : lessonChapterContent(L.t, st);
+  const readOn = isRkRead(L.t.id, st.title);
+  el.classList.add('lx-book-open');
+  el.setAttribute('aria-labelledby', 'lx-book-topic');
+  el.innerHTML = `
+    <div class="lx-top lx-book-top">
+      <button type="button" class="lx-x" onclick="App.lessonBookClose()" aria-label="${L.previewBook ? 'Kembali ke latihan' : 'Tutup Pendalaman'}">${icon(L.previewBook ? 'back' : 'x', 'h-5 w-5')}</button>
+      <div class="lx-book-label"><span>Pendalaman · ${esc(L.t.group)}</span><b id="lx-book-topic">${esc(L.t.title)}</b></div>
+    </div>
+    <div class="lx-body lx-book-body">
+      <article class="lx-book-page" ${turn ? `data-turn="${turn > 0 ? 'next' : 'previous'}"` : ''} aria-labelledby="lx-book-heading"
+          ${st.kind === 'patterns' ? '' : `data-rk-id="${esc(L.t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"`}>
+        <h2 id="lx-book-heading" tabindex="-1">${esc(st.title)}</h2>
+        ${content}
+        ${st.kind === 'patterns' ? '' : `<button type="button" class="rk-read-btn${readOn ? ' on' : ''}" aria-pressed="${readOn}" onclick="App.rangkumanToggleRead(this)">${readOn ? '✓ Sudah hafal / dibaca' : 'Tandai sudah hafal'}</button>`}
+      </article>
+    </div>
+    <div class="lx-foot lx-book-foot"><div class="lx-foot-in">
+      <nav class="lx-book-nav" aria-label="Halaman Pendalaman">
+        <button type="button" onclick="App.lessonBookMove(-1)" aria-label="Halaman sebelumnya" ${current ? '' : 'disabled'}>${icon('back', 'h-5 w-5')}</button>
+        <div class="lx-book-count" aria-live="polite">Halaman ${current + 1} / ${pages.length}
+          ${next ? `<span>Selanjutnya · ${esc(next.title)}</span>` : ''}</div>
+        <button type="button" onclick="App.lessonBookMove(1)" aria-label="${next ? 'Buka Pendalaman ' + esc(next.title) : 'Halaman berikutnya'}" ${last && !next ? 'disabled' : ''}>${icon('arrowR', 'h-5 w-5')}</button>
+      </nav>
+      ${last && !L.previewBook ? '<button type="button" class="lx-btn lx-blue lx-book-practice" onclick="App.lessonStartQuiz()">Ke latihan topik ini</button>' : ''}
+    </div></div>`;
+  const changed = el.dataset.k !== key;
+  el.dataset.k = key;
+  if (changed) el.querySelector('#lx-book-heading')?.focus?.({ preventScroll: true });
+}
+function lessonChapterContent(t, st) {
+  const figure = t.group === 'TIU' ? window.TiuFigural.referenceFor(st.title) : '';
+  const diagram = figure ? `<figure class="study-figural">${figure}</figure>` : '';
+  const content = st.kind === 'tips'
+    ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol>`
+    : `<div class="materi-body">${wrapTables(st.html, t.group)}</div>`;
+  return diagram + content;
 }
 function lessonWorkedExample(st, group) {
   return `<div class="lx-patterns"><h3>${group === 'TIU' ? 'Logika dulu' : 'Cara mengenali pola'}</h3>
@@ -3556,26 +3700,21 @@ function lessonWorkedExample(st, group) {
     ${rkQuestion(st.example, '', group === 'TIU')}
     ${questionHint(st.example, group)}`;
 }
-function rkBody(t, reserved = new Set(reservedFinalKeys()), reading = false) {
+function rkBody(t, reserved = new Set(reservedFinalKeys())) {
   const steps = referenceLessonSteps(t), core = !!coreLesson(t);
   const plan = core ? null : lessonPlan(t), d = lessonStore[t.id]?.done || {};
   const items = steps.map((st, i) => {
-    const sharedHistory = core && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
-    if (reading && sharedHistory) return '';
+    const sharedHistory = isSharedHistoryChapter(t, st);
     const content = sharedHistory
       ? `<div class="materi-body"><p><button type="button" class="btn btn-outline btn-sm" onclick="App.rangkumanGoTopic('twk-sejarah-tanggal')">Buka materi Tonggak Sejarah</button></p></div>`
-      : st.kind === 'tips'
-      ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol>`
-      : `<div class="materi-body">${wrapTables(st.html, t.group)}</div>`;
-    const figure = t.group === 'TIU' ? window.TiuFigural.referenceFor(st.title) : '';
-    const diagram = figure ? `<figure class="study-figural">${figure}</figure>` : '';
-    const examples = reading || sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
+      : lessonChapterContent(t, st);
+    const examples = sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
     const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1)).join('')}</div>` : '';
     const readOn = isRkRead(t.id, st.title);
     const sumReadBtn = `<button type="button" class="rk-sum-read${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" title="Tandai sub-bab ini sudah hafal / dikuasai" onclick="event.preventDefault();event.stopPropagation();App.rangkumanToggleRead(this)">${readOn ? '✓ Hafal' : 'Tandai hafal'}</button>`;
     const readBtn = `<div class="rk-read-row"><button type="button" class="rk-read-btn${readOn ? ' on' : ''}" aria-pressed="${readOn ? 'true' : 'false'}" onclick="App.rangkumanToggleRead(this)">${readOn ? '✓ Sudah hafal / dibaca' : 'Tandai sudah hafal'}</button></div>`;
-    return `<details class="rk-item"${(reading ? i === 0 : steps.length === 1) ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${diagram}${content}${ex}${readBtn}</div></details>`;
+    return `<details class="rk-item"${steps.length === 1 ? ' open' : ''} data-rk-id="${esc(t.id)}" data-rk-title="${esc(st.title)}" data-read="${readOn ? '1' : '0'}"><summary><span class="rk-num${d[i] ? ' done' : ''}">${d[i] ? '✓' : i + 1}</span><span class="rk-sum-t">${esc(st.title)}</span>${sumReadBtn}<span class="rk-chev" aria-hidden="true">▾</span></summary><div class="rk-in">${content}${ex}${readBtn}</div></details>`;
   }).join('');
   return items;
 }
@@ -3986,7 +4125,7 @@ const rangkumanApi = {
   rangkumanToggleRead(tIdOrEl, title, btn) {
     let tId = tIdOrEl, stTitle = title, item = null;
     if (tIdOrEl && typeof tIdOrEl === 'object') {
-      item = tIdOrEl.closest ? tIdOrEl.closest('.rk-item') : null;
+      item = tIdOrEl.closest ? tIdOrEl.closest('.rk-item, .lx-book-page[data-rk-id]') : null;
       tId = item && item.dataset ? item.dataset.rkId : (tIdOrEl.dataset && tIdOrEl.dataset.rkId);
       stTitle = item && item.dataset ? item.dataset.rkTitle : (tIdOrEl.dataset && tIdOrEl.dataset.rkTitle);
       btn = tIdOrEl;
