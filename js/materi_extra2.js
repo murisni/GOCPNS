@@ -222,7 +222,7 @@
         ['<b>Pertempuran Surabaya</b>', '10 Nov 1945', 'Hari Pahlawan'],
         ['<b>Linggarjati</b>', 'Nov 1946', 'Belanda mengakui secara <b>de facto</b> wilayah RI: <b>Jawa, Madura, Sumatra</b>; pembentukan negara serikat (RIS) bersama Uni Indonesia-Belanda'],
         ['<b>Renville</b>', 'Jan 1948', 'Wilayah RI makin sempit: <b>garis demarkasi Van Mook</b>; pasukan TNI harus ditarik dari kantong-kantong wilayah Belanda (Hijrah Divisi Siliwangi ke Jawa Tengah)'],
-        ['<b>PDRI</b>', '<b>19 Des 1948</b>', 'Sjafruddin Prawiranegara di Sumatra Barat → Hari Bela Negara'],
+        ['<b>PDRI</b>', '<b>22 Des 1948</b>', 'Kabinet diumumkan di Halaban dan dipimpin Sjafruddin Prawiranegara. Serangan Belanda bermula 19 Desember, tanggal peringatan Hari Bela Negara.'],
         ['<b>Serangan Umum 1 Maret</b>', '1 Mar 1949', 'Membuktikan TNI &amp; RI masih ada (gagasan Sri Sultan HB IX)'],
         ['<b>Roem-Roijen</b>', '<b>7 Mei 1949</b>', 'Pemerintah RI kembali ke Yogyakarta; Belanda hentikan operasi militer'],
         ['<b>KMB</b>', '<b>23 Agt–2 Nov 1949</b>', 'Penyerahan kedaulatan 27 Des 1949 (RIS)'],

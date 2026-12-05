@@ -77,13 +77,38 @@ vm.runInContext(`
         content.add(key);
       }
     }
-    for (const question of materiPracticePool(topic)) {
+    const drills = materiPracticePool(topic);
+    assert.ok(drills.length >= 2, topic.id + ' punya latihan lanjutan');
+    for (const question of drills) {
       const key = questions.key(question);
       assert.ok(isAdvancedSkdQuestion(question) && !workshopOwners.has(question.id), question.id);
       assert.ok(!drillOwners.has(key), topic.id + ' duplicates ' + drillOwners.get(key));
       drillOwners.set(key, topic.id);
     }
   }
+
+  const archivedTiu = planQIndex().get('SKD-TIU-V8011');
+  assert.ok(archivedTiu && !isActiveQuestion(archivedTiu));
+  assert.equal(archivedQuestions.get('SKD-TIU-X5602'), 'ambigu');
+  assert.ok(isActiveQuestion(planQIndex().get('SKD-TIU-V8002')), 'pertahankan satu contoh deret');
+  assert.equal(materiForQuestionBest(planQIndex().get('SKD-TWK-X9801')).id, 'twk-sejarah-tanggal');
+  const historical = hotsStore.cats.TKP;
+  const tkpArchive = BANK.SKD_TKP.filter(q => archivedQuestions.get(q.id) === 'panjang-opsi');
+  assert.ok(tkpArchive.length > 0);
+  hotsStore.cats.TKP = { nextSeq: 102, steps: [
+    { id: 'HOTS_STEP-TKP-100', qids: [tkpArchive[0].id], done: true, attempts: 1, history: [{ score: 4 }] },
+    { id: 'HOTS_STEP-TKP-101', qids: [tkpArchive[1].id], done: false, attempts: 0 }
+  ] };
+  const migrated = hotsStepsFor('TKP');
+  assert.equal(migrated[0].qids[0], tkpArchive[0].id, 'step lama tetap bisa dibaca');
+  assert.equal(migrated[0].history[0].score, 4, 'riwayat lama dipertahankan');
+  assert.ok(!migrated.some(s => s.qids.includes(tkpArchive[1].id)), 'latihan baru melewati arsip');
+  hotsStore.cats.TKP = historical;
+  for (const bucket of Object.keys(BANK)) {
+    assert.ok(ordered(bucket).every(isActiveQuestion), bucket);
+    assert.equal(ordered(bucket).length, bankLen(bucket), bucket);
+  }
+  assert.equal(bankTotal(), Object.values(BANK).flat().length - archivedQuestions.size);
 
   const latestIds = new Set();
   for (const group of ['TWK', 'TIU', 'TKP']) {
@@ -249,6 +274,9 @@ vm.runInContext(`
     }
     for (const [type, n] of Object.entries(TIU_MIX)) {
       assert.equal(pack.questions.filter(q => tiuType(q) === type).length, n, pack.key);
+    }
+    for (const skill of TIU_VERBAL_SKILLS) {
+      assert.ok(pack.questions.filter(q => tiuType(q) === 'Verbal' && skill.test(q.sub)).length >= 2, pack.key + ' ' + skill);
     }
   }
   for (const bucket of ['SKD_TWK', 'SKD_TIU', 'SKD_TKP']) {
