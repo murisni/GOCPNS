@@ -1927,8 +1927,8 @@ function resumeCard({ cls, tone, glyph, label, title, description, actions }) {
     </div>`;
 }
 
-function renderExamResumeCard(filterFn = null, cls = 'mb-4') {
-  const list = activeExamSummaries(filterFn);
+function renderExamResumeCard(filterFn = null, cls = 'mb-4', limit = Infinity) {
+  const list = activeExamSummaries(filterFn).slice(0, limit);
   return list.map((s, idx) => {
     const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
     const parts = [`${s.handled} dari ${s.total} soal ditangani`];
@@ -2560,6 +2560,12 @@ function renderMateri(id) {
   const weakMap = weakMateriMap();
   const skdAll = MATERI.filter(t => t.group !== 'SKB');
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
+  const resumeTopicIds = new Set((isSkd ? skdAll : skbAll).map(t => t.id));
+  const inMateriTab = ({ pack }) => {
+    if (pack.group !== 'MATERI' || typeof pack.key !== 'string' || !pack.key.startsWith('MATERI-')) return false;
+    const topicId = pack.key.slice('MATERI-'.length);
+    return resumeTopicIds.has(RETIRED_SKD_TOPICS.get(topicId) || topicId);
+  };
   const weakSkdN = skdAll.filter(t => weakMap.has(t.id)).length;
   const weakSkbN = skbAll.filter(t => weakMap.has(t.id)).length;
 
@@ -2681,7 +2687,7 @@ function renderMateri(id) {
     </div>
 
     ${skbPickAlert}
-    ${renderExamResumeCard(s => s.pack.group === 'MATERI')}
+    ${renderExamResumeCard(inMateriTab, 'mb-4', 1)}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
     ${sum}
