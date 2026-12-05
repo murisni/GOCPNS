@@ -3595,6 +3595,7 @@ function lessonStopTwkPlayer() {
 }
 function lessonPaintTwkPlayer(el, L, scenes) {
   const next = lessonBookNextTopic(L);
+  const video = window.TwkVideo?.lessons[L.t.id];
   el.classList.remove('lx-book-open');
   el.classList.add('twk-screen');
   el.setAttribute('aria-labelledby', 'twk-animation-topic');
@@ -3608,21 +3609,31 @@ function lessonPaintTwkPlayer(el, L, scenes) {
   const player = el.querySelector('[data-twk-player]');
   if (!player) return;
   el.querySelector('#twk-animation-topic')?.focus({ preventScroll: true });
-  stopTwkPlayer = window.TwkPlayer.mount(player, scenes, {
-    scene: lessonEntry(L.t)?.twkScene,
-    onScene(index) {
-      const key = lessonKey(L.t);
-      const entry = lessonStore[key] || (lessonStore[key] = { done: {} });
-      entry.twkScene = index;
-      store.set(LESSON_KEY, lessonStore);
-    },
+  const options = {
     onFinish() {
       L.twkFinished = true;
       lessonApi.lessonStartQuiz();
     },
     nextLabel: next ? 'Topik berikutnya · ' + next.title : '',
     onNextTopic: next ? () => lessonContinueTopic(L, next) : null
-  });
+  };
+  const remember = (key, value) => {
+    const topicKey = lessonKey(L.t);
+    const entry = lessonStore[topicKey] || (lessonStore[topicKey] = { done: {} });
+    entry[key] = value;
+    store.set(LESSON_KEY, lessonStore);
+  };
+  stopTwkPlayer = video
+    ? window.TwkVideo.mount(player, video, {
+        ...options,
+        position: lessonEntry(L.t)?.twkVideoTime,
+        onProgress: time => remember('twkVideoTime', time)
+      })
+    : window.TwkPlayer.mount(player, scenes, {
+        ...options,
+        scene: lessonEntry(L.t)?.twkScene,
+        onScene: index => remember('twkScene', index)
+      });
 }
 const isSharedHistoryChapter = (t, st) => coreLesson(t) && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');
 

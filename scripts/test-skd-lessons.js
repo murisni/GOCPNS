@@ -388,3 +388,64 @@ vm.runInContext(`
 })()
 `, context, { filename: 'test-twk-animation' });
 console.log('Animasi TWK: cakupan topik, narasi id-ID, penyimpanan adegan, dan kontrol pemutar lolos.');
+
+vm.runInContext(`
+(() => {
+  const clip = TwkVideo.lessons['twk-pancasila-lengkap'];
+  assert.equal(Object.keys(TwkVideo.lessons).length, 1);
+  assert.equal(TwkVideo.activeCue(clip.cues, 7.44), 0);
+  assert.equal(TwkVideo.activeCue(clip.cues, 7.45), 1);
+  assert.equal(TwkVideo.activeCue(clip.cues, 19), 2);
+  assert.equal(TwkVideo.activeCue(clip.cues, 29), 3);
+  assert.equal(TwkVideo.activeCue(clip.cues, 46), 4);
+  let remembered, paused = false, finished = 0, next = 0;
+  const browserEvents = new Map(), clickEvents = new Map();
+  const media = {
+    readyState: 1, duration: 47.38, currentTime: 0, paused: true,
+    addEventListener: (name, fn) => browserEvents.set(name, fn),
+    removeEventListener: name => browserEvents.delete(name),
+    pause() { paused = true; }
+  };
+  const heading = {}, body = {};
+  const chapters = [1, 2, 3].map(videoCue => ({
+    dataset: { videoCue },
+    setAttribute(attr) { this[attr] = true; },
+    removeAttribute(attr) { delete this[attr]; }
+  }));
+  const target = {
+    querySelector: key => ({ video: media, '[data-video-heading]': heading, '[data-video-text]': body })[key],
+    querySelectorAll: () => chapters,
+    addEventListener: (name, fn) => clickEvents.set(name, fn),
+    removeEventListener: name => clickEvents.delete(name)
+  };
+  const dispose = TwkVideo.mount(target, clip, {
+    position: 12,
+    onProgress: time => { remembered = time; },
+    onFinish: () => { finished++; },
+    onNextTopic: () => { next++; }
+  });
+  assert.ok(target.innerHTML.includes('preload="metadata"'));
+  assert.ok(target.innerHTML.indexOf('<video') < target.innerHTML.indexOf('twk-video-notes'));
+  assert.ok(target.innerHTML.includes('Penjelasan lebih lengkap'));
+  assert.equal(media.currentTime, 12);
+  assert.equal(heading.textContent, clip.cues[1].title);
+  browserEvents.get('timeupdate')();
+  assert.equal(remembered, 12);
+  const click = (selector, node) => clickEvents.get('click')({ target: { closest: key => key === selector ? node : null } });
+  click('[data-video-cue]', chapters[1]);
+  assert.equal(media.currentTime, clip.cues[2].at);
+  assert.equal(heading.textContent, clip.cues[2].title);
+  assert.equal(body.textContent, clip.cues[2].text);
+  assert.equal(chapters[1]['aria-current'], true);
+  assert.equal(chapters[0]['aria-current'], undefined);
+  click('[data-video-finish]', {});
+  click('[data-video-next]', {});
+  assert.equal(finished, 1);
+  assert.equal(next, 1);
+  dispose();
+  assert.ok(paused);
+  assert.equal(clickEvents.size, 0);
+  assert.equal(browserEvents.size, 0);
+})()
+`, context, { filename: 'test-twk-video' });
+console.log('Video BPUPKI: materi di bawah video mengikuti waktu, posisi dan navigasi teruji.');
