@@ -267,7 +267,7 @@ function ordered(bucket) {
 }
 // Prioritaskan HOTS dan gambar, lalu sebarkan antar paket berturut-turut.
 function interleaveTryoutPool(bucket) {
-  const pool = advancedSkdPool(bucket);
+  const pool = advancedSkdPool(bucket).filter(q => q.hotsBatch !== SKD_2026_BATCH);
   const priority = q => q.level === 'HOTS' || isV60Question(q) || hasQuestionVisual(q);
   const main = shuffle(pool.filter(priority), 'tryout-hots:' + bucket);
   const rest = shuffle(pool.filter(q => !priority(q)), 'tryout-advanced:' + bucket);
@@ -686,6 +686,7 @@ function findPack(key) {
 const HOTS_KEY = 'cpns_hots_v1';
 const HOTS_STEP_SIZE = 40;
 const HOTS_CATS = ['TWK', 'TIU', 'TKP'];
+const SKD_2026_BATCH = 'skd-latihan-2026';
 const HOTS_META = {
   TWK: {
     id: 'TWK', title: 'TWK HOTS!', fullTitle: 'Tes Wawasan Kebangsaan HOTS Terbaru',
@@ -853,7 +854,11 @@ function syncHotsSteps(cat) {
 }
 function syncAllHotsSteps() { HOTS_CATS.forEach(syncHotsSteps); }
 function hotsStepsFor(cat) { return syncHotsSteps(cat); }
-const isHotsStepUnlocked = (cat, i, steps = hotsStepsFor(cat)) => i === 0 || Boolean(steps[i] && (steps[i].done || (steps[i - 1] && steps[i - 1].done)));
+function isHotsStepUnlocked(cat, i, steps = hotsStepsFor(cat)) {
+  const step = steps[i];
+  const previous = steps.slice(0, i).findLast(s => s.batch !== SKD_2026_BATCH);
+  return Boolean(step && (step.done || step.batch === SKD_2026_BATCH || !previous || previous.done));
+}
 
 function hotsPackByKey(key) {
   const m = /^HOTS_STEP-(TWK|TIU|TKP)-(\d+)$/.exec(String(key || ''));
@@ -876,7 +881,7 @@ function hotsPackByKey(key) {
     preserveMix: true,
     hotsStep: { cat, idx, no: step.no, id: step.id, batch: step.batch },
     returnHash: '#/hots/' + cat,
-    title: `${cat} HOTS! · Step ${step.no}`,
+    title: step.batch === SKD_2026_BATCH ? `Latihan SKD 2026 · ${cat}` : `${cat} HOTS! · Step ${step.no}`,
     compose: `${qs.length} soal HOTS ${cat} terbaru · ${qs.length} menit (1 menit/soal)`,
     questions: qs,
     minutes: Math.max(1, qs.length)
@@ -911,7 +916,7 @@ function recordHotsFinish(ex, r) {
   });
   if (st.history.length > 20) st.history.length = 20;
   store.set(HOTS_KEY, hotsStore);
-  return { cat: hs.cat, step: st, qualified, minPassAns, unlockedNext: qualified && Boolean(steps[hs.idx + 1] && !steps[hs.idx + 1].done) };
+  return { cat: hs.cat, step: st, qualified, minPassAns, unlockedNext: qualified && !steps[hs.idx + 1]?.done && isHotsStepUnlocked(hs.cat, hs.idx + 1, steps) };
 }
 
 function hotsCategoryStats(cat) {
@@ -1146,6 +1151,7 @@ function renderHots(catParam) {
     const cs = hotsCategoryStats(cat);
     const meta = cs.meta;
     const steps = cs.steps;
+    const skd2026Index = steps.findIndex(step => step.batch === SKD_2026_BATCH);
     const XS = [0, 40, 66, 40, 0, -40, -66, -40];
     const nodes = steps.map((st, i) => {
       const unlocked = isHotsStepUnlocked(cat, i, steps);
@@ -1153,7 +1159,7 @@ function renderHots(catParam) {
       const isNow = unlocked && i === cs.nowIdx;
       const locked = !unlocked;
       const draft = activeExamSummary(s => s.pack?.key === st.id);
-      const cls = isDone ? 'done' : isNow ? (draft ? 'now part' : 'now') : 'lock';
+      const cls = isDone ? 'done' : isNow ? (draft ? 'now part' : 'now') : locked ? 'lock' : 'ready';
       const ic = isDone ? 'tick' : locked ? 'lock' : 'bolt';
       const isNewBatch = st.batch !== 'v78';
       const bubbleTxt = draft
@@ -1180,7 +1186,7 @@ function renderHots(catParam) {
 
     const activeDraft = cs.nowStep ? activeExamSummary(s => s.pack?.key === cs.nowStep.id) : null;
     const heroCta = cs.nowStep
-      ? `<button type="button" class="lx-btn lx-green mt-4" onclick="App.openHotsStep('${cat}',${cs.nowIdx})">${icon('play', 'h-5 w-5')} ${activeDraft ? `Lanjutkan Step ${cs.nowStep.no} (${activeDraft.handled}/${activeDraft.total})` : `Mulai Step ${cs.nowStep.no} (${cs.nowStep.qids.length} Soal · ${cs.nowStep.minutes} Mnt)`}</button>`
+      ? `<button type="button" class="lx-btn lx-green mt-4" onclick="App.openHotsStep('${cat}',${cs.nowIdx})">${icon('play', 'h-5 w-5')} ${activeDraft ? `Lanjutkan Step ${cs.nowStep.no} (${activeDraft.handled}/${activeDraft.total})` : cs.nowIdx === skd2026Index ? 'Latihan SKD 2026' : `Mulai Step ${cs.nowStep.no} (${cs.nowStep.qids.length} Soal · ${cs.nowStep.minutes} Mnt)`}</button>`
       : `<button type="button" class="lx-btn lx-gold mt-4" onclick="App.openHotsCreator('${cat}')">${icon('bolt', 'h-5 w-5')} Semua Step Tuntas · + Tambah Soal HOTS Baru</button>`;
 
     shell('hots', `
@@ -1199,6 +1205,7 @@ function renderHots(catParam) {
           <p class="mt-1 text-xs leading-relaxed text-white/90">${esc(meta.desc)} Selesaikan tiap step secara berurutan (1 menit/soal).</p>
           <div class="lx-track mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cs.pctProgress}"><div class="lx-fill" style="width:${Math.max(cs.pctProgress, 4)}%"></div></div>
           ${heroCta}
+          ${skd2026Index >= 0 && skd2026Index !== cs.nowIdx ? `<button type="button" class="lx-btn lx-gold mt-2" onclick="App.openHotsStep('${cat}',${skd2026Index})">${icon('play', 'h-5 w-5')} Latihan SKD 2026</button>` : ''}
         </div>
 
         <div class="hots-mini-stat-row mt-3">
@@ -1471,7 +1478,8 @@ function materiPracticePool(t) {
         const byFamily = families.get(tagKey(group, q.fam));
         const byLabel = labels.get(tagKey(group, q.sub));
         const preferred = window.SKD_CORE.priorities[group];
-        const owners = byFamily || (byLabel?.size > 1 ? new Set([...byLabel].filter(id => preferred.includes(id))) : byLabel);
+        const direct = q.topicId && materiForQuestion(q);
+        const owners = direct ? new Set([direct.id]) : byFamily || (byLabel?.size > 1 ? new Set([...byLabel].filter(id => preferred.includes(id))) : byLabel);
         if (owners?.size !== 1) continue;
         const [id] = owners;
         const key = questions.key(q);
@@ -1487,6 +1495,10 @@ function materiPracticePool(t) {
 }
 function materiForQuestion(q) {
   const b = bucketOfId[q.id];
+  if (q.topicId) {
+    const topic = MATERI.find(m => m.id === q.topicId && m.group === q.category);
+    if (topic) return topic;
+  }
   if (q.fam) {
     const byFam = MATERI.find(m => (!m.buckets || !b || m.buckets.includes(b)) && (m.sections || []).some(sec => [].concat(sec.fam || []).includes(q.fam)));
     if (byFam) return byFam;
@@ -5867,7 +5879,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false) {
         <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
         <div>
           <span class="ui-hint-label">${isTiu ? 'Logika dulu' : 'Pegangan'}</span>
-          <strong>${quantitativeText(cue || rule, category)}</strong>
+          <strong>${quantitativeText(cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule, category)}</strong>
         </div>
       </div>
       <div class="ui-hint-example">
@@ -5907,7 +5919,10 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
   }
   const outcome = chosen === null || isDk ? '' : q.scores[chosen] === 5 ? 'ok' : isGradedQ(q) ? 'partial' : 'retry';
   const mt = materiForQuestion(q);
-  const source = typeof q.source === 'string' && q.source.startsWith('https://jdih.lkpp.go.id/') ? q.source : '';
+  const source = typeof q.source === 'string' && (
+    q.source.startsWith('https://jdih.lkpp.go.id/') ||
+    (q.hotsBatch === SKD_2026_BATCH && /^https:\/\/(data-jdih\.menpan\.go\.id|jdih\.dpr\.go\.id|peraturan\.bpk\.go\.id|setneg\.go\.id|ejaan\.kemendikdasmen\.go\.id|aclc\.kpk\.go\.id)\//.test(q.source))
+  ) ? q.source : '';
   const expText = formatOptionReferences(q, q.explanation);
   return `
   <div class="overflow-hidden rounded-2xl border border-base-300 fade-in">
@@ -5918,7 +5933,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
       <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${questionText(q, formatOptionReferences(q, q.trick)) || '—'}</div></div>
       <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="break-words leading-relaxed">${questionText(q, expText) || '—'}</div></div>
     </div>
-    ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">Rujukan JDIH LKPP</a></p>` : ''}
+    ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">${q.hotsBatch === SKD_2026_BATCH ? 'Rujukan resmi' : 'Rujukan JDIH LKPP'}</a></p>` : ''}
     ${mt ? `<div class="border-t border-base-300 bg-base-100 px-4 py-1.5"><a class="link link-primary inline-flex min-h-[2.75rem] items-center break-words text-sm font-semibold" href="${materiLink(mt, q)}" onclick="App.leaveToMateri()">Pelajari materi: ${esc(mt.title)} →</a></div>` : ''}
   </div>`;
 }

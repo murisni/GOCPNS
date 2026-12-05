@@ -85,6 +85,36 @@ vm.runInContext(`
     }
   }
 
+  const latestIds = new Set();
+  for (const group of ['TWK', 'TIU', 'TKP']) {
+    const bucket = 'SKD_' + group;
+    const bank = BANK[bucket].filter(q => q.hotsBatch === SKD_2026_BATCH);
+    const stages = hotsStepsFor(group);
+    const stageIndex = stages.findIndex(s => s.batch === SKD_2026_BATCH);
+    assert.equal(stageIndex, stages.length - 1, 'bank baru ditambahkan setelah step lama');
+    const pack = hotsPackByKey(stages[stageIndex].id);
+    assert.equal(bank.length, 10);
+    assert.equal(pack.questions.length, bank.length);
+    assert.ok(isHotsStepUnlocked(group, stageIndex, stages));
+    assert.ok(!isHotsStepUnlocked(group, 1, stages), 'step reguler tetap berurutan');
+    assert.ok(interleaveTryoutPool(bucket).every(q => q.hotsBatch !== SKD_2026_BATCH));
+    for (const q of bank) {
+      const topic = materiForQuestionBest(q);
+      assert.equal(topic.id, q.topicId);
+      assert.equal(drillOwners.get(questions.key(q)), topic.id);
+      assert.ok(planLessonPool(topic).some(item => item.id === q.id));
+      assert.ok(!latestIds.has(questions.key(q)), q.id);
+      assert.equal(q.options.length, 5);
+      assert.deepEqual(q.scores.slice().sort(), group === 'TKP' ? [1, 2, 3, 4, 5] : [0, 0, 0, 0, 5]);
+      assert.ok(questionHint(q, group).includes(quantitativeText(q.trick, group)));
+      assert.ok(feedbackHtml(q, q.ans).includes('Rujukan resmi'));
+      latestIds.add(questions.key(q));
+    }
+  }
+  assert.equal(latestIds.size, 30);
+  assert.equal(materiForQuestionBest(planQIndex().get('SKD-TWK-0046')).id, 'twk-otda-hierarki');
+  assert.match(planQIndex().get('SKD-TIU-V8024').explanation, /270 − 60 − 60 = 150 km/);
+
   const p = topics.find(topic => topic.id === 'twk-pancasila-lengkap');
   assert.equal(lessonSteps(p).length, 3);
   assert.equal(referenceLessonSteps(p).length, 14);
