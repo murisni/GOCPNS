@@ -37,6 +37,7 @@ function fmtClock(sec) {
 
 /* ---------- ikon (gaya outline) ---------- */
 const ICON = {
+  star: 'M12 3l2.78 5.63 6.22.91-4.5 4.38 1.06 6.2L12 17.2l-5.56 2.92 1.06-6.2L3 9.54l6.22-.91L12 3z',
   user: 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z',
   lock: 'M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z',
   tick: 'M4.5 12.75l6 6 9-13.5',
@@ -1756,6 +1757,7 @@ function route() {
   const view = ROUTES[parts[0]] ? parts[0] : '';
   if (view !== 'planning') pendingPlanDay = 0;
   if (view && $('#dlg-home-actions')?.open) $('#dlg-home-actions').close();
+  if ($('#dlg-materi-search')?.open) $('#dlg-materi-search').close();
   if (view !== 'ujian') { const d = $('#dlg-nums'); if (d && d.open) d.close(); }
   document.documentElement.classList.toggle('in-exam', view === 'ujian');
   if (view === 'materi') {
@@ -1812,7 +1814,10 @@ function navbar(active) {
   return `
     <aside class="ui-sidebar">
       ${brand}
-      <nav aria-label="Menu utama desktop">${nav}</nav>
+      <nav aria-label="Menu utama desktop">
+        <button type="button" onclick="App.openMateriSearch()" aria-haspopup="dialog">${icon('search')} Cari materi</button>
+        ${nav}
+      </nav>
       <div class="ui-nav-tools">
         <button type="button" id="btn-theme" onclick="App.toggleTheme()">${icon(themeIcon, 'h-5 w-5')} ${themeLabel}</button>
         <button type="button" onclick="CPNSNotif.open()">${icon('bell', 'h-5 w-5')} Pengingat</button>
@@ -1820,7 +1825,10 @@ function navbar(active) {
     </aside>
     <header class="mrow ui-mobile-top">
       ${brand}
-      <button type="button" class="mburger ui-icon-button" onclick="App.toggleHMenu(event)" aria-label="Menu" aria-expanded="false" aria-controls="hmenu">${icon('menu', 'h-5 w-5')}</button>
+      <div class="ui-header-actions">
+        <button type="button" class="ui-icon-button" onclick="App.openMateriSearch()" aria-label="Cari materi" aria-haspopup="dialog">${icon('search')}</button>
+        <button type="button" class="mburger ui-icon-button" onclick="App.toggleHMenu(event)" aria-label="Menu" aria-expanded="false" aria-controls="hmenu">${icon('menu')}</button>
+      </div>
       <div id="hmenu" class="hmenu" hidden>
         <button type="button" onclick="App.hmenu('notif')">${icon('bell', 'h-5 w-5')}<span>Pengingat</span></button>
         <button type="button" onclick="App.hmenu('theme')">${icon(themeIcon, 'h-5 w-5')}<span>${themeLabel}</span></button>
@@ -1882,75 +1890,62 @@ function homeHafalanCard() {
     </section>`;
 }
 
+function resumeCard({ cls, tone, glyph, label, title, description, actions }) {
+  return `
+    <div class="study-resume ${cls}" data-tone="${tone}">
+      <div class="study-resume-content">
+        <span class="study-resume-icon">${icon(glyph)}</span>
+        <div class="study-resume-copy">
+          <span class="study-resume-label">${escText(label)}</span>
+          <strong>${escText(title)}</strong>
+          ${description ? `<p>${escText(description)}</p>` : ''}
+        </div>
+      </div>
+      <div class="study-resume-actions">${actions}</div>
+    </div>`;
+}
+
 function renderExamResumeCard(filterFn = null, cls = 'mb-4') {
   const list = activeExamSummaries(filterFn);
-  if (!list.length) return '';
   return list.map((s, idx) => {
     const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
     const parts = [`${s.handled} dari ${s.total} soal ditangani`];
-    if (s.dk) parts.push(`${s.dk} Tidak Tau`);
+    if (s.dk) parts.push(`${s.dk} tidak tahu`);
     if (s.remaining != null) parts.push(`sisa ${fmtClock(s.remaining)}`);
     else if (s.elapsed) parts.push(`waktu ${fmtClock(s.elapsed)}`);
-    const mb = idx === list.length - 1 ? cls : 'mb-2.5';
-    return `
-      <div role="alert" class="${mb} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-amber-300 bg-amber-50 p-3.5 text-slate-900">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-400 text-white shadow-xs">${icon('clock', 'h-6 w-6')}</span>
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="rounded-full bg-amber-200/80 px-2 py-0.5 text-[0.65rem] font-extrabold uppercase text-amber-950">Sesi Belum Selesai · ${pct}%</span>
-            <span class="text-sm font-extrabold leading-snug text-slate-900">${esc(s.pack.title)}</span>
-          </div>
-          <div class="mt-0.5 text-xs text-slate-600">${esc(parts.join(' · '))}</div>
-        </div>
-        <div class="flex shrink-0 items-center gap-1.5">
-          <button type="button" class="btn btn-warning btn-sm rounded-full font-extrabold" onclick="App.resumeExamDraft('${esc(s.pack.key)}')">▶ Lanjutkan</button>
-          <button type="button" class="btn btn-ghost btn-xs text-rose-700" onclick="App.discardExamDraftPrompt('${esc(s.pack.key)}')" title="Buang sesi tersimpan">Buang</button>
-        </div>
-      </div>`;
+    const key = escText(s.pack.key);
+    return resumeCard({
+      cls: idx === list.length - 1 ? cls : 'mb-2.5',
+      tone: 'exam', glyph: 'clock', label: `Sesi belum selesai · ${pct}%`, title: s.pack.title,
+      description: parts.join(' · '),
+      actions: `<button type="button" class="study-resume-primary" data-pack-key="${key}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>
+        <button type="button" data-pack-key="${key}" onclick="App.discardExamDraftPrompt(this.dataset.packKey)">Buang</button>`
+    });
   }).join('');
 }
+
 function renderRkResumeCard(cls = 'mb-3') {
   const rkd = loadRkDraft();
   if (!rkd || !rkd.at) return '';
-  const label = rkd.mode === 'topic' ? (MATERI.find(x => x.id === rkd.key)?.title || '') : (`Rangkuman Global ${rkd.key}`);
-  if (!label) return '';
-  return `
-    <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-sky-200 bg-sky-50/70 p-3 text-slate-900">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sky-500 text-white">${icon('book', 'h-5 w-5')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-xs font-extrabold text-sky-900">Terakhir Dibaca (Rangkuman)</div>
-        <div class="truncate text-xs text-slate-600">${esc(label)}</div>
-      </div>
-      <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" class="btn btn-primary btn-xs rounded-full font-bold" onclick="App.resumeRkDraft()">Buka Lagi</button>
-        <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardRkDraft()" aria-label="Tutup pengingat">✕</button>
-      </div>
-    </div>`;
+  const title = rkd.mode === 'topic' ? MATERI.find(t => t.id === rkd.key)?.title : `Rangkuman Global ${rkd.key}`;
+  if (!title) return '';
+  return resumeCard({
+    cls, tone: 'summary', glyph: 'book', label: 'Terakhir dibaca', title,
+    actions: `<button type="button" class="study-resume-primary" onclick="App.resumeRkDraft()">Buka lagi</button>
+      <button type="button" onclick="App.discardRkDraft()" aria-label="Tutup pengingat">${icon('x', 'h-4 w-4')}</button>`
+  });
 }
+
 function renderLessonResumeCard(topicId = null, cls = 'mb-4') {
   const lr = activeLessonResume(topicId);
-  if (!lr) {
-    if (topicId) return '';
-    return renderRkResumeCard(cls);
-  }
-  const sub = lr.phase === 'quiz'
-    ? `Langkah ${lr.i + 1}/${lr.totalSteps}: ${lr.step.title} · kuis ${lr.solved}/${Math.max(1, lr.total)}`
-    : `Langkah ${lr.i + 1}/${lr.totalSteps}: ${lr.step.title} (sedang membaca)`;
-  return `
-    <div class="${cls} flex flex-wrap items-center gap-3 rounded-2xl border-2 border-b-4 border-teal-300 bg-teal-50/80 p-3 text-slate-900">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-500 text-white">${icon('book', 'h-5 w-5')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="rounded-full bg-teal-200/80 px-2 py-0.5 text-[0.62rem] font-extrabold uppercase text-teal-950">Materi Belum Selesai</span>
-          <span class="text-sm font-extrabold leading-snug text-slate-900">${esc(lr.t.title)}</span>
-        </div>
-        <div class="mt-0.5 truncate text-xs text-slate-600">${esc(sub)}</div>
-      </div>
-      <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" class="btn btn-accent btn-sm rounded-full font-bold text-white" onclick="App.resumeLessonDraft()">▶ Lanjutkan</button>
-        <button type="button" class="btn btn-ghost btn-xs text-slate-500" onclick="App.discardLessonDraft()" aria-label="Tutup pengingat">✕</button>
-      </div>
-    </div>`;
+  if (!lr) return topicId ? '' : renderRkResumeCard(cls);
+  const step = `Langkah ${lr.i + 1}/${lr.totalSteps}: ${lr.step.title}`;
+  return resumeCard({
+    cls, tone: 'lesson', glyph: 'book', label: 'Materi belum selesai', title: lr.t.title,
+    description: lr.phase === 'quiz' ? `${step} · kuis ${lr.solved}/${Math.max(1, lr.total)}` : step,
+    actions: `<button type="button" class="study-resume-primary" onclick="App.resumeLessonDraft()">${icon('play', 'h-4 w-4')} Lanjutkan</button>
+      <button type="button" onclick="App.discardLessonDraft()" aria-label="Tutup pengingat">${icon('x', 'h-4 w-4')}</button>`
+  });
 }
 function homeRecentItems() {
   const items = activeExamSummaries().map(s => ({
@@ -1988,11 +1983,129 @@ function homeStudyLinks(topics) {
   }).join('');
 }
 
+const MATERI_FAVORITES_KEY = 'cpns_materi_favorites_v1';
+let materiFavorites = store.get(MATERI_FAVORITES_KEY, {}) || {};
+
+function materiFavoriteButton(topic) {
+  return `<button type="button" class="study-topic-favorite" data-materi-favorite="${escText(topic.id)}"
+    aria-label="Favorit: ${escText(topic.title)}" title="Favorit"
+    aria-pressed="${materiFavorites[topic.id]?.on === true}" onclick="App.toggleMateriFavorite(this)">${icon('star')}</button>`;
+}
+
+function toggleMateriFavorite(button) {
+  const id = button.dataset.materiFavorite;
+  if (!MATERI.some(t => t.id === id)) return;
+  const current = store.get(MATERI_FAVORITES_KEY, materiFavorites) || {};
+  const on = !current[id]?.on;
+  materiFavorites = { ...current, [id]: { on, at: Date.now() } };
+  store.set(MATERI_FAVORITES_KEY, materiFavorites);
+  document.querySelectorAll('[data-materi-favorite]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(materiFavorites[btn.dataset.materiFavorite]?.on === true));
+  });
+  const panel = button.closest('#dlg-home-actions[data-panel="favorites"]');
+  if (panel?.open) {
+    const index = Array.from(panel.querySelectorAll('[data-materi-favorite]')).indexOf(button);
+    paintHomePanel('favorites', []);
+    const remaining = panel.querySelectorAll('[data-materi-favorite]');
+    remaining[Math.min(index, remaining.length - 1)]?.focus({ preventScroll: true });
+  }
+  toast(on ? 'Materi ditambahkan ke Favorit.' : 'Materi dihapus dari Favorit.');
+}
+
+function materiShortcut(topic, subtitle = '') {
+  const glyph = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb', SKB: 'briefcase' }[topic.group] || 'book';
+  const group = topic.skbCategory ? `SKB · ${skbMeta('SKB_' + topic.skbCategory).short}` : topic.group;
+  return `<li class="home-recent-row">
+    <a class="home-recent-open" href="#/materi/${encodeURIComponent(topic.id)}" onclick="this.closest('dialog').close()">
+      <span class="ui-topic-icon">${icon(glyph)}</span>
+      <span class="home-recent-text"><small>${escText(group)}</small><strong>${esc(topic.title)}</strong>
+        ${subtitle ? `<span class="materi-search-match">${esc(subtitle)}</span>` : ''}
+      </span>
+    </a>
+    ${materiFavoriteButton(topic)}
+  </li>`;
+}
+
+const materiSearchText = value => ' ' + String(value ?? '')
+  .normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
+  .replace(/<[^>]*>|&[a-z#0-9]+;/gi, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+const hasSearchTerm = (text, term) => text.includes(/^\d+$/.test(term) ? ` ${term} ` : term);
+let materiSearchIndex;
+function searchMateri(query) {
+  const phrase = materiSearchText(query).trim();
+  if (phrase.length < 2) return [];
+  const terms = [...new Set(phrase.split(' '))];
+  materiSearchIndex ||= MATERI.map(topic => ({
+    topic,
+    title: materiSearchText(topic.title),
+    subject: materiSearchText([topic.group, topic.skbCategory, topic.title, topic.summary, topic.subs, topic.subPatterns].flat().join(' ')),
+    chapters: referenceLessonSteps(topic).map(step => ({
+      label: step.title,
+      title: materiSearchText(step.title),
+      text: materiSearchText([step.title, step.html, ...(step.tips || [])].join(' '))
+    }))
+  }));
+  return materiSearchIndex.flatMap(({ topic, title, subject, chapters }) => {
+    const subjectMatches = terms.every(term => hasSearchTerm(subject, term));
+    const titleMatches = terms.filter(term => hasSearchTerm(title, term)).length;
+    let related = '', best = 0;
+    for (const chapter of chapters) {
+      const textMatches = terms.filter(term => hasSearchTerm(chapter.text, term));
+      if (!textMatches.length || !terms.every(term => hasSearchTerm(subject, term) || textMatches.includes(term))) continue;
+      const headingMatches = terms.filter(term => hasSearchTerm(chapter.title, term)).length;
+      const score = textMatches.length + headingMatches * 3 + (chapter.text.includes(' ' + phrase + ' ') ? 2 : 0);
+      if (score > best) { best = score; related = chapter.label; }
+    }
+    if (!subjectMatches && !best) return [];
+    const score = titleMatches * 8 + (title.includes(' ' + phrase + ' ') ? 12 : 0) + (subjectMatches ? 5 : 0) + best;
+    return [{ topic, related: titleMatches === terms.length ? '' : related, score }];
+  }).sort((a, b) => b.score - a.score);
+}
+
+function openMateriSearch() {
+  const menu = $('#hmenu');
+  if (menu) menu.hidden = true;
+  $('.mburger')?.setAttribute('aria-expanded', 'false');
+  const dialog = planDlg('dlg-materi-search');
+  dialog.setAttribute('aria-labelledby', 'materi-search-title');
+  dialog.innerHTML = `
+    <div class="modal-box home-panel-box materi-search-box">
+      <header><h2 id="materi-search-title">Cari materi</h2>
+        <button type="button" class="home-panel-close" aria-label="Tutup pencarian" onclick="this.closest('dialog').close()">${icon('x')}</button>
+      </header>
+      <label class="materi-search-input">
+        ${icon('search')}<span class="sr-only">Kata kunci materi</span>
+        <input type="search" maxlength="100" autocomplete="off" placeholder="Mis. Pasal 33 atau deret angka" autofocus>
+      </label>
+      <p class="materi-search-status" role="status" aria-live="polite"></p>
+      <ul class="home-recent-list materi-search-results"></ul>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="Tutup pencarian">Tutup</button></form>`;
+  const input = $('input', dialog);
+  const results = $('.materi-search-results', dialog);
+  const status = $('.materi-search-status', dialog);
+  input.addEventListener('input', () => {
+    const query = input.value.trim();
+    const matches = searchMateri(query);
+    const shown = matches.slice(0, 20);
+    status.textContent = query.length < 2 ? ''
+      : !matches.length ? 'Materi tidak ditemukan. Coba kata kunci lain.'
+      : matches.length > shown.length ? `${shown.length} dari ${matches.length} materi` : `${matches.length} materi ditemukan`;
+    results.innerHTML = shown.map(({ topic, related }) => materiShortcut(topic, related)).join('');
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) results.querySelector('a')?.click();
+  });
+  if (!dialog.open) dialog.showModal();
+  input.focus();
+}
+
 function paintHomePanel(panel, entries) {
   const dialog = $('#dlg-home-actions');
   const recent = panel === 'recent';
   const summary = panel === 'summary';
-  const title = recent ? 'Terakhir dibuka' : summary ? 'Rangkuman' : 'Alat belajar';
+  const favorites = panel === 'favorites';
+  const title = { recent: 'Terakhir dibuka', summary: 'Rangkuman', favorites: 'Materi favorit' }[panel] || 'Alat belajar';
   let content;
   if (recent) {
     content = entries.length ? `<ul class="home-recent-list">${entries.map(item => `
@@ -2005,6 +2118,11 @@ function paintHomePanel(panel, entries) {
         <button type="button" class="home-recent-remove" data-key="${esc(item.key)}" onclick="${item.remove}"
           aria-label="${esc(item.removeLabel + ': ' + item.title)}" title="${item.removeLabel}">${icon(item.type === 'Latihan' ? 'trash' : 'x', 'h-4 w-4')}</button>
       </li>`).join('')}</ul>` : '<p class="home-panel-empty">Materi, sesi latihan, dan rangkuman yang bisa dilanjutkan akan muncul di sini.</p>';
+  } else if (favorites) {
+    const list = MATERI.filter(t => materiFavorites[t.id]?.on)
+      .sort((a, b) => materiFavorites[b.id].at - materiFavorites[a.id].at);
+    content = list.length ? `<ul class="home-recent-list">${list.map(t => materiShortcut(t)).join('')}</ul>`
+      : '<p class="home-panel-empty">Ketuk bintang pada kartu materi untuk menyimpannya di sini.</p>';
   } else if (summary) {
     const groups = ['TWK', 'TIU', 'TKP', activeSkbBucket() || 'SKB'];
     const buttons = groups.map(group => {
@@ -2042,7 +2160,7 @@ function paintHomePanel(panel, entries) {
     content = `<div class="home-tools-grid">${tools.map(([ic, label, action]) => `
       <button type="button" onclick="this.closest('dialog').close(); ${action}">${icon(ic, 'h-5 w-5')} ${esc(label)}</button>`).join('')}</div>`;
   }
-  const refreshing = recent && dialog.open;
+  const refreshing = (recent || favorites) && dialog.open;
   const scrollTop = refreshing ? dialog.querySelector('.modal-box')?.scrollTop || 0 : 0;
   dialog.dataset.panel = panel;
   dialog.innerHTML = `<div class="modal-box home-panel-box">
@@ -2097,7 +2215,10 @@ function renderHome() {
       </nav>
       <section class="home-continue" aria-labelledby="home-continue-title">
         <h2 id="home-continue-title">Lanjut materi</h2>
-        <div>${homeStudyLinks(topics)}</div>
+        <div>
+          ${homeStudyLinks(topics)}
+          <button type="button" class="home-study-link" onclick="App.openHomePanel('favorites')" aria-haspopup="dialog" aria-controls="dlg-home-actions">${icon('star', 'h-4 w-4')}<b>Favorit</b></button>
+        </div>
       </section>
       <dl class="home-stats" aria-label="Progres belajar">
         <div><dt>Materi selesai</dt><dd>${done}<small>/${topics.length}</small></dd></div>
@@ -2493,20 +2614,22 @@ function renderMateri(id) {
     const badgeLabel = t.group === 'SKB' ? (t.skbCategory ? `SKB ${t.skbCategory}` : 'SKB') : t.group;
     const ic = t.group === 'SKB' ? (skbIcons[t.skbCategory] || 'briefcase') : (groupIcons[t.group] || 'book');
     return `
-    <a href="#/materi/${t.id}" class="study-topic flex min-w-0 items-center gap-3.5 rounded-3xl border-2 border-b-4 p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-primary/40 ${wInfo ? 'materi-card-weak' : fin ? 'border-green-300 bg-green-50/60' : 'border-slate-200 bg-white'}">
-      <span class="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${wInfo ? 'bg-amber-500' : st.bar}">${icon(ic, 'h-7 w-7')}${fin && !wInfo ? `<span class="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-green-500 ring-2 ring-white">${icon('tick', 'h-3.5 w-3.5')}</span>` : ''}</span>
-      <span class="min-w-0 flex-1">
-        <span class="flex flex-wrap items-center gap-1.5">
-          <span class="rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${st.badge}">${badgeLabel}</span>
-          ${wInfo ? `<span class="materi-weak-badge">⚠ Kelemahan${wInfo.pct != null ? ` · ${wInfo.pct}%` : ''}</span>` : ''}
-          ${fin ? `<span class="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-[0.65rem] font-extrabold text-white">${icon('tick', 'h-3 w-3')} Selesai</span>` : ''}
+    <article class="study-topic-card">
+      <a href="#/materi/${encodeURIComponent(t.id)}" class="study-topic flex min-w-0 items-center gap-3.5 rounded-3xl border-2 border-b-4 p-3.5 transition active:translate-y-[2px] active:border-b-2 sm:hover:border-primary/40 ${wInfo ? 'materi-card-weak' : fin ? 'border-green-300 bg-green-50/60' : 'border-slate-200 bg-white'}">
+        <span class="study-topic-symbol relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white ${wInfo ? 'bg-amber-500' : st.bar}">${icon(ic, 'h-7 w-7')}${fin && !wInfo ? `<span class="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-green-500 ring-2 ring-white">${icon('tick', 'h-3.5 w-3.5')}</span>` : ''}</span>
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${st.badge}">${badgeLabel}</span>
+            ${wInfo ? `<span class="materi-weak-badge">⚠ Kelemahan${wInfo.pct != null ? ` · ${wInfo.pct}%` : ''}</span>` : ''}
+            ${fin ? `<span class="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-[0.65rem] font-extrabold text-white">${icon('tick', 'h-3 w-3')} Selesai</span>` : ''}
+          </span>
+          <span class="mt-1 block text-[0.95rem] font-extrabold leading-snug text-slate-900">${esc(t.title)}</span>
+          <span class="study-topic-progress mt-2 flex items-center gap-2"><span class="lx-track !h-2.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.live}"><span class="lx-fill block" style="width:${pr.live}%"></span></span><span class="shrink-0 text-[0.7rem] font-bold text-slate-600">${pr.done}/${pr.total} langkah${pr.cur ? ` · soal ${pr.cur.solved}/${pr.cur.total}` : ''}</span></span>
+          <span class="mt-1 block text-[0.7rem] text-slate-500">${n ? `${n} ${coreLesson(t) ? 'cek pemahaman' : 'soal latihan'}` : 'Panduan belajar · rangkuman'}</span>
         </span>
-        <span class="mt-1 block text-[0.95rem] font-extrabold leading-snug text-slate-900">${esc(t.title)}</span>
-        <span class="mt-2 flex items-center gap-2.5"><span class="lx-track !h-2.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr.live}"><span class="lx-fill block" style="width:${pr.live}%"></span></span><span class="shrink-0 text-[0.7rem] font-bold text-slate-600">${pr.done}/${pr.total} langkah${pr.cur ? ` · soal ${pr.cur.solved}/${pr.cur.total}` : ''}</span></span>
-        <span class="mt-1 block text-[0.7rem] text-slate-500">${n ? `${n} ${coreLesson(t) ? 'cek pemahaman' : 'soal latihan'}` : 'Panduan belajar · rangkuman'}</span>
-      </span>
-      ${icon('arrowR', 'h-5 w-5 shrink-0 text-slate-400')}
-    </a>`;
+      </a>
+      ${materiFavoriteButton(t)}
+    </article>`;
   }).join('');
 
   const sum = list.length
@@ -3204,7 +3327,7 @@ function renderMateriDetail(t) {
   const isSkb = t.group === 'SKB';
   const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
   const list = MATERI.filter(x => (isSkb ? x.group === 'SKB' && isMateriVisibleForTarget(x) : x.group !== 'SKB'));
-  const idx = list.indexOf(t), prev = list[idx - 1], next = list[idx + 1];
+  const idx = list.indexOf(t), prev = list[idx - 1], next = idx >= 0 ? list[idx + 1] : null;
   const backUrl = isSkb ? '#/materi/skb' : '#/materi/skd';
   const backLabel = isSkb ? 'Materi SKB' : 'Materi SKD';
   const badgeLabel = isSkb ? (t.skbCategory ? `SKB ${t.skbCategory}` : 'SKB') : t.group;
@@ -3268,7 +3391,10 @@ function renderMateriDetail(t) {
         <div class="flex items-center justify-between gap-2">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span class="badge border-0 bg-white/20 font-bold text-white">${badgeLabel}</span>
           <span class="text-xs font-bold text-white/90">${prog.done}/${prog.total} langkah${prog.cur ? ` · soal ${prog.cur.solved}/${prog.cur.total}` : ''}</span></span>
-          ${core ? '' : `<button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-4 w-4')} RANGKUMAN</button>`}
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            ${core ? '' : `<button type="button" class="lx-sum" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-4 w-4')} RANGKUMAN</button>`}
+            ${materiFavoriteButton(t)}
+          </div>
         </div>
         <h1 class="mt-2 text-xl font-extrabold leading-snug">${esc(t.title)}</h1>
         <p class="mt-1 text-xs leading-relaxed text-white/85">${esc(t.summary)}</p>
@@ -6911,6 +7037,7 @@ const App = {
     <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
     d.showModal();
   },
+  openMateriSearch, toggleMateriFavorite,
   setSkdTab(id) { ui.skdTab = id; renderSkd(); },
   setMateriTab(tab) {
     ui.materiTab = tab;

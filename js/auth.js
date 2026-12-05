@@ -8,7 +8,7 @@
   const EXTRA_KEYS = [
     'cpns_rk_read_v1', 'cpns_weak_materi_v1', 'cpns_plan_ended_v1', 'cpns_bookmarks_v1',
     'cpns_wrong_qids_v1', 'cpns_jalur_v1', 'cpns_interview_notes_v1', 'cpns_pauli_best_v1',
-    'cpns_custom_packs_v2', 'cpns_tombstones_v1'
+    'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
   const records = value => Object.entries(value || {}).filter(([key]) => !['__proto__', 'constructor', 'prototype'].includes(key));
@@ -150,6 +150,18 @@
         }
       }
       out[k] = merged;
+    }
+
+    const favoriteKey = 'cpns_materi_favorites_v1';
+    if (dict(a[favoriteKey]) || dict(b[favoriteKey])) {
+      const merged = Object.create(null);
+      for (const source of [a[favoriteKey], b[favoriteKey]]) {
+        for (const [id, item] of records(source)) {
+          if (!dict(item) || typeof item.on !== 'boolean' || !Number.isFinite(item.at)) continue;
+          if (!merged[id] || item.at >= merged[id].at) merged[id] = item;
+        }
+      }
+      out[favoriteKey] = merged;
     }
 
     // Merge draf wawancara STAR
