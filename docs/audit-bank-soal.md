@@ -1,6 +1,6 @@
 # Audit bank soal GOCPNS
 
-Cakupan audit adalah 4.059 soal bawaan yang dimuat setelah deduplikasi awal, termasuk latihan dari PR #20. Pemeriksaan dijalankan pada data yang digunakan aplikasi, setelah koreksi dan penggabungan paket. Pemeriksaan otomatis mencakup format soal, opsi, kunci, bobot, pembahasan, kemiripan templat, dan tautan topik. Contoh berisiko diperiksa dengan membaca soal dan menguji penalaran atau sumbernya. Tingkat kesulitan ini merupakan penilaian isi latihan. Tingkat kesulitan ujian dan daya pembeda setiap soal memerlukan data pengerjaan peserta.
+Ringkasan ini mencakup 3.844 soal bawaan publik yang dimuat setelah deduplikasi awal, termasuk latihan dari PR #20. Pemeriksaan dijalankan pada data yang digunakan aplikasi, setelah koreksi dan penggabungan paket. Pemeriksaan otomatis mencakup format soal, opsi, kunci, bobot, pembahasan, kemiripan templat, dan tautan topik. Contoh berisiko diperiksa dengan membaca soal dan menguji penalaran atau sumbernya. Tingkat kesulitan ini merupakan penilaian isi latihan. Tingkat kesulitan ujian dan daya pembeda setiap soal memerlukan data pengerjaan peserta.
 
 | Bank | Sebelum | Diarsipkan | Tambahan | Aktif |
 | --- | ---: | ---: | ---: | ---: |
@@ -15,13 +15,11 @@ Cakupan audit adalah 4.059 soal bawaan yang dimuat setelah deduplikasi awal, ter
 | SKB Inggris | 105 | 0 | 0 | 105 |
 | SKB Kebijakan | 105 | 0 | 0 | 105 |
 | SKB SDMA | 105 | 0 | 0 | 105 |
-| SKB Auditor | 185 | 0 | 0 | 185 |
 | SKB Teknik | 105 | 0 | 0 | 105 |
 | SKB Statistik | 105 | 0 | 0 | 105 |
 | SKB Sosial | 105 | 0 | 0 | 105 |
 | SKB Perkantoran | 75 | 0 | 0 | 75 |
-| Psikotes Auditor | 30 | 0 | 0 | 30 |
-| **Total** | **4.059** | **296** | **1** | **3.764** |
+| **Total** | **3.844** | **296** | **1** | **3.549** |
 
 ## Keputusan kurasi
 

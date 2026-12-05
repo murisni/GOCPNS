@@ -1,2 +1,4 @@
 node_modules/
 *:Zone.Identifier
+developer-content.json
+worker/.dev.vars*

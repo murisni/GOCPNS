@@ -5,6 +5,7 @@
 (function () {
   'use strict';
 
+  let privateFitNote = '';
   const NOTE_KEY = 'cpns_interview_notes_v1';
   const PAULI_BEST_KEY = 'cpns_pauli_best_v1';
 
@@ -17,6 +18,7 @@
     d.dataset.boxClass = cls;
     return d;
   }
+  const developer = () => window.Auth?.isDeveloper?.() === true;
   function activeTargetBucket() {
     const b = B();
     return (b.getTargetBucket && b.getTargetBucket()) || '';
@@ -222,106 +224,6 @@
       rubric: ['Skala prioritas In-Basket & literasi digital perkantoran kuat', 'Komitmen pengabdian jangka panjang tanpa agenda pindah dini']
     },
     {
-      id: 'w-aud-temuan', role: 'SKB_AUDITOR', cat: 'Independensi APIP & PBJ',
-      q: 'Saat mengaudit proyek strategis daerah/kementerian, Anda menemukan indikasi spesifikasi merek tunggal & kekurangan volume, lalu pihak auditi menawarkan kompensasi agar temuan dihapus. Bagaimana Anda bersikap?',
-      star: [
-        'Menolak tegas sesuai Kode Etik AAIPI (Integritas & Objektivitas) dan melaporkannya kepada pimpinan penugasan/UPG.',
-        'Menyusun temuan audit berbasis 5C lengkap (Kondisi, Kriteria Perpres 16/2018, Sebab, Akibat, Rekomendasi perbaikan sistem & pengembalian kerugian ke kas).',
-        'Memberi kesempatan klarifikasi profesional saat Exit Meeting berbasis bukti Kertas Kerja Audit (KKA) tanpa kompromi atas fakta riil.'
-      ],
-      rubric: ['Integritas mutlak tanpa kompromi temuan fisik/hukum', 'Menyusun rekomendasi 5C menyasar akar penyebab SPIP']
-    },
-    {
-      id: 'w-aud-bpkp-motivasi', role: 'SKB_AUDITOR', cat: 'Motivasi BPKP & Mobilitas RI',
-      q: 'Mengapa Anda memilih melamar sebagai Auditor Ahli Pertama di BPKP, apa bedanya dengan auditor BPK RI, dan apakah Anda benar-benar siap ditempatkan di Perwakilan BPKP daerah terpencil di seluruh Indonesia?',
-      star: [
-        'S: Jelaskan ketertarikan Anda pada peran strategis BPKP sebagai auditor intern langsung di bawah Presiden (Perpres 192/2014) yang fokus pengawalan dini pembangunan & pembinaan SPIP/APIP nasional, berbeda dengan BPK RI (auditor eksternal Ps 23E UUD 1945).',
-        'T & A: Ceritakan pengalaman nyata beradaptasi cepat di lingkungan baru atau proyek luar daerah, serta kesiapan penuh ditempatkan di Perwakilan BPKP mana pun di Indonesia.',
-        'R: Tunjukkan komitmen bertumbuh sebagai JFA Ahli Pertama berintegritas PIONIR (Profesional, Integritas, Orientasi Pengguna, Nurani & Akal Sehat, Independen, Responsif).'
-      ],
-      rubric: ['Tepat membedakan BPKP (intern Presiden) vs BPK (eksternal)', 'Kesiapan mobilitas nasional ikhlas didukung bukti pengalaman nyata (bukan janji kosong)']
-    },
-    {
-      id: 'w-aud-bpkp-assurance', role: 'SKB_AUDITOR', cat: 'Assurance vs Consulting (SAIPI)',
-      q: 'Saat BPKP memberi layanan konsultansi penyusunan SOP pengelolaan bansos di sebuah Pemda, Kepala Dinas meminta Anda menandatangani daftar penerima bantuan atau mengaudit langsung rancangan Anda tahun depan. Bagaimana jawaban Anda?',
-      star: [
-        'Menjelaskan dengan santun garis merah SAIPI: layanan Consulting bersifat nasihat/fasilitasi dua pihak, sedangkan tanggung jawab keputusan operasional tetap mutlak di manajemen pemilik risiko.',
-        'Menjaga objektivitas atas ancaman self-review: apabila pernah terlibat mendesain kontrol/sistem suatu instansi, auditor tersebut tidak boleh langsung menjadi auditor penjaminan (Assurance) pada objek itu tanpa jeda/rotasi tim independen.',
-        'Tetap kolaboratif membimbing penguatan 5 unsur SPIP dan identifikasi titik kendali kunci tanpa mengambil alih kewenangan PPK/PA.'
-      ],
-      rubric: ['Menguasai garis batas Consulting vs Assurance & self-review threat', 'Komunikasi asertif menjaga hubungan kemitraan tanpa mengorbankan independensi']
-    },
-    {
-      id: 'w-aud-bpkp-grc', role: 'SKB_AUDITOR', cat: 'SPIP Terintegrasi, 3E & Jurusan',
-      q: 'Ceritakan pengalaman nyata Anda menganalisis data atau masalah kompleks (metode STAR), lalu jelaskan bagaimana disiplin ilmu pendidikan Anda berkontribusi pada pengawasan Audit Kinerja 3E dan SPIP Terintegrasi BPKP!',
-      star: [
-        'S & T: Pilih satu kasus nyata kuliah/kerja/organisasi saat Anda harus menyaring ribuan data, mengurai sebab akar masalah, atau mengoordinasi tim di bawah tenggat ketat.',
-        'A: Uraikan langkah konkret pribadi ("Saya memvalidasi silang..., merancang kontrol..., mengecek bukti...") tanpa melebur menjadi jawaban umum "kami".',
-        'R: Kaitkan hasil terukur itu dengan kontribusi konkret di BPKP (mis. TABK/CAATs untuk analisis 100% data transaksi, evaluasi outcome Audit Kinerja 3E, atau uji fisik/regulasi).'
-      ],
-      rubric: ['Struktur STAR tajam dengan aksi pribadi ("Saya...") dan hasil terukur', 'Mampu menghubungkan latar pendidikan ke praktik Audit Kinerja 3E / GRC / SPIP Terintegrasi']
-    },
-    {
-      id: 'w-aud-bpkp-kelemahan', role: 'SKB_AUDITOR', cat: 'Psikolog: Kelemahan & Kegagalan',
-      q: 'Pertanyaan jebakan psikolog BPKP: "Apa kelemahan terbesar diri Anda saat bekerja, dan ceritakan kegagalan terberat dalam 2 tahun terakhir serta cara Anda bangkit memperbaikinya?"',
-      star: [
-        'Pilih satu kelemahan nyata NON-FATAL bagi auditor (misal dulu butuh waktu agak lama merangkum temuan angka panjang ke presentasi ringkas 1 halaman) — HINDARI klise "terlalu perfeksionis" maupun hal fatal seperti "ceroboh/mudah lupa".',
-        'Ceritakan satu kegagalan spesifik beserta tanggung jawab pribadi (tanpa menyalahkan rekan/keadaan).',
-        'Tutup dengan sistem kontrol baru yang terbukti berhasil (misal memakai Executive Summary 5C terstandar dan checklist verifikasi dua tahap).'
-      ],
-      rubric: ['Jujur-matang secara emosional tanpa jawaban klise atau menyalahkan orang lain', 'Menunjukkan pembelajaran terukur & pengendalian diri yang kuat']
-    },
-    {
-      id: 'w-aud-bpkp-intimidasi', role: 'SKB_AUDITOR', cat: 'Tekanan Politik & Intimidasi Audit',
-      q: 'Saat mengaudit proyek daerah untuk PKKN senilai miliaran rupiah, seorang pejabat politik lokal mengancam akan memblokir akses staf lapangan atau mengerahkan massa jika angka temuan tidak diperhalus. Bagaimana sikap Anda?',
-      star: [
-        'Menolak tegas tawar-menawar isi temuan tanpa terpancing perdebatan emosional di lokasi pemeriksaan.',
-        'Mengamankan Kertas Kerja Audit (KKA) serta mencatat kronologi intimidasi secara lengkap berbasis bukti objektif.',
-        'Melapor berjenjang kepada Ketua Tim, Pengendali Teknis, dan Kepala Perwakilan BPKP untuk koordinasi kelembagaan serta pengamanan resmi.'
-      ],
-      rubric: ['Keteguhan menjaga KKA & independensi di bawah tekanan', 'Kesadaran prosedur pelaporan berjenjang serta pengendalian situasi aman']
-    },
-    {
-      id: 'w-aud-bpkp-it-motivasi', role: 'SKB_AUDITOR', cat: 'Auditor IT vs Prakom (Khusus TI)',
-      q: 'Khusus Kualifikasi IT: Lulusan Informatika banyak dicari swasta bergaji tinggi atau melamar Prakom. Mengapa memilih Auditor Ahli Pertama BPKP, dan apa kontribusi nyata skill IT Anda di audit?',
-      star: [
-        'Bedakan peran dengan tajam: Prakom fokus membangun & memelihara sistem internal, sedangkan Auditor IT BPKP menguji keandalan tata kelola (COBIT/ITGC), kontrol aplikasi, keamanan UU PDP, & akuntabilitas belanja proyek digital lintas K/L dan Pemda.',
-        'Gunakan teknik TABK/CAATs (SQL/Python/ACL) untuk memeriksa 100% populasi transaksi digital (Duplicate/Gap/Benford/crosscheck log), bukan sekadar 30 sampel manual.',
-        'Sampaikan kontribusi pengawalan dini proyek SPBE nasional di bawah Perpres 192/2014.'
-      ],
-      rubric: ['Paham pembeda Prakom vs Auditor TI BPKP vs BPK RI', 'Menghubungkan kemampuan SQL/Security/SDLC ke TABK & bukti KKA']
-    },
-    {
-      id: 'w-aud-bpkp-it-kasus', role: 'SKB_AUDITOR', cat: 'Audit Aplikasi & Tekanan UU PDP',
-      q: 'Khusus Kualifikasi IT: Saat mengaudit aplikasi bansos digital bernilai miliaran, Anda menemukan celah SQLi membocorkan NIK & log transaksi bisa diedit admin tanpa jejak, lalu pejabat meminta temuan dilonggarkan jelang peluncuran. Langkah Anda?',
-      star: [
-        'Integritas & Objektivitas SAIPI mutlak: dokumentasikan fakta celah keamanan serta ketiadaan audit trail jujur di KKA dan jangan menghapus fakta temuan.',
-        'Terjemahkan risiko teknis ke dampak hukum/anggaran (pelanggaran UU PDP 27/2022 & potensi manipulasi saldo fiktif) agar dipahami pejabat serta Ketua Tim non-IT.',
-        'Berikan opsi rekomendasi perbaikan cepat (quick-win patch & pemisahan hak akses admin) sebelum tayang sekaligus laporkan eskalasi berjenjang ke Ketua Tim/Dalnis.'
-      ],
-      rubric: ['Integritas menjaga fakta KKA + patuh UU PDP 27/2022', 'Komunikasi jembatan teknis IT → risiko kontrol non-IT secara solutif']
-    },
-    {
-      id: 'w-aud-bpkp-app-saipi', role: 'SKB_AUDITOR', cat: 'Web/Aplikasi BPKP & Praktik SAIPI',
-      q: 'Apa yang Anda ketahui mengenai website, aplikasi resmi BPKP, dan bagaimana Anda menerapkan SAIPI dalam tugas nyata Auditor Ahli Pertama (IT)?',
-      star: [
-        'Petakan 4 fungsi aplikasi BPKP secara presisi: Pengawasan internal (SIMA/SIMA-NG, BISMA, e-SPIP Terintegrasi), Binaan Pemda/Desa (FMIS/SIMDA-NG, FORSA BLUD, Siskeudes & Siswaskeudes berbasis TABK), Pembinaan karier & belajar (SIBIJAK Pusbin JFA & GIA Corpu Pusdiklatwas), serta Hukum/Integritas (JDIH BPKP, WBS wbs.bpkp.go.id, UPG).',
-        'Praktikkan SAIPI secara nyata: jaga independensi & objektivitas (masa tunggu 1 tahun jika pernah terlibat sistem auditi), dokumentasikan skrip SQL TABK/bukti KKA secara Cukup-Kompeten-Relevan di SIMA untuk reviu QAIP berjenjang, dan patuhi 4 prinsip Kode Etik AAIPI.',
-        'Tekankan prinsip "Garbage In, Garbage Out": aplikasi daerah belum menjamin bebas fraud bila ITGC, hak akses, dan bukti fisik tidak diuji silang.'
-      ],
-      rubric: ['Menguasai peta aplikasi & portal resmi BPKP tanpa tertukar fungsi', 'Mampu menerjemahkan SAIPI-AAIPI menjadi tindakan nyata Auditor IT di KKA']
-    },
-    {
-      id: 'w-aud-bpkp-lapangan-nokkn', role: 'SKB_AUDITOR', cat: 'NO KKN & Kejadian Lapangan Nyata',
-      q: 'Kejadian lapangan langsung: Saat tim Anda baru mendarat di daerah, pejabat pemda langsung menjemput memakai mobil dinas, membayari kamar hotel, lalu di akhir kunjungan bendahara menyodorkan amplop "uang capek". Sikap NO KKN Anda?',
-      star: [
-        'Tegakkan prinsip "Auditor Tanpa Biaya" (DIPA BPKP 100% membiayai transport, akomodasi, & uang harian) serta Perka BPKP No. 33/2013: tolak penjemputan/hotel gratis/amplop secara santun tetapi tegas sejak menit pertama agar bebas utang budi psikologis.',
-        'Bila amplop diselipkan diam-diam tanpa sepengetahuan saat itu juga, amankan bukti utuh, lapor Ketua Tim/Dalnis, dan laporkan resmi ke Unit Pengendalian Gratifikasi (UPG BPKP) / KPK sebelum tenggat pelaporan.',
-        'Jika melihat rekan/pihak internal terlibat kompromi KKN, jaga KKA independen dan manfaatkan jalur rahasia Whistleblowing System (wbs.bpkp.go.id).'
-      ],
-      rubric: ['Kuasai aturan larangan fasilitas auditi (Perka BPKP 33/2013 & UU Tipikor Ps 12B)', 'Tahu alur eskalasi darurat ke UPG & WBS wbs.bpkp.go.id']
-    },
-    {
       id: 'w-tek-mutu', role: 'SKB_TEKNIK', cat: 'Mutu Konstruksi & Tata Ruang',
       q: 'Kontraktor jalan mengusulkan pengurangan ketebalan aspal atau penambahan air pada truk beton segar agar pekerjaan cepat selesai mengejar PHO, dan di sisi lain ada permohonan pembangunan di atas sempadan sungai. Keputusan Anda?',
       star: [
@@ -458,26 +360,6 @@
       ]
     },
     {
-      role: 'SKB_AUDITOR',
-      title: 'Auditor & PBJ — Deteksi Red Flags Probity Audit Tender & Audit KKA 5C',
-      prompt: 'Paket pengadaan alat kesehatan Rp1,5 M menunjuk spesifikasi satu merek tanpa dasar suku cadang, sementara penyedia pemenang menawar 76% dari HPS namun fisik Desember baru 70% menjelang tutup tahun.',
-      points: [
-        'Probity Audit Ps 19 Perpres 16/2018: koreksi spesifikasi sebelum tayang agar terbuka berdasar standar teknis/fungsi umum (kecuali pengecualian sah) + cek kewajaran HPS berbasis survei pasar riil.',
-        'Penawaran menang 76% (< 80% HPS) wajib menyerahkan Jaminan Pelaksanaan sebesar 5% dari TOTAL HPS (bukan dari nilai kontrak murah!).',
-        'Larang keras BAST 100% fiktif! Catat temuan secara 5C di Kertas Kerja Audit (KKA), terapkan denda 1 permil/hari / skema pemberian kesempatan resmi atau pemutusan + Daftar Hitam.'
-      ]
-    },
-    {
-      role: 'SKB_AUDITOR',
-      title: 'BPKP Auditor Ahli Pertama — Audit Berbasis Risiko, Model Risiko & PKKN',
-      prompt: 'Tim BPKP menyusun PKPT pada dinas dengan SPIP lemah (CR tinggi, tidak ada pemisahan fungsi kasir-akuntansi, dan beberapa bukti SPPD tumpang tindih dengan daftar hadir kantor) sementara waktu audit terbatas.',
-      points: [
-        'Prioritaskan dalam Risk-Based Audit Plan karena kombinasi materialitas dan Control Risk tinggi -> turunkan Detection Risk dengan memperluas sampel, TABK 100% irisan tanggal SPPD vs absensi, dan konfirmasi eksternal.',
-        'Evaluasi unsur Lingkungan Pengendalian & Kegiatan Pengendalian SPIP (Perban BPKP 5/2021) dan pisahkan fungsi otorisasi–penyimpanan–pencatatan.',
-        'Untuk perjadin ganda terverifikasi manifest/hotel, susun KKA andal dan hitung nilai kerugian riil (PKKN) beserta rekomendasi setor kas + batas TLHP 60 hari.'
-      ]
-    },
-    {
       role: 'SKB_TEKNIK',
       title: 'Teknik Sipil & PUPR — Penanganan Kontrak Kritis Kurva-S & Gagal Mutu Beton',
       prompt: 'Proyek jembatan kabupaten mengalami deviasi keterlambatan -12% pada progres rencana 45% (SPI=0,82, CPI=0,88), sementara hasil uji silinder 28 hari di bawah f\'c rencana.',
@@ -566,18 +448,6 @@
       ],
       antiTrap: 'Dalam LGD, asesor menilai Kematangan Emosi, Kemampuan Mendengar Aktif, Pengaruh Persuasif, & Kolaborasi Inklusif.'
     },
-    {
-      id: 'lgd-auditor-pbj',
-      title: 'LGD 4 — Pengawalan Probity Audit Proyek Strategis & Keterlambatan Kontrak (BPKP)',
-      scenario: 'Proyek pembangunan RSUD senilai Rp40 miliar terlambat -14% pada bulan ke-8, sementara PPK meminta tim pengawas BPKP menyetujui langsung pencairan uang tambahan kontraktor dan mengubah target akhir tahun agar serapan APBD tampak 98%.',
-      roles: [
-        'Inisiator (BPKP): Tegaskan garis merah SAIPI bahwa Auditor Intern menjaga peran Assurance/Consulting tanpa menandatangani persetujuan pencairan operasional manajemen.',
-        'Analis Risiko & Teknis: Dorong PPK menggelar Show Cause Meeting (SCM) bertahap, menguji kendala jalur kritis, serta memastikan jaminan bank tetap unconditional aktif (Perpres 46/2025).',
-        'Mediator: Jembatani solusi sah antara kebutuhan RSUD melayani warga dan kepatuhan anggaran agar terhindar dari jebakan BAST fiktif akhir tahun.',
-        'Penyimpul: Susun rencana aksi terukur: pembayaran berbasis prestasi riil, mekanisme kesempatan penyelesaian sah atau putus kontrak + Daftar Hitam jika wanprestasi.'
-      ],
-      antiTrap: 'Jangan setuju kompromi memalsukan BAST demi serapan tinggi, sekaligus hindari usul membekukan seluruh layanan RSUD tanpa solusi konstruktif!'
-    }
   ];
 
   const PSIKOTES_PAIRS = [
@@ -659,7 +529,7 @@
           ['ALL_TOPICS', '📚 Semua Bidang'],
           'SKB_PRAKOM', 'SKB_HUKUM', 'SKB_KEUANGAN', 'SKB_KESEHATAN', 'SKB_PENDIDIKAN', 'SKB_KEBIJAKAN', 'SKB_SDMA', 'SKB_AUDITOR', 'SKB_TEKNIK', 'SKB_STATISTIK', 'SKB_SOSIAL', 'SKB_PERKANTORAN'
         ]
-    ).map(item => {
+    ).filter(item => item !== 'SKB_AUDITOR' || developer()).map(item => {
       const id = Array.isArray(item) ? item[0] : item;
       const lbl = Array.isArray(item) ? item[1] : roleShortLabel(item);
       const isOn = ncState.roleFilter === id;
@@ -785,13 +655,10 @@
         const maxDim = Math.max(1, totals[dim] || 4);
         return `<div class="flex items-center gap-2 text-xs"><span class="km-epps-dim shrink-0 font-bold">${esc(dim)}</span><div class="lx-track !h-2.5 flex-1"><div class="lx-fill" style="width:${Math.round((v / maxDim) * 100)}%"></div></div><b class="text-right">${v}/${maxDim}</b></div>`;
       }).join('');
-      const bpkpFitNote = pref === 'SKB_AUDITOR'
-        ? `<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-[0.72rem] text-amber-900"><b>🎯 Target Profil Psikotes Auditor BPKP (Bobot 40% SKB):</b> Pastikan skor <b>Integritas</b> &amp; <b>Ketekunan/Ketelitian</b> menonjol konsisten, tetap seimbang pada <b>Kolaborasi Tim</b>, dan latih juga tes ketelitian KKA di paket soal <i>SKB_ULTRA_AUDITOR-1</i> &amp; Kraepelin!</div>`
-        : '';
       body = `
         <div class="mt-3 rounded-xl bg-sky-50 p-3 text-xs text-slate-700">
           <b>Simulasi Kepribadian Kerja (Forced-Choice EPPS/PAPI ASN):</b> Tidak ada jawaban salah mutlak; pilih secara spontan &amp; konsisten (${doneN}/${PSIKOTES_PAIRS.length} terisi).
-          ${bpkpFitNote}
+          ${pref === 'SKB_AUDITOR' && developer() ? privateFitNote : ''}
           ${doneN === PSIKOTES_PAIRS.length ? `<div class="mt-2.5 space-y-1 border-t border-base-300 pt-2.5"><b class="text-sky-900">Profil Kecenderungan Kerja Anda:</b>${summaryBars}</div>` : ''}
         </div>
         <div class="mt-3 max-h-[46vh] space-y-2 overflow-y-auto pr-1">${listHtml}</div>
@@ -883,7 +750,7 @@
     const diffSkd = c.rivalSkd - c.skd;
     const needExtraSkbPts = diffSkd > 0 ? (diffSkd / 550 * 100 * 0.4) / 0.6 : 0;
 
-    const presets = [[0, '100% CAT (Pemda & Standar BKN)'], [50, 'BPKP Auditor (50% CAT · 40% Psiko · 10% Wawancara)'], [25, '75% CAT + 25% Non-CAT (Kemen)'], [30, '70% CAT + 30% Non-CAT (Kemen)']]
+    const presets = [[0, '100% CAT (Pemda & Standar BKN)'], ...(developer() ? [[50, 'BPKP Auditor (50% CAT · 40% Psiko · 10% Wawancara)']] : []), [25, '75% CAT + 25% Non-CAT (Kemen)'], [30, '70% CAT + 30% Non-CAT (Kemen)']]
       .map(([p, l]) => `<button type="button" class="pl-chip ${c.nonCatPct === p ? 'on' : ''}" onclick="KemenSuite.calcPreset(${p})">${l}</button>`).join('');
 
     const zone = c.skd >= 500 ? 'Target Elit 500++ Tercapai (Kemen & Pemda Top!)' : c.skd >= 420 ? 'Zona Persaingan Ketat (Kejar SKD 500++ & SKB >=90)' : c.skd >= 360 ? 'Zona Menengah (Wajib Ngebut +SKD & SKB >=90)' : 'Perlu Dongkrak SKD +100 Poin Menuju 500++';
@@ -928,9 +795,9 @@
         </div>
 
         <div class="mt-3">
-          <div class="text-xs font-bold text-slate-600 mb-1.5">Skema Komposisi SKB (Pemda 100% CAT vs BPKP / Kementerian):</div>
+          <div class="text-xs font-bold text-slate-600 mb-1.5">Skema Komposisi SKB</div>
           <div class="pl-chips">${presets}</div>
-          ${c.nonCatPct === 50 ? '<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"><b>📌 Skema Resmi BPKP (40% SKD + 60% SKB):</b> Porsi SKB terdiri dari <b>CAT BKN 50%</b> (30% nilai akhir), <b>Psikotes 40%</b> (24% nilai akhir · memiliki ambang batas lulus), dan <b>Wawancara 10%</b> (6% nilai akhir). Pastikan skor Non-CAT di atas mencakup kesiapan Psikotes!</div>' : ''}
+          ${developer() && c.nonCatPct === 50 ? '<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"><b>📌 Skema Resmi BPKP (40% SKD + 60% SKB):</b> Porsi SKB terdiri dari <b>CAT BKN 50%</b> (30% nilai akhir), <b>Psikotes 40%</b> (24% nilai akhir · memiliki ambang batas lulus), dan <b>Wawancara 10%</b> (6% nilai akhir). Pastikan skor Non-CAT di atas mencakup kesiapan Psikotes!</div>' : ''}
         </div>
 
         <div class="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-slate-800">
@@ -1272,14 +1139,22 @@
   }
 
   window.KemenSuite = {
+    loadDeveloperCases(cases) {
+      if (!developer()) return;
+      if (typeof cases?.fitNote === 'string') privateFitNote = cases.fitNote;
+      if (Array.isArray(cases?.interviews)) INTERVIEW_CASES.push(...cases.interviews);
+      if (Array.isArray(cases?.practice)) PRAKTIK_CASES.push(...cases.practice);
+      if (Array.isArray(cases?.lgd)) LGD_CASES.push(...cases.lgd);
+    },
     openNonCat(tab = 'wawancara', roleFilter = null) {
+      if (roleFilter === 'SKB_AUDITOR' && !developer()) return;
       ncStopTimers();
       ncState.tab = tab;
       if (roleFilter) { ncState.roleFilter = roleFilter; ncState.wIdx = 0; ncState.wShowStar = false; }
       renderNonCat();
     },
     ncTab(tab) { ncStopTimers(); ncState.tab = tab; renderNonCat(); },
-    ncRole(r) { ncStopTimers(); ncState.roleFilter = r; ncState.wIdx = 0; ncState.wShowStar = false; renderNonCat(); },
+    ncRole(r) { if (r === 'SKB_AUDITOR' && !developer()) return; ncStopTimers(); ncState.roleFilter = r; ncState.wIdx = 0; ncState.wShowStar = false; renderNonCat(); },
     ncPickW(i) { ncStopTimers(); ncState.wIdx = i; ncState.wSec = 120; ncState.wShowStar = false; renderNonCat(); },
     ncPickLgd(i) { ncStopTimers(); ncState.lgdIdx = i; ncState.lgdPicked = true; ncState.wSec = 180; renderNonCat(); },
     eppsPick(idx, val) { ncState.eppsAns[idx] = val; renderNonCat(); },
