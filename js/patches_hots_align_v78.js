@@ -506,7 +506,7 @@
       explanation: 'Pasal 31 ayat (4) UUD NRI Tahun 1945 mengamanatkan negara memprioritaskan anggaran pendidikan sekurang-kurangnya dua puluh persen (20%) dari APBN maupun APBD untuk memenuhi kebutuhan penyelenggaraan pendidikan nasional.'
     },
     'SKD-TWK-0046': {
-      level: 'HOTS', ans: 0,
+      level: 'HOTS', ans: 0, topicId: 'twk-otda-hierarki',
       q: 'Dalam menyusun Rancangan Peraturan Daerah tentang pencegahan pencemaran sungai daerah, Gubernur tidak boleh menerbitkannya secara sepihak seperti Peraturan Kepala Daerah karena sifat Perda sebagai produk legislasi daerah. Berdasar UU No. 23 Tahun 2014 dan Pasal 18 ayat (6) UUD 1945, Perda sah ditetapkan setelah mendapat persetujuan bersama antara...',
       options: [
         'A. Dewan Perwakilan Rakyat Daerah (DPRD) dan Kepala Daerah sebagai representasi checks and balances lokal',

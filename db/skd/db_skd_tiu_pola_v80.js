@@ -386,7 +386,7 @@ window.registerCPNSQuestions({
       ],
       ans: 2, scores: [0, 0, 5, 0, 0],
       trick: 'Pukul 09.00, A sudah bergerak total 1½ jam (60 km) dan B 1 jam (60 km). Sisa 150 km tertutup 100 km setiap jam, jadi mereka bertemu 1½ jam kemudian.',
-      explanation: 'Pukul 07.00–08.00 (1 jam): A menempuh 40 km -> sisa 230 km. Selama A berhenti 0,5 jam, B tetap melaju 0,5 x 60 = 30 km -> sisa jarak gerak bersama = 230 - 30 = 200 km. Waktu tempuh bersama = 200 / (40 + 60) = 2 jam. Total waktu sejak B berangkat (08.00) adalah 0,5 + 2 = 2,5 jam -> bertemu pukul 08.00 + 02.30 = 10.30.'
+      explanation: 'Pukul 09.00 A mulai bergerak lagi. Sampai saat itu A sudah melaju 1½ jam, menempuh 60 km. B melaju 1 jam, juga menempuh 60 km. Sisa jarak = 270 − 60 − 60 = 150 km. Setelah 09.00 mereka saling mendekat dengan laju gabungan 100 km/jam. Sisa 150 km tertutup dalam 1½ jam, sehingga mereka berpapasan pukul 10.30.'
     },
     {
       id: 'SKD-TIU-V8025', examType: 'SKD', category: 'TIU', sub: 'Numerik - Soal Cerita',
