@@ -202,6 +202,7 @@ function selectQuestions(pool, count, blocked = new Set(), allowReserved = false
   if (count <= 0) return [];
   const unique = new Set(allowReserved ? blocked : [...blocked, ...reservedFinalKeys()]), patterns = new Set(), picked = [], deferred = [];
   for (const q of pool) {
+    if (!isActiveQuestion(q)) continue;
     const key = questions.key(q);
     if (unique.has(key)) continue;
     unique.add(key);
@@ -229,8 +230,10 @@ function selectQuestions(pool, count, blocked = new Set(), allowReserved = false
 
 /* ---------- bank soal & pembuatan paket ---------- */
 const BANK = window.MASTER_DB;
-const bankTotal = () => Object.values(BANK).reduce((a, b) => a + b.length, 0);
-const bankLen = k => (BANK[k] || []).length;
+const bankTotal = () => Object.keys(BANK).reduce((total, bucket) => total + bankLen(bucket), 0);
+const bankLen = bucket => activeBank(bucket).length;
+const activeBank = bucket => (BANK[bucket] || []).filter(isActiveQuestion);
+const isActiveQuestion = q => Boolean(q && !archivedQuestions.has(q.id));
 
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) {
@@ -250,9 +253,9 @@ function shuffle(arr, seedStr) {
 /* Urutan tetap (acak berbiji) supaya isi "Paket 1, 2, 3…" selalu sama setiap dibuka. */
 const orderCache = {};
 function ordered(bucket) {
-  const arr = BANK[bucket] || [];
-  const key = bucket + ':' + arr.length;
+  const key = bucket + ':' + (BANK[bucket] || []).length;
   if (!orderCache[key]) {
+    const arr = activeBank(bucket);
     /* Soal lama (id tanpa akhiran -Nxxxx) tetap di urutan semula, soal baru v18 ditambahkan di belakang,
        sehingga isi Paket lama tidak berubah dan progres "selesai" tetap valid. */
     const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -285,6 +288,7 @@ const SKB_SIZE = 20;   // soal per paket SKB
 const FULL_MIX = { TWK: 30, TIU: 35, TKP: 45 };
 const TIU_MIX = { Verbal: 10, Numerik: 17, Figural: 8 }; // Komposisi latihan GOCPNS.
 const tiuType = q => q.category === 'TIU' && /^(Verbal|Numerik|Figural)\b/.exec(q.sub || '')?.[1];
+const TIU_VERBAL_SKILLS = [/silogisme|premis|de morgan|negasi/i, /induktif/i, /analitis|logika tim|penalaran posisi/i];
 const PASSING = { TWK: 65, TIU: 80, TKP: 166 };
 const SKD_TARGET = 505;
 const SKB_TARGET = 0.9;
@@ -500,8 +504,20 @@ function isHotsQuestion(q) {
 function rankSkdPool(bucket, rankFn) {
   return [...interleaveTryoutPool(bucket)].sort((a, b) => rankFn(b) - rankFn(a));
 }
+function selectTiuVerbal(pool, count, blocked = new Set()) {
+  const used = new Set(blocked);
+  const picked = TIU_VERBAL_SKILLS.flatMap(skill => {
+    const qs = selectQuestions(pool.filter(q => skill.test(q.sub)), 2, used);
+    qs.forEach(q => used.add(questions.key(q)));
+    return qs;
+  });
+  return picked.concat(selectQuestions(pool, count - picked.length, used));
+}
 function selectTiuByMix(tiuBase, total, seed) {
-  const tiuBal = Object.entries(TIU_MIX).flatMap(([type, cnt]) => selectQuestions(tiuBase.filter(q => tiuType(q) === type), cnt));
+  const tiuBal = Object.entries(TIU_MIX).flatMap(([type, count]) => {
+    const pool = tiuBase.filter(q => tiuType(q) === type);
+    return type === 'Verbal' ? selectTiuVerbal(pool, count) : selectQuestions(pool, count);
+  });
   const usedTiu = new Set(tiuBal.map(questions.key));
   return shuffle(tiuBal.concat(selectQuestions(tiuBase, total - tiuBal.length, usedTiu)), seed);
 }
@@ -611,6 +627,7 @@ function packsFor(group) {
     const tiuV = tiu.filter(q => tiuType(q) === 'Verbal'), tiuN = tiu.filter(q => tiuType(q) === 'Numerik'), tiuF = tiu.filter(q => tiuType(q) === 'Figural');
     const n = Math.min(Math.floor(twk.length / FULL_MIX.TWK), Math.floor(tiu.length / FULL_MIX.TIU), Math.floor(tkp.length / FULL_MIX.TKP));
     const out = [];
+    const usedVerbal = new Set();
     for (let i = 0; i < n; i++) {
       const pickWrap = (arr, k, ofs) => {
         const res = [];
@@ -618,7 +635,8 @@ function packsFor(group) {
         return res;
       };
       const fPart = pickWrap(tiuF, TIU_MIX.Figural, i * TIU_MIX.Figural);
-      const vPart = pickWrap(tiuV, TIU_MIX.Verbal, i * TIU_MIX.Verbal);
+      const vPart = selectTiuVerbal(tiuV, TIU_MIX.Verbal, usedVerbal);
+      vPart.forEach(q => usedVerbal.add(questions.key(q)));
       const nPart = pickWrap(tiuN, TIU_MIX.Numerik, i * TIU_MIX.Numerik);
       const qs = [
         ...twk.slice(i * FULL_MIX.TWK, (i + 1) * FULL_MIX.TWK),
@@ -656,9 +674,7 @@ function preparePack(pack) {
     const base = pack.kind === 'FULL' ? pack.questions.filter(q => q.category === bucket.slice(4)) : pack.questions;
     const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
     if (pack.kind !== 'FULL' || bucket !== 'SKD_TIU') return selectQuestions(pool, base.length);
-    const balanced = Object.entries(TIU_MIX).flatMap(([type, n]) => selectQuestions(pool.filter(q => tiuType(q) === type), n));
-    const used = new Set(balanced.map(questions.key));
-    return shuffle(balanced.concat(selectQuestions(pool, base.length - balanced.length, used)), pack.key + ':tiu');
+    return selectTiuByMix(pool, base.length, pack.key + ':tiu');
   });
   const mix = Object.keys(TIU_MIX).map(type => `${selected.filter(q => tiuType(q) === type).length} ${type.toLowerCase()}`).join(', ');
   return { ...pack, questions: selected, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
@@ -727,7 +743,7 @@ let hotsStore = (() => {
   return raw;
 })();
 
-const isEligibleHotsQ = q => Boolean(q && questions.valid(q) && (q.level === 'HOTS' || q._customHots || (q.hotsBatch && q.hotsBatch !== 'v78')));
+const isEligibleHotsQ = q => Boolean(isActiveQuestion(q) && questions.valid(q) && (q.level === 'HOTS' || q._customHots || (q.hotsBatch && q.hotsBatch !== 'v78')));
 function currentHotsOpenBatch(cat) {
   const steps = hotsStore.cats[cat]?.steps || [];
   const last = steps[steps.length - 1];
@@ -738,7 +754,7 @@ function currentHotsOpenBatch(cat) {
   return `user_hots_${cat}_${hotsStore.customBatchSeq}_${Date.now()}`;
 }
 
-/** Sinkronkan daftar step HOTS per kategori secara append-only (step lama tidak pernah berubah). */
+/** Pertahankan soal step yang sudah dimulai. Kurasi diterapkan pada step yang belum dikerjakan. */
 function syncHotsSteps(cat) {
   if (!HOTS_CATS.includes(cat)) return [];
   const state = hotsStore.cats[cat] || (hotsStore.cats[cat] = { nextSeq: 1, steps: [] });
@@ -760,10 +776,12 @@ function syncHotsSteps(cat) {
 
   for (const st of state.steps) {
     if (!st || !Array.isArray(st.qids)) continue;
+    const hasExam = Boolean(activeExamSummary(s => s.pack?.key === st.id));
+    const isAttempted = Boolean(st.done || st.attempts > 0 || results[st.id] || hasExam);
     const validIds = [];
     for (const rawId of st.qids) {
       const q = byId.get(questions.resolve(rawId)) || byId.get(rawId);
-      if (!q) continue;
+      if (!q || (!isAttempted && !isActiveQuestion(q))) continue;
       const k = questions.key(q);
       if (assignedIds.has(q.id) || assignedKeys.has(k)) continue;
       assignedIds.add(q.id);
@@ -771,8 +789,6 @@ function syncHotsSteps(cat) {
       validIds.push(q.id);
     }
     if (!validIds.length) continue;
-    const hasExam = Boolean(activeExamSummary(s => s.pack?.key === st.id));
-    const isAttempted = Boolean(st.done || st.attempts > 0 || results[st.id] || hasExam);
     cleanSteps.push({
       ...st,
       qids: validIds,
@@ -1341,10 +1357,11 @@ const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id));
 const skdWorkshop = window.SKD_CHALLENGES || {};
 const workshopOwners = new Map(Object.entries(skdWorkshop).flatMap(([topicId, rows]) =>
   rows.flatMap(([, , example, test]) => [example, test].map(id => [questions.resolve(id), topicId]))));
+const archivedQuestions = window.CPNSBankCuration.curate(BANK, workshopOwners);
 function isAdvancedSkdQuestion(q) {
-  return ['TWK', 'TIU', 'TKP'].includes(q?.category) && q.options?.length === 5 &&
+  return isActiveQuestion(q) && ['TWK', 'TIU', 'TKP'].includes(q.category) && q.options?.length === 5 &&
     Boolean(q.explanation) && questions.valid(q) &&
-    !/^strategi nilai/i.test(q.sub || '') && (workshopOwners.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
+    !/^strategi nilai/i.test(q.sub || '') && (workshopOwners.has(q.id) || window.CPNSBankCuration.reviewedPractice.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
       /level sulit|terkini|kecukupan data lanjut/i.test(q.sub || ''));
 }
 function advancedSkdPool(bucket) {
@@ -1473,15 +1490,15 @@ function materiPracticePool(t) {
     corePracticeByTopic = new Map();
     const added = new Set();
     for (const group of ['TWK', 'TIU', 'TKP']) {
-      for (const q of BANK['SKD_' + group] || []) {
+      for (const q of activeBank('SKD_' + group)) {
         if (!isAdvancedSkdQuestion(q) || workshopOwners.has(q.id)) continue;
         const byFamily = families.get(tagKey(group, q.fam));
         const byLabel = labels.get(tagKey(group, q.sub));
         const preferred = window.SKD_CORE.priorities[group];
-        const direct = q.topicId && materiForQuestion(q);
-        const owners = direct ? new Set([direct.id]) : byFamily || (byLabel?.size > 1 ? new Set([...byLabel].filter(id => preferred.includes(id))) : byLabel);
-        if (owners?.size !== 1) continue;
-        const [id] = owners;
+        const direct = window.CPNSBankCuration.topicFor(q);
+        const owners = byFamily || (byLabel?.size > 1 ? new Set([...byLabel].filter(id => preferred.includes(id))) : byLabel);
+        const id = direct || (owners?.size === 1 ? [...owners][0] : materiForQuestion(q)?.id);
+        if (!id) continue;
         const key = questions.key(q);
         if (added.has(key)) continue;
         if (!corePracticeByTopic.has(id)) corePracticeByTopic.set(id, []);
@@ -1495,8 +1512,9 @@ function materiPracticePool(t) {
 }
 function materiForQuestion(q) {
   const b = bucketOfId[q.id];
-  if (q.topicId) {
-    const topic = MATERI.find(m => m.id === q.topicId && m.group === q.category);
+  const topicId = window.CPNSBankCuration.topicFor(q);
+  if (topicId) {
+    const topic = MATERI.find(m => m.id === topicId && m.group === q.category);
     if (topic) return topic;
   }
   if (q.fam) {
@@ -3665,9 +3683,11 @@ function lessonPaintBook(el, L) {
   const key = `book:${L.t.id}:${current}:${Boolean(L.previewBook)}`;
   const turn = L.bookDirection;
   L.bookDirection = 0;
+  const note = st.kind === 'patterns' ? window.CPNSBankCuration.studyNotes[L.t.id] : null;
   const content = st.kind === 'patterns'
     ? `<ul class="lx-book-patterns">${L.steps.slice(1).map(step =>
-        `<li><b>${esc(step.title)}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}</ul>`
+        `<li><b>${esc(step.title)}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}
+        ${note ? `<li><b>${esc(note[0])}</b><p>${quantitativeText(note[1], L.t.group)}</p></li>` : ''}</ul>`
     : lessonChapterContent(L.t, st);
   const readOn = isRkRead(L.t.id, st.title);
   el.classList.add('lx-book-open');
@@ -4521,7 +4541,7 @@ function planQIndex() {
 function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = new Set(), allowFallback = true) {
   const prefSet = new Set(preferSubs.map(s => String(s).toLowerCase()));
   const pickPass = (exclSet, used) => {
-    const valid = pool.filter(q => questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !exclSet.has(questions.key(q)) && !used.has(questions.key(q)));
+    const valid = pool.filter(q => isActiveQuestion(q) && questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !exclSet.has(questions.key(q)) && !used.has(questions.key(q)));
     const bySub = new Map();
     valid.forEach(q => {
       const k = q.sub || 'Umum';
@@ -4574,7 +4594,7 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
   const byTopic = new Map();
   const want = new Set(preferTopicIds);
   pool.forEach(q => {
-    if (!questions.valid(q)) return;
+    if (!isActiveQuestion(q) || !questions.valid(q)) return;
     const b = bucket || (q.category ? 'SKD_' + q.category : 'SKB_' + (planCfg?.cat || ''));
     const t = materiForQuestionBest(q, b);
     if (!t || !want.has(t.id)) return;
@@ -4606,7 +4626,13 @@ function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = 
   const tiu = advancedSkdPool('SKD_TIU');
   const pickTiu = (pool, count, salt) => planPickWithTopics(pool, count, seed + 'tiu' + salt, preferSubs, blockedKeys, preferTopicIds, 'SKD_TIU', fallbackExclKeys);
   const p2 = nTiu === FULL_MIX.TIU
-    ? Object.entries(TIU_MIX).flatMap(([type, count]) => pickTiu(tiu.filter(q => tiuType(q) === type), count, type))
+    ? Object.entries(TIU_MIX).flatMap(([type, count]) => {
+      const pool = tiu.filter(q => tiuType(q) === type);
+      const preferred = pickTiu(pool, count, type);
+      if (type !== 'Verbal') return preferred;
+      const spread = selectTiuVerbal(preferred.concat(pool), count, blockedKeys);
+      return spread.length === count ? spread : selectTiuVerbal(preferred.concat(pool), count);
+    })
     : pickTiu(tiu, nTiu, '');
   const p3 = planPickWithTopics(advancedSkdPool('SKD_TKP'), nTkp, seed + 'tkp', preferSubs, blockedKeys, preferTopicIds, 'SKD_TKP', fallbackExclKeys);
   return [...p1, ...p2, ...p3];
@@ -4633,16 +4659,17 @@ function reservedFinalKeys() {
 function finalSkbCount(len) { return len >= 100 ? 50 : Math.min(30, Math.max(15, Math.floor(len / 2))); }
 function reserveFinalSkb(cfg) {
   const field = 'SKB_' + cfg.cat;
-  const pool = BANK[field] || [];
+  const pool = activeBank(field);
   const slot = finalSetName(field);
   if (planQ?.at !== cfg.at || !planQ.sets) planQ = { at: cfg.at, sets: {} };
-  if (!planQ.sets[slot]) {
+  const idx = planQIndex();
+  const ids = planQ.sets[slot] || [];
+  if (!ids.length || ids.some(id => !isActiveQuestion(idx.get(questions.resolve(id))))) {
     const count = finalSkbCount(pool.length);
     const fresh = selectQuestions(shuffle(pool, slot + cfg.at).filter(q => !seenBefore(q)), count, new Set(), true);
     planQ.sets[slot] = fresh.map(q => q.id);
     store.set(PLANQ_KEY, planQ);
   }
-  const idx = planQIndex();
   return planQ.sets[slot].map(id => idx.get(questions.resolve(id))).filter(q => q && bucketOfId[q.id] === field);
 }
 
@@ -4651,7 +4678,7 @@ function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
   const idx = planQIndex();
   const ids = planQ.sets[slot];
   const saved = Array.isArray(ids) ? ids.map(id => idx.get(questions.resolve(id))).filter(Boolean) : [];
-  if (saved.length && (!curriculumKey || planQ.curriculum?.[slot] === curriculumKey)) return saved;
+  if (saved.length && saved.every(isActiveQuestion) && (!curriculumKey || planQ.curriculum?.[slot] === curriculumKey)) return saved;
   const qs = builder();
   if (qs.length) {
     planQ.sets[slot] = qs.map(q => q.id);
@@ -4760,7 +4787,7 @@ function planPackByKey(key) {
         questions: qs, minutes: qs.length
       };
     }
-    const pool = BANK[field] || [], short = skbMeta(field).short;
+    const pool = activeBank(field), short = skbMeta(field).short;
     if (phase === 'final') {
       const reserved = reserveFinalSkb(cfg);
       const count = finalSkbCount(pool.length);
@@ -4801,7 +4828,7 @@ function planPackByKey(key) {
         questions: qs, minutes: qs.length
       };
     }
-    const field = 'SKB_' + cfg.cat, pool = BANK[field] || [], short = skbMeta(field).short;
+    const field = 'SKB_' + cfg.cat, pool = activeBank(field), short = skbMeta(field).short;
     const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : Math.min(50, pool.length);
     const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planPickWithTopics(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, field, diagExcl));
     if (!qs.length) return null;
@@ -5292,7 +5319,7 @@ function planDayOpen(no) {
         : `<button class="btn btn-primary" onclick="App.planPack('${esc(activeKey)}')">${p.full ? 'Ulangi Tes' : 'Mulai Tes'} ${icon('arrowR', 'h-4 w-4')}</button>`;
     } else {
       const gName = planCfg.test === 'SKB' ? `SKB ${planCatName(planCfg.cat)}` : 'SKD';
-      const skbMax = planCfg.test === 'SKB' ? (BANK['SKB_' + planCfg.cat] || []).length : 0;
+      const skbMax = planCfg.test === 'SKB' ? bankLen('SKB_' + planCfg.cat) : 0;
       const cnt = planCfg.test === 'SKD'
         ? (day.kind === 'diagnostic' ? 45 : day.kind === 'retest' ? 60 : 110)
         : Math.min(day.kind === 'diagnostic' ? 30 : day.kind === 'retest' ? 45 : 50, skbMax || 50);
@@ -6158,7 +6185,7 @@ function weaknessQuestions(scope, number) {
   const used = new Set(), selected = [];
   let active = 0;
   for (const topic of orderedTopics) {
-    const fresh = shuffle(BANK[topic.bucket] || []).filter(q => !seenBefore(q) && !topic.sources.has(questions.key(q)));
+    const fresh = shuffle(activeBank(topic.bucket)).filter(q => !seenBefore(q) && !topic.sources.has(questions.key(q)));
     const preferred = fresh.filter(q => topic.fam && q.fam === topic.fam);
     const sameSub = fresh.filter(q => q.sub === topic.sub);
     const set = selectQuestions(preferred.concat(sameSub), number ? 1 : 4, used);
@@ -6670,7 +6697,7 @@ function recordWrongQuestions() {
     const a = exam.answers[i];
     if (a === null) return;
     const core = q.id.startsWith('INTI-');
-    const missBelow = isGradedQ(q) && !core ? 4 : 5;
+    const missBelow = isGradedQ(q) && q.category !== 'TKP' && !core ? 4 : 5;
     if (updateWrongQuestion(q, q.scores[a], reviewBucket(q, exam.pack) || '', now, missBelow)) changed = true;
   });
   if (changed) store.set(WRONG_KEY, wrongMap);

@@ -333,7 +333,7 @@
     sections: [
       {
         title: 'Garis Waktu Kunci',
-        html: tbl(['Tanggal', 'Peristiwa'], [['20 Mei 1908', 'Budi Utomo — Kebangkitan Nasional'], ['28 Okt 1928', 'Sumpah Pemuda (Kongres Pemuda II)'], ['1 Juni 1945', 'Pidato Soekarno tentang dasar negara'], ['22 Juni 1945', 'Piagam Jakarta (Panitia Sembilan)'], ['16 Agt 1945', 'Rengasdengklok'], ['17 Agt 1945', 'Proklamasi'], ['18 Agt 1945', 'PPKI: UUD 1945, Presiden &amp; Wapres'], ['10 Nov 1945', 'Pertempuran Surabaya (Hari Pahlawan)'], ['19 Des 1948', 'PDRI (Hari Bela Negara)'], ['27 Des 1949', 'Pengakuan kedaulatan (KMB)'], ['1955', 'Konferensi Asia-Afrika (Dasasila Bandung)'], ['5 Juli 1959', 'Dekrit: kembali UUD 1945']])
+        html: tbl(['Tanggal', 'Peristiwa'], [['20 Mei 1908', 'Budi Utomo — Kebangkitan Nasional'], ['28 Okt 1928', 'Sumpah Pemuda (Kongres Pemuda II)'], ['1 Juni 1945', 'Pidato Soekarno tentang dasar negara'], ['22 Juni 1945', 'Piagam Jakarta (Panitia Sembilan)'], ['16 Agt 1945', 'Rengasdengklok'], ['17 Agt 1945', 'Proklamasi'], ['18 Agt 1945', 'PPKI: UUD 1945, Presiden &amp; Wapres'], ['10 Nov 1945', 'Pertempuran Surabaya (Hari Pahlawan)'], ['19 Des 1948', 'Agresi Militer Belanda II (Hari Bela Negara)'], ['22 Des 1948', 'Kabinet PDRI diumumkan di Halaban'], ['27 Des 1949', 'Pengakuan kedaulatan (KMB)'], ['1955', 'Konferensi Asia-Afrika (Dasasila Bandung)'], ['5 Juli 1959', 'Dekrit: kembali UUD 1945']])
       },
       {
         title: 'UUD 1945, Laut & Otonomi Daerah',
@@ -578,7 +578,8 @@
           ['24 Des 1945', 'Pertempuran Ambarawa (Kol. Soedirman)'],
           ['Mar 1946', 'Bandung Lautan Api'],
           ['21 Jul 1947', 'Agresi Militer Belanda I'],
-          ['19 Des 1948', 'Agresi Militer II; Yogyakarta jatuh; <b>PDRI</b> di Sumatra Barat (Sjafruddin Prawiranegara) = Hari Bela Negara'],
+          ['19 Des 1948', 'Agresi Militer II dan pendudukan Yogyakarta. Tanggal ini diperingati sebagai Hari Bela Negara.'],
+          ['22 Des 1948', 'Kabinet <b>PDRI</b> diumumkan di Halaban, Sumatra Barat, dengan Sjafruddin Prawiranegara sebagai ketua.'],
           ['1 Mar 1949', 'Serangan Umum 1 Maret di Yogyakarta (gagasan Sri Sultan HB IX; pelaksana Letkol Soeharto)']
         ])
       },

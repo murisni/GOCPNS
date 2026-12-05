@@ -1,0 +1,39 @@
+# Audit bank soal GOCPNS
+
+Cakupan audit adalah 4.059 soal bawaan yang dimuat setelah deduplikasi awal, termasuk latihan dari PR #20. Pemeriksaan dijalankan pada data yang digunakan aplikasi, setelah koreksi dan penggabungan paket. Pemeriksaan otomatis mencakup format soal, opsi, kunci, bobot, pembahasan, kemiripan templat, dan tautan topik. Contoh berisiko diperiksa dengan membaca soal dan menguji penalaran atau sumbernya. Tingkat kesulitan ini merupakan penilaian isi latihan. Tingkat kesulitan ujian dan daya pembeda setiap soal memerlukan data pengerjaan peserta.
+
+| Bank | Sebelum | Diarsipkan | Tambahan | Aktif |
+| --- | ---: | ---: | ---: | ---: |
+| TWK | 768 | 11 | 1 | 758 |
+| TIU | 1.179 | 181 | 0 | 998 |
+| TKP | 326 | 99 | 0 | 227 |
+| SKB Pranata Komputer | 380 | 5 | 0 | 375 |
+| SKB Kesehatan | 124 | 0 | 0 | 124 |
+| SKB Hukum | 123 | 0 | 0 | 123 |
+| SKB Keuangan | 117 | 0 | 0 | 117 |
+| SKB Pendidikan | 122 | 0 | 0 | 122 |
+| SKB Inggris | 105 | 0 | 0 | 105 |
+| SKB Kebijakan | 105 | 0 | 0 | 105 |
+| SKB SDMA | 105 | 0 | 0 | 105 |
+| SKB Auditor | 185 | 0 | 0 | 185 |
+| SKB Teknik | 105 | 0 | 0 | 105 |
+| SKB Statistik | 105 | 0 | 0 | 105 |
+| SKB Sosial | 105 | 0 | 0 | 105 |
+| SKB Perkantoran | 75 | 0 | 0 | 75 |
+| Psikotes Auditor | 30 | 0 | 0 | 30 |
+| **Total** | **4.059** | **296** | **1** | **3.764** |
+
+## Keputusan kurasi
+
+- **195 pengulangan.** Pada templat yang persis sama setelah angka disamarkan, maksimal dua variasi dipilih per label dan keluarga soal. Contoh dan tes wajib pada materi tetap dipertahankan. Kurasi manual juga menandai deret yang memakai urutan angka persis sama serta pasangan TWK yang menanyakan informasi dari entri sejarah yang sama.
+- **99 soal dengan petunjuk panjang opsi.** Pada soal TKP yang ditandai, opsi skor 5 setidaknya 20 karakter dan 20% lebih pendek dari opsi terpendek berikutnya. Soal wajib pada materi dipertahankan. Sebelum kurasi, opsi skor 5 menjadi opsi terpendek tunggal pada 202 dari 326 soal TKP. Sesudahnya, jumlahnya 103 dari 227 soal aktif. Bias yang lebih kecil masih dapat muncul pada butir lain.
+- **Satu analogi ambigu.** Hubungan astronom dengan teleskop adalah profesi dengan alat. Jawaban yang dinilai benar pada soal lama memasangkan pengoleksi dengan objek koleksi, padahal ada lebih dari satu opsi profesi dengan alat.
+- **Satu soal memberi penanda tanggal PDRI yang membingungkan.** Materi dan satu kasus baru membedakan serangan 19 Desember dari pengumuman kabinet PDRI di Halaban pada 22 Desember. [Rujukan ANRI](https://jdih.anri.go.id/storage/artikel-hukums/February2024/JaDuUNmhOZ8suTzsIh0r.pdf#page=3)
+
+Arsip dikeluarkan dari pemilihan soal baru. Naskah dan ID lama masih tersedia untuk membuka sesi serta riwayat yang sudah tersimpan. Berkas sumber tetap menyimpan arsip sehingga ukuran unduhan bank tidak berkurang dengan kurasi ini.
+
+## Materi dan evaluasi
+
+Semua 48 topik SKD mempertahankan Pendalaman dan tes per langkah. Setiap topik juga memiliki minimal dua soal latihan tambahan. Delapan topik yang sebelumnya tidak punya latihan tambahan kini memiliki soal yang dipasangkan dengan pola di babnya. Halaman terakhir Pendalaman pada topik prioritas memakai contoh singkat untuk kronologi, Venn, rata-rata, negasi implikasi, dan pembeda keputusan TKP.
+
+Tryout lengkap tetap memuat 30 TWK, 35 TIU, dan 45 TKP. Tersedia tiga paket utama, selain HOTS, Ultra-HOTS, dan final Planning. Pemilihan verbal TIU menargetkan setidaknya dua soal silogisme, dua induktif, dan dua analitis apabila tersedia. Pembagian internal itu adalah pilihan latihan GOCPNS. [KepmenPANRB 674/2026](https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf)
