@@ -1540,77 +1540,7 @@
 
   // 3e. tiu-analogi-padanan-kasus-v25: HOTS Analogi & Padanan
   tagQ(['tiu-hots-analogi-profesi-13', 'SKD-TIU-0002', 'SKD-TIU-0004', 'SKD-TIU-0266', 'SKD-TIU-0268', 'SKD-TIU-0270', 'SKD-TIU-0272'], 'tiu-v25-analogi-jembatan');
-  addQ('SKD_TIU', {
-    id: 'SKD-TIU-H7818', category: 'TIU', sub: 'Verbal - Analogi', fam: 'tiu-v25-analogi-hubungan', level: 'HOTS',
-    q: 'Cermati relasi bertingkat berikut (perhatikan kesamaan urutan peran, sifat hubungan derajat/proses, dan kelas kata): GERIMIS : HUJAN : BADAI = ... : ... : ...',
-    options: [
-      'A. Pohon : Hutan : Kebakaran',
-      'B. Hangat : Panas : Mendidih',
-      'C. Air : Sungai : Muara laut',
-      'D. Payung : Mantel : Jas hujan',
-      'E. Dingin : Salju : Gunung es'
-    ],
-    ans: 1,
-    trick: 'Jembatan intensitas meningkat bertahap: Gerimis -> Hujan -> Badai (keadaan ringan -> sedang -> ekstrem). Hangat -> Panas -> Mendidih!',
-    explanation: 'Hubungan ketiga kata adalah gradasi intensitas yang makin meningkat dalam satu dimensi sifat: gerimis–hujan–badai setara dengan hangat–panas–mendidih.'
-  });
-  addQ('SKD_TIU', {
-    id: 'SKD-TIU-H7819', category: 'TIU', sub: 'Verbal - Analogi', fam: 'tiu-v25-analogi-hubungan', level: 'HOTS',
-    q: 'Hubungan makna pada kalimat: "Partitur disusun komponis sebagai cetak biru nada sebelum orkestra memainkan simfoni." sejajar persis struktur logisnya dengan...',
-    options: [
-      'A. Penonton membeli tiket sebelum memasuki gedung pertunjukan musik klasik',
-      'B. Cetak biru dirancang arsitek sebagai acuan konstruksi sebelum kontraktor membangun gedung',
-      'C. Biola disimpan di dalam kotak kayu setelah konser berakhir larut malam',
-      'D. Panggung dibersihkan petugas sesudah seluruh kursi tamu tertata dengan rapi',
-      'E. Pengeras suara diuji teknisi akibat daya listrik aula sering mengalami penurunan'
-    ],
-    ans: 1,
-    trick: 'Rancangan-hasil: Partitur (acuan) -> Komponis -> Orkestra -> Simfoni == Cetak biru -> Arsitek -> Kontraktor -> Gedung.',
-    explanation: 'Relasi "rancangan disusun perancang sebagai panduan eksekutor menghasilkan karya" terpenuhi identik pada "cetak biru dirancang arsitek... sebelum kontraktor membangun gedung".'
-  });
-  addQ('SKD_TIU', {
-    id: 'SKD-TIU-H7820', category: 'TIU', sub: 'Verbal - Analogi', fam: 'tiu-v25-analogi-hubungan', level: 'HOTS',
-    q: 'Tentukan pasangan tiga kata yang memiliki hubungan tepat setara dengan analogi fungsi dan pencegahan: VAKSIN : IMUNITAS : PENYAKIT = ... : ... : ...',
-    options: [
-      'A. Obat : Apotek : Pasien sakit',
-      'B. Enkripsi : Kerahasiaan : Kebocoran data',
-      'C. Virus : Komputer : Kerusakan sistem',
-      'D. Dokter : Rumah sakit : Kesehatan publik',
-      'E. Payung : Basah : Cuaca cerah'
-    ],
-    ans: 1,
-    trick: 'Jembatan: [A] diberikan untuk membentuk [B] guna mencegah [C]. Enkripsi -> membentuk Kerahasiaan -> mencegah Kebocoran data!',
-    explanation: 'Vaksin membentuk imunitas untuk mencegah penyakit; analoginya identik dengan enkripsi membentuk kerahasiaan guna mencegah kebocoran data.'
-  });
   tagQ(['SKD-TIU-X0028', 'SKD-TIU-X0031', 'SKD-TIU-X0032', 'SKD-TIU-0153'], 'tiu-v25-padanan-sinonim');
-  addQ('SKD_TIU', {
-    id: 'SKD-TIU-H7821', category: 'TIU', sub: 'Verbal - Padanan Kata', fam: 'tiu-v25-padanan-sinonim', level: 'HOTS',
-    q: 'Dalam laporan audit kebijakan publik tertulis: "Langkah digitalisasi ini bernilai mangkus dan sangkil, tetapi kesimpulan rekomendasi masih bersifat implisit sehingga memicu interpretasi ganda." Padanan makna "mangkus" serta lawan kata "implisit" yang paling tepat berturut-turut adalah...',
-    options: [
-      'A. Boros; dan tersirat dalam lampiran data',
-      'B. Efektif (berhasil guna); dan eksplisit (tersurat jelas)',
-      'C. Efisien (hemat biaya); dan samar dalam pengawasan',
-      'D. Kuno; dan konkrit secara administratif terbatas',
-      'E. Sederhana; dan tersembunyi pada paragraf penutup'
-    ],
-    ans: 1,
-    trick: 'KBBI: mangkus = berhasil guna (efektif), sangkil = berdaya guna (efisien); antonim implisit (tersirat) = eksplisit (tersurat).',
-    explanation: 'Dalam KBBI, mangkus bersinonim dengan efektif (mencapai hasil/tujuan), sedangkan sangkil bersinonim dengan efisien. Antonim implisit (tersirat) adalah eksplisit (tersurat tegas).'
-  });
-  addQ('SKD_TIU', {
-    id: 'SKD-TIU-H7822', category: 'TIU', sub: 'Verbal - Padanan Kata', fam: 'tiu-v25-padanan-sinonim', level: 'HOTS',
-    q: 'Perhatikan kalimat konteks berikut: "Meskipun regulasi mutakhir membuka ruang fleksibel bagi kerja jarak jauh, auditor tetap mewajibkan bukti kontrol yang sahih dan objektif." Pasangan antonim dari kata "mutakhir", "fleksibel", dan sinonim dari kata "sahih" dalam konteks kalimat tersebut ialah...',
-    options: [
-      'A. Terbaru; luwes; dan akurat',
-      'B. Usang/kuno; kaku; dan valid (benar menurut bukti)',
-      'C. Modern; dinamis; dan dugaan sementara',
-      'D. Kontemporer; adaptif; dan keliru',
-      'E. Terkini; seragam; dan lemah secara hukum'
-    ],
-    ans: 1,
-    trick: 'Antonim mutakhir = usang/kuno; antonim fleksibel = kaku; sinonim sahih = valid/sah.',
-    explanation: 'Mutakhir bermakna paling akhir/terbaru (antonim usang/kuno), fleksibel bermakna luwes (antonim kaku), dan sahih bermakna sah/valid.'
-  });
 
   // 3f. tiu-analitis-kecukupan-v38 S1, tiu-penalaran-induktif S1, tiu-ultra-hots-v60 S4 (3/3!)
   addInlineQuiz('tiu-analitis-kecukupan-v38', /Peta Soal Analitis TIU/i, [

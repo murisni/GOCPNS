@@ -28,84 +28,11 @@
     ...(img ? { img } : {})
   }));
 
-  /* ==================== SVG BUILDERS UNTUK 6 FIGURAL ULTRA-HOTS v66 ==================== */
+  /* ==================== SVG BUILDERS UNTUK 4 FIGURAL ULTRA-HOTS v66 ==================== */
   const wrapSvg = (vb, w, h, body) =>
     `<svg class="q-svg" viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px">${body}</svg>`;
   const optSvg = (inner) =>
     'IMG:' + `<svg viewBox="0 0 70 70" width="70" height="70" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
-
-  // X6613: Jaring Kubus Huruf + Panah Sisi (Cross T-net: 4 vertical [col=1, rows=0..3], left [col=0, row=1], right [col=2, row=1])
-  // Net squares (size 26):
-  //   col1,row0 (TOP): Segitiga Merah menunjuk ATAS (y-) -> Saat lipat ke depan? Mari pakai tata standar:
-  //   TOP (col1,row0) -> saat dilipat menjadi atap; FRONT (col1,row1) -> depan; BOTTOM (col1,row2); BACK (col1,row3); LEFT (col0,row1); RIGHT (col2,row1).
-  //   Cek arah vektor lipat keluar:
-  //   TOP punya panah mengarah KE BAWAH (menuju tepi bersinggungan dgn FRONT)! Saat dilipat jadi TOP, tepi bersama dgn FRONT adalah sisi DEPAN-BAWAH TOP => panah di TOP mengarah ke tepi FRONT (kiri-bawah pada proyeksi isometrik depan-kanan)!
-  //   FRONT memiliki Lingkaran Biru berpusat plus garis vertikal hitam menyentuh sisi KANAN (menempel RIGHT).
-  //   RIGHT (col2,row1) memiliki panah Hijau menunjuk ke ATAS (sejajar tepi menempel TOP). Saat dilipat menjadi sisi RIGHT, panah hijau menunjuk ke tepi TOP!
-  const netSq = (x, y, fill, inner) => `<rect x="${x}" y="${y}" width="26" height="26" fill="${fill}" stroke="#1e293b" stroke-width="1.4"/>${inner}`;
-  const SVG_X6613 = wrapSvg('0 0 180 120', 180, 120,
-    netSq(77, 6, '#fff1f2', '<line x1="90" y1="12" x2="90" y2="26" stroke="#dc2626" stroke-width="2.2"/><polygon points="90,28 86,22 94,22" fill="#dc2626"/><text x="90" y="13" text-anchor="middle" font-size="6.5" font-weight="700" fill="#991b1b">T</text>') // TOP -> menunjuk ke tepi FRONT
-    + netSq(51, 32, '#f8fafc', '<circle cx="64" cy="45" r="5" fill="#475569"/>') // LEFT = bulatan abu
-    + netSq(77, 32, '#ffffff', '<rect x="86" y="40" width="8" height="10" fill="none" stroke="#0284c7" stroke-width="2"/><line x1="99" y1="36" x2="99" y2="54" stroke="#0f172a" stroke-width="2.2"/>') // FRONT = kotak biru + garis kanan (menempel RIGHT)
-    + netSq(103, 32, '#ecfdf5', '<line x1="116" y1="52" x2="116" y2="38" stroke="#059669" stroke-width="2.2"/><polygon points="116,36 112,42 120,42" fill="#059669"/>') // RIGHT -> menunjuk ke ATAS (tepi TOP)
-    + netSq(77, 58, '#f1f5f9', '<polygon points="90,64 96,76 84,76" fill="#7c3aed"/>') // BOTTOM = segitiga ungu
-    + netSq(77, 84, '#f8fafc', '<line x1="84" y1="91" x2="96" y2="103" stroke="#64748b" stroke-width="2"/><line x1="96" y1="91" x2="84" y2="103" stroke="#64748b" stroke-width="2"/>') // BACK = X
-  );
-  const cubeIso = (tIn, fIn, rIn) =>
-    '<polygon points="35,8 57,21 35,34 13,21" fill="#fff1f2" stroke="#1e293b" stroke-width="1.5"/>'
-    + '<polygon points="13,21 35,34 35,60 13,47" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>'
-    + '<polygon points="35,34 57,21 57,47 35,60" fill="#ecfdf5" stroke="#1e293b" stroke-width="1.5"/>'
-    + tIn + fIn + rIn;
-  const isoArr = (x1, y1, x2, y2, px1, py1, px2, py2, col) =>
-    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.3" stroke-linecap="round"/><polygon points="${x2},${y2} ${px1},${py1} ${px2},${py2}" fill="${col}"/>`;
-  // Pada kubus 3D (TOP di atas, FRONT kiri-bawah, RIGHT kanan-bawah):
-  // - Panah merah TOP menunjuk tepi FRONT (sisi kiri-bawah TOP): dari (40,17) ke (26,25)
-  const T_TO_FRONT = isoArr(41, 17, 26, 25, 32, 26, 29, 20, '#dc2626');
-  const T_AWAY_FRONT = isoArr(26, 25, 41, 17, 35, 16, 38, 22, '#dc2626'); // salah arah (ke BACK)
-  // - Kotak biru di FRONT + garis hitam di tepi kanan FRONT (x=32, y=35..53)
-  const F_BOX_R = '<rect x="19" y="34" width="8" height="11" transform="skewY(30)" fill="none" stroke="#0284c7" stroke-width="1.8"/><line x1="32" y1="35" x2="32" y2="54" stroke="#0f172a" stroke-width="2.2"/>';
-  const F_BOX_L = '<rect x="19" y="34" width="8" height="11" transform="skewY(30)" fill="none" stroke="#0284c7" stroke-width="1.8"/><line x1="16" y1="26" x2="16" y2="45" stroke="#0f172a" stroke-width="2.2"/>'; // garis salah di sisi LEFT
-  // - Panah hijau RIGHT menunjuk tepi TOP (ke ATAS): dari (46,48) ke (46,32)
-  const R_UP = isoArr(46, 48, 46, 32, 42, 37, 50, 37, '#059669');
-  const R_DOWN = isoArr(46, 32, 46, 48, 42, 43, 50, 43, '#059669'); // salah arah ke bawah
-  const R_DOT = '<circle cx="46" cy="40" r="5" fill="#475569"/>'; // sisi LEFT (lawan RIGHT) tak bisa tepat di kanan FRONT!
-  const OPT_X6613 = [
-    'A. ' + optSvg(cubeIso(T_AWAY_FRONT, F_BOX_R, R_UP)),   // Panah TOP terbalik
-    'B. ' + optSvg(cubeIso(T_TO_FRONT, F_BOX_R, R_UP)),     // BENAR! Semua 3 orientasi & sisi bersebelahan pas!
-    'C. ' + optSvg(cubeIso(T_TO_FRONT, F_BOX_L, R_UP)),     // Garis hitam di kiri bukan menempel RIGHT
-    'D. ' + optSvg(cubeIso(T_TO_FRONT, F_BOX_R, R_DOWN)),   // Panah RIGHT terbalik ke bawah
-    'E. ' + optSvg(cubeIso(T_TO_FRONT, F_BOX_R, R_DOT))     // Bulatan abu adalah sisi berlawanan (LEFT)
-  ];
-
-  // X6614: Jaring Kubus Z-Zigzag (Langkah 3-3: [c0r0, c1r0], [c1r1, c2r1, c3r1], [c3r2])
-  // Lawan sisi pada Z-zigzag:
-  //   A(c0,r0) lawan C(c2,r1)? Cek: A=LEFT, B(c1,r0)=TOP, D(c1,r1)=FRONT, E(c2,r1)=RIGHT, F(c3,r1)=BACK, G(c3,r2)=BOTTOM!
-  //   Pasangan berhadapan mutlak: LEFT(A) <-> RIGHT(E); TOP(B) <-> BOTTOM(G); FRONT(D) <-> BACK(F)!
-  //   Yang bertemu di sudut (FRONT=D, TOP=B, RIGHT=E) jika D=Persegi Padat, B=Silang, E=Lingkaran Cincin, dengan A(Segitiga) != E, G(Wajik) != B, F(Garis 3) != D!
-  const fSym = (kind) => {
-    if (kind === 'B') return '<line x1="29" y1="16" x2="41" y2="26" stroke="#dc2626" stroke-width="2.2"/><line x1="41" y1="16" x2="29" y2="26" stroke="#dc2626" stroke-width="2.2"/>';
-    if (kind === 'D') return '<rect x="19" y="34" width="9" height="9" transform="skewY(30)" fill="#0284c7"/>';
-    if (kind === 'E') return '<circle cx="46" cy="40" r="6" fill="none" stroke="#059669" stroke-width="2.2"/>';
-    if (kind === 'A') return '<polygon points="46,34 52,46 40,46" fill="#d97706"/>';
-    if (kind === 'F') return '<line x1="41" y1="35" x2="51" y2="35" stroke="#0f172a" stroke-width="2"/><line x1="41" y1="40" x2="51" y2="40" stroke="#0f172a" stroke-width="2"/><line x1="41" y1="45" x2="51" y2="45" stroke="#0f172a" stroke-width="2"/>';
-    if (kind === 'G') return '<polygon points="35,14 43,21 35,28 27,21" fill="#7c3aed"/>';
-    return '';
-  };
-  const SVG_X6614 = wrapSvg('0 0 180 96', 180, 96,
-    netSq(24, 9, '#fffbeb', '<polygon points="37,16 43,28 31,28" fill="#d97706"/>') // A (LEFT) = Segitiga
-    + netSq(50, 9, '#fff1f2', '<line x1="57" y1="16" x2="69" y2="28" stroke="#dc2626" stroke-width="2.2"/><line x1="69" y1="16" x2="57" y2="28" stroke="#dc2626" stroke-width="2.2"/>') // B (TOP) = X
-    + netSq(50, 35, '#eff6ff', '<rect x="58" y="43" width="10" height="10" fill="#0284c7"/>') // D (FRONT) = Kotak Biru
-    + netSq(76, 35, '#ecfdf5', '<circle cx="89" cy="48" r="6.5" fill="none" stroke="#059669" stroke-width="2.2"/>') // E (RIGHT) = Cincin Hijau
-    + netSq(102, 35, '#f8fafc', '<line x1="109" y1="43" x2="121" y2="43" stroke="#0f172a" stroke-width="2"/><line x1="109" y1="48" x2="121" y2="48" stroke="#0f172a" stroke-width="2"/><line x1="109" y1="53" x2="121" y2="53" stroke="#0f172a" stroke-width="2"/>') // F (BACK) = 3 Garis
-    + netSq(102, 61, '#f5f3ff', '<polygon points="115,67 122,74 115,81 108,74" fill="#7c3aed"/>') // G (BOTTOM) = Wajik Ungu
-  );
-  const OPT_X6614 = [
-    'A. ' + optSvg(cubeIso(fSym('B'), fSym('D'), fSym('A'))), // Salah: A(LEFT) tidak di sebelah kanan FRONT(D) -> dia berseberangan E
-    'B. ' + optSvg(cubeIso(fSym('G'), fSym('D'), fSym('E'))), // Salah: G(BOTTOM) tidak di atas FRONT(D) sementara kanan E
-    'C. ' + optSvg(cubeIso(fSym('B'), fSym('D'), fSym('F'))), // Salah: F berhadapan D (tak mungkin bertetangga)
-    'D. ' + optSvg(cubeIso(fSym('B'), fSym('D'), fSym('E'))), // BENAR: TOP=B(X), FRONT=D(Kotak Biru), RIGHT=E(Cincin Hijau)
-    'E. ' + optSvg(cubeIso(fSym('G'), fSym('D'), fSym('F')))  // Salah: F berhadapan D
-  ];
 
   // X6615: Matriks 3x3 Aturan Kolom 3 = (K1 XOR K2) pada grid segmen luar + panah K3 rotasi
   // Lebih bersih & murni: 4 diagonal/sisi segmen (tl-tr, tr-br, br-bl, bl-tl, vert, horiz) -> XOR!
@@ -388,21 +315,6 @@
       ''
     ],
     [
-      'Numerik - Aljabar & Bentuk Akar', 'tiu66-kuantitatif-logika', 'SKD-TIU-X6609',
-      'Diberikan dua nilai P dan Q berikut:\nP = √(21 - 4√5) + √5\nQ = (2029² - 2025²) / 2027\nManakah pernyataan perbandingan paling tepat antara P dan Q?',
-      [
-        'A. Kuantitas P bernilai lebih besar dari Q',
-        'B. Kuantitas P bernilai lebih kecil dari Q',
-        'C. Kuantitas P tepat sama besar dengan Q',
-        'D. P dan Q berselisih satu satuan bulat',
-        'E. Hubungan P dan Q tidak dapat ditentukan'
-      ],
-      1,
-      'P: paksa 4√5 = 2 × 2√5 = 2√20! Cari jumlah=21, kali=20 => 20 dan 1! Maka √(21-2√20) = √20 - √1 = 2√5 - 1 -> P = 3√5 - 1 ≈ 3(2,236) - 1 = 5,71! Q: (2029-2025)(2029+2025)/2027 = 4 × 4054 / 2027 = 4 × 2 = 8! Maka P < Q!',
-      'Sederhanakan P: ubah √(21 - 4√5) = √(21 - 2√20). Dua bilangan berjumlah 21 dan hasil kali 20 adalah 20 dan 1, sehingga √(21 - 2√20) = √20 - 1 = 2√5 - 1. Ditambah √5 memberi P = 3√5 - 1 ≈ 5,71 (< 6). Untuk Q: pakai selisih kuadrat a² - b² = (a - b)(a + b) -> (4 × 4054) / 2027 = 4 × 2 = 8. Jadi P < Q (Opsi B).',
-      ''
-    ],
-    [
       'Numerik - Soal Cerita & Laju Kerja', 'tiu66-kuantitatif-logika', 'SKD-TIU-X6610',
       'Proyek digitalisasi arsip BPKP dapat dirampungkan oleh Tim A sendiri dalam 12 hari, atau oleh Tim B sendiri dalam 18 hari. Pada praktiknya, Tim A dan Tim B bekerja bersama selama 4 hari pertama, lalu Tim B ditarik untuk penugasan lain. Jika Tim C yang kecepatannya dua kali lipat lebih cepat dari Tim B bergabung bersama Tim A menggantikan peran B untuk menuntaskan sisa pekerjaan, berapa total hari dari awal hingga seluruh proyek selesai?',
       [
@@ -449,24 +361,6 @@
     ],
 
     // --- 6 Figural SVG Ultra-HOTS ---
-    [
-      'Figural - Kubus 3D & Jaring Orientasi', 'tiu66-figural', 'SKD-TIU-X6613',
-      'Jika jaring-jaring kubus bersimbol pada gambar dilipat sedemikian rupa sehingga seluruh simbol menghadap sisi LUAR, manakah satu proyeksi kubus 3D yang konsisten antara posisi sisi bertetangga dan arah panahnya?',
-      OPT_X6613,
-      1,
-      'Pasangkan 3 sisi bertemu (TOP, FRONT, RIGHT): (1) Panah merah TOP menunjuk tepi yang bersentuhan dengan FRONT (miring kiri-bawah di atas kotak biru); (2) Garis hitam sisi FRONT menempel pada tepi kanan (berbatasan dgn RIGHT); (3) Panah hijau RIGHT menunjuk lurus ke atas ke tepi TOP!',
-      'Berdasarkan jaring salib standar (T=TOP, tengah=FRONT, kanan=RIGHT): saat dilipat keluar, panah merah di sisi TOP mengarah langsung ke tepi batas FRONT; di sisi FRONT kotak biru memiliki garis hitam menempel tepi batas RIGHT; dan panah hijau sisi RIGHT menunjuk tegak ke atas menuju tepi TOP. Hanya Opsi B yang mempertahankan ketiga relasi tepi dan simbol secara konsisten.',
-      SVG_X6613
-    ],
-    [
-      'Figural - Kubus Jaring Z-Zigzag', 'tiu66-figural', 'SKD-TIU-X6614',
-      'Jaring-jaring kubus berbentuk tangga diagonal di bawah ini hendak dilipat menjadi kubus utuh dengan gambar berada di sisi LUAR. Manakah satu tampilan kubus 3D yang mungkin terbentuk tanpa melanggar hukum sisi berhadapan?',
-      OPT_X6614,
-      3,
-      'Kunci jaring Z-zigzag: sisi yang berselang 1 langkah atau berhadap lurus tidak boleh muncul bersamaan! Pasangan berhadapan: Segitiga(A) ↔ Cincin(E); Silang(B) ↔ Wajik(G); Kotak Biru(D) ↔ 3-Garis(F)! Opsi yang menyatukan pasangan seberang otomatis gugur!',
-      'Identifikasi 3 pasang sisi berseberangan yang mustahil terlihat bersebelahan: (1) Segitiga oranye berhadapan dengan Cincin hijau; (2) Silang merah berhadapan dengan Wajik ungu; (3) Kotak biru berhadapan dengan 3-Garis hitam. Opsi A, B, C, dan E melanggar posisi sisi berhadapan/bertetangga; hanya Opsi D (Atas=Silang merah, Depan=Kotak biru, Kanan=Cincin hijau) yang valid.',
-      SVG_X6614
-    ],
     [
       'Figural - Matriks 3x3 Logika XOR', 'tiu66-figural', 'SKD-TIU-X6615',
       'Cermati relasi antara sel Kolom 1, Kolom 2, dan Kolom 3 di setiap baris matriks gambar berikut. Pola apa yang membentuk Kolom 3 agar tanda "?" di kanan bawah dapat terisi tepat?',

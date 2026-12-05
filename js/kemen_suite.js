@@ -641,8 +641,9 @@
   function renderNonCat() {
     const d = dlg('dlg-kemen');
     const b = B();
-    const tab = ncState.tab;
     const pref = activeTargetBucket();
+    const auditor = pref === 'SKB_AUDITOR' || ncState.roleFilter === 'SKB_AUDITOR';
+    const tab = auditor && !['wawancara', 'psikotes'].includes(ncState.tab) ? 'wawancara' : ncState.tab;
     const rf = resolveRoleFilter();
     const tabs = [
       ['wawancara', '🎙️ Wawancara STAR'],
@@ -650,7 +651,7 @@
       ['praktik', '💼 Studi Kasus'],
       ['lgd', '🗣️ Simulasi LGD'],
       ['psikotes', '🧠 Kepribadian Kerja']
-    ].map(([id, lbl]) => `<button type="button" class="rkg-pill ${tab === id ? 'on twk' : ''}" onclick="KemenSuite.ncTab('${id}')">${lbl}</button>`).join('');
+    ].filter(([id]) => !auditor || ['wawancara', 'psikotes'].includes(id)).map(([id, lbl]) => `<button type="button" class="rkg-pill ${tab === id ? 'on twk' : ''}" onclick="KemenSuite.ncTab('${id}')">${lbl}</button>`).join('');
 
     const filterChoices = (pref
       ? [['AUTO', `🎯 ${roleShortLabel(pref)} + Umum`], [pref, `📋 Khusus ${roleShortLabel(pref)} Saja`]]
@@ -785,8 +786,8 @@
         const maxDim = Math.max(1, totals[dim] || 4);
         return `<div class="flex items-center gap-2 text-xs"><span class="km-epps-dim shrink-0 font-bold">${esc(dim)}</span><div class="lx-track !h-2.5 flex-1"><div class="lx-fill" style="width:${Math.round((v / maxDim) * 100)}%"></div></div><b class="text-right">${v}/${maxDim}</b></div>`;
       }).join('');
-      const bpkpFitNote = pref === 'SKB_AUDITOR'
-        ? `<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-[0.72rem] text-amber-900"><b>🎯 Target Profil Psikotes Auditor BPKP (Bobot 40% SKB):</b> Pastikan skor <b>Integritas</b> &amp; <b>Ketekunan/Ketelitian</b> menonjol konsisten, tetap seimbang pada <b>Kolaborasi Tim</b>, dan latih juga tes ketelitian KKA di paket soal <i>SKB_ULTRA_AUDITOR-1</i> &amp; Kraepelin!</div>`
+      const bpkpFitNote = auditor
+        ? '<p class="mt-2">Latihan mandiri GOCPNS. BPKP belum merinci instrumen psikotes dalam pengumuman TA 2026.</p>'
         : '';
       body = `
         <div class="mt-3 rounded-xl bg-sky-50 p-3 text-xs text-slate-700">
@@ -813,7 +814,7 @@
         </details>`).join('')}</div>`;
     }
 
-    const headSub = pref
+    const headSub = auditor ? 'Wawancara dan psikotes adalah komponen SKB tambahan BPKP.' : pref
       ? `Fokus bidang profil: ${roleShortLabel(pref)} — beserta materi universal Kementerian & Pemda.`
       : 'Latihan Wawancara User/Integritas, Psikotes Kraepelin, & Studi Kasus seluruh formasi Kementerian dan Pemda.';
 

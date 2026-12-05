@@ -337,21 +337,6 @@
       TIU_SVG_MATRIX
     ],
     [
-      'Figural - Jaring-jaring Kubus', 'tiu-hots-figural-kubus-02',
-      'Jika jaring-jaring pada gambar dilipat membentuk kubus tertutup dengan seluruh simbol berada di sisi luar, pernyataan mana yang PASTI SALAH mengenai dua sisi yang saling bersebelahan?',
-      [
-        'A. Sisi ▲ bersebelahan dengan sisi ● pada sisi tengah',
-        'B. Sisi ▲ berhadapan langsung dengan sisi ★ dan TIDAK mungkin bersebelahan',
-        'C. Sisi ■ berhadapan langsung dengan sisi ●',
-        'D. Sisi ◆ berhadapan dengan sisi ● secara berlawanan',
-        'E. Sisi ■ berhadapan langsung dengan sisi ✖ pada jaring'
-      ],
-      2,
-      'Pasangan berhadapan (lompat 1 kotak lurus): (▲, ★), (■, ✖), (●, ◆)! Jadi ■ bersebelahan dengan ● (BUKAN berhadapan).',
-      'Dalam jaring salib memanjang 4 kotak horizontal [■, ●, ✖, ◆] serta cabang vertikal [▲, ●, ★], sisi berlawanan selalu berselang satu petak: ■ berlawanan ✖, ● berlawanan ◆, dan ▲ berlawanan ★. Jadi menyebut ■ berhadapan dengan ● adalah salah.',
-      TIU_SVG_KUBUS
-    ],
-    [
       'Numerik - Interpretasi Grafik Data', 'tiu-hots-grafik-pemda-03',
       'Berdasarkan grafik batang Pagu vs Realisasi Belanja Pemda X tahun 2021–2024 di bawah, persentase pertumbuhan REALISASI belanja tahun ke tahun tertinggi terjadi pada periode...',
       [
@@ -365,21 +350,6 @@
       'Hitung kenaikan realisasi (batang biru tua): 360->405 (+45/360=12,5%), 405->475 (+70/405=17,3%), 475->570 (+95/475=1/5=20,0%).',
       'Kenaikan 2023 -> 2024: (570 - 475) / 475 = 95 / 475 = 1/5 = 20%, jauh melampaui 2021->2022 (12,5%) dan 2022->2023 (17,28%).',
       TIU_SVG_GRAFIK
-    ],
-    [
-      'Figural - Transformasi Cermin & Rotasi', 'tiu-hots-figural-cermin-04',
-      'Bentuk huruf L gelap bertitik kuning pada gambar dicerminkan terhadap Sumbu Y merah, lalu bayangannya diputar 90° SEARAH jarum jam terhadap titik pusat objek. Posisi bentuk L dan titik kuning hasil akhir adalah...',
-      [
-        'A. Batang panjang vertikal di kanan, kaki pendek ke kanan atas, titik kuning di kanan bawah',
-        'B. Batang panjang horizontal di sisi atas, kaki pendek mengarah ke bawah kanan, titik kuning di kiri atas',
-        'C. Batang panjang rebah di BAWAH, kaki ke ATAS di KIRI, dan titik kuning di KANAN BAWAH',
-        'D. Tetap tegak menghadap kanan persis posisi semula dengan titik kuning di sudut kiri atas',
-        'E. Batang panjang horizontal di sisi BAWAH dengan kaki pendek mengarah ke BAWAH di sisi kanan dan titik kuning di kiri'
-      ],
-      2,
-      'Cermin Y: vertikal pindah ke KANAN, kaki ke KIRI bawah, titik di KANAN ATAS. Putar 90° CW ((dx,dy)->(-dy,dx)): kanan-atas pindah ke KANAN-BAWAH; kaki kiri-bawah naik ke KIRI-ATAS!',
-      'Langkah 1 (Cermin sumbu Y): batang vertikal berada di sisi kanan, kaki pendek menunjuk ke kiri bawah, dan titik kuning di kanan atas. Langkah 2 (Putar 90° searah jarum jam): sisi kanan atas berpindah ke kanan bawah, sehingga batang panjang rebah di sisi bawah dengan titik kuning di ujung kanan bawah, sementara kaki pendek tegak ke atas di ujung kiri.',
-      TIU_SVG_CERMIN
     ],
     [
       'Numerik - Tabel Debit & Waktu', 'tiu-hots-tabel-keran-05',
@@ -442,21 +412,6 @@
       ''
     ],
     [
-      'Numerik - Peluang & Kombinatorika', 'tiu-hots-peluang-tim-09',
-      'Inspektorat akan membentuk tim audit berisi 4 orang dari 5 auditor dan 3 pranata hukum. Peluang terpilihnya tim yang berisi tepat 2 auditor dan 2 pranata hukum adalah...',
-      [
-        'A. 1/7',
-        'B. 2/7',
-        'C. 3/7',
-        'D. 4/7',
-        'E. 5/14'
-      ],
-      2,
-      'C(5,2) = 10, C(3,2) = 3 -> cara berhasil = 30. Ruang sampel C(8,4) = (8×7×6×5)/(4×3×2×1) = 70. Peluang = 30/70 = 3/7.',
-      'Banyak kombinasi tim target = C(5,2) × C(3,2) = 10 × 3 = 30. Total seluruh cara memilih 4 dari 8 pegawai = C(8,4) = 70. Peluang = 30/70 = 3/7.',
-      ''
-    ],
-    [
       'Numerik - Deret Angka Ganda', 'tiu-hots-deret-berselang-10',
       'Tentukan dua bilangan berikutnya pada deret: 2, 6, 5, 12, 8, 24, 11, 48, ..., ...',
       [
@@ -499,21 +454,6 @@
       2,
       'Susun kursi 1–6 searah jarum jam: A=1, D=4 -> B=2, C=3 -> kiri A = kursi 6 = E -> tersisa F=5. Berhadapan: (1-4), (2-5), (3-6)!',
       'Urutan melingkar 1..6: 1=A, 2=B, 3=C, 4=D, 5=F, 6=E. Dalam lingkaran 6 kursi, kursi berhadapan selalu berselisih 3 posisi: kursi 3 (C) berhadapan tepat dengan kursi 6 (E).',
-      ''
-    ],
-    [
-      'Verbal - Analogi Bertingkat', 'tiu-hots-analogi-profesi-13',
-      'DOKTER : STETOSKOP : DIAGNOSIS = ... : ... : ...',
-      [
-        'A. AUDITOR : KERTAS KERJA : OPINI',
-        'B. PETANI : BAJAK SAWAH : HAMA PADI',
-        'C. HAKIM : RUANG SIDANG : PENJARA',
-        'D. GURU : MODUL AJAR : GEDUNG SEKOLAH',
-        'E. ARSITEK : SEMEN COR : RUMAH KOTA'
-      ],
-      0,
-      'Pola: Profesi + Alat/Instrumen Kerja Utama + Keluaran Evaluatif (Opini/Diagnosis)!',
-      'Dokter menggunakan stetoskop untuk menghasilkan diagnosis; sejajar secara logis dengan Auditor menggunakan Kertas Kerja Audit (KKA) untuk merumuskan opini/simpulan audit.',
       ''
     ],
     [

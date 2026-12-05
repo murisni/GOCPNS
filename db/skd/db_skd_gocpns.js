@@ -66,8 +66,7 @@
       ['44 km/jam','46 km/jam','48 km/jam','50 km/jam','52 km/jam'],2,'Untuk dua jarak sama pakai 2ab/(a+b).','Waktu total = 24/40 + 24/60 = 1 jam. Jarak total 48 km, sehingga rata-rata 48 km/jam.'],
     ['Himpunan, Peluang','Dari 90 peserta, 48 memakai materi A, 41 memakai materi B, dan 12 memakai keduanya. Berapa peserta yang tidak memakai A maupun B?',
       ['9','11','12','13','15'],3,'Jumlah yang memakai minimal satu = A + B − irisan.','48 + 41 − 12 = 77. Jumlah yang tidak memakai keduanya 90 − 77 = 13.'],
-    ['Himpunan, Peluang','Kotak berisi 5 kartu biru dan 3 kartu merah. Dua kartu diambil acak tanpa pengembalian. Peluang mendapatkan setidaknya satu kartu merah adalah…',
-      ['3/14','5/14','3/7','9/14','5/7'],3,'Hitung komplemen: 1 − peluang dua kartu biru.','Peluang dua biru = 5/8 × 4/7 = 5/14. Peluang minimal satu merah = 1 − 5/14 = 9/14.'],
+    null, // Slot lama dicadangkan agar ID dan progres soal setelahnya tetap sama.
     ['Numerik - Deret Angka','Jika pola yang sama berlanjut, angka berikutnya dari 4, 9, 19, 34, 54 adalah…',
       ['74','76','78','79','84'],3,'Lihat selisih: 5, 10, 15, 20.','Selisih naik 5 setiap kali. Selisih selanjutnya 25, jadi 54 + 25 = 79.'],
     ['Numerik - Deret Angka','Angka berikutnya dalam deret berselang 6, 64, 9, 32, 13, 16, 18, 8, … adalah…',
@@ -80,7 +79,7 @@
       ['6','8','9','10','12'],3,'Jumlah konsentrat tetap 12 liter.','Jika 12 liter adalah 30% volume baru, totalnya 40 liter. Tambahan air 40 − 30 = 10 liter.'],
     ['Numerik - Berhitung Cepat','Sebuah persediaan naik 20% pada pekan pertama dan turun 20% pada pekan kedua. Persediaan akhir 576 unit. Berapa persediaan awalnya?',
       ['580','590','600','620','640'],2,'Dua perubahan berlawanan dengan persentase x menghasilkan faktor 1 − x².','1,2 × 0,8 = 0,96. Persediaan awal 576 ÷ 0,96 = 600 unit.'],
-    ['Numerik - Pangkat Memangkat','Tanpa menghitung nilainya penuh, pilih hubungan antara P = 4²¹ dan Q = 9¹⁴.',
+    ['Numerik - Perbandingan Kuantitatif','Tanpa menghitung nilainya penuh, pilih hubungan antara P = 4²¹ dan Q = 9¹⁴.',
       ['P > Q','P < Q','P = Q','P = 2Q','Q = 2P'],1,'Gunakan pangkat sama: FPB(21,14) = 7.','P = 64⁷ dan Q = 81⁷. Untuk pangkat positif yang sama, basis lebih besar menghasilkan nilai lebih besar.'],
     ['Numerik - Pola n+1 & Bilangan Berurutan','Jumlah suku pertama hingga suku ke-n suatu deret adalah Sₙ = 3n² + n. Berapa nilai suku ke-12?',
       ['62','65','67','70','73'],3,'Uₙ = Sₙ − Sₙ₋₁. Selisih 12² − 11² = 23.','U₁₂ = 3 × 23 + (12 − 11) = 70.'],
@@ -90,16 +89,14 @@
       ['Pengiriman tidak berhasil','Pengiriman berhasil, tetapi tanda terima tertunda','Nomor registrasi tetap dibuat','Pengiriman belum pernah dicoba','Semua pengiriman sistem gagal'],0,'Rantai P → Q → R. Jika R tidak terjadi, P tidak terjadi.','Kontraposisi rantai tersebut menyimpulkan tanda terima tidak dibuat serta pengiriman tidak berhasil. Alasan dan keadaan pengiriman lain tidak diketahui.'],
     ['Verbal - Analitis','Empat layanan A, B, C, D diaudit satu per hari dari Senin hingga Kamis. A diaudit tepat sehari sebelum C. D lebih awal dari B. C bukan Kamis dan D bukan Senin. Layanan apa yang diaudit pada Rabu?',
       ['A','B','C','D','Tidak pasti'],3,'Coba hanya blok A–C pada Senin–Selasa atau Selasa–Rabu.','Jika A–C Selasa–Rabu, D harus Senin agar sebelum B. Itu dilarang. Maka A–C Senin–Selasa, D Rabu, B Kamis.'],
-    ['Verbal - Analogi','Hubungan “daftar isi : bab” setara dengan…',
-      ['indeks : entri istilah','sampul : lembar','lampiran : judul','kertas : jilid','editor : naskah'],0,'Cari sarana penelusuran dan unsur yang didaftarkannya.','Daftar isi mencantumkan bab untuk memudahkan pencarian. Indeks mencantumkan entri istilah untuk fungsi sejenis.'],
+    null, // Slot lama dicadangkan agar ID dan progres soal setelahnya tetap sama.
     ['Verbal - Analitis','Tiga berkas P, Q, R ditinjau oleh Ani, Bayu, dan Citra, satu orang per berkas. Ani tidak meninjau P, dan orang yang meninjau Q adalah Bayu atau Citra. Jika Citra meninjau P, siapa meninjau R?',
       ['Ani','Bayu','Citra','Ani atau Bayu','Tidak bisa ditentukan'],0,'Tempatkan kondisi terakhir, lalu eliminasi pilihan untuk Q.','P milik Citra, sehingga Q milik Bayu karena bukan Ani. Sisa R untuk Ani.'],
     ['Figural - Serial','Sebuah panah mula-mula mengarah ke atas dan bernilai hitam. Di setiap langkah panah diputar 90° searah jarum jam dan warnanya berganti hitam–putih. Bagaimana panah pada posisi ke-6?',
       ['Kanan, hitam','Kiri, putih','Bawah, putih','Kanan, putih','Atas, hitam'],3,'Posisi ke-6 berarti 5 putaran. Ambil sisa bagi 4.','5 ≡ 1 (mod 4), jadi arah ke kanan. Lima pergantian dari hitam menghasilkan putih.'],
     ['Figural - Serial','Titik sudut bergerak searah jarum jam dari kiri atas. Titik tepi bergerak berlawanan arah jarum jam dari tengah atas. Keduanya berpindah satu posisi pada tiap langkah. Jika posisi awal disebut langkah 1, di mana keduanya pada langkah 4?',
       ['Kiri bawah dan tengah kanan','Kanan atas dan tengah kiri','Kiri atas dan tengah bawah','Kanan bawah dan tengah atas','Kiri bawah dan tengah bawah'],0,'Lacak dua urutan posisi secara terpisah.','Sudut: kiri atas, kanan atas, kanan bawah, kiri bawah. Tepi: tengah atas, kiri, bawah, kanan.'],
-    ['Numerik - Kotak Angka','Pada tiap pasangan bilangan, hasil dibentuk dengan aturan sama: (4, 7) → 45, (3, 8) → 55, (5, 9) → 56. Jika aturannya adalah kuadrat salah satu bilangan dikurangi kuadrat yang lain, hasil (6, 11) adalah…',
-      ['75','84','85','91','95'],2,'Pakailah selisih kuadrat, (11−6)(11+6).','Hasil pasangan adalah kuadrat bilangan kedua dikurangi kuadrat pertama. Hasilnya 5 × 17 = 85.']
+    null, // Slot lama dicadangkan agar ID dan progres soal setelahnya tetap sama.
   ];
 
   // Gambar melengkapi deskripsi posisi dan warna pada teks soal.
@@ -173,7 +170,8 @@
     const order = [2, 0, 4, 1, 3, 4, 2, 1, 3, 0, 2, 4, 0, 3, 1, 2, 3, 1, 4, 0, 2, 4, 1, 3];
     window.registerCPNSQuestions({
       packId: 'gocpns-skd-' + category.toLowerCase(), bucket: 'SKD_' + category,
-      questions: rows.map((row, i) => {
+      questions: rows.flatMap((row, i) => {
+        if (!row) return [];
         const [sub, q, input] = row;
         const fixedSub = isTkp && sub === 'Antiradikalisme' ? 'Anti Radikalisme' : sub;
         const ans = order[(i + (category === 'TIU' ? 7 : category === 'TWK' ? 3 : 0)) % order.length];

@@ -2,6 +2,11 @@
 (function () {
   const hints = {
     TIU: [
+      [/perbandingan-tiga-data/i,
+        'Jika semua dasar positif, a/b ≤ c/d setara dengan a × d ≤ c × b.',
+        'P memeriksa 30 berkas dalam 2 jam, Q 42 dalam 3 jam, dan R 56 dalam 4 jam.',
+        'Cari jumlah per jam: P = 15, Q = 14, dan R = 14.',
+        'Urutannya Q = R < P. Dua nilai boleh sama.'],
       [/latihan-selisih-bertingkat/i,
         'Tulis selisih tiap pasangan, lalu periksa selisih antara angka-angka itu',
         'Coba 1, 3, 8, 17. Apa kelanjutannya?',
@@ -365,6 +370,7 @@
   };
 
   const intuition = {
+    'Jika semua dasar positif, a/b ≤ c/d setara dengan a × d ≤ c × b.': 'Samakan satuan dan dasar. Bandingkan dua hasil dulu, lalu letakkan hasil ketiga lebih rendah, lebih tinggi, atau seri.',
     'Waktu berpapasan setelah keduanya bergerak = sisa jarak ÷ (laju A + laju B)': 'Bagi perjalanan menurut siapa yang bergerak. Saat satu berhenti, hanya yang lain menutup jarak. Saat keduanya berjalan, gabungkan jarak yang ditutup per jam.',
     'Waktu berpapasan = jarak tersisa ÷ (laju A + laju B)': 'Cari jarak yang masih memisahkan mereka ketika keduanya mulai bergerak. Tiap jam mereka menutup bagian jarak dari dua sisi.',
     'Waktu menyusul = jarak awal ÷ (laju pengejar − laju di depan)': 'Bayangkan celah sebagai utang jarak. Dalam satu jam, pengejar hanya mengurangi celah sebesar jarak ekstra yang ia tempuh.',
@@ -400,7 +406,7 @@
     const preferStem =
       (category === 'TIU' && /berpapasan|saling mendekat|arah berlawanan|menyusul|kecepatan rata|keran|kran|debit|diskon|dipotong.{0,6}%|median|konsentrasi|peluang|dadu|koin|irisan|logaritma|√|volume|sisi miring|[0-9]+\s*\/\s*[0-9]+\s*[+−-]\s*[0-9]+\s*\/\s*[0-9]+/i.test(stem)) ||
       (category === 'TWK' && /ide pokok|gagasan utama|simpulan paragraf|kalimat efektif/i.test(stem));
-    const chosen = (/^latihan-/.test(q.fam || '') && match(topic)) || (preferStem && match(stem)) || match(topic) || match(stem);
+    const chosen = (/^(?:latihan-|perbandingan-tiga-data$)/.test(q.fam || '') && match(topic)) || (preferStem && match(stem)) || match(topic) || match(stem);
     const [rule, example, ...steps] = chosen ? chosen.slice(1) : fallback[category];
     const movement = category === 'TIU' ? intuition[rule] : '';
     return { rule: movement || rule, example, steps, formula: movement ? rule : '' };

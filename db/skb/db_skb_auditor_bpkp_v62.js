@@ -37,34 +37,6 @@
   const AUD_BPKP_V62 = [
     /* --- 1. BPKP, Perpres 192/2014, PermenPANRB 48/2022 & IACM (8 soal) --- */
     [
-      'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6201',
-      'Dalam sidang kabinet pembahasan akuntabilitas program bantuan pangan strategis lintas tiga kementerian, Presiden menugaskan Badan Pengawasan Keuangan dan Pembangunan (BPKP) melakukan pengawalan menyeluruh dan menyampaikan hasilnya secara berkala. Berdasarkan Perpres Nomor 192 Tahun 2014, kedudukan konstitusional-administratif serta jalur pertanggungjawaban utama BPKP adalah...',
-      [
-        'A. Lembaga negara independen sejajar Presiden yang menyampaikan seluruh laporan hasil audit secara langsung kepada pimpinan DPR dan DPD setiap semester',
-        'B. Aparat pengawasan eksternal di bawah Menteri Keuangan yang hanya berwenang memeriksa penerimaan pajak pusat dan bea cukai nasional',
-        'C. Lembaga pemerintah nonkementerian di bawah dan bertanggung jawab langsung kepada Presiden sebagai auditor intern pemerintah',
-        'D. Unit pelaksana teknis di bawah Kementerian PANRB yang berwenang khusus menjatuhkan sanksi disiplin pemecatan kepada kepala daerah',
-        'E. Bagian struktural Komisi Pemberantasan Korupsi yang melakukan penyidikan serta penuntutan perkara pidana di pengadilan Tipikor'
-      ],
-      2,
-      'Perpres 192/2014 Pasal 1–2: BPKP = LPNK di bawah dan bertanggung jawab langsung kepada PRESIDEN RI (bukan melapor ke DPR seperti BPK RI)!',
-      'BPKP berkedudukan sebagai LPNK pengawasan intern pemerintah yang berada di bawah dan bertanggung jawab langsung kepada Presiden (Perpres 192/2014), berbeda dari BPK RI yang merupakan lembaga audit eksternal menurut Pasal 23E UUD NRI 1945 (Opsi C).'
-    ],
-    [
-      'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6202',
-      'Seorang CPNS yang baru diangkat ke dalam Jabatan Fungsional Auditor Ahli Pertama berdasarkan Peraturan Menteri PANRB Nomor 48 Tahun 2022 diterjunkan mendampingi tim audit BPKP pada dinas provinsi. Batas ruang lingkup tugas yang paling tepat dijalankan oleh seorang Auditor Ahli Pertama dalam penugasan tersebut adalah...',
-      [
-        'A. Menandatangani dan menerbitkan Laporan Hasil Audit (LHA) final atas nama Kepala BPKP RI tanpa memerlukan reviu berjenjang dari Pengendali Teknis',
-        'B. Melaksanakan tugas pengawasan intern tingkat dasar hingga teknis analitis di bawah supervisi Ketua Tim serta menyusun Kertas Kerja Audit (KKA)',
-        'C. Menggantikan Pejabat Pembuat Komitmen (PPK) dinas provinsi untuk menandatangani addendum kenaikan nilai kontrak fisik jalan senilai lima puluh miliar',
-        'D. Menjatuhkan hukuman penjara dan memerintahkan penyitaan rekening pribadi bendahara daerah sebelum proses pemeriksaan bukti dokumenter selesai',
-        'E. Menetapkan sendiri anggaran PKPT kementerian serta mencabut kewenangan Inspektorat Provinsi tanpa koordinasi dengan pimpinan instansi pembina'
-      ],
-      1,
-      'Jenjang Auditor Ahli Pertama (PermenPANRB 48/2022): pelaksana teknis pengawasan dasar/analitis di bawah supervisi Ketua Tim/Dalnis & penyusun KKA — BUKAN penerbit LHA atau PPK!',
-      'Sesuai PermenPANRB Nomor 48 Tahun 2022, Auditor Ahli Pertama melaksanakan penugasan teknis pengawasan intern tingkat dasar, menguji bukti, dan mendokumentasikan KKA di bawah supervisi Ketua Tim/Pengendali Teknis (Opsi B).'
-    ],
-    [
       'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6203',
       'BPKP melakukan evaluasi Kapabilitas Aparat Pengawasan Intern Pemerintah (APIP) menggunakan Internal Audit Capability Model (IACM) pada sebuah Inspektorat Kabupaten. Hasil penilaian menunjukkan Inspektorat telah memiliki Piagam Audit, struktur memadai, dan SOP pemeriksaan ketaatan tahunan, namun belum menyusun audit berbasis risiko (PKPT berbasis profil risiko) serta belum pernah menjalani penilaian kualitas internal maupun eksternal berkala. Level IACM Inspektorat tersebut saat ini berada pada...',
       [
@@ -91,20 +63,6 @@
       1,
       'Three Lines Model: Lini 1 = Manajemen Operasional (Kepala Satker/OPD pemilik risiko); Lini 2 = Kepatuhan & Manajemen Risiko internal; Lini 3 = APIP (Inspektorat/BPKP) independen!',
       'Dalam Three Lines Model, pengendalian operasional harian melekat pada Lini Pertama (manajemen operasional/Kepala Satker). Unit pemantau risiko adalah Lini Kedua, sedangkan APIP (BPKP/Itjen/Inspektorat) berperan sebagai Lini Ketiga pemberi assurance & consulting independen (Opsi B).'
-    ],
-    [
-      'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6205',
-      'BPKP dipercaya pemerintah menjadi instansi pembina nasional bagi Jabatan Fungsional Auditor sekaligus melakukan pengawasan bersama Inspektorat Daerah pada dana transfer strategis. Perbedaan karakteristik pengawasan yang dilakukan BPKP dengan pemeriksaan BPK RI menurut UU Nomor 15 Tahun 2004 dan Perpres 192/2014 adalah...',
-      [
-        'A. BPKP hanya memeriksa entitas swasta berbentuk PT murni, sedangkan BPK RI memeriksa seluruh sekolah negeri dan puskesmas di tingkat desa/kelurahan',
-        'B. BPKP adalah auditor intern langsung di bawah Presiden, sedangkan BPK auditor eksternal konstitusional',
-        'C. Laporan Hasil Pemeriksaan BPK RI disahkan secara rahasia untuk internal menteri tanpa DPR, sedangkan laporan BPKP wajib disidangkan di paripurna DPRD provinsi',
-        'D. BPKP memiliki wewenang mutlak memberikan opini Wajar Tanpa Pengecualian (WTP) atas Laporan Keuangan Pemerintah Pusat menggantikan kewenangan konstitusional BPK',
-        'E. Auditor BPKP tidak perlu menaati Standar Audit Intern Pemerintah Indonesia apabila sedang melakukan evaluasi penyaluran bantuan sosial presiden di daerah'
-      ],
-      1,
-      'Bedakan peran inti: BPKP = Auditor Intern Pemerintah di bawah Presiden (pencegahan, pembinaan SPIP, pengawalan pembangunan, JFA); BPK RI = Auditor Eksternal Independen Ps 23E UUD 1945 (beri opini LKPP/LKPD & lapor ke DPR/DPD/DPRD)!',
-      'BPKP berperan sebagai auditor internal di bawah Presiden (Perpres 192/2014) yang berfokus pada penjaminan intern, konsultansi, pembinaan SPIP, dan pengawalan program pembangunan, berbeda dari BPK RI sebagai auditor eksternal independen pemberi opini LK pemerintah yang melapor kepada lembaga legislatif (Opsi B).'
     ],
     [
       'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6206',
@@ -134,22 +92,6 @@
       'IACM Level 3 (Integrated) butuh implementasi nyata SAIPI, perencanaan audit berbasis risiko (RBIA/PKPT), manajemen kinerja APIP, dan penjaminan kualitas (QAIP)!',
       'IACM Level 3 ditandai dengan berfungsinya audit berbasis risiko (Risk-Based Audit Plan), kepatuhan terhadap Standar Audit (SAIPI), serta berjalannya Program Penjaminan dan Peningkatan Kualitas (QAIP) secara terintegrasi dalam tata kelola instansi (Opsi B).'
     ],
-    [
-      'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6208',
-      'Dalam pembahasan RUU Anggaran dan pengawasan lintas sektor di sebuah komisi daerah, pejabat daerah mengusulkan agar temuan audit intern BPKP otomatis dipakai untuk membatalkan perda tanpa mekanisme peradilan atau persetujuan otoritas berwenang, sedangkan pejabat lain menganggap BPKP berhak ikut mengelola langsung rekening kas bendahara umum daerah. Evaluasi paling akurat atas kedua usulan tersebut adalah...',
-      [
-        'A. Keduanya benar karena peran pembinaan BPKP mencakup kewenangan legislasi pembatalan peraturan daerah serta pengelolaan kas harian bendahara',
-        'B. Usulan pertama benar dalam konteks otonomi daerah, namun pengelolaan rekening kas umum daerah tetap dipegang oleh Inspektur Provinsi secara eksklusif',
-        'C. Keduanya keliru karena BPKP berperan sebagai auditor intern pemerintah, bukan pengelola kas maupun penguji Perda',
-        'D. Usulan kedua sah berdasarkan PermenPANRB 48/2022 yang memberi mandat auditor ahli pertama menjadi Kuasa Bendahara Umum Daerah sementara',
-        'E. Kedua tugas tersebut otomatis dilaksanakan BPKP apabila tingkat maturitas SPIP pemerintah daerah bersangkutan masih berada di bawah Level 2 penuh'
-      ],
-      2,
-      'Garis batas kewenangan BPKP/APIP: bukan penguji yudisial pembatal Perda (kewenangan MA/Kemendagri) dan bukan pengelola kas operasional BUD/PPK — melainkan fungsi pengawasan intern independen!',
-      'Sebagai auditor intern pemerintah, BPKP memberikan keyakinan memadai (assurance), reviu, evaluasi, serta konsultansi tata kelola bagi pimpinan eksekutif—tidak mengambil alih fungsi operasional perbendaharaan/BUD dan bukan lembaga peradilan pembatal Perda (Opsi C).'
-    ],
-
-    /* --- 2. SAIPI & Kode Etik AAIPI (7 soal) --- */
     [
       'SAIPI & Kode Etik AAIPI', 'aud62-saipi-etik', 'SKB-AUD-V6209',
       'Auditor Ahli Pertama bernama Dito mutasi dari bagian pengadaan Dinas Pekerjaan Umum ke Perwakilan BPKP pada bulan Januari 2026. Pada bulan April 2026, Dito menerima surat tugas sebagai anggota tim audit ketaatan atas proyek rehabilitasi gedung Dinas Pekerjaan Umum tahun anggaran 2025 yang dahulu ia tangani sendiri sebagai staf PPK. Langkah paling sesuai dengan Standar Audit Intern Pemerintah Indonesia (SAIPI) adalah...',
@@ -765,62 +707,6 @@
 
     /* --- 8. Keuangan Negara, PBJ Strategis, SAKIP & Keuangan Desa (7 soal) --- */
     [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6252',
-      'Pada pelaksanaan tender pekerjaan konstruksi pembangunan puskesmas daerah dengan HPS sebesar Rp4.000.000.000, Penyedia X berhasil lolos evaluasi teknis dan ditetapkan menang dengan harga penawaran terkoreksi sebesar Rp3.000.000.000 (75% dari HPS). Saat melakukan reviu kelengkapan pra-kontrak, auditor menemukan PPK hanya mensyaratkan Jaminan Pelaksanaan sebesar 5% dari nilai kontrak (Rp150.000.000). Koreksi tepat berdasarkan Perpres 16/2018 jo. Perpres 12/2021 adalah...',
-      [
-        'A. Jumlah Rp150 juta sudah tepat tanpa kekurangan apa pun karena jaminan pelaksanaan selalu wajib dihitung 5% dari nilai penawaran pemenang terendah',
-        'B. Keliru, karena penawaran di bawah 80% HPS (<80% HPS) wajib menyerahkan Jaminan Pelaksanaan sebesar 5% dari TOTAL HPS yaitu Rp200.000.000',
-        'C. Keliru, karena penawaran di bawah 80% HPS wajib langsung digugurkan tanpa negosiasi maupun klarifikasi kewajaran harga penawaran oleh Pokja Pemilihan',
-        'D. Penyedia X cukup menyerahkan Jaminan Penawaran sebesar 1% dari nilai kontrak (Rp30 juta) sebagai pengganti penuh jaminan pelaksanaan konstruksi',
-        'E. Jaminan Pelaksanaan dinaikkan sepihak oleh bendahara pengeluaran menjadi 50% dari nilai kontrak agar penyedia takut memperlambat penyelesaian beton'
-      ],
-      1,
-      'Jebakan klasik PBJ! Penawaran < 80% HPS (75% < 80%): Jika lulus evaluasi kewajaran harga, Jaminan Pelaksanaan = 5% dari TOTAL HPS (5% × 4 M = Rp200 juta), BUKAN 5% dari kontrak 3 M!',
-      'Menurut Pasal 33 Peraturan Presiden Nomor 16 Tahun 2018 jo. 12/2021, apabila nilai penawaran pemenang berada di bawah 80% dari total HPS, besaran Jaminan Pelaksanaan ditetapkan sebesar 5% dari nilai total HPS (5% × Rp4 M = Rp200 juta), bukan dari nilai kontrak (Opsi B).'
-    ],
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6253',
-      'Dalam paket pengadaan jasa konsultansi penyusunan masterplan Smart City tingkat kabupaten dengan pagu HPS senilai Rp180.000.000, Pejabat Pembuat Komitmen meminta Pejabat Pengadaan memproses pemilihan penyedia memakai metode Pengadaan Langsung kepada satu konsultan kenalan universitas lokal dengan alasan nilainya masih di bawah batas Rp200.000.000. Evaluasi kritis auditor atas rencana pemilihan tersebut adalah...',
-      [
-        'A. Sah secara hukum karena seluruh metode Pengadaan Langsung untuk semua jenis pengadaan barang, konstruksi, dan konsultansi memiliki batas maksimal Rp200 juta',
-        'B. Melanggar aturan karena batas Pengadaan Langsung untuk Jasa Konsultansi hanya paling banyak Rp100.000.000; pagu Rp180 juta wajib menggunakan metode Seleksi',
-        'C. Sah sepanjang Pokja Pemilihan meminta surat pernyataan kesanggupan konsultan menanggung selisih biaya apabila ditemukan kelebihan harga pada pemeriksaan BPK',
-        'D. Paket senilai Rp180 juta seharusnya menggunakan metode Penunjukan Langsung darurat atau Swakelola Tipe IV yang dikerjakan kelompok warga rukun tetangga',
-        'E. PPK seharusnya menaikkan nilai HPS menjadi Rp210 juta terlebih dahulu agar metode pemilihan dapat turun kembali memakai skema Pengadaan Langsung cepat'
-      ],
-      1,
-      'JANGAN TERKECOH BATAS PBJ! Barang / Konstruksi / Jasa Lainnya PL <= Rp200 juta; JASA KONSULTANSI PL <= Rp100 JUTA (> Rp100 juta wajib SELEKSI)!',
-      'Sesuai Perpres Nomor 16 Tahun 2018 jo. Perpres Nomor 12 Tahun 2021, batas maksimal nilai paket Pengadaan Langsung Jasa Konsultansi adalah Rp100.000.000 (berbeda dengan Barang/Konstruksi/Jasa Lainnya sebesar Rp200.000.000). Paket Rp180 juta wajib memakai metode Seleksi (Opsi B).'
-    ],
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6254',
-      'Saat mengawasi kontrak pembangunan gedung arsip daerah bernilai awal Rp10.000.000.000, ditemukan adanya perbedaan kondisi tanah fondasi di lapangan sehingga kontraktor dan konsultan pengawas mengusulkan pekerjaan tambah-kurang (Contract Change Order / addendum). Berdasarkan Pasal 54 Perpres 16/2018 jo. Perpres 12/2021, batas maksimal penambahan nilai akhir kontrak yang diperbolehkan hukum dengan syarat ketersediaan anggaran adalah...',
-      [
-        'A. Maksimal 5% dari total nilai kontrak awal tanpa memedulikan ketersediaan sisa pagu dalam dokumen DIPA/DPA tahun berjalan',
-        'B. Paling banyak 10% dari harga yang tercantum dalam kontrak awal (menjadi maksimal Rp11.000.000.000) sepanjang anggaran tersedia sah',
-        'C. Maksimal 25% dari nilai kontrak awal apabila telah disetujui secara lisan oleh ketua komisi DPRD bidang infrastruktur tanpa revisi anggaran',
-        'D. Tidak dibatasi persentasenya sama sekali selama perubahan kondisi struktur tanah gedung dilaporkan melalui pesan singkat kepada kepala daerah',
-        'E. Maksimal 50% dari nilai HPS perkiraan awal sebelum penawaran harga terkoreksi ditetapkan oleh Kelompok Kerja Pemilihan barang/jasa'
-      ],
-      1,
-      'Batas Addendum Tambah Nilai Kontrak (Pasal 54 Perpres 16/2018 jo 12/2021): MAKSIMAL +10% dari harga dalam kontrak awal + anggaran tersedia!',
-      'Pasal 54 ayat (2) Perpres Nomor 16 Tahun 2018 menetapkan bahwa dalam hal perubahan kontrak mengakibatkan penambahan nilai kontrak, nilai akhir perubahan kontrak tidak boleh melebihi 10% dari harga yang tercantum dalam kontrak awal (dan harus tersedia anggaran) (Opsi B).'
-    ],
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6255',
-      'Kontrak penyediaan perangkat server SPBE senilai kontrak sebelum PPN sebesar Rp1.200.000.000 tidak dapat dimanfaatkan per bagian secara terpisah (harus berfungsi terintegrasi penuh). Penyedia terlambat menyerahkan sistem siap pakai selama 15 hari kalender dari batas akhir kontrak sebelum diberi kesempatan tambahan. Apabila PPK memilih pengenaan denda dari total nilai kontrak sesuai kontrak sebelum PPN, berapakah total denda keterlambatan tersebut?',
-      [
-        'A. Rp1.800.000',
-        'B. Rp12.000.000',
-        'C. Rp18.000.000',
-        'D. Rp60.000.000',
-        'E. Rp180.000.000'
-      ],
-      2,
-      'Hitung cepat 5 detik: Denda = 1‰ (0,1%) × 1.200.000.000 = Rp1.200.000/hari! Dikalikan 15 hari = Rp18.000.000! (Ingat syarat: masih di bawah Jaminan Pelaksanaan 5% = 60 jt).',
-      'Denda keterlambatan harian PBJ adalah 1‰ (0,001) dari nilai kontrak sebelum PPN (bila bagian pekerjaan tidak dapat dimanfaatkan terpisah): 0,001 × Rp1.200.000.000 = Rp1.200.000/hari × 15 hari = Rp18.000.000 (Opsi C).'
-    ],
-    [
       'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6256',
       'Saat melakukan Evaluasi AKIP / SAKIP Pemerintah Kabupaten menurut Perpres Nomor 29 Tahun 2014 dan PermenPANRB tentang Evaluasi AKIP, tim evaluator BPKP melihat bahwa Dinas Ketahanan Pangan mendapatkan nilai serapan anggaran 99,2% di akhir tahun dan melampirkan ratusan foto rapat koordinasi, tetapi indikator kinerja utama berupa penurunan angka kerawanan pangan daerah tidak ada hubungannya dengan rincian anggaran sub-kegiatan (logic model putus). Nilai evaluasi utama yang paling tergerus dari temuan tersebut adalah...',
       [
@@ -848,22 +734,6 @@
       'Red flag Siswaskeudes klasik di Keuangan Desa: Bendahara Desa memotong pajak belanja barang/jasa (PPN/PPh) dari penyedia TAPI uang pajak ditahan di kas pribadi/tidak disetor ke Kas Negara, serta SPJ fiktif/tumpang tindih!',
       'Salah satu parameter risiko kunci dalam Siswaskeudes BPKP-Inspektorat adalah pajak yang dipungut/dipotong atas belanja APBDes namun tidak atau terlambat disetorkan ke kas negara oleh kaur keuangan/bendahara desa, selain penyimpangan harga/volume belanja barang fisik desa (Opsi B).'
     ],
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6258',
-      'Menurut Pasal 30 hingga Pasal 32 UU Nomor 17 Tahun 2003 dan UU Nomor 1 Tahun 2004 tentang Perbendaharaan Negara, pertanggungjawaban pelaksanaan APBN/APBD melalui Laporan Keuangan Pemerintah wajib disampaikan kepada DPR/DPRD setelah diperiksa oleh BPK RI. Berikut merupakan komponen lengkap Laporan Keuangan Pemerintah berbasis akrual (PP 71/2010), KECUALI...',
-      [
-        'A. Laporan Realisasi Anggaran (LRA), Laporan Perubahan Saldo Anggaran Lebih (LP-SAL), dan Neraca',
-        'B. Laporan Operasional (LO), Laporan Arus Kas (LAK), Laporan Perubahan Ekuitas (LPE), dan Catatan atas Laporan Keuangan (CaLK)',
-        'C. Daftar Gaji Pribadi Seluruh Keluarga Rekanan Kontraktor Swasta Selama Sepuluh Tahun Sebelum Mengikuti Lelang Daerah',
-        'D. Catatan atas Laporan Keuangan (CaLK) yang menyajikan penjelasan naratif dan rincian angka tiap pos laporan pokok',
-        'E. Laporan Arus Kas yang menyajikan informasi historis mengenai perubahan kas serta setara kas pemerintah dalam satu periode pelaporan'
-      ],
-      2,
-      'Hafal 7 Komponen Laporan Keuangan Pemerintah Akrual (PP 71/2010): LRA · LP-SAL · Neraca · LO · LAK · LPE · CaLK! Daftar gaji keluarga vendor swasta jelas BUKAN laporan keuangan pemerintah.',
-      'Sesuai PP Nomor 71 Tahun 2010 tentang SAP Berbasis Akrual, tujuh komponen laporan keuangan pemerintah meliputi LRA, LP-SAL, Neraca, LO, LAK, LPE, dan CaLK. Daftar gaji pribadi keluarga penyedia swasta tidak termasuk laporan keuangan pemerintah (Opsi C).'
-    ],
-
-    /* --- 9. SJT Dilema Wawancara Kompetensi BPKP (4 soal) --- */
     [
       'Wawancara Kompetensi & Etika BPKP', 'aud62-sjt-wawancara', 'SKB-AUD-V6259',
       'Dalam sesi wawancara kompetensi SKB BPKP, asesor menanyakan: "Anda baru lulus dan belum pernah bekerja sebagai auditor resmi, mengapa Anda yakin sanggup ditempatkan di Perwakilan BPKP provinsi luar pulau serta menghadapi auditi pejabat daerah yang jauh lebih senior atau berupaya mengintervensi temuan?" Jawaban paling meyakinkan dan selaras metode STAR adalah...',
@@ -923,20 +793,6 @@
 
     /* --- 10. Psikotes & Ketelitian Kerja Auditor BPKP (3 soal) --- */
     [
-      'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6263',
-      'Dalam asesmen psikotes SKB Tambahan BPKP berupa tes ketelitian/konsentrasi koran (Kraepelin atau Pauli) serta tes inventori gaya kerja (seperti EPPS/PAPI Kostick), pola profil kerja yang paling menggambarkan kesesuaian (job-person fit) untuk posisi Auditor Ahli Pertama BPKP adalah...',
-      [
-        'A. Mengebut ekstrem pada menit awal sehingga grafik cepat jatuh anjlok drastis ke nol di akhir dan memilih pernyataan anti-aturan demi kesan kreatif',
-        'B. Ritme kerja stabil-konsisten berakurasi tinggi disertai profil konsisten analitis, teliti, dan kolaboratif',
-        'C. Mengosongkan separuh lajur angka Kraepelin guna membuktikan sikap berhati-hati ekstrem serta selalu menghindari seluruh pekerjaan yang melibatkan interaksi tim',
-        'D. Memilih secara acak pasangan pernyataan pada EPPS agar seluruh grafik skala kepribadian tampak mendatar di titik terendah tanpa preferensi kerja apa pun',
-        'E. Menunjukkan preferensi sangat tinggi dalam mengabaikan SOP dan mendominasi anggota tim lain tanpa mempertimbangkan bukti faktual di lapangan'
-      ],
-      1,
-      'Psikotes BPKP (Kraepelin/Pauli + EPPS/PAPI): Auditor butuh DAYA TAHAN STABIL (minim salah, grafik konsisten/naik), plus kepribadian konsisten pada ketelitian, analisis fakta, tanggung jawab, dan kolaborasi tim!',
-      'Tugas auditor lapangan menuntut ketahanan konsentrasi menguji ribuan baris transaksi tanpa banyak galat (akurasi + stabilitas ritme Kraepelin/Pauli) serta konsistensi profil keteraturan, analisis, integritas, dan kolaborasi tim (Opsi B).'
-    ],
-    [
       'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6264',
       'Pada uji SJT ketelitian pengawasan BPKP, Anda ditugaskan memverifikasi daftar 600 transaksi bantuan sosial sebelum rapat evaluasi sore ini, namun pada menit ke-40 rekan setim mendadak meminta Anda membantunya mengetik surat pengantar umum ruangan karena ia kewalahan menyusun kata. Keputusan prioritas dan manajemen kerja paling tepat adalah...',
       [
@@ -966,34 +822,6 @@
     ],
 
     /* --- 11. Tambahan Pemutakhiran PBJ Perpres 46/2025, MUS/TABK Benford, SCM Konstruksi, BLUD & Psikotes/Wawancara BPKP Lanjutan (15 soal: V6266–V6280) --- */
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6266',
-      'Perubahan kedua tata kelola pengadaan pemerintah melalui Peraturan Presiden Nomor 46 Tahun 2025 atas Perpres 16/2018 menandai pergeseran mendasar cara kerja PPK dan audit pengadaan oleh APIP/BPKP. Pergeseran fokus strategis paling utama pada regulasi terbaru tersebut adalah...',
-      [
-        'A. Mewajibkan seluruh instansi kembali memakai dokumen lelang kertas tanpa Katalog Elektronik agar penyedia daerah kecil tidak terganggu sistem daring',
-        'B. Fokus hasil (outcomes/value for money), percepatan e-Purchasing, penguatan PPK, dan data real-time',
-        'C. Membubarkan seluruh peran Kuasa Pengguna Anggaran beserta Lembaga Kebijakan Pengadaan Barang/Jasa Pemerintah dari pengawasan kontrak multi-tahun',
-        'D. Menghapuskan syarat kewajaran penyusunan Harga Perkiraan Sendiri agar seluruh paket bernilai miliaran rupiah dapat ditunjuk langsung secara lisan',
-        'E. Menjadikan keterlambatan penyerahan hasil pekerjaan di atas lima puluh hari kalender bebas dari sanksi denda harian maupun pencairan jaminan bank'
-      ],
-      1,
-      'Perpres No. 46 Tahun 2025 (30 April 2025): Fokus OUTCOMES / Value for Money, percepatan E-Purchasing, penegasan kompetensi PPK sesuai tipologi paket, diskresi pengadaan, & integrasi data real-time!',
-      'Perpres Nomor 46 Tahun 2025 memperkuat orientasi hasil (outcomes) dan tiga pilar percepatan, akuntabilitas, serta pemanfaatan data real-time, di samping mempertegas kompetensi PPK sesuai tipologi pengadaan dan optimalisasi e-Purchasing (Opsi B).'
-    ],
-    [
-      'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6267',
-      'Sebuah kementerian pengampu proyek strategis pangan mendapati kontrak pengadaan bahan baku darurat di pasar internasional mengalami kelangkaan mendadak yang belum diatur secara rinci dalam petunjuk teknis pengadaan lama. Merujuk pembaruan kewenangan dalam Perpres Nomor 46 Tahun 2025, instrumen hukum pengadaan yang diperkenalkan untuk mengatasi kekosongan regulasi dan mencegah stagnasi pemerintahan adalah...',
-      [
-        'A. Menghapus kewajiban pencatatan transaksi dari sistem keuangan negara agar tidak pernah terdeteksi saat audit ketaatan maupun pemeriksaan BPK',
-        'B. Kewenangan Diskresi Pengadaan untuk atasi kekosongan hukum atau stagnasi secara akuntabel tanpa konflik',
-        'C. Pengalihan seluruh kewenangan penetapan pemenang pengadaan kepada staf administrasi tata usaha yang belum memiliki sertifikat kompetensi PBJ',
-        'D. Penetapan harga penawaran secara rahasia pada malam sebelum pembayaran tanpa dokumen spesifikasi kebutuhan maupun dasar survei pasar yang sah',
-        'E. Penghentian penuh belanja modal bantuan alat produksi selama dua tahun anggaran hingga terbit undang-undang pengganti kontrak internasional baru'
-      ],
-      1,
-      'Salah satu poin penting Perpres 46/2025: mengatur DISKRESI PENGADAAN secara akuntabel bagi pejabat berwenang untuk atasi kekosongan aturan/stagnasi layanan publik dengan tetap bebas benturan kepentingan.',
-      'Perpres 46 Tahun 2025 mengatur secara eksplisit kewenangan diskresi pengadaan guna mengatasi kekosongan hukum serta mencegah stagnasi penyelenggaraan layanan publik, dengan tetap menjunjung akuntabilitas dan prinsip pengadaan sehat (Opsi B).'
-    ],
     [
       'Keuangan Negara, PBJ, SAKIP & Desa', 'aud62-keuangan-pbj-desa', 'SKB-AUD-V6268',
       'Saat melakukan reviu dokumen jaminan pelaksanaan kontrak konstruksi strategis di sebuah kementerian, auditor BPKP menguji klausul pencairan jaminan bank yang diajukan pemenang tender. Sesuai prinsip akuntabilitas jaminan kontrak yang dipertegas hingga Perpres Nomor 46 Tahun 2025, syarat utama keabsahan instrumen jaminan bank tersebut agar kas negara terlindungi jika penyedia wanprestasi adalah...',
@@ -1147,20 +975,6 @@
       1,
       'Trik Clerical Checking (Cek Digit ke Digit dari Kanan ke Kiri): Pasangan (1) `560` != `650` (transposisi 5&6!); Pasangan (2) persis; Pasangan (3) `115` != `151` (transposisi 1&5!); Pasangan (4) persis -> (1) dan (3)!',
       'Pencocokan teliti digit demi digit menunjukkan transposisi angka terjadi pada pasangan (1) (`84.560.200` vs `84.650.200`) dan pasangan (3) (`270.115.000` vs `270.151.000`), sementara pasangan (2) dan (4) identik persis (Opsi B).'
-    ],
-    [
-      'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6279',
-      'Selama asesmen psikologi lanjutan (tes grafis seperti Wartegg dan menggambar orang/pohon serta Kraepelin) pada SKB Tambahan BPKP, pendekatan pelaksanaan paling wajar yang mencerminkan kestabilan emosi, keteraturan berpikir, dan ketahanan kerja calon auditor adalah...',
-      [
-        'A. Menggambar sketsa super tipis dengan garis terputus-putus ragu lalu membiarkan tiga kotak Wartegg kosong tanpa diisi agar tampak penuh kehati-hatian ekstrem',
-        'B. Menggambar garis bersih mantap dan menyelesaikan seluruh kolom seimbang wajar, disertai ritme Kraepelin konsisten-stabil tanpa penurunan drastis akibat lelah awal',
-        'C. Mengarsir gelap pekat berulang-ulang di setiap kotak grafis serta berhenti mengerjakan lajur Kraepelin pada lima menit terakhir demi menjaga skor ketelitian mutlak',
-        'D. Menghafal pola urutan gambar ekstrem yang bertolak belakang dengan kepribadian asli agar tampak paling unik dibanding ribuan pelamar auditor lain di ruang tes',
-        'E. Menuliskan panjang lebar daftar hafalan undang-undang keuangan negara di sela kotak gambar Wartegg supaya psikolog tahu bahwa pelamar menguasai materi SKB CAT'
-      ],
-      1,
-      'Psikotes BPKP (Grafis + Kraepelin): Tunjukkan ketegasan & stabilitas! Garis mantap bersih (bukan tipis putus2/arsir kasar hitam pekat), lengkapi semua stimulus, serta jaga grafik Kraepelin stabil-konsisten!',
-      'Dalam asesmen psikotes BPKP, kestabilan emosi dan daya tahan kerja tampak dari pengerjaan tugas secara tuntas dan seimbang—garis grafis bersih tegas mengisi seluruh kotak secara proporsional serta kurva kecepatan-akurasi Kraepelin tetap stabil dari awal hingga akhir (Opsi B).'
     ],
     [
       'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6280',

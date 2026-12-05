@@ -21,7 +21,7 @@
     ['twk-kisi-terbaru-v36', ['SKD-TWK-0003', 'SKD-TWK-X0311']],
     ['twk-kasus-hots-v38', ['SKD-TWK-X3805', 'SKD-TWK-X3838']],
     ['twk-integritas-lengkap', ['SKD-TWK-0010']],
-    ['tiu-himpunan-peluang-kasus-v25', ['SKD-TIU-X0138', 'SKD-TIU-X0540']],
+    ['tiu-himpunan-peluang-kasus-v25', ['SKD-TIU-X0138', 'SKD-TIU-X0139']],
     ['tiu-silogisme-kasus-v25', ['SKD-TIU-0006']],
     ['tiu-deret-kasus-v25', ['SKD-TIU-0019']],
     ['tiu-tipe-baru-v36', ['SKD-TIU-X0605', 'SKD-TIU-X0644']],
