@@ -1,6 +1,6 @@
 /* Akun sederhana (nama panggilan + PIN 6 digit) & sinkron progres.
    Progres tetap ditulis ke localStorage seperti biasa (app tetap jalan offline);
-   salinannya dikirim ke server akun agar bisa dibuka di browser / HP lain. */
+   salinannya dikirim ke server (api/sync.php) agar bisa dibuka di browser / HP lain. */
 (function () {
   const API = window.CPNS_API || '', HAS_SERVER = !!API && !/GANTI/.test(API), SK = 'cpns_session_v1', GUEST = 'cpns_guest_v1';
   const KEYS = ['cpns_lesson_v1', 'cpns_seen_qids_v2', 'cpns_results_v3',
@@ -8,7 +8,7 @@
   const EXTRA_KEYS = [
     'cpns_rk_read_v1', 'cpns_weak_materi_v1', 'cpns_plan_ended_v1', 'cpns_bookmarks_v1',
     'cpns_wrong_qids_v1', 'cpns_jalur_v1', 'cpns_interview_notes_v1', 'cpns_pauli_best_v1',
-    'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_hots_v1'
+    'cpns_custom_packs_v2', 'cpns_tombstones_v1'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
   const records = value => Object.entries(value || {}).filter(([key]) => !['__proto__', 'constructor', 'prototype'].includes(key));
@@ -16,39 +16,15 @@
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const del = k => { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } };
   const sess = () => rd(SK);
-  const hasDeveloperSession = () => HAS_SERVER && sess()?.developer === true;
-  let developerVerified = false;
-  const DRAFT_KEYS = ['cpns_exam_draft_v1', 'cpns_exam_drafts_v1', 'cpns_lesson_draft_v1', 'cpns_rk_draft_v1'];
-  const DRAFT_UPDATES = 'cpns_draft_updates_v1', ACCOUNT_DRAFTS = 'cpns_account_drafts_v1';
-  function snapshot(includeDrafts = hasDeveloperSession()) {
-    const data = KEYS.concat(EXTRA_KEYS).reduce((o, k) => { const v = rd(k); if (v != null) o[k] = v; return o; }, {});
-    if (includeDrafts) {
-      const updates = rd(DRAFT_UPDATES) || {};
-      data[ACCOUNT_DRAFTS] = {};
-      for (const key of DRAFT_KEYS) {
-        const value = rd(key);
-        if (value != null || updates[key]) data[ACCOUNT_DRAFTS][key] = { at: updates[key] || value?.savedAt || value?.at || 1, value };
-      }
-    }
-    return data;
-  }
+  const snapshot = () => KEYS.concat(EXTRA_KEYS).reduce((o, k) => { const v = rd(k); if (v != null) o[k] = v; return o; }, {});
 
   async function call(body) {
     let r;
-    try { r = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: window.AbortSignal?.timeout?.(12000) }); }
+    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
     catch (e) { throw new Error('Tidak bisa terhubung ke server. Periksa koneksi internet.'); }
-    let j = {}; try { j = await r.json(); } catch (e) { throw new Error('Server akun tidak merespons dengan benar. Periksa alamat Worker di js/config.js.'); }
+    let j = {}; try { j = await r.json(); } catch (e) { throw new Error('Server akun tidak merespons dengan benar. Periksa alamat Worker di js/auth.js.'); }
     if (!r.ok) throw new Error(j.error || 'Terjadi kesalahan.');
     return j;
-  }
-
-  async function loadDeveloperContent() {
-    const s = sess();
-    if (!hasDeveloperSession()) return null;
-    const r = await call({ action: 'developer_content', username: s.u, token: s.t });
-    if (r.role !== 'Developer' || r.content?.version !== 1 || sess()?.t !== s.t) return null;
-    developerVerified = true;
-    return r.content;
   }
 
   /* gabung dua data progres tanpa menghilangkan apa pun */
@@ -203,58 +179,16 @@
       }
       out.cpns_custom_packs_v2 = [...byPack.values()];
     }
-    if (dict(a.cpns_hots_v1?.cats) || dict(b.cpns_hots_v1?.cats)) {
-      const hots = [a.cpns_hots_v1, b.cpns_hots_v1].filter(src => dict(src?.cats));
-      const stepTime = step => Number(step.history?.[0]?.date) || 0;
-      const cats = {};
-      for (const cat of ['TWK', 'TIU', 'TKP']) {
-        const states = hots.map(src => src.cats[cat]).filter(state => Array.isArray(state?.steps));
-        const steps = new Map();
-        for (const state of states) {
-          for (const step of state.steps) {
-            if (!dict(step) || typeof step.id !== 'string') continue;
-            const prev = steps.get(step.id);
-            if (!prev) { steps.set(step.id, step); continue; }
-            const recent = Boolean(prev.frozen || prev.done) !== Boolean(step.frozen || step.done)
-              ? (prev.frozen || prev.done ? prev : step)
-              : (stepTime(step) >= stepTime(prev) ? step : prev);
-            const best = (step.bestScore ?? -1) >= (prev.bestScore ?? -1) ? step : prev;
-            const history = new Map();
-            for (const entry of [...(Array.isArray(prev.history) ? prev.history : []), ...(Array.isArray(step.history) ? step.history : [])]) {
-              if (dict(entry)) history.set(JSON.stringify(entry), entry);
-            }
-            steps.set(step.id, { ...recent, done: !!(prev.done || step.done), frozen: !!(prev.frozen || step.frozen),
-              attempts: Math.max(prev.attempts || 0, step.attempts || 0),
-              bestScore: best.bestScore, bestMax: best.bestMax, bestPct: best.bestPct,
-              history: [...history.values()].sort((a, b) => b.date - a.date).slice(0, 20) });
-          }
-        }
-        cats[cat] = { nextSeq: Math.max(1, ...states.map(state => Number(state.nextSeq) || 1)), steps: [...steps.values()] };
-      }
-      out.cpns_hots_v1 = { v: 1, customBatchSeq: Math.max(0, ...hots.map(src => Number(src.customBatchSeq) || 0)), cats };
-    }
     return out;
   }
 
-  function restore(data, withDrafts = false) {
-    const before = snapshot(withDrafts), merged = merge(data, before), written = [];
-    for (const key of KEYS.concat(EXTRA_KEYS)) if (merged[key] == null) delete merged[key];
-    if (withDrafts) {
-      const updates = {};
-      for (const key of DRAFT_KEYS) {
-        const cloud = data?.[ACCOUNT_DRAFTS]?.[key], local = before[ACCOUNT_DRAFTS]?.[key];
-        const draft = (local?.at || 0) >= (cloud?.at || 0) ? local : cloud;
-        if (draft) { merged[key] = draft.value ?? null; updates[key] = draft.at; }
-      }
-      merged[DRAFT_UPDATES] = updates;
-    }
-    const previous = Object.fromEntries(Object.keys(merged).map(k => [k, rd(k)]));
-    for (const [key, value] of Object.entries(merged)) {
-      if (!wr(key, value)) {
-        for (const restored of written) {
-          if (previous[restored] == null) del(restored);
-          else wr(restored, previous[restored]);
-        }
+  function restore(data) {
+    const before = snapshot(), merged = merge(data, before), written = [];
+    for (const key of KEYS.concat(EXTRA_KEYS)) {
+      if (merged[key] == null) continue;
+      if (!wr(key, merged[key])) {
+        for (const restored of written) del(restored);
+        for (const restored of written) if (Object.hasOwn(before, restored)) wr(restored, before[restored]);
         throw new Error('Penyimpanan perangkat penuh atau diblokir. Simpan kode dan coba lagi.');
       }
       written.push(key);
@@ -264,7 +198,7 @@
 
   /* ---------- kirim ke server (ditunda agar hemat) & pelacakan progres offline ---------- */
   const OFFLINE_KEY = 'cpns_offline_sync_v1';
-  const TRACKED_KEYS = KEYS.concat(EXTRA_KEYS, ACCOUNT_DRAFTS);
+  const TRACKED_KEYS = KEYS.concat(EXTRA_KEYS);
   const readOfflineMeta = () => {
     const raw = rd(OFFLINE_KEY);
     return dict(raw) ? { pending: Number(raw.pending) || 0, lastLocalAt: Number(raw.lastLocalAt) || 0, lastSyncAt: Number(raw.lastSyncAt) || 0 } : { pending: 0, lastLocalAt: 0, lastSyncAt: 0 };
@@ -295,15 +229,12 @@
       return push(false);
     }
     const s = sess(); if (!s || !HAS_SERVER) return null;
-    if (hasDeveloperSession() && !developerVerified) return false;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) { wr('cpns_dirty', 1); notifySync(); return false; }
     const sent = revision;
     pending = (async () => {
       try {
-        const body = JSON.stringify({ action: 'push', username: s.u, token: s.t, data: snapshot() });
-        const background = !!keepalive && new TextEncoder().encode(body).length < 64000;
-        const r = await fetch(API, { method: 'POST', keepalive: background, cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }, body, signal: window.AbortSignal?.timeout?.(12000) });
+        const r = await fetch(API, { method: 'POST', keepalive: !!keepalive, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'push', username: s.u, token: s.t, data: snapshot() }) });
         if (r.ok && sent === revision) {
           del('cpns_dirty');
           const m = readOfflineMeta();
@@ -331,11 +262,6 @@
     }
     notifySync();
   }
-  function touchDraft(key) {
-    if (!hasDeveloperSession() || !developerVerified || !DRAFT_KEYS.includes(key)) return;
-    wr(DRAFT_UPDATES, { ...(rd(DRAFT_UPDATES) || {}), [key]: Date.now() });
-    touch(ACCOUNT_DRAFTS);
-  }
   async function syncNow() {
     if (sess() && HAS_SERVER) return push(false);
     const meta = readOfflineMeta();
@@ -350,12 +276,6 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && rd('cpns_dirty')) push(true); });
   window.addEventListener('online', () => { syncNow(); });
   window.addEventListener('offline', () => { notifySync(); });
-  window.addEventListener('storage', event => {
-    if (developerVerified && (event.key === SK || event.key === null)) location.reload();
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && developerVerified && !hasDeveloperSession()) location.reload();
-  });
   if (rd('cpns_dirty')) setTimeout(() => syncNow(), 1500);
 
 
@@ -363,7 +283,7 @@
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
   async function toCode() {
-    const json = JSON.stringify(snapshot(false));
+    const json = JSON.stringify(snapshot());
     if (window.CompressionStream && window.DecompressionStream) {
       try {
         const buf = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -424,28 +344,24 @@
   }
 
   function view(mode) {
-    const reg = mode === 'daftar', dev = mode === 'developer', d = ensureDlg();
+    const reg = mode === 'daftar', d = ensureDlg();
     d.innerHTML = `
       <div class="modal-box max-w-sm">
         <div class="text-center">
-          <h3 class="text-xl font-extrabold">${dev ? 'Masuk Developer' : (reg ? 'Buat akun belajar' : 'Masuk ke akun')}</h3>
-          <p class="mt-1 text-sm text-base-content/70">${dev ? 'Gunakan nama akun, PIN, dan kunci akses pribadi.' : (reg ? 'Progres tersimpan di akunmu dan bisa dibuka di HP / browser lain.' : 'Pakai nama panggilan & PIN yang dulu kamu buat.')}</p>
+          <h3 class="text-xl font-extrabold">${reg ? 'Buat akun belajar' : 'Masuk ke akun'}</h3>
+          <p class="mt-1 text-sm text-base-content/70">${reg ? 'Progres tersimpan di akunmu dan bisa dibuka di HP / browser lain.' : 'Pakai nama panggilan & PIN yang dulu kamu buat.'}</p>
         </div>
         <label class="mt-4 block"><span class="mb-1 block text-xs font-bold text-base-content/70">Nama panggilan</span>
           <input id="au-user" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. budi_cpns" class="input input-bordered w-full">
         </label>
         ${pinBoxes('au-pin', 'PIN 6 digit')}
         ${reg ? pinBoxes('au-pin2', 'Ulangi PIN') : ''}
-        ${dev ? `<label class="mt-3 block"><span class="mb-1 block text-xs font-bold">Kunci akses Developer</span>
-          <input id="au-access" type="password" autocomplete="current-password" maxlength="512" class="input input-bordered w-full">
-        </label>` : ''}
         <p id="au-err" class="mt-3 min-h-5 text-center text-sm font-semibold text-error" role="alert"></p>
         ${reg ? '<p class="mb-3 text-center text-xs text-base-content/60">Ingat PIN-mu. PIN tidak bisa dipulihkan jika lupa.</p>' : ''}
         <button id="au-go" class="btn btn-primary w-full">${reg ? 'Buat akun &amp; mulai' : 'Masuk'}</button>
         <div class="divider my-3 text-xs">atau</div>
-        <button id="au-sw" class="btn btn-outline w-full">${dev || reg ? 'Masuk ke akun biasa' : 'Belum punya akun? Daftar'}</button>
+        <button id="au-sw" class="btn btn-outline w-full">${reg ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}</button>
         <div class="mt-3 text-center">
-          ${!dev && HAS_SERVER ? '<button id="au-dev" class="btn btn-ghost btn-xs">Masuk Developer</button>' : ''}
           <button id="au-skip" class="btn btn-ghost btn-xs text-base-content/60">${forced ? 'Lanjut tanpa akun (data hanya di perangkat ini)' : 'Tutup'}</button>
         </div>
       </div>`;
@@ -454,10 +370,7 @@
     user.addEventListener('input', () => { user.value = user.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); });
     user.addEventListener('keydown', e => { if (e.key === 'Enter') p1.querySelector('input').focus(); });
     wirePin(p1, submit); if (p2) wirePin(p2, submit);
-    $('#au-sw').onclick = () => view(reg || dev ? 'masuk' : 'daftar');
-    const devButton = $('#au-dev'), access = $('#au-access');
-    if (devButton) devButton.onclick = () => view('developer');
-    if (access) access.onkeydown = e => { if (e.key === 'Enter') submit(); };
+    $('#au-sw').onclick = () => view(reg ? 'masuk' : 'daftar');
     $('#au-skip').onclick = () => {
       const wasForced = forced;
       if (forced) wr(GUEST, 1);
@@ -470,10 +383,6 @@
       if (u.length < 3) return err('Nama panggilan minimal 3 karakter (huruf, angka, _).');
       if (pin.length !== 6) return err('PIN harus 6 digit angka.');
       if (reg && pin !== pinVal(p2)) return err('PIN dan ulangi PIN tidak sama.');
-      if (dev && !access.value) return err('Masukkan kunci akses Developer.');
-      if (sess() && (sess().u !== u || (sess().developer && !dev))) {
-        return err('Keluar dari akun yang sedang aktif sebelum mengganti akun.');
-      }
       err(''); go.disabled = true; go.classList.add('loading');
       try {
         if (reg) {
@@ -483,17 +392,10 @@
           if (typeof window.route === 'function' && !document.documentElement.classList.contains('in-exam')) window.route();
           if (!rd('cpns_onboard_done_v1') && !(window.App?.targetPreference?.().bucket)) openOnboarding();
         } else {
-          const r = await call(dev
-            ? { action: 'developer_login', username: u, pin, accessKey: access.value }
-            : { action: 'login', username: u, pin });
-          restore(r.data, dev);
-          if (!wr(SK, { u, t: r.token, ...(dev ? { developer: true } : {}) })) {
-            throw new Error('Browser gagal menyimpan sesi akun.');
-          }
-          if (dev) access.value = '';
-          del(GUEST); wr('cpns_dirty', 1);
-          if (!dev) await push(false);
-          else location.hash = '#/profil';
+          const r = await call({ action: 'login', username: u, pin });
+          restore(r.data);
+          wr(SK, { u, t: r.token }); del(GUEST); wr('cpns_dirty', 1);
+          await push(false);
           location.reload();
         }
       } catch (e) { err(e.message); }
@@ -510,14 +412,7 @@
     if (!ok) return;
     clearTimeout(timer);
     if (await push(false) !== true || rd('cpns_dirty')) { if (window.toast) window.toast('Gagal menyimpan ke server. Coba lagi saat online.'); return; }
-    if (hasDeveloperSession()) {
-      const s = sess();
-      try { await call({ action: 'developer_logout', username: s.u, token: s.t }); }
-      catch (e) { window.toast?.(e.message); return; }
-    }
-    KEYS.concat(EXTRA_KEYS).forEach(del);
-    [...DRAFT_KEYS, DRAFT_UPDATES, 'cpns_offline_sync_v1', 'cpns_onboard_done_v1', 'cpns_onboard_skip_v1', SK, GUEST, 'cpns_dirty'].forEach(del);
-    location.reload();
+    KEYS.concat(EXTRA_KEYS).forEach(del); del(SK); del(GUEST); del('cpns_dirty'); location.reload();
   }
   function menuHTML() {
     if (!HAS_SERVER) return '';
@@ -778,7 +673,7 @@
     touch('cpns_tombstones_v1');
   }
 
-  window.Auth = { hasServer: HAS_SERVER, touchDraft, hasDeveloperSession, loadDeveloperContent, isDeveloper: () => developerVerified && hasDeveloperSession(), _toCode: toCode, _fromCode: fromCode, touch, tombstone, syncStatus, syncNow, open, openProfile, openOnboarding, accountPanelHTML, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
+  window.Auth = { hasServer: HAS_SERVER, _toCode: toCode, _fromCode: fromCode, touch, tombstone, syncStatus, syncNow, open, openProfile, openOnboarding, accountPanelHTML, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
 
   /* gerbang awal: tampil bila belum login dan belum memilih "tanpa akun" */
   if (HAS_SERVER && !sess() && !rd(GUEST)) {
