@@ -1770,7 +1770,7 @@ const isNavOn = (active, item) => active === item || (item === 'tryout' && (acti
 
 function navbar(active) {
   const brand = `<a href="#/" class="ui-brand" aria-label="GOCPNS Beranda">
-    <img src="icons/icon-192.png?v=40" width="34" height="34" alt="">
+    <img src="icons/icon-192.png?v=93" width="34" height="34" alt="">
     <span>GOCPNS</span>
   </a>`;
   const themeLabel = themeMode === 'dark' ? 'Mode terang' : 'Mode gelap';
