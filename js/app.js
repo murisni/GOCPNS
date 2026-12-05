@@ -108,8 +108,14 @@ const LESSON_DRAFT_KEY = 'cpns_lesson_draft_v1';
 const RK_DRAFT_KEY = 'cpns_rk_draft_v1';
 const draftStore = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  set(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return; }
+    window.Auth?.touchDraft?.(k);
+  },
+  del(k) {
+    try { localStorage.removeItem(k); } catch (_) { return; }
+    window.Auth?.touchDraft?.(k);
+  }
 };
 const THEME_KEY = 'cpns_theme_v1';
 let themeMode = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
@@ -230,6 +236,11 @@ function selectQuestions(pool, count, blocked = new Set(), allowReserved = false
 
 /* ---------- bank soal & pembuatan paket ---------- */
 const BANK = window.MASTER_DB;
+const DEVELOPER_BUCKETS = ['SKB_AUDITOR', 'PSIKOTES_AUDITOR'];
+const isDeveloperBucket = bucket => DEVELOPER_BUCKETS.includes(bucket);
+const hasDeveloperContent = () => window.Auth?.isDeveloper?.() && DEVELOPER_BUCKETS.every(bucket => BANK[bucket]?.length);
+const canOpenBucket = bucket => !isDeveloperBucket(bucket) || hasDeveloperContent();
+const canOpenExamPack = pack => canOpenBucket(pack.group) && canOpenBucket(pack.skbBucket);
 const bankTotal = () => Object.keys(BANK).reduce((total, bucket) => total + bankLen(bucket), 0);
 const bankLen = bucket => activeBank(bucket).length;
 const activeBank = bucket => (BANK[bucket] || []).filter(isActiveQuestion);
@@ -323,7 +334,7 @@ const SKB_META = {
   SKB_PERKANTORAN: { name: 'Pengadministrasi Perkantoran (Kemenkum · Instansi Pemerintah)', short: 'Adm. Perkantoran', desc: 'Kemenkum Kanwil (Perpres 155/2024), Tata Naskah Dinas & SRIKANDI, Kearsipan JRA UU 43/2009, BMN, Protokol/SPPD, KIP/PDP, Excel, Disiplin & In-Basket.' },
   SKB_INGGRIS: { name: 'Bahasa Inggris Kementerian & TI', short: 'Inggris Kemen', desc: 'Grammar/Structure, Written Expression, Reading kebijakan digital & kosakata pemerintahan.' }
 };
-const skbKeys = () => Object.keys(BANK).filter(k => k.startsWith('SKB_') && BANK[k].length);
+const skbKeys = () => Object.keys(BANK).filter(k => k.startsWith('SKB_') && BANK[k].length && canOpenBucket(k));
 const TARGET_KEY = 'cpns_target_v1';
 const skbMeta = k => SKB_META[k] || { name: k.replace('SKB_', '').replace(/_/g, ' '), short: k.replace('SKB_', ''), desc: 'Bank soal bidang formasi CPNS.' };
 
@@ -367,7 +378,8 @@ if (studyTarget && studyTarget.jalur && JALUR_META[studyTarget.jalur] && !store.
 }
 function targetPreference() {
   if (studyTarget) {
-    const b = String(studyTarget.bucket || '');
+    const savedBucket = String(studyTarget.bucket || '');
+    const b = canOpenBucket(savedBucket) ? savedBucket : '';
     return {
       name: String(studyTarget.name || ''),
       role: formasiRole(b),
@@ -375,7 +387,8 @@ function targetPreference() {
       confirmed: !!(studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.bucket)
     };
   }
-  return { name: '', role: '', bucket: planCfg?.cat ? 'SKB_' + planCfg.cat : '', confirmed: false };
+  const plannedBucket = planCfg?.cat ? 'SKB_' + planCfg.cat : '';
+  return { name: '', role: '', bucket: canOpenBucket(plannedBucket) ? plannedBucket : '', confirmed: false };
 }
 const activeSkbBucket = () => {
   const b = targetPreference().bucket;
@@ -435,7 +448,7 @@ function skbTargetChoicesHTML(selectedBucket = targetPreference().bucket) {
 
 function formasiSelectorHTML(opts = {}) {
   const current = targetPreference();
-  const selBucket = targetSkbKeys().includes(opts.bucket) ? opts.bucket : (current.bucket || (opts.suggestDefault ? 'SKB_AUDITOR' : ''));
+  const selBucket = targetSkbKeys().includes(opts.bucket) ? opts.bucket : (current.bucket || (opts.suggestDefault && hasDeveloperContent() ? 'SKB_AUDITOR' : ''));
   const selName = opts.name !== undefined ? opts.name : current.name;
   const idPre = opts.idPrefix || 'pf';
   const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
@@ -576,7 +589,7 @@ function skdUltraPack(group = 'SKD_FULL') {
 }
 
 function skbFullPack(group) {
-  if (!group || !group.startsWith('SKB_') || !BANK[group] || !BANK[group].length) return null;
+  if (!group || !group.startsWith('SKB_') || !canOpenBucket(group) || !BANK[group]?.length) return null;
   const m = skbMeta(group), pool = ordered(group);
   const count = Math.min(100, pool.length);
   const qs = typeof planPickStratified === 'function' ? planPickStratified(pool, count, 'skbfull:' + group, []) : selectQuestions(pool, count);
@@ -589,6 +602,7 @@ function skbFullPack(group) {
   };
 }
 function skbAuditorUltraPack() {
+  if (!hasDeveloperContent()) return null;
   const pool = ordered('SKB_AUDITOR');
   const rank = q => (/^SKB-AUD-V62/.test(q.id || '') ? 20 : 0) + (q.level === 'HOTS' ? 6 : 0) + (String(q.q || '').length >= 300 ? 4 : 0) + (!seenBefore(q) ? 3 : 0);
   const qs = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, Math.min(80, pool.length));
@@ -600,6 +614,7 @@ function skbAuditorUltraPack() {
   };
 }
 function skbPsikotesAuditorPack() {
+  if (!hasDeveloperContent()) return null;
   const qs = ordered('PSIKOTES_AUDITOR');
   return {
     key: 'SKB_PSI_AUDITOR-1', group: 'PSIKOTES_AUDITOR', no: 'PSIKO', kind: 'SKB', mode: 'SKB',
@@ -658,7 +673,7 @@ function packsFor(group) {
       compose: `${qs.length} soal ${cat} tingkat lanjut`, questions: qs, minutes: Math.max(10, qs.length)
     }));
   }
-  if (group.startsWith('SKB_')) {
+  if (group.startsWith('SKB_') && canOpenBucket(group)) {
     const m = skbMeta(group);
     return chunk(ordered(group), SKB_SIZE).map((qs, i) => ({
       key: `${group}-${i + 1}`, group, no: i + 1, kind: 'SKB', mode: 'SKB', title: `${m.short} Paket ${i + 1}`,
@@ -1751,7 +1766,9 @@ let timerHandle = null;
 const ROUTES = {
   '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam
 };
+let waitingForDeveloper = false;
 function route() {
+  if (waitingForDeveloper) return;
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = ROUTES[parts[0]] ? parts[0] : '';
   if (view !== 'planning') pendingPlanDay = 0;
@@ -2225,7 +2242,7 @@ function renderSkd() {
 /* ---------- SKB (difokuskan ke Formasi Profil) ---------- */
 function renderSkb(rawKey) {
   const prefBucket = activeSkbBucket();
-  const key = prefBucket || (rawKey && BANK[rawKey] ? rawKey : '');
+  const key = prefBucket || (rawKey && BANK[rawKey] && targetSkbKeys().includes(rawKey) ? rawKey : '');
   if (!key || !BANK[key]) {
     const skbPrio = x => (x === 'SKB_AUDITOR' ? 2 : x === 'SKB_PERKANTORAN' ? 1 : 0);
     const cards = targetSkbKeys().sort((a, b) => skbPrio(b) - skbPrio(a)).map(k => {
@@ -2441,7 +2458,7 @@ function renderMateri(id) {
         { id: 'PENDIDIKAN', name: 'Pendidikan & Guru' },
         { id: 'KEBIJAKAN', name: 'Analis Kebijakan' },
         { id: 'SDMA', name: 'SDMA & Arsip' },
-        { id: 'AUDITOR', name: 'Auditor & PBJ' },
+        ...(hasDeveloperContent() ? [{ id: 'AUDITOR', name: 'Auditor & PBJ' }] : []),
         { id: 'TEKNIK', name: 'Teknik & PUPR' },
         { id: 'STATISTIK', name: 'Statistisi & Data' },
         { id: 'SOSIAL', name: 'Sosial & Peksos' },
@@ -2567,7 +2584,7 @@ function renderFormasiPickerCards(query = '') {
     const m = skbMeta(k), inst = FORMASI_INST[k] || '';
     return `${k} ${m.short} ${m.name} ${m.desc} ${inst}`.toLowerCase().includes(term);
   });
-  if (!filtered.length) return '<div class="rkg-empty">Formasi tidak ditemukan. Coba kata kunci lain (misal: Kemenkum, Perkantoran, BPKP, Prakom, Guru, Kesehatan).</div>';
+  if (!filtered.length) return '<div class="rkg-empty">Formasi tidak ditemukan. Coba kata kunci lain (misal: Kemenkum, Perkantoran, Prakom, Guru, Kesehatan).</div>';
   return filtered.map(k => {
     const m = skbMeta(k), on = k === actB, inst = FORMASI_INST[k] || '';
     const recTag = k === 'SKB_AUDITOR' ? 'BPKP Ready' : k === 'SKB_PERKANTORAN' ? 'Kemenkum Ready' : '';
@@ -2598,7 +2615,7 @@ function openFormasiPicker() {
         <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-formasi').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
       </div>
       <div class="mt-3">
-        <input id="pf-formasi-search" type="search" class="input input-bordered input-sm w-full" placeholder="Cari formasi / instansi (mis. BPKP, Prakom, Kesehatan, Guru)..." oninput="App.filterFormasiPicker(this.value)" aria-label="Cari formasi">
+        <input id="pf-formasi-search" type="search" class="input input-bordered input-sm w-full" placeholder="Cari formasi / instansi (mis. Prakom, Kesehatan, Guru)..." oninput="App.filterFormasiPicker(this.value)" aria-label="Cari formasi">
       </div>
       <div id="pf-formasi-list" class="pfm-flist mt-3">${renderFormasiPickerCards('')}</div>
       <div class="modal-action mt-3">
@@ -2625,7 +2642,7 @@ function openIdentityModal() {
       <form class="mt-3 space-y-3" onsubmit="return App.saveIdentityModal(event)">
         <div>
           <label class="block text-xs font-bold" for="id-name">Nama Panggilan</label>
-          <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}" placeholder="Misal: Murisni">
+          <input id="id-name" name="targetName" class="input input-bordered input-sm mt-1 w-full" maxlength="80" value="${esc(cur.name)}" placeholder="Misal: Raka">
         </div>
         <div class="modal-action">
           <button type="button" class="btn btn-ghost btn-sm" onclick="$('#dlg-identity').close()">Batal</button>
@@ -2722,6 +2739,10 @@ function renderProfil(scopeOverride = null) {
             ? `<button type="button" class="pfm-row" onclick="Auth.logout()"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Akun Tersambung (${esc(u)})</b><small>${st.dirty ? 'Menunggu sinkronisasi...' : 'Progres tersinkronisasi aman'}</small></span><span class="pfm-rval"><span class="pfm-rnote">Keluar</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`
             : `<button type="button" class="pfm-row" onclick="Auth.open('masuk')"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Masuk / Daftar Akun</b><small>Sinkronkan progres lintas HP &amp; laptop</small></span><span class="pfm-rval"><span class="pfm-rnote">Masuk</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`)
             : ''}
+          ${srv && !au.isDeveloper() ? `<button type="button" class="pfm-row" onclick="Auth.open('developer')">
+            <span class="pfm-ric slate">🔐</span><span class="pfm-rbody"><b>Masuk Developer</b><small>Akun pemilik aplikasi</small></span>
+            <span class="pfm-rval"><span class="pfm-chev" aria-hidden="true">›</span></span>
+          </button>` : ''}
           <button type="button" class="pfm-row danger" onclick="App.resetProgress()">
             <span class="pfm-ric red">🗑</span>
             <span class="pfm-rbody"><b>Reset Riwayat Latihan</b><small>Hapus skor paket &amp; soal terbaca di perangkat</small></span>
@@ -2746,6 +2767,7 @@ function renderProfil(scopeOverride = null) {
           <div class="pf-avatar" aria-hidden="true">${esc(initials)}</div>
           <div class="min-w-0 flex-1">
             <h1 class="pfm-hero-name">${esc(name)}</h1>
+            ${au?.isDeveloper?.() ? '<span class="pfm-pill indigo">Developer</span>' : ''}
             <p class="pfm-hero-role">${esc(preferred.role || (b ? m.name : 'Pilih formasi tujuan SKB'))}</p>
             <div class="pfm-hero-chips">
               <button type="button" class="pfm-chip active" onclick="App.openFormasiPicker()">🎯 ${b ? esc(m.short) : 'Pilih Formasi'} ▾</button>
@@ -5652,7 +5674,7 @@ function clearExamDraftIf(pred) {
 function loadExamDraft(packKey = null) {
   if (packKey) {
     const map = loadExamDraftsMap();
-    if (map[packKey]) return map[packKey];
+    if (map[packKey] && canOpenExamPack(map[packKey].pack)) return map[packKey];
   }
   const d = draftStore.get(EXAM_DRAFT_KEY, null);
   if (!d || !d.pack || !Array.isArray(d.qs) || !d.qs.length || !Array.isArray(d.answers)) return null;
@@ -5660,7 +5682,7 @@ function loadExamDraft(packKey = null) {
     clearExamDraft(d.pack.key);
     return null;
   }
-  if (packKey && d.pack.key !== packKey) return null;
+  if (!canOpenExamPack(d.pack) || (packKey && d.pack.key !== packKey)) return null;
   return d;
 }
 function countHandledInState(pack, answers, dontKnow, len) {
@@ -5679,7 +5701,7 @@ function activeExamSummaries(filterFn = null) {
   const list = [];
   const seenKeys = new Set();
   const pushSnap = (d, isLive) => {
-    if (!d || !d.pack || seenKeys.has(d.pack.key)) return;
+    if (!d || !d.pack || !canOpenExamPack(d.pack) || seenKeys.has(d.pack.key)) return;
     seenKeys.add(d.pack.key);
     const len = Array.isArray(d.qs) ? d.qs.length : 0;
     const cnt = countHandledInState(d.pack, d.answers, d.dontKnow, len);
@@ -5751,7 +5773,7 @@ function restoreExamFromDraft(opts = {}) {
   return true;
 }
 function startExam(pack, opts = {}) {
-  if (!pack || !Array.isArray(pack.questions) || !pack.questions.length) return;
+  if (!pack || !canOpenExamPack(pack) || !Array.isArray(pack.questions) || !pack.questions.length) return;
   if (pack.plan && pack.planDay) planTouchDay(pack.planDay);
   if (pack.planSet && planQ && pack.key.startsWith('PLAN-' + planQ.at + '-')) {
     planQ.sets[pack.planSet] = pack.questions.map(q => q.id);
@@ -7640,8 +7662,8 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- mulai ---------- */
-function init() {
-  try { (store.get('cpns_custom_packs_v2', [])).forEach(p => window.registerCPNSQuestions(p)); } catch (e) { /* abaikan */ }
+function initApp() {
+  try { (store.get('cpns_custom_packs_v2', [])).filter(p => canOpenBucket(p.bucket)).forEach(p => window.registerCPNSQuestions(p)); } catch (e) { /* abaikan */ }
   // db_skd_extra.js kini dimuat sinkron dari index.html agar langsung siap offline;
   // db_skb_extra.js tetap opsional bila pengguna menambahkan bank soal tambahan lokal.
   ['./db/skb/db_skb_extra.js'].forEach(src => {
@@ -7671,10 +7693,57 @@ function init() {
   };
   route();
   const skipOb = store.get('cpns_onboard_skip_v1', false);
-  const hasConfirmedTarget = !!(studyTarget && activeSkbBucket() && (studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.at));
+  const hasConfirmedTarget = window.Auth?.hasDeveloperSession?.() || !!(studyTarget && activeSkbBucket() && (studyTarget.confirmed || store.get(ONBOARD_DONE_KEY, false) || studyTarget.at));
   const authOpen = !!document.getElementById('dlg-auth')?.open;
   if (!skipOb && !hasConfirmedTarget && !authOpen && location.hash !== '#/ujian') {
     window.Auth?.openOnboarding?.();
   }
+}
+function applyDeveloperContent(content) {
+  if (!window.Auth?.isDeveloper?.() || !DEVELOPER_BUCKETS.every(bucket => Array.isArray(content?.questions?.[bucket]) && content.questions[bucket].length)
+    || !Array.isArray(content.topics)) return false;
+  for (const bucket of DEVELOPER_BUCKETS) {
+    window.registerCPNSQuestions({ packId: 'developer:' + bucket, bucket, questions: content.questions[bucket] });
+  }
+  const privateBank = Object.fromEntries(DEVELOPER_BUCKETS.map(bucket => [bucket, BANK[bucket] || []]));
+  for (const [id, reason] of window.CPNSBankCuration.curate(privateBank, workshopOwners)) archivedQuestions.set(id, reason);
+  const topics = content.topics.filter(t => t.group === 'SKB' && t.skbCategory === 'AUDITOR'
+    && !ALL_MATERI.some(existing => existing.id === t.id));
+  ALL_MATERI.push(...topics);
+  MATERI.push(...topics);
+  window.KemenSuite?.loadDeveloperCases?.(content.cases);
+  if (!studyTarget?.bucket) {
+    const account = window.Auth.user();
+    saveStudyTarget('SKB_AUDITOR', studyTarget?.name || account[0].toUpperCase() + account.slice(1));
+  }
+  return hasDeveloperContent();
+}
+
+function init() {
+  if (!window.Auth?.hasDeveloperSession?.()) {
+    initApp();
+    return;
+  }
+  waitingForDeveloper = true;
+  // The suite script follows app.js in index.html.
+  const boot = async () => {
+    try {
+      const content = await window.Auth.loadDeveloperContent();
+      if (!applyDeveloperContent(content)) throw new Error('Materi privat belum tersedia.');
+    } catch (error) {
+      $('#app').innerHTML = `<main class="mx-auto max-w-md p-6">
+        <h1 class="text-xl font-bold">Verifikasi akun Developer</h1>
+        <p class="my-3">${esc(error.message)}</p>
+        <button class="btn btn-primary btn-sm" onclick="Auth.open('developer')">Masuk kembali</button>
+        <button class="btn btn-ghost btn-sm" onclick="location.reload()">Coba lagi</button>
+      </main>`;
+      return;
+    }
+    waitingForDeveloper = false;
+    initApp();
+    if (window.Auth.syncStatus().dirty) window.Auth.syncNow();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
 }
 init();
