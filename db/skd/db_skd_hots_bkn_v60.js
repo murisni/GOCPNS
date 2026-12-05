@@ -403,46 +403,6 @@
     'E. ' + optSvg(dualCell('TL', 'BL', 2))  // Biru tetap di BL bukan BR
   ];
 
-  // --- SVG Builder X6019: Jaring-Jaring Kubus Berarah Panah + 5 Opsi Kubus 3D Isometrik ---
-  const netSq = (cx, cy, inner) => `<g transform="translate(${cx},${cy})"><rect x="0" y="0" width="46" height="46" fill="#fff" stroke="#334155" stroke-width="1.8"/>${inner}</g>`;
-  const arr2d = (deg, col) => `<g transform="translate(23,23) rotate(${deg})"><line x1="0" y1="12" x2="0" y2="-10" stroke="${col}" stroke-width="3" stroke-linecap="round"/><polygon points="0,-15 -5,-7 5,-7" fill="${col}"/></g>`;
-  const SVG_X6019 = wrapSvg('0 0 280 170', 280, 170,
-    '<g transform="translate(48,16)">'
-    + netSq(46, 0, arr2d(90, '#dc2626'))   // TOP: panah merah mengarah KANAN (ke tepi sisi RIGHT)
-    + netSq(0, 46, '<polygon points="23,11 35,23 23,35 11,23" fill="#7c3aed"/>') // LEFT: wajik ungu
-    + netSq(46, 46, arr2d(0, '#0f172a'))   // FRONT: panah hitam mengarah ATAS (ke sisi TOP)
-    + netSq(92, 46, arr2d(180, '#059669')) // RIGHT: panah hijau mengarah BAWAH (menjauhi sisi TOP, menuju BOTTOM)
-    + netSq(138, 46, '<circle cx="23" cy="23" r="9" fill="#0284c7"/>') // BACK: lingkaran biru
-    + netSq(46, 92, '<polygon points="23,11 33,34 13,34" fill="#d97706"/>') // BOTTOM: segitiga emas
-    + '</g><text x="140" y="164" text-anchor="middle" fill="#475569" font-size="9.5">Dilipat agar gambar menghadap keluar kubus</text>'
-  );
-  // Kubus Isometrik: Atas=(35,8)-(57,21)-(35,34)-(13,21), Depan=(13,21)-(35,34)-(35,60)-(13,47), Kanan=(35,34)-(57,21)-(57,47)-(35,60)
-  // Proyeksi panah 2D tepat sepanjang sumbu tiap bidang isometrik:
-  const cubeIso = (topInner, frontInner, rightInner) =>
-    '<polygon points="35,8 57,21 35,34 13,21" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>'
-    + '<polygon points="13,21 35,34 35,60 13,47" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>'
-    + '<polygon points="35,34 57,21 57,47 35,60" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>'
-    + topInner + frontInner + rightInner;
-  const isoLine = (x1, y1, x2, y2, px1, py1, px2, py2, col) =>
-    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/><polygon points="${x2},${y2} ${px1},${py1} ${px2},${py2}" fill="${col}"/>`;
-  // Pada TOP center=(35,21): menuju tepi RIGHT (bawah-kanan bidang TOP, sejajar (35,34)-(57,21)): vektor arah (+8, +4.6), titik pusat (35,21):
-  const TOP_TO_RIGHT = isoLine(29, 17, 42, 25, 39, 20, 36, 26, '#dc2626');
-  const TOP_AWAY_RIGHT = isoLine(42, 25, 29, 17, 32, 22, 35, 16, '#dc2626'); // terbalik ke kiri-belakang!
-  // Pada FRONT center=(24,40): menuju TOP (+up = (24,31)):
-  const FRONT_UP = isoLine(24, 48, 24, 32, 20, 37, 28, 37, '#0f172a');
-  const FRONT_DOWN = isoLine(24, 32, 24, 48, 20, 43, 28, 43, '#0f172a'); // terbalik ke BOTTOM!
-  // Pada RIGHT center=(46,40): menjauhi TOP -> menunjuk BAWAH (ke (46,49)):
-  const RIGHT_DOWN = isoLine(46, 32, 46, 48, 42, 43, 50, 43, '#059669');
-  const RIGHT_UP = isoLine(46, 48, 46, 32, 42, 37, 50, 37, '#059669'); // terbalik ke TOP!
-  const RIGHT_DIA = '<polygon points="46,33 53,40 46,47 39,40" fill="#7c3aed"/>'; // wajik salah sisi
-  const OPT_X6019 = [
-    'A. ' + optSvg(cubeIso(TOP_AWAY_RIGHT, FRONT_UP, RIGHT_DOWN)),   // Panah merah TOP terbalik arah
-    'B. ' + optSvg(cubeIso(TOP_TO_RIGHT, FRONT_DOWN, RIGHT_DOWN)),   // Panah hitam FRONT terbalik
-    'C. ' + optSvg(cubeIso(TOP_TO_RIGHT, FRONT_UP, RIGHT_UP)),       // Panah hijau RIGHT terbalik ke atas
-    'D. ' + optSvg(cubeIso(TOP_TO_RIGHT, FRONT_UP, RIGHT_DOWN)),     // BENAR! Ketiga panah tepat 3D!
-    'E. ' + optSvg(cubeIso(TOP_TO_RIGHT, FRONT_UP, RIGHT_DIA))       // Wajik (LEFT) tidak bisa di kanan FRONT
-  ];
-
   // --- SVG Builder X6020: Serial 3 Fitur (-45° CCW Jarum + Titik Merah +1,+2,+3,+4 CW + Bentuk Pusat Siklus 3) ---
   const OCT = [[35, 9], [53, 17], [61, 35], [53, 53], [35, 61], [17, 53], [9, 35], [17, 17]];
   const centerShape = (type) => {
@@ -745,15 +705,6 @@
       'Lacak per fitur di Baris 3! (1) Titik hitam berputar searah jarum jam (CW): kanan-bawah -> kiri-bawah -> KIRI ATAS! (2) Cincin biru berlawanan arah jarum jam (CCW): kiri-atas -> kiri-bawah -> KANAN BAWAH! (3) Garis oranye bersiklus {1,2,3}: 3 -> 1 -> 2!',
       'Tiga aturan konstan tiap baris dari kiri ke kanan: (1) Titik hitam berpindah +1 kuadran searah jarum jam (Baris 3: kanan-bawah -> kiri-bawah -> kiri-atas); (2) Cincin biru berputar +1 kuadran berlawanan jarum jam (Baris 3: kiri-atas -> kiri-bawah -> kanan-bawah); (3) Garis oranye mengikuti siklus (3 -> 1 -> 2). Hanya opsi A yang memenuhi ketiganya.',
       SVG_X6018
-    ],
-    [
-      'Figural - Analogi & Kubus Spasial', 'tiu60-figural-spasial', 'SKD-TIU-X6019',
-      'Jika jaring-jaring kubus berarah panah pada gambar di bawah ini dilipat sedemikian rupa sehingga seluruh simbol/panah menghadap ke sisi LUAR permukaan kubus, manakah satu tampilan kubus 3D isometrik yang PASTI BENAR dan konsisten arah panahnya?',
-      OPT_X6019,
-      3,
-      'Cek ketiga sisi bertemu di satu sudut (TOP, FRONT, RIGHT)! (1) Panah hitam di FRONT menunjuk tepi ATAS (TOP); (2) Panah merah di TOP menunjuk tepi sisi KANAN (RIGHT); (3) Panah hijau di RIGHT menunjuk ke BAWAH (menjauhi sisi TOP)!',
-      'Saat dilipat ke luar dengan FRONT di kiri-bawah, RIGHT di kanan-bawah, dan TOP di atas: (1) panah hitam FRONT menghadap lurus ke atas ke tepi TOP; (2) panah merah TOP mengarah ke tepi kanan yang berbatasan langsung dengan wajah RIGHT; (3) panah hijau RIGHT menjauhi tepi atas (menuju ke bawah). Opsi D memenuhi orientasi ketiganya secara presisi.',
-      SVG_X6019
     ],
     [
       'Figural - Serial Gambar', 'tiu60-figural-spasial', 'SKD-TIU-X6020',

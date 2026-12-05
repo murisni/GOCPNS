@@ -50,7 +50,7 @@ for (const filename of scripts) {
 vm.runInContext(`
 (() => {
   const topics = MATERI.filter(topic => ['TWK', 'TIU', 'TKP'].includes(topic.group));
-  assert.equal(topics.length, 48);
+  assert.equal(topics.length, 45);
   assert.equal(Object.keys(SKD_CHALLENGES).length, topics.length);
   for (const [id, replacement] of RETIRED_SKD_TOPICS) {
     assert.ok(!MATERI.some(t => t.id === id), id);
@@ -89,7 +89,7 @@ vm.runInContext(`
 
   const archivedTiu = planQIndex().get('SKD-TIU-V8011');
   assert.ok(archivedTiu && !isActiveQuestion(archivedTiu));
-  assert.equal(archivedQuestions.get('SKD-TIU-X5602'), 'ambigu');
+  assert.ok(!planQIndex().has('SKD-TIU-X5602'), 'analogi lepas dihapus dari bank');
   assert.ok(isActiveQuestion(planQIndex().get('SKD-TIU-V8002')), 'pertahankan satu contoh deret');
   assert.equal(materiForQuestionBest(planQIndex().get('SKD-TWK-X9801')).id, 'twk-sejarah-tanggal');
   const historical = hotsStore.cats.TKP;
@@ -116,7 +116,7 @@ vm.runInContext(`
     const bank = BANK[bucket].filter(q => q.hotsBatch === SKD_2026_BATCH);
     const stages = hotsStepsFor(group);
     const stageIndex = stages.findIndex(s => s.batch === SKD_2026_BATCH);
-    assert.equal(stageIndex, stages.length - 1, 'bank baru ditambahkan setelah step lama');
+    assert.ok(stageIndex >= 0 && stages.slice(stageIndex + 1).every(s => s.batch !== 'v78'), 'latihan 2026 tersedia setelah step lama');
     const pack = hotsPackByKey(stages[stageIndex].id);
     assert.equal(bank.length, 10);
     assert.equal(pack.questions.length, bank.length);
@@ -275,13 +275,57 @@ vm.runInContext(`
     for (const [type, n] of Object.entries(TIU_MIX)) {
       assert.equal(pack.questions.filter(q => tiuType(q) === type).length, n, pack.key);
     }
-    for (const skill of TIU_VERBAL_SKILLS) {
-      assert.ok(pack.questions.filter(q => tiuType(q) === 'Verbal' && skill.test(q.sub)).length >= 2, pack.key + ' ' + skill);
+    assert.equal(pack.minutes, 100, pack.key);
+    for (const [cat, n] of [['TWK', 5], ['TIU', 10], ['TKP', 6]]) {
+      const group = pack.questions.filter(q => q.category === cat);
+      assert.equal(new Set(group.map(q => kisi2026.skill(q, 'SKD_' + cat))).size, n, pack.key + ' ' + cat);
     }
+    assert.ok(pack.questions.some(q => q.fam === 'perbandingan-tiga-data'), pack.key);
+
   }
   for (const bucket of ['SKD_TWK', 'SKD_TIU', 'SKD_TKP']) {
     assert.ok(packsFor(bucket).flatMap(p => preparePack(p).questions).every(isAdvancedSkdQuestion));
   }
+  for (const id of ['SKD-TIU-X5801', 'SKD-TIU-X8064', 'SKD-TIU-H7822', 'SKD-TWK-X0076', 'aud-pbj-hps']) {
+    assert.ok(!planQIndex().has(id), id + ' dihapus dari bank');
+  }
+  const three = BANK.SKD_TIU.filter(q => q.fam === 'perbandingan-tiga-data');
+  assert.equal(three.length, 8);
+  assert.ok(three.every(q => questions.valid(q) && q.options.length === 5));
+  const threeHint = questionHint(three[1], 'TIU');
+  assert.ok(threeHint.indexOf('Logika dulu') < threeHint.indexOf('Rumus jika perlu'));
+  assert.ok(threeHint.includes('hasil ketiga'));
+  for (const st of hotsStepsFor('TIU')) {
+    assert.ok(hotsPackByKey(st.id).questions.every(q => kisi2026.skill(q, 'SKD_TIU')));
+  }
+
+  const previousPlan = planCfg, previousBank = planQ;
+  const auditor = skbFullPack('SKB_AUDITOR');
+  assert.equal(auditor.questions.length, 100);
+  assert.equal(auditor.minutes, 90);
+  for (const pack of [preparePack(auditor), skbAuditorUltraPack()]) {
+    assert.ok(pack.questions.every(q => kisi2026.skill(q, 'SKB_AUDITOR')));
+    assert.ok(pack.questions.every(q => q.scores.filter(Boolean).length === 1), pack.key);
+  }
+  assert.ok(skbPsikotesAuditorPack().questions.every(q => bucketOfId[q.id] === 'PSIKOTES_AUDITOR'));
+  assert.equal(BANK.WAWANCARA_AUDITOR.length, 6);
+  assert.ok(planQIndex().has('SKB-AUD-V6259') && bucketOfId['SKB-AUD-V6259'] === 'WAWANCARA_AUDITOR');
+  const tech = MATERI.find(t => t.id === 'aud-bpkp-metodologi-fraud-v62');
+  assert.ok(referenceLessonSteps(tech).some(p => p.title.includes('Buku Audit')));
+  assert.equal(materiPool(tech).filter(q => q.fam === 'aud62-buku-audit').length, 4);
+  for (const test of ['SKB', 'GABUNG']) {
+    planCfg = { test, cat: 'AUDITOR', days: 7, baseDays: 7, at: 20 };
+    planQ = { at: planCfg.at, sets: {} };
+    assert.ok(planPoolTopics(planCfg).filter(t => t.group === 'SKB').every(t => t.buckets.includes('SKB_AUDITOR')));
+    const finalKey = test === 'SKB' ? planChkKey(planCfg, 7) : combinedKey(planCfg, 7, 'SKB');
+    const pack = planPackByKey(finalKey);
+    assert.equal(pack.questions.length, 100, test);
+    assert.equal(pack.minutes, 90, test);
+    assert.ok(pack.questions.every(q => kisi2026.skill(q, 'SKB_AUDITOR')));
+  }
+  planCfg = previousPlan;
+  planQ = previousBank;
+
   console.log(topics.length + ' topik, ' + content.size + ' kasus unik, ' + fullPacks.length + ' paket SKD lengkap');
 })()
 `, context, { filename: 'test-skd-lessons' });

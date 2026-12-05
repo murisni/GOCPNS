@@ -802,68 +802,6 @@
   const TIU_ITEMS = [
     // 4 Analogi Verbal HOTS (tiu56-analogi)
     [
-      'Verbal - Penalaran Analogi HOTS', 'tiu56-analogi', 'SKD-TIU-X5601',
-      'TERMOMETER : MENGUKUR SUHU = BAROMETER : ...',
-      [
-        'A. Mengatur ketinggian awan',
-        'B. Memantau kecepatan angin',
-        'C. Mengukur tekanan udara',
-        'D. Menghasilkan aliran uap air',
-        'E. Menurunkan tingkat kelembapan'
-      ],
-      2,
-      'Pola [ALAT : FUNGSI KERJA SPESIFIK]. Pastikan kelas kata paralel ("mengukur suhu" -> "mengukur tekanan udara")!',
-      'Termometer adalah alat dengan fungsi kerja utama untuk mengukur suhu. Secara paralel, barometer berfungsi untuk mengukur tekanan udara (perhatikan pula kesetaraan bentuk verba "mengukur").',
-      ''
-    ],
-    [
-      'Verbal - Penalaran Analogi HOTS', 'tiu56-analogi', 'SKD-TIU-X5602',
-      'ASTRONOM : TELESKOP = ... : ...',
-      [
-        'A. Guru : Papan tulis kelas',
-        'B. Koki : Sendok sayur besi',
-        'C. Filatelis : Perangko',
-        'D. Petani : Pasar tradisional',
-        'E. Montir : Mobil penumpang'
-      ],
-      2,
-      'Pola [AHLI/PENELITI KHUSUS : OBJEK/INSTRUMEN YANG SANGAT KHAS]. Papan tulis dan sendok terlalu umum!',
-      'Astronom identik dengan instrumen utamanya yakni teleskop. Kesepadanan paling erat dan khas adalah filatelis (ahli/kolektor) yang objek utamanya perangko.',
-      ''
-    ],
-    [
-      'Verbal - Penalaran Analogi HOTS', 'tiu56-analogi', 'SKD-TIU-X5603',
-      'BENIH : TUNAS : TANAMAN DEWASA = ... : ... : ...',
-      [
-        'A. Pagi : Siang : Malam',
-        'B. Benang : Kain : Pakaian',
-        'C. Belajar : Ujian : Ijazah',
-        'D. Telur : Berudu : Katak',
-        'E. Bayi : Remaja : Bekerja'
-      ],
-      3,
-      'Bedakan siklus PERKEMBANGAN BIOLOGIS (Telur->Berudu->Katak) vs urutan waktu (pagi-siang-malam) vs manufaktur (benang-kain-baju)!',
-      'Benih -> Tunas -> Tanaman dewasa menggambarkan tahapan metamorfosis/perkembangan biologis makhluk hidup dari awal hingga dewasa. Padanan paling tepat adalah Telur : Berudu : Katak.',
-      ''
-    ],
-    [
-      'Verbal - Penalaran Analogi HOTS', 'tiu56-analogi', 'SKD-TIU-X5604',
-      '... : SIANG = SUNYI : ...',
-      [
-        'A. Matahari : Malam',
-        'B. Panas : Hening',
-        'C. Terang : Malam',
-        'D. Putih : Gelap',
-        'E. Fajar : Senja'
-      ],
-      2,
-      'Pasang pola simetris [SIFAT KHAS : WAKTU] = [SIFAT KHAS : WAKTU]. Uji kalimat jembatan!',
-      'Kalimat jembatan: TERANG adalah ciri khas waktu SIANG sebagaimana SUNYI adalah ciri khas waktu MALAM (opsi C). Opsi lain mencampur benda langit atau lawan kata.',
-      ''
-    ],
-
-    // 3 Pemilihan Tim Bersyarat HOTS -> directly mapped to v38-pemilihan-tim!
-    [
       'Verbal - Logika Tim Bersyarat', 'v38-pemilihan-tim', 'SKD-TIU-X5605',
       'Suatu kementerian memilih 4 orang tim audit dari 7 kandidat: P, Q, R, S, T, U, dan V. Syaratnya: (1) Jika P dipilih, maka Q tidak boleh dipilih; (2) R harus selalu dipilih bersama S; (3) Jika T dipilih, maka V juga harus dipilih. Jika U dan V pasti terpilih menjadi anggota tim, pernyataan manakah yang PASTI BENAR?',
       [

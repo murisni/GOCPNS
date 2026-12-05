@@ -231,10 +231,13 @@ function selectQuestions(pool, count, blocked = new Set(), allowReserved = false
 
 /* ---------- bank soal & pembuatan paket ---------- */
 const BANK = window.MASTER_DB;
+const kisi2026 = window.CPNSKisi2026;
+kisi2026.filterBank(BANK);
 const bankTotal = () => Object.keys(BANK).reduce((total, bucket) => total + bankLen(bucket), 0);
 const bankLen = bucket => activeBank(bucket).length;
 const activeBank = bucket => (BANK[bucket] || []).filter(isActiveQuestion);
-const isActiveQuestion = q => Boolean(q && !archivedQuestions.has(q.id));
+const isActiveQuestion = q => Boolean(q && !archivedQuestions.has(q.id) &&
+  kisi2026.inScope(q, bucketOfId[q.id] || (SKD_GROUPS['SKD_' + q.category] ? 'SKD_' + q.category : '')));
 
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) {
@@ -288,8 +291,7 @@ const CAT_SIZE = 30;   // soal per paket latihan TWK / TIU / TKP
 const SKB_SIZE = 20;   // soal per paket SKB
 const FULL_MIX = { TWK: 30, TIU: 35, TKP: 45 };
 const TIU_MIX = { Verbal: 10, Numerik: 17, Figural: 8 }; // Komposisi latihan GOCPNS.
-const tiuType = q => q.category === 'TIU' && /^(Verbal|Numerik|Figural)\b/.exec(q.sub || '')?.[1];
-const TIU_VERBAL_SKILLS = [/silogisme|premis|de morgan|negasi/i, /induktif/i, /analitis|logika tim|penalaran posisi/i];
+const tiuType = q => q.category === 'TIU' && kisi2026.subtest(q);
 const PASSING = { TWK: 65, TIU: 80, TKP: 166 };
 const SKD_TARGET = 505;
 const SKB_TARGET = 0.9;
@@ -505,26 +507,48 @@ function isHotsQuestion(q) {
 function rankSkdPool(bucket, rankFn) {
   return [...interleaveTryoutPool(bucket)].sort((a, b) => rankFn(b) - rankFn(a));
 }
-function selectTiuVerbal(pool, count, blocked = new Set()) {
-  const used = new Set(blocked);
-  const picked = TIU_VERBAL_SKILLS.flatMap(skill => {
-    const qs = selectQuestions(pool.filter(q => skill.test(q.sub)), 2, used);
-    qs.forEach(q => used.add(questions.key(q)));
-    return qs;
-  });
-  return picked.concat(selectQuestions(pool, count - picked.length, used));
+function selectBySkill(pool, bucket, count, targets, blocked = new Set()) {
+  const picked = [], keys = new Set();
+  const add = (candidates, size) => {
+    const fresh = selectQuestions(candidates, size, new Set([...blocked, ...keys]));
+    for (const q of fresh) keys.add(questions.key(q));
+    const repeats = selectQuestions(candidates, size - fresh.length, keys);
+    for (const q of repeats) keys.add(questions.key(q));
+    picked.push(...fresh, ...repeats);
+  };
+  for (const [skill, minimum] of targets) {
+    const candidates = pool.filter(q => kisi2026.skill(q, bucket) === skill);
+    if (skill === 'perbandingan') add(candidates.filter(q => q.fam === 'perbandingan-tiga-data'), 1);
+    add(candidates, Math.min(minimum, count - picked.length));
+    if (picked.length === count) break;
+  }
+  add(pool, count - picked.length);
+  return picked;
 }
-function selectTiuByMix(tiuBase, total, seed) {
-  const tiuBal = Object.entries(TIU_MIX).flatMap(([type, count]) => {
-    const pool = tiuBase.filter(q => tiuType(q) === type);
-    return type === 'Verbal' ? selectTiuVerbal(pool, count) : selectQuestions(pool, count);
+
+function selectTiuByMix(pool, total, seed, blocked = new Set()) {
+  const mix = Object.entries(TIU_MIX);
+  const quotas = mix.map(([, count]) => Math.round(count * total / FULL_MIX.TIU));
+  quotas[1] += total - quotas.reduce((sum, count) => sum + count, 0);
+  const picked = mix.flatMap(([type], i) => {
+    if (quotas[i] <= 0) return [];
+    const targets = kisi2026.tiuTypes[type].map(skill => [skill, quotas[i] >= 8 && skill !== 'perbandingan' ? 2 : 1]);
+    return selectBySkill(pool.filter(q => tiuType(q) === type), 'SKD_TIU', quotas[i], targets, blocked);
   });
-  const usedTiu = new Set(tiuBal.map(questions.key));
-  return shuffle(tiuBal.concat(selectQuestions(tiuBase, total - tiuBal.length, usedTiu)), seed);
+  const fill = selectQuestions(pool, total - picked.length, new Set(picked.map(questions.key)));
+  return shuffle(picked.concat(fill), seed);
 }
+
+function selectSkdBySkill(pool, bucket, count, blocked = new Set()) {
+  const skills = bucket === 'SKD_TWK'
+    ? ['nasionalisme', 'integritas', 'bela-negara', 'konsensus', 'bahasa']
+    : ['pelayanan', 'jejaring', 'sosial-budaya', 'adaptasi-tik', 'profesionalisme', 'antiradikalisme'];
+  return selectBySkill(pool, bucket, count, skills.map(skill => [skill, count >= 30 ? 2 : 1]), blocked);
+}
+
 function hotsPool(bucket, n) {
   const rank = q => (!seenBefore(q) ? 12 : 0) + (String(q.q || '').length >= 650 ? 5 : 0) + (q.level === 'HOTS' ? 4 : 0) + (hasQuestionVisual(q) ? 3 : 0) + (isHotsQuestion(q) ? 2 : 0);
-  return selectQuestions(rankSkdPool(bucket, rank), n);
+  return selectSkdBySkill(rankSkdPool(bucket, rank), bucket, n);
 }
 function skdHotsPack() {
   const twk = hotsPool('SKD_TWK', FULL_MIX.TWK);
@@ -564,9 +588,9 @@ function skdUltraPack(group = 'SKD_FULL') {
       title: meta.title, compose: meta.compose, questions: qs, minutes: meta.minutes
     };
   }
-  const twk = rankSkdPool('SKD_TWK', ultraRank).slice(0, FULL_MIX.TWK);
+  const twk = selectSkdBySkill(rankSkdPool('SKD_TWK', ultraRank), 'SKD_TWK', FULL_MIX.TWK);
   const tiu = selectTiuByMix(rankSkdPool('SKD_TIU', ultraRank), FULL_MIX.TIU, 'ultra:tiu:' + seen.size);
-  const tkp = rankSkdPool('SKD_TKP', ultraRank).slice(0, FULL_MIX.TKP);
+  const tkp = selectSkdBySkill(rankSkdPool('SKD_TKP', ultraRank), 'SKD_TKP', FULL_MIX.TKP);
   return {
     key: meta.key, group: 'SKD_FULL', no: 'ULTRA', kind: 'FULL', mode: 'SKD', preserveMix: true, hots: true, ultra: true,
     title: meta.title,
@@ -595,8 +619,8 @@ function skbAuditorUltraPack() {
   const qs = [...pool].sort((a, b) => rank(b) - rank(a)).slice(0, Math.min(80, pool.length));
   return {
     key: 'SKB_ULTRA_AUDITOR-1', group: 'SKB_AUDITOR', no: 'BPKP', kind: 'SKB', mode: 'SKB', skbBucket: 'SKB_AUDITOR', preserveMix: true, hots: true,
-    title: 'Simulasi Khusus BPKP · Auditor Ahli Pertama (HOTS & SJT)',
-    compose: `${qs.length} soal PermenPANRB 48/2022, SAIPI, Assurance–Consulting, GRC/SPIP 5/2021, Perpres 46/2025, MUS/Benford, Fraud PKKN & Wawancara/Psikotes BPKP`,
+    title: 'Latihan Teknis Auditor Ahli Pertama · HOTS',
+    compose: `${qs.length} soal teknis · Standar, kode etik, risiko, prosedur, bukti dan KKA`,
     questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
   };
 }
@@ -605,8 +629,8 @@ function skbPsikotesAuditorPack() {
   return {
     key: 'SKB_PSI_AUDITOR-1', group: 'PSIKOTES_AUDITOR', no: 'PSIKO', kind: 'SKB', mode: 'SKB',
     skbBucket: 'SKB_AUDITOR', psiAuditor: true, preserveMix: true, noHistory: true, returnHash: '#/skb/SKB_AUDITOR',
-    title: 'Simulasi Psikotes Auditor Ahli Pertama BPKP (30 Soal + Estimasi Skor)',
-    compose: `${qs.length} soal 3 Pilar BPKP (Kognitif/Analitis/Spasial · Ketelitian Klerikal KKA/IT · Kepribadian EPPS/PAPI/SJT 1–5)`,
+    title: 'Latihan Psikotes Auditor BPKP',
+    compose: `${qs.length} soal latihan GOCPNS · Penalaran, ketelitian dan respons kerja`,
     questions: qs, minutes: 30
   };
 }
@@ -625,23 +649,15 @@ function skbPerkantoranUltraPack() {
 function packsFor(group) {
   if (group === 'SKD_FULL') {
     const twk = interleaveTryoutPool('SKD_TWK'), tiu = interleaveTryoutPool('SKD_TIU'), tkp = interleaveTryoutPool('SKD_TKP');
-    const tiuV = tiu.filter(q => tiuType(q) === 'Verbal'), tiuN = tiu.filter(q => tiuType(q) === 'Numerik'), tiuF = tiu.filter(q => tiuType(q) === 'Figural');
     const n = Math.min(Math.floor(twk.length / FULL_MIX.TWK), Math.floor(tiu.length / FULL_MIX.TIU), Math.floor(tkp.length / FULL_MIX.TKP));
     const out = [];
-    const usedVerbal = new Set();
+    const usedTiu = new Set();
     for (let i = 0; i < n; i++) {
-      const pickWrap = (arr, k, ofs) => {
-        const res = [];
-        for (let j = 0; j < k && arr.length; j++) res.push(arr[(ofs + j) % arr.length]);
-        return res;
-      };
-      const fPart = pickWrap(tiuF, TIU_MIX.Figural, i * TIU_MIX.Figural);
-      const vPart = selectTiuVerbal(tiuV, TIU_MIX.Verbal, usedVerbal);
-      vPart.forEach(q => usedVerbal.add(questions.key(q)));
-      const nPart = pickWrap(tiuN, TIU_MIX.Numerik, i * TIU_MIX.Numerik);
+      const tiuPart = selectTiuByMix(tiu, FULL_MIX.TIU, 'skd-full-' + i, usedTiu);
+      tiuPart.forEach(q => usedTiu.add(questions.key(q)));
       const qs = [
         ...twk.slice(i * FULL_MIX.TWK, (i + 1) * FULL_MIX.TWK),
-        ...vPart, ...nPart, ...fPart,
+        ...tiuPart,
         ...tkp.slice(i * FULL_MIX.TKP, (i + 1) * FULL_MIX.TKP)
       ];
       out.push({
@@ -674,7 +690,8 @@ function preparePack(pack) {
   const selected = groups.flatMap(bucket => {
     const base = pack.kind === 'FULL' ? pack.questions.filter(q => q.category === bucket.slice(4)) : pack.questions;
     const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
-    if (pack.kind !== 'FULL' || bucket !== 'SKD_TIU') return selectQuestions(pool, base.length);
+    if (pack.kind !== 'FULL') return selectQuestions(pool, base.length);
+    if (bucket !== 'SKD_TIU') return selectSkdBySkill(pool, bucket, base.length);
     return selectTiuByMix(pool, base.length, pack.key + ':tiu');
   });
   const mix = Object.keys(TIU_MIX).map(type => `${selected.filter(q => tiuType(q) === type).length} ${type.toLowerCase()}`).join(', ');
@@ -789,7 +806,7 @@ function syncHotsSteps(cat) {
       assignedKeys.add(k);
       validIds.push(q.id);
     }
-    if (!validIds.length) continue;
+    if (!validIds.length && !isAttempted) continue;
     cleanSteps.push({
       ...st,
       qids: validIds,
@@ -873,7 +890,7 @@ function syncAllHotsSteps() { HOTS_CATS.forEach(syncHotsSteps); }
 function hotsStepsFor(cat) { return syncHotsSteps(cat); }
 function isHotsStepUnlocked(cat, i, steps = hotsStepsFor(cat)) {
   const step = steps[i];
-  const previous = steps.slice(0, i).findLast(s => s.batch !== SKD_2026_BATCH);
+  const previous = steps.slice(0, i).findLast(s => s.batch !== SKD_2026_BATCH && s.qids.length);
   return Boolean(step && (step.done || step.batch === SKD_2026_BATCH || !previous || previous.done));
 }
 
@@ -886,7 +903,7 @@ function hotsPackByKey(key) {
   if (idx < 0) return null;
   const step = steps[idx];
   const qMap = new Map((BANK['SKD_' + cat] || []).map(q => [q.id, q]));
-  const qs = step.qids.map(id => qMap.get(questions.resolve(id)) || qMap.get(id)).filter(q => q && questions.valid(q));
+  const qs = step.qids.map(id => qMap.get(questions.resolve(id)) || qMap.get(id)).filter(q => isActiveQuestion(q) && questions.valid(q));
   if (!qs.length) return null;
   return {
     key: step.id,
@@ -945,8 +962,8 @@ function hotsCategoryStats(cat) {
   const avgPct = attempted.length ? Math.round(attempted.reduce((a, s) => a + (s.lastPct || 0), 0) / attempted.length) : null;
   const bestPct = attempted.length ? Math.max(...attempted.map(s => s.bestPct || 0)) : null;
   const bestItem = attempted.slice().sort((a, b) => (b.bestPct || 0) - (a.bestPct || 0))[0] || null;
-  const nowIdx = steps.findIndex(s => !s.done);
-  const newSteps = steps.filter(s => s.batch !== 'v78' && !s.done);
+  const nowIdx = steps.findIndex(s => !s.done && s.qids.length);
+  const newSteps = steps.filter(s => s.batch !== 'v78' && !s.done && s.qids.length);
   return {
     cat, meta: HOTS_META[cat], steps, totalSteps: steps.length, doneCount: doneSteps.length,
     attemptedCount: attempted.length, totalQ, doneQ, avgPct, bestPct, bestItem,
@@ -1073,7 +1090,7 @@ function openHotsCreator(defaultCat = 'TWK') {
       <div>
         <span class="badge badge-sm border-0 bg-amber-100 font-extrabold text-amber-800">Tambah ke Jalur Step Baru</span>
         <h3 class="mt-1 text-lg font-extrabold text-neutral">+ Buat / Impor Soal HOTS Terbaru</h3>
-        <p class="mt-0.5 text-xs text-base-content/70">Soal baru akan langsung membentuk <b>Step baru</b> pada kategori pilihanmu (40 soal/step · 1 menit/soal). Soal dan skor pada step lama tidak akan pernah berubah atau tercampur.</p>
+        <p class="mt-0.5 text-xs text-base-content/70">Soal baru akan langsung membentuk <b>Step baru</b> pada kategori pilihanmu (40 soal/step · 1 menit/soal). Soal baru harus sesuai kompetensi SKD 2026. Riwayat skor tetap tersimpan.</p>
       </div>
       <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-hots-create').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
     </div>
@@ -1094,8 +1111,8 @@ function openHotsCreator(defaultCat = 'TWK') {
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold" for="hc-sub">Topik / Label (opsional)</label>
-          <input id="hc-sub" name="sub" class="input input-bordered input-sm mt-1 w-full" placeholder="Misal: Pilar Negara HOTS / Silogisme">
+          <label class="block text-xs font-bold" for="hc-sub">Kompetensi sesuai kisi-kisi</label>
+          <input id="hc-sub" name="sub" required class="input input-bordered input-sm mt-1 w-full" placeholder="Misal: Pilar Negara, Verbal - Silogisme, atau Pelayanan Publik">
         </div>
       </div>
       <div>
@@ -1171,6 +1188,7 @@ function renderHots(catParam) {
     const skd2026Index = steps.findIndex(step => step.batch === SKD_2026_BATCH);
     const XS = [0, 40, 66, 40, 0, -40, -66, -40];
     const nodes = steps.map((st, i) => {
+      if (!st.qids.length) return '';
       const unlocked = isHotsStepUnlocked(cat, i, steps);
       const isDone = !!st.done;
       const isNow = unlocked && i === cs.nowIdx;
@@ -1297,7 +1315,7 @@ function renderHots(catParam) {
                </div>
                <div class="flex flex-wrap items-center gap-2">
                  <span class="font-extrabold ${h.pct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${h.score}/${h.max} (${h.pct}%)</span>
-                 <button type="button" class="btn btn-ghost btn-xs" onclick="App.openStart('${esc(h.id)}')">Buka</button>
+                 ${hotsPackByKey(h.id) ? `<button type="button" class="btn btn-ghost btn-xs" onclick="App.openStart('${esc(h.id)}')">Buka</button>` : ''}
                </div>
              </div>`).join('')}
          </div>
@@ -1352,7 +1370,11 @@ const ALL_MATERI = window.MATERI || [];
 const RETIRED_SKD_TOPICS = new Map([
   ['tiu-strategi-nilai-v25', 'tiu-6pola-deret-angka-v80'],
   ['strategi-tkp', 'tkp-pelayanan-lengkap'],
-  ['tkp-teknik-skor-v38', 'tkp-profesional-lengkap']
+  ['tkp-teknik-skor-v38', 'tkp-profesional-lengkap'],
+  ['tiu-analogi-padanan-kasus-v25', 'tiu-penalaran-induktif'],
+  ['tiu-sulit-v31', 'tiu-perbandingan-kuantitatif-kasus-v25'],
+  ['tiu-tipe-baru-v36', 'tiu-6pola-deret-angka-v80'],
+  ['skb-auditor-pbj-kka-mendalam', 'aud-bpkp-metodologi-fraud-v62']
 ]);
 const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id));
 const skdWorkshop = window.SKD_CHALLENGES || {};
@@ -2393,7 +2415,7 @@ function renderSkb(rawKey) {
   })() : '';
   const skbRkRow = rkGlobalPanel(key);
   const firstTopic = rkGlobalTopics(key)[0] || MATERI.find(x => x.buckets && x.buckets.length === 1 && x.buckets[0] === key);
-  const nonCatPanel = `
+  const nonCatPanel = key === 'SKB_AUDITOR' ? '' : `
     <div class="rkg-panel mb-4">
       <div class="rkg-panel-head">
         <div><div class="rkg-panel-title">🏛️ Persiapan Lengkap SKB ${esc(m.short)} (CAT &amp; Non-CAT)</div>
@@ -2438,17 +2460,17 @@ function renderSkb(rawKey) {
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
         <div class="study-card-header">
           <div class="study-card-copy">
-            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Fokus Formasi BPKP · PermenPANRB 48/2022 &amp; SKB Tambahan</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-amber-900">Latihan teknis · Acuan Auditor Ahli Pertama 2024</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(ap.title)}</h2>
             <p class="mt-0.5 text-xs text-slate-600">${esc(ap.compose)}${ar ? ` · Skor Terbaik: <b class="text-indigo-700">${ar.best.score}/${ap.questions.length * 5}</b>` : ''}</p>
             <div class="mt-2.5 flex flex-wrap gap-1.5">
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-saipi-grc-v62">📘 Materi BPKP &amp; GRC</a>
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-metodologi-fraud-v62">🔍 Materi Audit &amp; Fraud</a>
-              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-psikotes-v62">🎙️ Panduan Wawancara &amp; SJT</a>
+              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-psikotes-v62">🎙️ Panduan Wawancara</a>
             </div>
           </div>
           <div class="study-card-actions">
-            <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Lab Wawancara BPKP</button>
+            <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Latihan Wawancara · 10%</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
           </div>
         </div>
@@ -2456,13 +2478,11 @@ function renderSkb(rawKey) {
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-sky-300 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 text-slate-900">
         <div class="study-card-header">
           <div class="study-card-copy">
-            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-sky-900">Psikotes Auditor BPKP (Passing Grade) &amp; Wawancara Khusus IT</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-sky-900">SKB Tambahan BPKP · Psikotes 40%</span>
             <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(pp.title)}</h2>
-            <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Estimasi Nilai Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang Lulus ~60-an (Target Aman >=75–80)'}</p>
+            <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Nilai Latihan Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang resmi BPKP 61'}</p>
             <div class="mt-2.5 flex flex-wrap gap-1.5">
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-psikotes-v72">📘 Materi &amp; Taktik Psikotes</a>
-              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-it-v72">💬 Skema Wawancara IT, Web BPKP &amp; NO KKN</a>
-              <button type="button" class="btn btn-xs btn-outline rounded-lg font-bold" onclick="App.openNonCat('pauli', 'SKB_AUDITOR')">⌨️ Tes Kraepelin/Pauli</button>
             </div>
           </div>
           <div class="study-card-actions">
@@ -4383,10 +4403,12 @@ const planFieldOptions = test => {
 };
 function planPoolTopics(cfg) {
   if (!cfg) return [];
-  if (cfg.test === 'SKB') return MATERI.filter(t => t.group === 'SKB' && t.skbCategory === cfg.cat && stepCount(t) > 0);
+  const skb = MATERI.filter(t => t.group === 'SKB' && t.skbCategory === cfg.cat && stepCount(t) > 0)
+    .filter(t => cfg.cat !== 'AUDITOR' || t.buckets?.includes('SKB_AUDITOR'));
+  if (cfg.test === 'SKB') return skb;
   const skd = MATERI.filter(t => ['TWK', 'TIU', 'TKP'].includes(t.group) && stepCount(t) > 0);
   if (cfg.test === 'GABUNG' && cfg.cat) {
-    return skd.concat(MATERI.filter(t => t.group === 'SKB' && t.skbCategory === cfg.cat && stepCount(t) > 0));
+    return skd.concat(skb);
   }
   return skd;
 }
@@ -4748,20 +4770,16 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
 }
 
 function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], fallbackExclKeys = new Set()) {
-  const p1 = planPickWithTopics(advancedSkdPool('SKD_TWK'), nTwk, seed + 'twk', preferSubs, blockedKeys, preferTopicIds, 'SKD_TWK', fallbackExclKeys);
-  const tiu = advancedSkdPool('SKD_TIU');
-  const pickTiu = (pool, count, salt) => planPickWithTopics(pool, count, seed + 'tiu' + salt, preferSubs, blockedKeys, preferTopicIds, 'SKD_TIU', fallbackExclKeys);
-  const p2 = nTiu === FULL_MIX.TIU
-    ? Object.entries(TIU_MIX).flatMap(([type, count]) => {
-      const pool = tiu.filter(q => tiuType(q) === type);
-      const preferred = pickTiu(pool, count, type);
-      if (type !== 'Verbal') return preferred;
-      const spread = selectTiuVerbal(preferred.concat(pool), count, blockedKeys);
-      return spread.length === count ? spread : selectTiuVerbal(preferred.concat(pool), count);
-    })
-    : pickTiu(tiu, nTiu, '');
-  const p3 = planPickWithTopics(advancedSkdPool('SKD_TKP'), nTkp, seed + 'tkp', preferSubs, blockedKeys, preferTopicIds, 'SKD_TKP', fallbackExclKeys);
-  return [...p1, ...p2, ...p3];
+  const candidates = (bucket, count) => {
+    const pool = advancedSkdPool(bucket);
+    return planPickWithTopics(pool, count, seed + bucket, preferSubs, blockedKeys, preferTopicIds, bucket, fallbackExclKeys)
+      .concat(shuffle(pool, seed + ':pool:' + bucket));
+  };
+  return [
+    ...selectSkdBySkill(candidates('SKD_TWK', nTwk), 'SKD_TWK', nTwk, blockedKeys),
+    ...selectTiuByMix(candidates('SKD_TIU', nTiu), nTiu, seed + 'tiu-mix', blockedKeys),
+    ...selectSkdBySkill(candidates('SKD_TKP', nTkp), 'SKD_TKP', nTkp, blockedKeys)
+  ];
 }
 
 function planReservedSet() {
@@ -4777,12 +4795,15 @@ function finalSetName(field) { return 'FINAL-' + field; }
 function reservedFinalKeys() {
   if (planCfg?.test !== 'GABUNG' || planQ?.at !== planCfg.at) return [];
   const field = 'SKB_' + planCfg.cat;
-  if (results[combinedKey(planCfg, planCfg.days || 7, 'SKB')]) return [];
+  if (field === 'SKB_AUDITOR' || results[combinedKey(planCfg, planCfg.days || 7, 'SKB')]) return [];
   const saved = planQ.sets?.[finalSetName(field)] || [];
   const idx = planQIndex();
   return saved.map(id => idx.get(questions.resolve(id))).filter(Boolean).map(questions.key);
 }
-function finalSkbCount(len) { return len >= 100 ? 50 : Math.min(30, Math.max(15, Math.floor(len / 2))); }
+function finalSkbCount(len, field) {
+  if (field === 'SKB_AUDITOR') return Math.min(100, len);
+  return len >= 100 ? 50 : Math.min(30, Math.max(15, Math.floor(len / 2)));
+}
 function reserveFinalSkb(cfg) {
   const field = 'SKB_' + cfg.cat;
   const pool = activeBank(field);
@@ -4790,9 +4811,9 @@ function reserveFinalSkb(cfg) {
   if (planQ?.at !== cfg.at || !planQ.sets) planQ = { at: cfg.at, sets: {} };
   const idx = planQIndex();
   const ids = planQ.sets[slot] || [];
-  if (!ids.length || ids.some(id => !isActiveQuestion(idx.get(questions.resolve(id))))) {
-    const count = finalSkbCount(pool.length);
-    const fresh = selectQuestions(shuffle(pool, slot + cfg.at).filter(q => !seenBefore(q)), count, new Set(), true);
+  const count = finalSkbCount(pool.length, field);
+  if (ids.length !== count || ids.some(id => !isActiveQuestion(idx.get(questions.resolve(id))))) {
+    const fresh = selectQuestions(shuffle(pool, slot + cfg.at), count, new Set(), true);
     planQ.sets[slot] = fresh.map(q => q.id);
     store.set(PLANQ_KEY, planQ);
   }
@@ -4804,7 +4825,7 @@ function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
   const idx = planQIndex();
   const ids = planQ.sets[slot];
   const saved = Array.isArray(ids) ? ids.map(id => idx.get(questions.resolve(id))).filter(Boolean) : [];
-  if (saved.length && saved.every(isActiveQuestion) && (!curriculumKey || planQ.curriculum?.[slot] === curriculumKey)) return saved;
+  if (saved.length === ids?.length && saved.length && saved.every(isActiveQuestion) && planQ.curriculum?.[slot] === curriculumKey) return saved;
   const qs = builder();
   if (qs.length) {
     planQ.sets[slot] = qs.map(q => q.id);
@@ -4870,7 +4891,7 @@ function planPackByKey(key) {
   const useWorkshop = (cfg.test === 'SKD' || cfg.test === 'GABUNG') && /-(SKD|DRILL|(?:CHK|DR)-\d+)$/.test(key);
   const pickPlanQuestions = (slot, builder, topics = []) => {
     const topicKey = topics.map(t => t.id).join(',');
-    return planEnsureSlotQs(cfg, slot, builder, useWorkshop ? 'pendalaman:' + topicKey : '');
+    return planEnsureSlotQs(cfg, slot, builder, 'kisi-2026:' + (useWorkshop ? topicKey : ''));
   };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
@@ -4916,9 +4937,9 @@ function planPackByKey(key) {
     const pool = activeBank(field), short = skbMeta(field).short;
     if (phase === 'final') {
       const reserved = reserveFinalSkb(cfg);
-      const count = finalSkbCount(pool.length);
+      const count = finalSkbCount(pool.length, field);
       const qs = reserved.length >= count ? reserved.slice(0, count) : reserved.concat(planPickStratified(pool, count - reserved.length, cfg.at + 'fskb' + dayNo, preferSubs, new Set(reserved.map(questions.key))));
-      return { key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKB', forceTimed: true, title: `Final Try Out SKB ${short} · Hari ${dayNo}`, compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: Math.max(20, qs.length) };
+      return { key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKB', forceTimed: true, title: `Final Try Out SKB ${short} · Hari ${dayNo}`, compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: field === 'SKB_AUDITOR' ? 90 : Math.max(20, qs.length) };
     }
     const targetN = phase === 'diagnostic' ? Math.min(30, pool.length) : Math.min(45, pool.length);
     const qs = pickPlanQuestions(`G-SKB-${dayNo}`, () => planPickWithTopics(pool, targetN, cfg.at + 'gskb' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKB-${dayNo}`), preferTopics, field, diagExcl));
@@ -4955,14 +4976,14 @@ function planPackByKey(key) {
       };
     }
     const field = 'SKB_' + cfg.cat, pool = activeBank(field), short = skbMeta(field).short;
-    const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : Math.min(50, pool.length);
+    const count = phase === 'diagnostic' ? Math.min(30, pool.length) : phase === 'retest' ? Math.min(45, pool.length) : field === 'SKB_AUDITOR' ? finalSkbCount(pool.length, field) : Math.min(50, pool.length);
     const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planPickWithTopics(pool, count, cfg.at + 'chkb' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, field, diagExcl));
     if (!qs.length) return null;
     return {
       key, group: field, kind: 'CAT', mode: 'SKB', skbBucket: field, plan: true, planDay: dayNo, planPhase: phase,
       forceTimed: phase === 'final',
       title: phase === 'diagnostic' ? `Tes Kelemahan Awal SKB ${short} · Hari 1` : phase === 'final' ? `Try Out Final SKB ${short} · Hari ${dayNo}` : `Evaluasi Ulang SKB ${short} · Hari ${dayNo}`,
-      compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: Math.max(20, qs.length)
+      compose: `${qs.length} soal SKB ${short}`, questions: qs, minutes: phase === 'final' && field === 'SKB_AUDITOR' ? 90 : Math.max(20, qs.length)
     };
   }
 
@@ -5283,6 +5304,14 @@ function renderPlanning() {
     <div class="ui-planning">
       ${pageHead('Planning')}
       ${body}
+      ${planCfg?.cat === 'AUDITOR' && planCfg.test !== 'SKD' ? `<section class="card bg-base-100 border border-base-300 p-4 mt-3">
+        <h2 class="font-extrabold">SKB Tambahan BPKP</h2>
+        <p class="text-sm mt-1">Jadwalkan sesi psikotes dan wawancara terpisah dari latihan CAT.</p>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <a href="#/materi/aud-bpkp-psikotes-v72" class="btn btn-outline btn-sm">Psikotes · 40%</a>
+          <a href="#/materi/aud-bpkp-wawancara-psikotes-v62" class="btn btn-outline btn-sm">Wawancara · 10%</a>
+        </div>
+      </section>` : ''}
     </div>
   `);
   if (pendingPlanDay) {
@@ -5437,7 +5466,7 @@ function planDayOpen(no) {
       rows = planPackRow(skdK, day.kind === 'diagnostic' ? 'Tes Diagnostik SKD' : day.kind === 'final' ? 'Final Try Out SKD Lengkap' : 'Test Ulang SKD',
         day.kind === 'final' ? '110 soal · 100 menit' : `${day.kind === 'diagnostic' ? 45 : 60} soal proporsional TWK · TIU · TKP`, p.rec, 'SKD')
         + (hasSkb ? `<div class="mt-2"></div>` + planPackRow(skbK, day.kind === 'diagnostic' ? `Tes Diagnostik SKB ${short}` : day.kind === 'final' ? `Final SKB ${short}` : `Test Ulang SKB ${short}`,
-          'Mengukur penguasaan tiap sub-bab bidang formasi', p.skbRec, 'SKB') : '');
+          day.kind === 'final' && planCfg.cat === 'AUDITOR' ? '100 soal CAT teknis · 90 menit' : 'Mengukur penguasaan materi formasi', p.skbRec, 'SKB') : '');
       const activeKey = !p.rec ? skdK : (hasSkb && !p.skbRec ? skbK : skdK);
       const actSnap = activeExamSummary(s => s.pack.key === skdK || s.pack.key === skbK);
       cta = actSnap
@@ -5445,11 +5474,13 @@ function planDayOpen(no) {
         : `<button class="btn btn-primary" onclick="App.planPack('${esc(activeKey)}')">${p.full ? 'Ulangi Tes' : 'Mulai Tes'} ${icon('arrowR', 'h-4 w-4')}</button>`;
     } else {
       const gName = planCfg.test === 'SKB' ? `SKB ${planCatName(planCfg.cat)}` : 'SKD';
-      const skbMax = planCfg.test === 'SKB' ? bankLen('SKB_' + planCfg.cat) : 0;
+      const skbField = 'SKB_' + planCfg.cat;
+      const skbMax = planCfg.test === 'SKB' ? bankLen(skbField) : 0;
+      const auditorFinal = day.kind === 'final' && skbField === 'SKB_AUDITOR';
       const cnt = planCfg.test === 'SKD'
         ? (day.kind === 'diagnostic' ? 45 : day.kind === 'retest' ? 60 : 110)
-        : Math.min(day.kind === 'diagnostic' ? 30 : day.kind === 'retest' ? 45 : 50, skbMax || 50);
-      rows = planPackRow(day.packKey, `${day.label} · ${gName}`, `${cnt} soal campuran terstruktur`, p.rec, day.kind === 'diagnostic' ? 'DIAGNOSTIK' : day.kind === 'final' ? 'FINAL TRY OUT' : 'TEST ULANG');
+        : Math.min(day.kind === 'diagnostic' ? 30 : day.kind === 'retest' ? 45 : auditorFinal ? 100 : 50, skbMax || 50);
+      rows = planPackRow(day.packKey, `${day.label} · ${gName}`, `${cnt} soal${auditorFinal ? ' CAT teknis · 90 menit' : ''}`, p.rec, day.kind === 'diagnostic' ? 'DIAGNOSTIK' : day.kind === 'final' ? 'FINAL TRY OUT' : 'TEST ULANG');
       const actSnap = activeExamSummary(s => s.pack.key === day.packKey);
       cta = actSnap
         ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjutkan (${actSnap.handled}/${actSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
@@ -5840,7 +5871,8 @@ function restoreExamFromDraft(opts = {}) {
         if (item.lm) q._letterMap = item.lm;
       }
     }
-    if (q) {
+    if (q && !(d.pack.skbBucket === 'SKB_AUDITOR' && !d.pack.psiAuditor &&
+      /^Psikotes|^Wawancara/.test(q.sub) && d.pack.mode === 'SKB')) {
       keepIndices.push(i);
       rebuilt.push(Object.assign(q, { no: rebuilt.length + 1 }));
     }
@@ -5859,7 +5891,7 @@ function restoreExamFromDraft(opts = {}) {
     struck: pickIdx(d.struck, []),
     spent: pickIdx(d.spent, 0),
     visible: new Set((Array.isArray(d.visible) ? d.visible : []).map(oldI => keepIndices.indexOf(oldI)).filter(x => x >= 0)),
-    idx: Math.max(0, Math.min(rebuilt.length - 1, Number(d.idx) || 0)),
+    idx: Math.max(0, Math.min(rebuilt.length - 1, keepIndices.findLastIndex(i => i <= (Number(d.idx) || 0)))),
     filter: d.filter || 'ALL',
     strict: !!d.strict,
     remaining: d.remaining != null ? Math.max(1, Number(d.remaining) || 0) : null,
@@ -6073,7 +6105,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
   const outcome = chosen === null || isDk ? '' : q.scores[chosen] === 5 ? 'ok' : isGradedQ(q) ? 'partial' : 'retry';
   const mt = materiForQuestion(q);
   const source = typeof q.source === 'string' && (
-    q.source.startsWith('https://jdih.lkpp.go.id/') ||
+    q.source === kisi2026.skdSource || q.source.startsWith('https://jdih.lkpp.go.id/') ||
     (q.hotsBatch === SKD_2026_BATCH && /^https:\/\/(data-jdih\.menpan\.go\.id|jdih\.dpr\.go\.id|peraturan\.bpk\.go\.id|setneg\.go\.id|ejaan\.kemendikdasmen\.go\.id|aclc\.kpk\.go\.id)\//.test(q.source))
   ) ? q.source : '';
   const expText = formatOptionReferences(q, q.explanation);
@@ -6658,19 +6690,16 @@ function openResult({ animate = false } = {}) {
       return { fam, label, sc, mx, p };
     });
     const sorted = [...pillars].sort((a, b) => a.p - b.p);
-    const estContrib = (pct * 0.24).toFixed(2);
-    const statusBadge = pct >= 80 ? '🏆 SANGAT AMAN' : pct >= 70 ? '✅ AMAN PG' : pct >= 60 ? '⚠️ RAWAN PG (~60-an)' : '🚨 DI BAWAH PG';
     return `
       <div class="rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-[0.68rem] font-extrabold uppercase tracking-wide text-sky-800">Laporan Estimasi Nilai Psikotes Auditor BPKP</span>
+            <span class="text-[0.68rem] font-extrabold uppercase tracking-wide text-sky-800">Hasil Latihan Psikotes GOCPNS</span>
             <div class="mt-0.5 flex items-baseline gap-2">
               <span class="text-2xl font-black text-slate-900">${pct}/100</span>
-              <span class="text-xs font-bold text-slate-600">(Skor mentah ${r.total}/${r.max} · Kontribusi bobot 24% akhir: <b>+${estContrib} poin</b>)</span>
+              <span class="text-xs font-bold text-slate-600">(${r.total}/${r.max} poin latihan)</span>
             </div>
           </div>
-          <span class="rounded-full px-3 py-1 text-xs font-extrabold ${pct >= 70 ? 'bg-emerald-600 text-white' : pct >= 60 ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white'}">${statusBadge}</span>
         </div>
         <div class="mt-3 grid gap-2 sm:grid-cols-3">
           ${pillars.map(pl => `<div class="rounded-xl border border-sky-200 bg-white p-2.5 text-xs">
@@ -6680,7 +6709,7 @@ function openResult({ animate = false } = {}) {
           </div>`).join('')}
         </div>
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
-          <span>Pilar terlemah saat ini: <b>${esc(sorted[0].label)} (${sorted[0].p}%)</b> — kuasai taktik cepatnya lalu simulasi ulang.</span>
+          <span>Bagian latihan terlemah: <b>${esc(sorted[0].label)} (${sorted[0].p}%)</b> — kuasai taktik cepatnya lalu simulasi ulang.</span>
           <a href="#/materi/aud-bpkp-psikotes-v72" onclick="App.leaveToMateri()" class="btn btn-xs btn-primary font-bold">📘 Buka Materi Psikotes</a>
         </div>
       </div>`;
@@ -6777,8 +6806,8 @@ function openResult({ animate = false } = {}) {
       <details class="ui-result-details">
         <summary>Alat hasil</summary>
         <div class="flex flex-wrap gap-2">
-        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openCalc(${full ? r.total : 'null'}, ${exam.pack.mode === 'SKB' && !exam.pack.psiAuditor ? pct : 'null'}, ${exam.pack.psiAuditor ? pct : 'null'})">📊 Hitung Nilai Akhir 40:60</button>` : ''}
-        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openNonCat('wawancara', '${esc(field.startsWith('SKB_') ? field : '')}')">🎙️ Lab Non-CAT (Wawancara &amp; LGD)</button>` : ''}
+        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openCalc(${full ? r.total : 'null'}, ${exam.pack.mode === 'SKB' && !exam.pack.psiAuditor ? pct : 'null'}, null)">📊 Hitung Nilai Akhir 40:60</button>` : ''}
+        ${(full || exam.pack.mode === 'SKB') ? `<button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openNonCat('wawancara', '${esc(field.startsWith('SKB_') ? field : '')}')">${field === 'SKB_AUDITOR' ? '🎙️ Latihan Wawancara BPKP' : '🎙️ Lab Non-CAT'}</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openAnalytics('${full ? 'SKD_FULL' : esc(field.startsWith('SKB_') ? field : 'SKD_FULL')}')">📈 Analitik Tren</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openVault()">🔖 Soal Salah &amp; Bookmark</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openReport()">🖨️ Cetak PDF</button>

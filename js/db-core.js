@@ -108,7 +108,7 @@
         bucket = q.category === 'TWK' ? 'SKD_TWK' : q.category === 'TIU' ? 'SKD_TIU' : 'SKD_TKP';
       }
       if (/^SKD_(TWK|TIU|TKP)$/.test(bucket)) q.category = bucket.slice(4);
-      if (ready && !valid(q)) return;
+      if (ready && (!valid(q) || window.CPNSKisi2026?.inScope(q, bucket) === false)) return;
       ids.add(q.id);
       (bank[bucket] = bank[bucket] || []).push(q);
       buckets.add(bucket);
