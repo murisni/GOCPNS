@@ -16,7 +16,7 @@ const createElement = () => ({
   classList: { add: noop, remove: noop, contains: () => false }
 });
 const sandbox = {
-  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop, getSelection: empty,
+  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop, getSelection: empty, scrollTo: noop,
   localStorage: {
     getItem: key => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
@@ -50,6 +50,44 @@ for (const filename of scripts) {
 vm.runInContext(`
 (() => {
   const topics = MATERI.filter(topic => ['TWK', 'TIU', 'TKP'].includes(topic.group));
+  const originalShell = shell, originalTarget = studyTarget, originalUi = { ...ui };
+  let rendered = '';
+  shell = (_, html) => { rendered = html; };
+  studyTarget = { bucket: 'SKB_AUDITOR' };
+  const audit = MATERI.find(t => t.skbCategory === 'AUDITOR');
+  const otherSkb = MATERI.find(t => t.skbCategory === 'PRAKOM');
+  const draft = (t, savedAt) => ({
+    pack: { group: 'MATERI', key: 'MATERI-' + t.id, title: t.title },
+    qs: [{ id: 'fixture' }], answers: [null], savedAt
+  });
+  const olderSkd = draft(topics[0], 1), latestSkd = draft(topics[1], 4);
+  const auditDraft = draft(audit, 2), otherSkbDraft = draft(otherSkb, 3);
+  draftStore.set(EXAM_DRAFT_KEY, latestSkd);
+  draftStore.set(EXAM_DRAFTS_KEY, Object.fromEntries([olderSkd, latestSkd, auditDraft, otherSkbDraft].map(s => [s.pack.key, s])));
+  const resumeKeys = () => [...new Set(Array.from(rendered.matchAll(/data-pack-key="([^"]+)"/g), m => m[1]))];
+  App.setMateriTab('SKD');
+  assert.deepEqual(resumeKeys(), [latestSkd.pack.key]);
+  App.setMateriTab('SKB');
+  assert.deepEqual(resumeKeys(), [auditDraft.pack.key]);
+  location.hash = '#/materi/' + audit.id;
+  route();
+  assert.deepEqual(resumeKeys(), [auditDraft.pack.key]);
+  clearExamDraft(auditDraft.pack.key);
+  location.hash = '#/materi/skb';
+  route();
+  assert.deepEqual(resumeKeys(), []);
+  location.hash = '#/materi/skd';
+  route();
+  assert.deepEqual(resumeKeys(), [latestSkd.pack.key]);
+  clearExamDraft(latestSkd.pack.key);
+  route();
+  assert.deepEqual(resumeKeys(), [olderSkd.pack.key]);
+  clearExamDraft('__ALL__');
+  shell = originalShell;
+  studyTarget = originalTarget;
+  Object.assign(ui, originalUi);
+  location.hash = '#/materi';
+
   assert.equal(topics.length, 45);
   assert.equal(Object.keys(SKD_CHALLENGES).length, topics.length);
   for (const [id, replacement] of RETIRED_SKD_TOPICS) {
