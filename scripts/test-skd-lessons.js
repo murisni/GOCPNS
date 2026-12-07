@@ -346,6 +346,40 @@ vm.runInContext(`
     assert.ok(pack.questions.every(q => q.scores.filter(Boolean).length === 1), pack.key);
   }
   assert.ok(skbPsikotesAuditorPack().questions.every(q => bucketOfId[q.id] === 'PSIKOTES_AUDITOR'));
+  const psiTopic = MATERI.find(t => t.id === 'aud-bpkp-psikotes-v72');
+  assert.equal(skbPsikotesAuditorPack().questions.length, 34);
+  assert.ok(materiPool(psiTopic).every(q => !q.psiSet));
+  assert.match(referenceLessonSteps(psiTopic)[0].html, /minimal|minimum <b>61/);
+  const psiOnline = new Set();
+  for (const set of PSI_TRYOUT_SETS) {
+    const pack = preparePack(findPack('SKB_PSI_AUDITOR-' + (set + 1)));
+    assert.equal(pack.questions.length, 40, pack.key);
+    assert.equal(pack.minutes, 45, pack.key);
+    assert.ok(pack.psiAuditor && pack.forceTimed && pack.noHistory);
+    const counts = {};
+    for (const q of pack.questions) {
+      const key = questions.key(q);
+      assert.equal(q.psiSet, set);
+      assert.ok(!psiOnline.has(key), q.id);
+      psiOnline.add(key);
+      assert.equal(bucketOfId[q.id], 'PSIKOTES_AUDITOR');
+      assert.equal(materiForQuestionBest(q).id, psiTopic.id);
+      assert.ok(q.options.length === 5 && q.scores.filter(Boolean).length === 1 && q.explanation);
+      counts[q.sub] = (counts[q.sub] || 0) + 1;
+    }
+    assert.deepEqual(counts, { Penalaran: 12, 'Ketelitian dan tempo': 12, 'Konsistensi membaca pernyataan': 8, 'Respons kerja': 8 });
+  }
+  assert.equal(psiOnline.size, 160);
+  const psiKey = id => {
+    const q = planQIndex().get(id);
+    return q.options[q.ans];
+  };
+  assert.equal(psiKey('PSI-BPKP26-1R01'), '2'); // Reviu selesai 08.32, 08.45, 08.58, 09.11.
+  assert.equal(psiKey('PSI-BPKP26-1R07'), '60'); // A saja 22, B saja 18, C saja 20.
+  assert.equal(psiKey('PSI-BPKP26-1R10'), 'Kiri · 2 titik');
+  assert.equal(psiKey('PSI-BPKP26-1T03'), '1.790'); // 450 + 390 + 730 + 220.
+  assert.match(psiKey('PSI-BPKP26-1K05'), /belum bisa dinilai/);
+
   for (const bucket of ['SKB_AUDITOR', 'PSIKOTES_AUDITOR']) {
     assert.ok(BANK[bucket].every(q => questions.valid(q) && q.options.length === 5), bucket);
   }

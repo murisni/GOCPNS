@@ -1,7 +1,7 @@
 /* ==========================================================================
    MATERI SKB TAMBAHAN BPKP — AUDITOR AHLI PERTAMA (v72)
    1. aud-bpkp-psikotes-v72: Materi & Taktik Psikotes Auditor Ahli Pertama BPKP
-      (Kognitif/Analitis, Ketelitian Klerikal KKA/IT & Profil EPPS/PAPI/SJT)
+      (Penalaran, ketelitian, respons kerja, dan konsistensi membaca pernyataan)
    2. aud-bpkp-wawancara-it-v72: Skema Pertanyaan & Jawaban Wawancara Khusus
       Auditor Ahli Pertama BPKP Kualifikasi IT / Sistem Informasi (Materi Bacaan)
    ========================================================================== */
@@ -26,66 +26,44 @@
     + '<text x="340" y="102" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="700" fill="#0f172a">Kunci Skor Tinggi: Nilai PIONIR BPKP + Teknik Audit Berbasis Risiko + Keahlian IT yang Membumi</text>'
     + '</svg></div>';
 
-  /* ==================== MODUL 1: MATERI & TAKTIK PSIKOTES AUDITOR BPKP ==================== */
   M.push({
     id: 'aud-bpkp-psikotes-v72',
     group: 'SKB',
     skbCategory: 'AUDITOR',
     psiAuditor: true,
-    title: 'Psikotes Auditor Ahli Pertama BPKP: Materi, Profil Ideal & Estimasi Skor PG',
-    summary: 'Panduan lengkap menaklukkan Psikotes SKB BPKP (bobot ±24%–40% & memiliki ambang batas lulus): penalaran kognitif-analitis, ketelitian klerikal KKA/data IT, konsistensi EPPS/PAPI Kostick, dan simulasi 30 soal berpenilaian.',
+    title: 'SKB Tambahan BPKP · Latihan Psikotes',
+    summary: 'Pelajari aturan resmi TA 2026, lalu latih penalaran, ketelitian, respons kerja, dan konsistensi membaca pernyataan.',
     buckets: ['PSIKOTES_AUDITOR'],
-    subs: ['Psikotes Kognitif & Logika Auditor', 'Psikotes Ketelitian Klerikal KKA/IT', 'Psikotes Kepribadian (EPPS/PAPI/SJT)'],
     famOnly: true,
     allowLong: true,
     sections: [
       {
-        title: '1. Peta Psikotes BPKP, Ambang Batas Kelulusan & Penalaran Kognitif–Analitis',
+        title: 'Ambang resmi dan latihan kecerdasan',
         fam: ['aud72-psi-kognitif'],
-        html: '<p>Dalam seleksi SKB BPKP (integrasi <b>40% SKD + 60% SKB</b>), komponen SKB terbagi ke dalam <b>SKB CAT BKN (~50%)</b>, <b>Psikotes (~24%–40% porsi internal SKB &amp; memakai passing grade!)</b>, serta <b>Wawancara (~10%–25%)</b>. Artinya, peserta dengan skor CAT tinggi tetap dapat tereliminasi bila nilai psikotes jatuh di bawah ambang batas.</p>'
-          + '<table class="table table-sm"><thead><tr><th>Rentang Estimasi Nilai (Skala 0–100)</th><th>Status Proyeksi Psikotes BPKP</th><th>Fokus Persiapan Sebelum Hari-H</th></tr></thead><tbody>'
-          + '<tr><td><b>80 – 100</b></td><td>🏆 <b>Sangat Aman &amp; Kompetitif</b></td><td>Unggul di kognitif, klerikal nol salah ketik, dan profil kepribadian stabil-konsisten. Menyumbang tabungan besar ke nilai akhir CPNS.</td></tr>'
-          + '<tr><td><b>70 – 79</b></td><td>✅ <b>Aman Proyeksi Passing Grade</b></td><td>Memenuhi standar umum auditor, tetapi perlu mempertajam kecepatan klerikal &amp; logika analitis agar mengungguli pesaing top.</td></tr>'
-          + '<tr><td><b>60 – 69</b></td><td>⚠️ <b>Zona Batas Rawan PG (~60-an)</b></td><td>Cukup berisiko bila standar PG tahun berjalan naik atau ada selisih kecil; latih ulang pemetaan jadwal analitis &amp; ketelitian angka.</td></tr>'
-          + '<tr><td><b>&lt; 60</b></td><td>🚨 <b>Risiko Gugur Ambang Batas</b></td><td>Harus diperbaiki segera sebelum tes: cek apakah kelemahan utama ada pada logika, klerikal terburu-buru, atau inkonsistensi SJT.</td></tr>'
-          + '</tbody></table>'
-          + '<p><b>Taktik 4 Jenis Soal Kognitif Paling Sering Keluar di Psikotes Auditor BPKP (Khususnya Pelamar Analitis/IT):</b></p>'
-          + '<ul>'
-          + '<li><b>Penalaran Analitis Penugasan:</b> Gambar bagan kotak urutan atau tabel matriks syarat (&lt;, &gt;, tidak bersebelahan, anggota A harus bersama B) langsung di kertas buram dalam 15 detik sebelum membaca opsi A–E.</li>'
-          + '<li><b>Silogisme Audit &amp; Kuantor:</b> Pisahkan kata mutlak (<i>Semua/Setiap</i>) dari kata partikular (<i>Sebagian/Ada</i>). Ingat hukum ingkaran: "Sebagian auditor menguasai SQL" <b>TIDAK berarti</b> sisanya tidak menguasai, hanya belum tentu semuanya.</li>'
-          + '<li><b>Numerik Konteks Anggaran &amp; Deviasi:</b> Biasakan berhitung persentase realisasi, proyeksi salah saji (<code>tainting × interval</code>), selisih kurs/denda 1‰ per hari, serta deret selisih dua tingkat (<i>2-tier difference</i>).</li>'
-          + '<li><b>Penalaran Spasial / Matriks Pola 3×3:</b> Cek pergerakan elemen baris demi baris dari kiri ke kanan berurutan berdasar (1) rotasi 45°/90°, (2) penambahan/pengurangan elemen (XOR visual: elemen yang sama di kolom 1 &amp; 2 hilang di kolom 3), dan (3) perubahan isi hitam–putih.</li>'
-          + '</ul>'
+        html: '<p><b>TA 2026.</b> Pengumuman BPKP No. KP.00.01/PENG-2/SU/02/2026 menetapkan nilai minimum <b>61</b> untuk psikotes. Nilai resmi di bawah 61 berarti tidak memenuhi syarat ambang psikotes. Bobot psikotes <b>40% dari SKB</b>, setara <b>24% dari nilai akhir</b>.</p>'
+          + '<p>Pengumuman ini belum merinci instrumen, jenis soal, durasi khusus psikotes, atau konversi skornya. Jadwal resmi <b>TA 2024</b> menyebut tes kecerdasan, kepribadian, dan sikap kerja. Itu acuan historis untuk memilih keterampilan yang dilatih.</p>'
+          + '<p><a href="https://www.bpkp.go.id/id/pengumuman/X69D/pengumuman-seleksi-cpns-bpkp-ta-2026" target="_blank" rel="noopener noreferrer">Pengumuman BPKP TA 2026, bagian C.2.c</a> · <a href="https://www.bpkp.go.id/assets/pengumuman/file/1/20241121102002%20Lampiran%20II%20Urutan%20Kegiatan%20SKB%20Non%20CAT.pdf" target="_blank" rel="noopener noreferrer">Jadwal Non-CAT BPKP TA 2024</a></p>'
+          + '<h3>Penalaran dari batas yang pasti</h3><p>Untuk antrean dua tahap, catat kapan berkas siap dan kapan petugas bebas. Misal berkas siap 08.00 dan 08.06, pemeriksa pertama membutuhkan 8 menit per berkas dan pereviu 11 menit per berkas. Berkas pertama selesai diperiksa 08.08 dan direviu 08.19. Berkas kedua siap direviu 08.16, tetapi pereviu baru bebas 08.19, jadi selesai 08.30.</p>'
+          + '<p><b>Meja bundar:</b> pada enam kursi yang menghadap pusat, beri nomor mengikuti arah kanan. Pasangan berhadapan berjarak tiga posisi. Isi posisi tetap sebelum menerapkan syarat sebelah kanan atau kiri.</p>'
       },
       {
-        title: '2. Tes Ketelitian Klerikal (Clerical Checking SPM/SP2D/Log IT) & Ritme Kraepelin',
+        title: 'Ketelitian data dan pengaturan tempo',
         fam: ['aud72-psi-klerikal'],
-        html: '<p>Calon <b>Auditor Ahli Pertama BPKP</b> wajib memiliki ketelitian tinggi saat memeriksa angka, nomor dokumen, kode akun BAS, maupun jejak log sistem TI (<i>audit trail</i>). Di sinilah tes klerikal dan Kraepelin menguji fokus Anda di bawah kelelahan.</p>'
-          + '<ul>'
-          + '<li><b>Teknik "Kanan-ke-Kiri &amp; Blok 3-Digit" pada Clerical Checking:</b> Otak manusia mudah tertipu saat membaca angka dari kiri ke kanan (mengira <code>84.560.200</code> sama dengan <code>84.650.200</code>). Pindai setiap pasangan angka per blok <b>3 digit dari paling kanan/desimal</b> (<code>200 = 200</code>, lalu <code>560 != 650</code>!) agar salah ketik/transposisi langsung tertangkap sekejap.</li>'
-          + '<li><b>Verifikasi Tabel Log &amp; Audit Trail IT:</b> Saat mencocokkan log database, faktur e-Katalog, atau nomor kontrak, perhatikan empat jebakan klasik: (1) <b>Transposisi dua digit bersebelahan</b> (<code>018</code> vs <code>081</code>), (2) <b>Huruf/angka mirip</b> (<code>O</code> vs <code>0</code>, <code>I/l</code> vs <code>1</code>, <code>8</code> vs <code>B</code>), (3) <b>Anomali tanggal &amp; timestamp</b> (tanggal BAST mendahului tanggal SPK, atau login admin jam 02:14 WIB di luar jam kerja), dan (4) <b>Pemecahan nilai di bawah batas otorisasi</b> (mis. 3 kuitansi Rp9,8 jt di hari yang sama pada vendor ber-rekening identik).</li>'
-          + '<li><b>Strategi Grafik Stabil di Kraepelin / Pauli:</b> Jangan memforsir kecepatan gila di 2 menit pertama lalu jatuh anjlok 50% pada paruh akhir. Penilai psikologi membaca <b>stabilitas emosi, konsistensi akurasi (minim coretan/salah hitung), dan garis tren rata-rata yang datar stabil hingga cenderung naik</b> di kolom-kolom akhir.</li>'
-          + '</ul>'
-          + '<div class="ingat">⚡ <b>Latihan Live:</b> Setelah mempelajari bab ini, klik tombol <b>Mulai Simulasi Psikotes (30 Soal)</b> atau buka <b>Lab Non-CAT → Kraepelin</b> untuk mengukur kecepatan item/menit dan estimasi skor Anda!</div>'
+        html: '<p><b>Mulai dari aturan.</b> Tentukan kolom yang diminta, bandingkan kode per blok, nominal per tiga digit, dan tanggal per bagian hari–bulan. Bila diminta “tepat pada dua kolom”, cek bahwa kolom lain tetap sama.</p>'
+          + '<p><b>Contoh rekonsiliasi.</b> Untuk 1.280 vs 1.820 dan 4.210 vs 4.120, selisih absolut adalah 540 + 90 = 630. Jika soal meminta selisih bersih antara sisi kiri dan kanan, hasilnya −540 + 90 = −450. Terapkan dulu syarat tentang baris kosong.</p>'
+          + '<p><b>Jaga tempo.</b> Gunakan urutan cek yang sama tiap baris. Tandai soal yang perlu dicek ulang setelah putaran pertama. Saat membahas hasil, pisahkan kesalahan membaca syarat, salah salin, salah hitung, dan kehabisan waktu.</p>'
       },
       {
-        title: '3. Profil Kepribadian Auditor (EPPS, PAPI Kostick, Wartegg & SJT Psikologi Kerja)',
-        fam: ['aud72-psi-kepribadian'],
-        html: '<p>Pada tes kepribadian paksa-pilih (<i>forced-choice</i> seperti <b>EPPS</b> dan <b>PAPI Kostick</b>) serta soal <b>Situational Judgment Test (SJT)</b>, tidak ada "skor salah" tunggal melainkan <b>pemetaan konsistensi sifat kerja (skala 1–5)</b>. Sistem komputer dan psikolog membandingkan apakah jawaban Anda konsisten dengan profil Auditor BPKP:</p>'
-          + '<table class="table table-sm"><thead><tr><th>Dimensi Psikologi</th><th>Ciri Auditor BPKP Diharapkan</th><th>Pola Jawaban SJT / Inventori Bernilai Tinggi</th></tr></thead><tbody>'
-          + '<tr><td><b>Ketelitian &amp; Keteraturan (<i>Order / Detail</i>)</b></td><td>Sistematis mendokumentasikan bukti KKA, tidak asal percaya laporan lisan.</td><td>Selalu memilih memverifikasi ulang sumber data mentah, menyusun kronologi KKA rapi, dan menelusuri selisih sekecil apa pun.</td></tr>'
-          + '<tr><td><b>Integritas &amp; Kontrol Emosi (<i>Self-Control</i>)</b></td><td>Tenang di bawah tekanan politik/auditi, menolak suap tanpa reaktif marah di muka umum.</td><td>Menolak gratifikasi/rekayasa dengan sopan-tegas, mencatat bukti tekanan, lalu berkoordinasi berjenjang ke Ketua Tim/Dalnis/UPG.</td></tr>'
-          + '<tr><td><b>Ketekunan &amp; Orientasi Target (<i>Endurance + Achievement</i>)</b></td><td>Tahan lembur penugasan luar kota, menuntaskan pekerjaan hingga valid 100%.</td><td>Mengelola skala prioritas tenggat, menyisir data mentah sampai tuntas, dan mencari solusi sah alih-alih menyerah di tengah jalan.</td></tr>'
-          + '<tr><td><b>Kolaborasi Tim Audit (<i>Affiliation + Support</i>)</b></td><td>Auditor bekerja dalam hierarki Tim (AT → KT → Dalnis → Dalmut), bukan bekerja semaunya.</td><td>Terbuka menerima reviu berjenjang, menyelaraskan argumen teknis berbasis KKA dengan Ketua Tim, dan mau belajar aturan baru cepat.</td></tr>'
-          + '</tbody></table>'
-          + '<div class="callout"><b>🧠 Anti-Jebakan Skala Konsistensi EPPS/PAPI:</b> Dalam tes kepribadian BPKP, pertanyaan mirip diulang dalam kalimat berbeda di nomor acak. Jika Anda berpura-pura "selalu suka memimpin semua orang" sekaligus memilih "selalu pasif mengikuti arus tim", indeks konsistensi jatuh dan profil dianggap tidak autentik. Pegang satu kompas stabil: <b>Teliti · Jujur Berbasis Bukti · Tahan Tekanan · Kolaboratif dalam Tim</b>!</div>'
+        title: 'Kepribadian, konsistensi, dan sikap kerja',
+        fam: ['aud72-psi-kepribadian', 'psi26-konsistensi'],
+        html: '<h3>Konsistensi membaca pernyataan</h3><p>Cermati perilaku, konteks, frekuensi, dan periodenya. “Biasanya memeriksa sendiri” bisa selaras dengan “meminta penelaahan saat risikonya tinggi”. “Selalu mengirim langsung” bertentangan dengan catatan yang menunjukkan pernah menunda pengiriman untuk verifikasi.</p>'
+          + '<p><b>Latihan refleksi tanpa nilai.</b> Ingat dua kejadian nyata. Kapan kamu memeriksa sendiri, dan kapan kamu meminta bantuan? Saat menjawab kuesioner kepribadian, ikuti instruksi dan rentang waktu yang diminta serta jawab sesuai pengalaman. Tryout GOCPNS menilai apakah pernyataan sesuai dengan catatan pada kasus latihan.</p>'
+          + '<h3>Respons kerja</h3><p>Sebelum memilih, tentukan risiko paling mendesak, kewenanganmu, dan bukti yang tersedia. Jika laporan harus dipakai segera tetapi angka baru belum diuji, beri tahu pihak yang akan memutuskan, jelaskan status verifikasi, dan tunjukkan angka terakhir yang dapat dipakai.</p>'
       }
     ],
     tips: [
-      '<b>Target Aman Psikotes BPKP:</b> Kejar estimasi skor <b>≥ 75–80/100</b> agar nyaman melewati passing grade (~60-an) sekaligus mendongkrak bobot 24%–40% SKB.',
-      '<b>Clerical Checking:</b> Cocokkan angka KKA/SP2D/log secara blok 3 digit dari kanan ke kiri — transposisi <code>560 vs 650</code> langsung terlihat.',
-      '<b>EPPS / PAPI Kostick:</b> Jaga konsistensi pada sifat <i>Detail/Order</i>, <i>Endurance</i>, <i>Objektif Berbasis Bukti</i>, dan <i>Kerja Tim Berjenjang</i> tanpa bertolak belakang.',
-      '<b>SJT Psikologi Auditor (Skor 1–5):</b> Nilai 5 selalu memadukan verifikasi data objektif + ketenangan emosi + eskalasi resmi ke Ketua Tim/Pengendali Teknis.'
+      'Mulai dari latihan per materi. Setelah itu pilih satu paket berwaktu, cek pembahasan, lalu gunakan paket berikutnya untuk menguji perbaikan pada soal berbeda.',
+      'Skor GOCPNS mengukur hasil latihan. Gunakan rincian per bagian untuk melihat apa yang perlu diulang. Ambang 61 berlaku pada nilai resmi BPKP.'
     ]
   });
 
