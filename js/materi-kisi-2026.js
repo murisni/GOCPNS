@@ -147,12 +147,16 @@
   const psi = all.get('aud-bpkp-psikotes-v72');
   psi.title = 'SKB Tambahan BPKP · Latihan Psikotes';
   psi.summary = 'Contoh latihan penalaran, ketelitian, dan respons kerja. Ambang batas resmi BPKP adalah 61.';
+  psi.subs = ['Psikotes Kognitif & Logika Auditor', 'Psikotes Ketelitian Klerikal KKA/IT', 'Penilaian Situasi Kerja Auditor'];
   psi.sections[1].title = 'Latihan ketelitian data dan tempo kerja';
+  psi.sections[1].html = '<p>Tentukan dulu kolom yang ditanya. Bandingkan kode per blok, nominal per tiga digit, dan tanggal sebagai pasangan hari–bulan.</p>'
+    + '<p>Contoh: Rp72.180.000 dan Rp72.810.000 berbeda pada blok ribuan. Urutan <b>18</b> berubah menjadi <b>81</b>. Jika satu ID dipakai dengan dua ejaan nama, periksa kedua baris ke dokumen sumber.</p>';
   psi.sections[2].title = 'Latihan respons kerja dan konsistensi';
   psi.sections[2].html = '<p>Baca instruksi instrumen yang digunakan di sesi Anda. Pada kuesioner kecenderungan kerja, jawab sesuai pengalaman. Pada kasus penilaian situasi, bandingkan tindakan konkret, seperti memastikan bukti, menjaga dokumen, dan memberi kabar pada orang yang bertanggung jawab.</p>';
   psi.sections[0].title = 'Psikotes BPKP 2026 · Bobot dan latihan penalaran';
   psi.sections[0].html = '<p>BPKP mengumumkan ambang batas <b>61</b> untuk psikotes. Dalam SKB, CAT berbobot <b>50%</b>, psikotes <b>40%</b>, dan wawancara <b>10%</b>. Dalam hasil akhir, SKD berbobot 40% dan SKB 60%.</p>'
     + '<p>Detail instrumen dan skala konversi tidak dirinci dalam pengumuman. Latihan aplikasi membantu melatih penalaran, ketelitian, dan respons kerja. Skor latihan adalah ukuran internal GOCPNS.</p>'
+    + '<p><b>Meja bundar:</b> jika semua orang menghadap pusat, beri nomor kursi mengikuti arah kanan mereka. Untuk enam kursi, pasangan yang berhadapan berselisih tiga posisi. Isi pasangan yang pasti sebelum memilih kursi yang masih kosong.</p>'
     + ref('https://www.bpkp.go.id/id/pengumuman/X69D/pengumuman-seleksi-cpns-bpkp-ta-2026', 'Pengumuman resmi BPKP TA 2026');
   psi.tips = ['Catat jenis kesalahan yang berulang. Ulangi latihan yang sama dengan fokus pada ketelitian sebelum mengejar waktu.'];
 

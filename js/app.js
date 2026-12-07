@@ -5708,7 +5708,9 @@ function shuffleQuestionOptions(q) {
   if (!q || !Array.isArray(q.options) || q.options.length < 2) return q;
   if (/kecukupan/i.test(q.sub || '') || /Pernyataan \(1\)|A dan B benar|opsi di atas|semua (pilihan |jawaban )?benar/i.test(q.q || '')) return q;
   if (q.options.some(o => /\b[A-E] dan [A-E]\b|semua (di atas|benar)/i.test(String(o || '')))) return q;
-  const idx = shuffle(q.options.map((_, k) => k));
+  return orderQuestionOptions(q, shuffle(q.options.map((_, k) => k)));
+}
+function orderQuestionOptions(q, idx) {
   const inv = new Array(idx.length);
   idx.forEach((orig, nw) => { inv[orig] = nw; });
   const options = idx.map((orig, nw) => {
@@ -5717,6 +5719,27 @@ function shuffleQuestionOptions(q) {
   });
   const scores = idx.map(orig => q.scores[orig]);
   return Object.assign({}, q, { options, scores, ans: inv[q.ans], _letterMap: inv });
+}
+function restoreQuestionOptions(base, saved) {
+  const bucket = bucketOfId[base.id];
+  const auditor = bucket === 'PSIKOTES_AUDITOR' || bucket === 'SKB_AUDITOR';
+  const lm = saved.lm;
+  if (auditor && saved.opts?.length === base.options.length) {
+    // Tampilkan revisi soal tanpa mengubah posisi pilihan yang sudah dijawab.
+    if (!lm && base.ans === saved.ans) return { ...base };
+    if (Array.isArray(lm) && lm.length === base.options.length && new Set(lm).size === lm.length &&
+      lm.every(i => Number.isInteger(i) && i >= 0 && i < lm.length) && lm[base.ans] === saved.ans) {
+      const order = lm.map((_, i) => lm.indexOf(i));
+      return orderQuestionOptions(base, order);
+    }
+  }
+  return {
+    ...base,
+    options: saved.opts || base.options,
+    scores: saved.sc || base.scores,
+    ans: Number.isInteger(saved.ans) ? saved.ans : base.ans,
+    _letterMap: lm || base._letterMap
+  };
 }
 function serializeExamDraft() {
   if (!exam || exam.finished || !exam.pack || !Array.isArray(exam.qs) || !exam.qs.length) return null;
@@ -5869,13 +5892,7 @@ function restoreExamFromDraft(opts = {}) {
     if (item && item.raw) q = Object.assign({}, item.raw);
     else if (item && item.id) {
       const base = idxMap.get(questions.resolve(item.id)) || idxMap.get(item.id);
-      if (base) {
-        q = Object.assign({}, base);
-        if (item.opts) q.options = item.opts;
-        if (item.sc) q.scores = item.sc;
-        if (Number.isInteger(item.ans)) q.ans = item.ans;
-        if (item.lm) q._letterMap = item.lm;
-      }
+      if (base) q = restoreQuestionOptions(base, item);
     }
     if (q && !(d.pack.skbBucket === 'SKB_AUDITOR' && !d.pack.psiAuditor &&
       /^Psikotes|^Wawancara/.test(q.sub) && d.pack.mode === 'SKB')) {
@@ -6684,7 +6701,7 @@ function openResult({ animate = false } = {}) {
     const pillars = [
       ['aud72-psi-kognitif', 'Kognitif, Analitis & Spasial'],
       ['aud72-psi-klerikal', 'Ketelitian Klerikal KKA / Log IT'],
-      ['aud72-psi-kepribadian', 'Kepribadian (EPPS/PAPI/SJT 1–5)']
+      ['aud72-psi-kepribadian', 'Respons kerja (SJT latihan)']
     ].map(([fam, label]) => {
       let sc = 0, mx = 0;
       exam.qs.forEach((q, i) => {
