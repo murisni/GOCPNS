@@ -292,8 +292,35 @@
 
 
   /* ---------- mode TANPA server: pindah perangkat lewat kode progres ---------- */
+  const BACKUP_FORMAT = 'GOCPNS-progress';
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const unb64 = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  function progressData(data) {
+    if (!dict(data) || (Object.keys(data).length && !TRACKED_KEYS.some(k => Object.hasOwn(data, k)))) {
+      throw new Error('Cadangan ini tidak berisi data progres GOCPNS.');
+    }
+    return Object.fromEntries(TRACKED_KEYS.filter(k => Object.hasOwn(data, k)).map(k => [k, data[k]]));
+  }
+  function downloadBackup() {
+    const backup = { format: BACKUP_FORMAT, version: 1, data: snapshot() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'GOCPNS-progres.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function fromBackupFile(file) {
+    let backup;
+    try { backup = JSON.parse(await file.text()); }
+    catch (e) { throw new Error('File cadangan tidak terbaca. Unduh ulang file dari perangkat lama.'); }
+    if (backup?.format !== BACKUP_FORMAT || backup.version !== 1) {
+      throw new Error('Pilih file cadangan progres GOCPNS (.json).');
+    }
+    return progressData(backup.data);
+  }
   async function toCode() {
     const json = JSON.stringify(snapshot());
     if (window.CompressionStream && window.DecompressionStream) {
@@ -305,21 +332,25 @@
     return 'CPNS0.' + b64(new TextEncoder().encode(json));
   }
   async function fromCode(code) {
+    const invalid = 'Kode tidak lengkap atau rusak. Salin ulang dari perangkat lama, atau gunakan file cadangan.';
     const m = /^CPNS([01])\.([A-Za-z0-9_-]+)$/.exec(String(code).replace(/\s+/g, ''));
-    if (!m) throw new Error('Kode tidak valid. Salin kode lengkap dari perangkat lama.');
-    if (m[1] === '1' && !window.DecompressionStream) throw new Error('Browser ini belum mendukung kode terkompresi. Coba kode ini di browser yang lebih baru.');
-    const bytes = unb64(m[2]);
-    let u8 = bytes;
+    if (!m) throw new Error(invalid);
+    let bytes;
+    try { bytes = unb64(m[2]); } catch (e) { throw new Error(invalid); }
+    let inflate;
     if (m[1] === '1') {
       try {
-        u8 = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      } catch (e) { throw new Error('Kode terkompresi rusak atau belum didukung browser ini. Periksa kode atau gunakan browser yang lebih baru.'); }
+        inflate = new DecompressionStream('deflate-raw');
+      } catch (e) {
+        throw new Error('Browser ini belum mendukung kode terkompresi. Gunakan file cadangan atau buka kode di browser yang mendukungnya.');
+      }
     }
     let data;
-    try { data = JSON.parse(new TextDecoder().decode(u8)); }
-    catch (e) { throw new Error('Kode tidak valid. Salin kode lengkap dari perangkat lama.'); }
-    if (!dict(data) || (Object.keys(data).length && !KEYS.concat(EXTRA_KEYS).some(k => Object.hasOwn(data, k)))) throw new Error('Kode ini tidak berisi data progres GOCPNS.');
-    return Object.fromEntries(KEYS.concat(EXTRA_KEYS).filter(k => Object.hasOwn(data, k)).map(k => [k, data[k]]));
+    try {
+      if (inflate) bytes = await new Response(new Blob([bytes]).stream().pipeThrough(inflate)).arrayBuffer();
+      data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    } catch (e) { throw new Error(invalid); }
+    return progressData(data);
   }
 
   /* ---------- UI ---------- */
@@ -486,8 +517,14 @@
     d.innerHTML = `
       <div class="modal-box max-w-sm">
         <h3 id="profile-backup-title" class="text-center text-lg font-extrabold">${fromOnboard ? 'Pulihkan progres belajar' : 'Pindahkan progres'}</h3>
-        <p class="mt-1 text-center text-sm text-base-content/70">Kode ini membawa progres materi, hasil latihan, daftar kelemahan, hafalan, grafik, profil, dan Planning. Tempel kode progres lama untuk memulihkan datamu di sini.</p>
-        ${fromOnboard ? '' : '<button id="bk-copy" class="btn btn-primary mt-4 w-full">Salin kode progres</button><textarea id="bk-out" readonly rows="3" class="textarea textarea-bordered mt-2 hidden w-full text-xs" aria-label="Kode progres"></textarea><div class="divider my-3 text-xs">atau pulihkan</div>'}
+        <p class="mt-1 text-center text-sm text-base-content/70">Buka file cadangan dari HP atau tempel kode progres. Data cadangan akan digabung dengan progres di perangkat ini.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${fromOnboard ? '' : '<button type="button" id="bk-download" class="btn btn-outline flex-1">Unduh file progres</button>'}
+          <button type="button" id="bk-open-file" class="btn btn-primary flex-1">Buka file cadangan</button>
+          <input type="file" id="bk-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="divider my-3 text-xs">atau gunakan kode</div>
+        ${fromOnboard ? '' : '<button type="button" id="bk-copy" class="btn btn-outline mb-2 w-full">Salin kode progres</button><textarea id="bk-out" readonly rows="3" class="textarea textarea-bordered mb-2 hidden w-full text-xs" aria-label="Kode progres"></textarea>'}
         <textarea id="bk-in" rows="4" placeholder="Tempel kode progres dari perangkat / browser lama di sini…" class="textarea textarea-bordered ${fromOnboard ? 'mt-4 ' : ''}w-full text-xs"></textarea>
         <p id="bk-msg" class="mt-2 min-h-5 text-center text-sm font-semibold text-error" role="alert"></p>
         <button id="bk-load" class="btn btn-primary w-full">Pulihkan progres</button>
@@ -503,6 +540,11 @@
       else openProfile(d.dataset.scope);
     };
     const resetBtn = q('#bk-reset'); if (resetBtn) resetBtn.onclick = () => openReset(d, () => openBackup(d, opts));
+    const downloadBtn = q('#bk-download');
+    if (downloadBtn) downloadBtn.onclick = () => {
+      try { downloadBackup(); }
+      catch (e) { msg('Gagal mengunduh file progres. Coba lagi atau gunakan kode progres.'); }
+    };
     const copyBtn = q('#bk-copy');
     if (copyBtn) copyBtn.onclick = async () => {
       try {
@@ -515,15 +557,26 @@
       } catch (e) { msg('Gagal membuat kode progres.'); }
     };
     const loadBtn = q('#bk-load');
-    if (loadBtn) loadBtn.onclick = async () => {
-      loadBtn.disabled = true;
+    const fileInput = q('#bk-file'), openFileBtn = q('#bk-open-file');
+    const recover = async read => {
+      loadBtn.disabled = openFileBtn.disabled = true;
       try {
-        restore(await fromCode(q('#bk-in').value));
+        restore(await read());
         const account = sess();
         if (account) touch('cpns_plan_v1');
         msg('Progres berhasil dipulihkan di perangkat ini. Memuat ulang…', true);
         setTimeout(() => location.reload(), 700);
-      } catch (e) { msg(e.message || 'Kode tidak valid.'); loadBtn.disabled = false; }
+      } catch (e) {
+        msg(e.message || 'Progres tidak dapat dipulihkan.');
+        loadBtn.disabled = openFileBtn.disabled = false;
+      }
+    };
+    loadBtn.onclick = () => recover(() => fromCode(q('#bk-in').value));
+    openFileBtn.onclick = () => fileInput.click();
+    fileInput.onchange = () => {
+      const file = fileInput.files[0];
+      fileInput.value = '';
+      if (file) return recover(() => fromBackupFile(file));
     };
     if (!d.open) d.showModal();
   }
