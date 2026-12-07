@@ -520,6 +520,7 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 }
 .ui-materi-tabs button[aria-pressed="true"] { background: var(--ui-soft); border-color: var(--ui-focus); }
 .ui-planning { max-width: 49rem; }
+@media (min-width: 960px) { .ui-planning { margin-inline: auto; } }
 .ui-pl-empty { text-align: left; padding: 1rem; }
 .ui-pl-empty h2 { margin-top: .7rem; font-size: 1.15rem; font-weight: 800; }
 .ui-pl-empty p { margin-top: .25rem; color: var(--ui-muted); font-size: .9rem; }

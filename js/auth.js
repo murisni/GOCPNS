@@ -321,9 +321,9 @@
     }
     return progressData(backup.data);
   }
-  async function toCode() {
+  async function toCode(compress = true) {
     const json = JSON.stringify(snapshot());
-    if (window.CompressionStream && window.DecompressionStream) {
+    if (compress && window.CompressionStream && window.DecompressionStream) {
       try {
         const buf = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
         return 'CPNS1.' + b64(buf);
@@ -517,14 +517,18 @@
     d.innerHTML = `
       <div class="modal-box max-w-sm">
         <h3 id="profile-backup-title" class="text-center text-lg font-extrabold">${fromOnboard ? 'Pulihkan progres belajar' : 'Pindahkan progres'}</h3>
-        <p class="mt-1 text-center text-sm text-base-content/70">Buka file cadangan dari HP atau tempel kode progres. Data cadangan akan digabung dengan progres di perangkat ini.</p>
+        <p class="mt-1 text-center text-sm text-base-content/70">Buka file cadangan atau tempel kode progres. Cadangan berisi progres saat disalin dan akan digabung dengan progres di perangkat ini.</p>
         <div class="mt-4 flex flex-wrap gap-2">
           ${fromOnboard ? '' : '<button type="button" id="bk-download" class="btn btn-outline flex-1">Unduh file progres</button>'}
           <button type="button" id="bk-open-file" class="btn btn-primary flex-1">Buka file cadangan</button>
           <input type="file" id="bk-file" accept=".json,application/json" hidden>
         </div>
         <div class="divider my-3 text-xs">atau gunakan kode</div>
-        ${fromOnboard ? '' : '<button type="button" id="bk-copy" class="btn btn-outline mb-2 w-full">Salin kode progres</button><textarea id="bk-out" readonly rows="3" class="textarea textarea-bordered mb-2 hidden w-full text-xs" aria-label="Kode progres"></textarea>'}
+        ${fromOnboard ? '' : `<label class="mb-2 flex items-center gap-2 text-sm">
+          <input type="checkbox" id="bk-compatible" class="checkbox checkbox-sm"> Kode kompatibel (lebih panjang)
+        </label>
+        <button type="button" id="bk-copy" class="btn btn-outline mb-2 w-full">Salin kode progres</button>
+        <textarea id="bk-out" readonly rows="3" class="textarea textarea-bordered mb-2 hidden w-full text-xs" aria-label="Kode progres"></textarea>`}
         <textarea id="bk-in" rows="4" placeholder="Tempel kode progres dari perangkat / browser lama di sini…" class="textarea textarea-bordered ${fromOnboard ? 'mt-4 ' : ''}w-full text-xs"></textarea>
         <p id="bk-msg" class="mt-2 min-h-5 text-center text-sm font-semibold text-error" role="alert"></p>
         <button id="bk-load" class="btn btn-primary w-full">Pulihkan progres</button>
@@ -548,7 +552,7 @@
     const copyBtn = q('#bk-copy');
     if (copyBtn) copyBtn.onclick = async () => {
       try {
-        const code = await toCode(), o = q('#bk-out');
+        const code = await toCode(!q('#bk-compatible').checked), o = q('#bk-out');
         o.value = code; o.classList.remove('hidden'); o.select();
         if (navigator.clipboard) {
           try { await navigator.clipboard.writeText(code); msg('Kode disalin. Tempel di perangkat baru.', true); return; } catch (e) {}

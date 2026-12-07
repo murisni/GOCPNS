@@ -5306,8 +5306,8 @@ function renderPlanning() {
   }
 
   shell('planning', `
-    ${breadcrumb([['#/', 'Beranda'], [null, 'Planning']])}
     <div class="ui-planning">
+      ${breadcrumb([['#/', 'Beranda'], [null, 'Planning']])}
       ${pageHead('Planning')}
       ${body}
       ${planCfg?.cat === 'AUDITOR' && planCfg.test !== 'SKD' ? `<section class="card bg-base-100 border border-base-300 p-4 mt-3">
