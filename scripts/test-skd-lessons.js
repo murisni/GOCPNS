@@ -346,6 +346,50 @@ vm.runInContext(`
     assert.ok(pack.questions.every(q => q.scores.filter(Boolean).length === 1), pack.key);
   }
   assert.ok(skbPsikotesAuditorPack().questions.every(q => bucketOfId[q.id] === 'PSIKOTES_AUDITOR'));
+  for (const bucket of ['SKB_AUDITOR', 'PSIKOTES_AUDITOR']) {
+    assert.ok(BANK[bucket].every(q => questions.valid(q) && q.options.length === 5), bucket);
+  }
+  const seatQuestion = planQIndex().get('SKB-AUD-PSI7202');
+  const distractors = ['Auditor IT', 'Ketua Tim', 'PPK', 'Pokja ULP', 'Direktur Vendor', 'Pengawas Internal'];
+  const arrange = people => people.length
+    ? people.flatMap(person => arrange(people.filter(other => other !== person)).map(tail => [person, ...tail]))
+    : [[]];
+  const validSeating = arrange(distractors.slice(1)).map(tail => [distractors[0], ...tail]).filter(seats => {
+    const distance = (a, b) => Math.abs(seats.indexOf(a) - seats.indexOf(b));
+    return seats[1] === 'Ketua Tim' && distance('Auditor IT', 'Direktur Vendor') === 3 &&
+      distance('Ketua Tim', 'Pengawas Internal') === 3 && [1, 5].includes(distance('PPK', 'Direktur Vendor')) &&
+      distance('PPK', 'Pokja ULP') === 3;
+  });
+  assert.equal(validSeating.length, 1);
+  assert.equal(validSeating[0][2], 'PPK');
+  assert.equal(seatQuestion.options[seatQuestion.ans].slice(3), 'PPK');
+  assert.ok(seatQuestion.q.includes('menghadap pusat meja'));
+  assert.ok(seatQuestion.explanation.includes('Ketua Tim → PPK'));
+  assert.match(questionHint(seatQuestion, 'SKB'), /Dani menempati kursi 2/);
+  assert.doesNotMatch(questionHint(seatQuestion, 'SKB'), /\bPPK\b/);
+  const shuffledSeat = shuffleQuestionOptions(seatQuestion);
+  assert.equal(shuffledSeat.options[shuffledSeat.ans].slice(3), 'PPK');
+  const restoredSeat = restoreQuestionOptions(seatQuestion, {
+    opts: ['A. Opsi lama', 'B. Opsi lama', 'C. Opsi lama', 'D. Opsi lama', 'E. Opsi lama'],
+    ans: shuffledSeat.ans, lm: shuffledSeat._letterMap
+  });
+  assert.deepEqual(restoredSeat.options, shuffledSeat.options);
+  assert.equal(restoredSeat.ans, shuffledSeat.ans);
+
+  for (const [id, expected] of [
+    ['SKB-AUD-PSI7217', /Baris 1, 2, dan 3/],
+    ['SKB-AUD-PSI7220', /Rp540\.450/],
+    ['SKB-AUD-V6203', /Level 2 · Terstruktur/],
+    ['aud-exp-iacm-level-10', /Level 4 · Terintegrasi/],
+    ['SKB-AUD-V6240', /memeriksa barangnya langsung/],
+    ['SKB-AUD-V6244', /60 hari setelah laporan hasil pemeriksaan diterima/],
+    ['SKB-AUD-V6274', /nilai kelayakan uji Benford/],
+    ['aud-kasus-mark-up-hps', /Dasar HPS tidak andal/]
+  ]) {
+    const q = shuffleQuestionOptions(planQIndex().get(id));
+    assert.match(q.options[q.ans], expected, id);
+    assert.equal(q.scores[q.ans], 5, id);
+  }
   assert.equal(BANK.WAWANCARA_AUDITOR.length, 6);
   assert.ok(planQIndex().has('SKB-AUD-V6259') && bucketOfId['SKB-AUD-V6259'] === 'WAWANCARA_AUDITOR');
   const tech = MATERI.find(t => t.id === 'aud-bpkp-metodologi-fraud-v62');

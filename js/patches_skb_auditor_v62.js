@@ -31,8 +31,6 @@
     'aud-api-kapabilitas-iacm': { a: 1, s: 'Sudah menerapkan SAIPI, audit berbasis risiko, dan QAIP' }, // 55 < 68
     'aud-kasus-pbj-spesifikasi': { a: 1, s: 'Melanggar Ps 19 Perpres PBJ dan wajib direvisi berbasis standar fungsi' }, // 68 == 68
     'aud-kasus-perjadin-ganda': { a: 1, s: 'Indikasi perjadin ganda; verifikasi manifest dan rekomendasikan setor kas' }, // 72 > 68 -> 67 chars:
-    'aud-kasus-mark-up-hps': { a: 1, s: 'Indikasi mark-up HPS merugikan negara walau kontrak <= HPS' }, // 58 < 67
-    'aud-kasus-tlhp-macet': { a: 1, s: 'Rapat TLHP berkala, sanksi kinerja SKP/TPP, hingga eskalasi TPTGR/APH' }, // 70 < 89
     'aud-kasus-auditor-dilema': { a: 1, s: 'Tolak gratifikasi sopan, catat fakta apa adanya di KKA, dan lapor pimpinan' }, // 74 < 103
     'aud-uq-sampling-risiko': { a: 1, s: 'Audit Berbasis Risiko pada area rawan dan sampling representatif' }, // 64 < 90
     'aud-uq-audit-kinerja-3e': { a: 1, o: ['Elitis dalam pelaksanaan, Eksklusif sasaran, dan Egois anggaran', 'Ekonomis (biaya input wajar), Efisien (rasio hasil), dan Efektif', 'Ekspansif tanpa batas, Eksplosif belanja, dan Emosional kebijakan', 'Eksplisit di kertas kerja, Elektronik penuh, dan Ekuivalen kas', 'Edukasi masyarakat, Eksperimen anggaran, dan Ekstraksi pendapatan'] },
@@ -71,7 +69,6 @@
     'aud-exp-pbj-konsolidasi-split-04': { a: 1, s: 'B. Pemecahan paket hindari tender dan konflik' }, // 45 < 52
     'aud-exp-pbj-bast-denda-06': { a: 1, s: 'B. Kelebihan bayar 15% volume dan BAST fiktif' }, // 45 < 56
     'aud-exp-spip-5unsur-09': { a: 0, s: 'A. Lingkungan, Penilaian Risiko, Pengendalian, InfoKom, Pemantauan' }, // 65 > 61 -> 'A. Lingkungan Pengendalian, Risiko, Kendali, InfoKom, Pantau' (60 < 61!)
-    'aud-exp-iacm-level-10': { a: 1, s: 'B. Pengawasan terintegrasi risiko dan praktik SAIPI penuh' }, // 56 < 95
     'aud-exp-threelines-defense-11': { a: 2, s: 'C. Lini Ketiga pemberi assurance & consulting independen' }, // 55 < 77
     'aud-exp-sae-assurance-vs-consult-13': { a: 0, s: 'A. Assurance uji independen 3 pihak; Consulting saran 2 pihak' }, // 60 < 79
     'aud-exp-vouching-vs-tracing-14': { a: 1, s: 'B. Vouching (uji eksistensi dari pembukuan ke dokumen)' }, // 54 < 67
@@ -79,7 +76,6 @@
     'aud-exp-kka-5c-atribut-16': { a: 1, s: 'B. Regulasi, SOP, atau kontrak tolok ukur sah (Kriteria)' }, // 57 < 76
     'aud-exp-reviu-rka-vs-audit-17': { a: 1, s: 'B. Keyakinan terbatas lewat analitik dan wawancara' }, // 50 < 71
     'aud-exp-fraud-triangle-cressy-18': { a: 0, s: 'A. Pressure, Opportunity, dan Rationalization' }, // 43 < 48
-    'aud-exp-tlhp-60hari-19': { a: 1, s: 'B. Maksimal 60 hari sejak laporan resmi diterima' }, // 48 < 55
     'aud-exp-ppupd-vs-auditor-20': { a: 0, s: 'A. PPUPD fokus urusan dan SPM Pemda; Auditor fokus keuangan' }, // 58 < 75
     'aud-exp-siswaskeudes-redflag-21': { a: 1, s: 'B. Audit berbasis risiko mendeteksi red flags Siskeudes' }, // 54 < 80
     'aud-exp-kasus-perjadin-fiktif-22': { a: 1, s: 'B. Catat bukti ganda di KKA, hitung kerugian, dan setor kas' }, // 59 < 73
@@ -87,7 +83,6 @@
     'aud-exp-pbj-denda-1permil-25': { a: 0, s: 'A. 1 permil (0,1%) per hari dari kontrak/bagiannya' }, // 49 < 59
     'aud-exp-audit-sampling-26': { a: 1, s: 'B. Statistical Sampling (MUS / Attribute Sampling terukur)' }, // 57 < 75
     'aud-exp-konfirmasi-eksternal-27': { a: 1, s: 'B. Konfirmasi pihak ketiga independen dan cek fisik' }, // 51 < 70
-    'aud-exp-reviu-lk-opini-wajar-28': { a: 1, s: 'B. Wajar Dengan Pengecualian (WDP) atau Disclaimer' }, // 49 < 54
     'aud-exp-evaluasi-apbdes-pad-29': { a: 1, s: 'B. Batas Siltap maks 30% dan prioritas DD sesuai PMK' }, // 53 < 74
     'aud-exp-kasus-pbj-ekatalog-30': { a: 1, s: 'B. Melanggar prinsip efisiensi dan wajib negosiasi harga' }, // 56 < 90
     'aud-exp-pbj-ppk-pokja-peran-31': { a: 1, s: 'B. PPK dan Pokja Pemilihan (UKPBJ)' }, // 33 < 40

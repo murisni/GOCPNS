@@ -38,17 +38,17 @@
     /* --- 1. BPKP, Perpres 192/2014, PermenPANRB 48/2022 & IACM (8 soal) --- */
     [
       'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6203',
-      'BPKP melakukan evaluasi Kapabilitas Aparat Pengawasan Intern Pemerintah (APIP) menggunakan Internal Audit Capability Model (IACM) pada sebuah Inspektorat Kabupaten. Hasil penilaian menunjukkan Inspektorat telah memiliki Piagam Audit, struktur memadai, dan SOP pemeriksaan ketaatan tahunan, namun belum menyusun audit berbasis risiko (PKPT berbasis profil risiko) serta belum pernah menjalani penilaian kualitas internal maupun eksternal berkala. Level IACM Inspektorat tersebut saat ini berada pada...',
+      "Inspektorat memiliki program asurans rutin dengan prosedur yang dapat diulang. Programnya masih berfokus pada kepatuhan dasar, kualitas hasilnya terbatas, dan hasil uji belum dipakai untuk menilai akar masalah. Menurut Lampiran Peraturan BPKP Nomor 6 Tahun 2025, deskripsi kegiatan asurans ini paling sesuai dengan level mana?",
       [
-        'A. Level 1 (Initial), karena sama sekali tidak memiliki dokumen dasar pengawasan dan hanya bertindak reaktif menunggu pengaduan masyarakat',
-        'B. Level 2 (Infrastructure), karena infrastruktur dasar dan prosedur kepatuhan sudah ada namun belum terintegrasi dengan audit berbasis risiko dan QAIP',
-        'C. Level 3 (Integrated), karena telah melaksanakan penuh praktik audit berbasis risiko, penilaian kualitas internal, serta pengukuran kinerja unit pengawasan',
-        'D. Level 4 (Managed), karena seluruh elemen kapabilitas pengawasan telah dihubungkan dengan pengukuran risiko kuantitatif tingkat pemerintah daerah',
-        'E. Level 5 (Optimizing), karena inspektorat sudah diakui sebagai agen perubahan strategis dan perbaikan berkelanjutan organisasi pemerintah'
+        "A. Level 1 · Rintisan",
+        "B. Level 2 · Terstruktur",
+        "C. Level 3 · Memadai",
+        "D. Level 4 · Terintegrasi",
+        "E. Level 5 · Optimal"
       ],
       1,
-      'Ciri Level 2 IACM (Infrastructure): sudah punya Piagam Audit & praktik kepatuhan rutin, TAPI belum mengintegrasikan Risk-Based Audit (PKPT risiko) dan QAIP (yang merupakan syarat naik ke Level 3 Integrated)!',
-      'Dalam model IACM BPKP, keberadaan infrastruktur dasar dan prosedur kepatuhan rutin tanpa integrasi audit berbasis risiko (RBIA) serta Program Penjaminan Kualitas (QAIP) menempatkan unit pengawasan pada Level 2 (Infrastructure) sebelum mencapai target Level 3 (Integrated) (Opsi B).'
+      "Cari dua petunjuk bersama: kegiatan sudah terstruktur, tetapi lingkup pengawasan masih dasar.",
+      "Lampiran Peraturan BPKP Nomor 6 Tahun 2025 menggambarkan kegiatan asurans Level 2 sebagai kegiatan terstruktur dan berulang yang masih berfokus pada kepatuhan prosedur dasar. Kasus ini menggambarkan satu topik; penilaian kapabilitas APIP secara keseluruhan mencakup elemen dan topik lainnya."
     ],
     [
       'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6204',
@@ -80,17 +80,17 @@
     ],
     [
       'BPKP, Perpres 192/2014 & Regulasi JFA', 'aud62-bpkp-regulasi', 'SKB-AUD-V6207',
-      'Perwakilan BPKP di sebuah provinsi diminta Gubernur mendampingi inspektorat kabupaten mempercepat pematangan IACM dari Level 2 menuju Level 3 penuh. Berikut ini langkah strategis terpenting yang paling tepat diukur untuk membuktikan tercapainya kapasitas IACM Level 3 adalah...',
+      "Inspektorat sudah membuat rencana pengawasan tahunan, tetapi prioritas penugasannya masih ditetapkan tanpa analisis yang jelas. Perbaikan apa yang paling sesuai dengan deskripsi Level 3 pada topik perencanaan pengawasan menurut Peraturan BPKP Nomor 6 Tahun 2025?",
       [
-        'A. Menghapus seluruh kegiatan konsultansi manajemen risiko agar inspektorat hanya memproses penindakan berkas pidana bersama aparat penegak hukum',
-        'B. Menerapkan PKPT berbasis risiko sesuai profil risiko, menyelaraskan SAIPI, dan menjalankan QAIP',
-        'C. Membatasi jumlah auditor daerah maksimal tiga orang setiap kabupaten supaya beban belanja pegawai APBD kabupaten menjadi lebih hemat dan efisien',
-        'D. Mewajibkan seluruh kepala dinas mengirim fotokopi kuitansi perjalanan dinas ke BPKP pusat setiap hari Jumat tanpa mekanisme uji petik risiko',
-        'E. Mengalihkan seluruh pemeriksaan fisik proyek konstruksi jalan kabupaten kepada mahasiswa magang semester awal demi menekan anggaran pengawasan'
+        "A. Menambah jadwal pemeriksaan rutin yang cakupannya sama dengan tahun sebelumnya.",
+        "B. Susun rencana berbasis risiko yang berfokus pada program prioritas, responsif terhadap perubahan, dan melibatkan pimpinan APIP.",
+        "C. Tetapkan target jumlah pemeriksaan yang sama rata bagi semua organisasi perangkat daerah.",
+        "D. Tunda penyusunan rencana sampai ada permintaan penugasan dari tiap organisasi perangkat daerah.",
+        "E. Susun rencana hanya dengan mengurutkan nilai anggaran tanpa mempertimbangkan perubahan risiko."
       ],
       1,
-      'IACM Level 3 (Integrated) butuh implementasi nyata SAIPI, perencanaan audit berbasis risiko (RBIA/PKPT), manajemen kinerja APIP, dan penjaminan kualitas (QAIP)!',
-      'IACM Level 3 ditandai dengan berfungsinya audit berbasis risiko (Risk-Based Audit Plan), kepatuhan terhadap Standar Audit (SAIPI), serta berjalannya Program Penjaminan dan Peningkatan Kualitas (QAIP) secara terintegrasi dalam tata kelola instansi (Opsi B).'
+      "Nilai kualitas alasan di balik pilihan penugasan: risiko, program prioritas, dan perubahan.",
+      "Lampiran Peraturan BPKP Nomor 6 Tahun 2025 menempatkan perencanaan komprehensif berbasis risiko, fokus pada program prioritas, respons terhadap perubahan, dan keterlibatan aktif pimpinan APIP pada Level 3 untuk topik perencanaan pengawasan."
     ],
     [
       'SAIPI & Kode Etik AAIPI', 'aud62-saipi-etik', 'SKB-AUD-V6209',
@@ -222,17 +222,17 @@
     ],
     [
       'Peran APIP: Assurance & Consulting', 'aud62-assurance-consulting', 'SKB-AUD-V6218',
-      'Seorang Kepala Dinas meminta Inspektorat/BPKP melakukan layanan konsultansi berupa reviu desain sistem pengendalian belanja aplikasi keuangan baru di dinasnya. Enam bulan kemudian, sistem tersebut beroperasi dan masuk ke jadwal audit reguler (assurance). Agar objektivitas lembaga pengawasan tetap terjaga sesuai SAIPI, pengaturan tim audit yang benar adalah...',
+      "APIP pernah memberi konsultansi tentang desain pengendalian aplikasi belanja. Enam bulan kemudian APIP akan mengaudit aplikasi itu. Penilaian awal menunjukkan bahwa objektivitas auditor yang dulu memberi konsultansi dapat terganggu karena ia akan menilai kembali pertimbangannya sendiri. Pengaturan penugasan mana yang tepat?",
       [
-        'A. Auditor yang dulu mendesain dan memberi jasa konsultansi sistem tersebut wajib diangkat lagi menjadi Ketua Tim audit karena paling menguasai kodenya',
-        'B. Menugaskan tim atau auditor berbeda yang tidak terlibat dalam layanan konsultansi sebelumnya (atau melewati jeda waktu pengamanan objektivitas)',
-        'C. Membatalkan keseluruhan agenda audit sistem aplikasi keuangan selama lima tahun berturut-turut demi menghormati hasil konsultansi sebelumnya',
-        'D. Mengubah laporan audit reguler menjadi sertifikat pujian otomatis karena desain awal sistem telah didampingi oleh pegawai pengawasan intern',
-        'E. Meminta vendor pembuat aplikasi mengaudit sendiri efektivitas sistem buatannya lalu melaporkan kesimpulannya langsung ke tim audit reguler'
+        "A. Memakai susunan tim lama tanpa pengamanan tambahan.",
+        "B. Menugaskan auditor lain untuk menguji area yang terdampak dan mencatat pengamanan objektivitas.",
+        "C. Menunda seluruh audit sampai lima tahun dari tanggal konsultansi.",
+        "D. Membatasi pengujian pada konfirmasi bahwa saran lama sudah diterapkan.",
+        "E. Menggunakan simpulan vendor sebagai pengganti pengujian APIP."
       ],
       1,
-      'Self-review threat: Auditor yang memberi consulting perancangan proses/sistem TIDAK BOLEH langsung mengaudit (assurance) hasil rancangannya sendiri! Gunakan auditor lain yg independen.',
-      'Untuk mencegah ancaman reviu atas pekerjaan sendiri (self-review threat) pasca-penugasan konsultansi, SAIPI mengharuskan penugasan assurance berikutnya dijalankan oleh auditor berbeda yang tidak terlibat dalam jasa konsultansi terkait (Opsi B).'
+      "Nilai ancaman objektivitas untuk kegiatan yang akan diuji, lalu sesuaikan pembagian tugas.",
+      "SAIPI 1130.A3 memungkinkan penugasan assurance setelah konsultansi jika sifat konsultansi tidak mengganggu objektivitas dan objektivitas individu dikelola saat penugasan. Ancaman penilaian atas pekerjaan sendiri sudah teridentifikasi dalam kasus ini, sehingga auditor lain harus menangani area yang terdampak."
     ],
     [
       'Peran APIP: Assurance & Consulting', 'aud62-assurance-consulting', 'SKB-AUD-V6219',
@@ -536,17 +536,17 @@
     ],
     [
       'Metodologi Pengawasan, KKA & Bukti', 'aud62-metodologi-kka', 'SKB-AUD-V6240',
-      'Selama pemeriksaan proyek perbaikan 20 gedung sekolah, tim Auditor Ahli Pertama menerima empat dokumen berikut terkait penyerahan barang mebel sekolah per Desember. Manakah bukti audit yang memiliki tingkat keandalan (kompetensi/reliabilitas) PALING TINGGI menurut standar bukti SAIPI?',
+      "Tim menguji apakah meja dan kursi yang tercatat dalam daftar aset benar-benar ada di 20 sekolah pada saat pemeriksaan. Prosedur mana yang paling langsung memberikan bukti atas keberadaan aset itu?",
       [
-        'A. Daftar rekapitulasi pengiriman barang dalam format spreadsheet Excel yang disusun sendiri oleh staf administrasi dinas pendidikan semalam sebelum audit',
-        'B. Berita acara pemeriksaan fisik (opname) meja-kursi di 20 sekolah yang dihitung langsung oleh tim auditor bersama konfirmasi tertulis langsung dari kepala sekolah',
-        'C. Keterangan wawancara lisan pihak kontraktor pemenang tender yang berjanji seluruh meja sekolah sudah pasti dikirimkan tepat sebelum akhir bulan Desember',
-        'D. Fotokopi nota pengiriman barang berstempel kabur yang diserahkan oleh pihak ketiga melalui pesan singkat tanpa dilengkapi nomor faktur serta tanggal serah terima',
-        'E. Artikel promosi di situs web perusahaan rekanan yang mengklaim reputasi pengirimannya selalu tercepat se-provinsi selama lima tahun berturut-turut'
+        "A. Mencocokkan rekap pengiriman buatan staf dengan daftar aset.",
+        "B. Memilih sampel dari daftar aset, lalu memeriksa barangnya langsung di sekolah.",
+        "C. Meminta rekanan menjelaskan jadwal pengiriman kepada tim.",
+        "D. Membandingkan nilai total tagihan dengan pagu pengadaan.",
+        "E. Memeriksa tanggal pada berita acara serah terima."
       ],
       1,
-      'Hierarki Reliabilitas Bukti Audit (terkuat -> terlemah): 1. Bukti fisik langsung oleh auditor & Konfirmasi tertulis langsung pihak independen -> 2. Dokumen eksternal -> 3. Dokumen internal ber-SPI kuat -> 4. Keterangan lisan!',
-      'Bukti audit memperoleh keandalan tertinggi ketika diperoleh secara langsung oleh auditor melalui inspeksi/penghitungan fisik dan didukung konfirmasi langsung tertulis dari pihak independen di lapangan (Opsi B).'
+      "Untuk menguji keberadaan, mulai dari aset yang tercatat dan cari wujud fisiknya.",
+      "Menelusuri aset dari daftar ke barang fisik langsung menguji keberadaannya pada saat pemeriksaan. Menguji kapan aset diterima memerlukan bukti lain, seperti dokumen penerimaan bertanggal."
     ],
     [
       'Metodologi Pengawasan, KKA & Bukti', 'aud62-metodologi-kka', 'SKB-AUD-V6241',
@@ -592,17 +592,17 @@
     ],
     [
       'Metodologi Pengawasan, KKA & Bukti', 'aud62-metodologi-kka', 'SKB-AUD-V6244',
-      'Setelah Laporan Hasil Pemeriksaan (LHP) BPK maupun LHA APIP diserahkan resmi kepada pimpinan kementerian atau kepala daerah, Pasal 20 UU Nomor 15 Tahun 2004 jo. mekanisme pemantauan tindak lanjut menetapkan kewajiban pejabat terkait untuk menyampaikan jawaban/penjelasan tindak lanjut rekomendasi selambat-lambatnya dalam waktu...',
+      "BPK menyampaikan laporan hasil pemeriksaan kepada pejabat suatu instansi. Menurut Pasal 20 ayat (3) UU Nomor 15 Tahun 2004, kapan batas bagi pejabat untuk menyampaikan jawaban atau penjelasan tentang tindak lanjut rekomendasi kepada BPK?",
       [
-        'A. 7 (tujuh) hari kerja terhitung sejak tim auditor meninggalkan hotel penginapan dinas menuju kantor perwakilan provinsi masing-masing',
-        'B. 60 (enam puluh) hari setelah laporan hasil pemeriksaan diterima, diikuti pemantauan intensif APIP dan eskalasi TPTGR/APH bila lalai',
-        'C. 365 (tiga ratus enam puluh lima) hari tepat pada saat tutup buku laporan pertanggungjawaban keuangan negara tahun anggaran berikutnya',
-        'D. 3 (tiga) tahun kalender selama kepala daerah yang sama masih menduduki jabatan politis periode pertama dan kedua tanpa sanksi apa pun',
-        'E. Tidak ada batas waktu hukum penyampaian tindak lanjut selama instansi bersangkutan telah meraih opini Wajar Tanpa Pengecualian tahun sebelumnya'
+        "A. 30 hari setelah laporan hasil pemeriksaan diterima.",
+        "B. 60 hari setelah laporan hasil pemeriksaan diterima.",
+        "C. 60 hari setelah rapat pembahasan tindak lanjut pertama.",
+        "D. 90 hari setelah laporan hasil pemeriksaan diterima.",
+        "E. 90 hari setelah rapat pembahasan tindak lanjut pertama."
       ],
       1,
-      'Angka Hukum Wajib Hafal: Batas Tindak Lanjut Rekomendasi LHP BPK & Penyelesaian Kerugian Negara (UU 15/2004 Ps 20 & UU 1/2004) = PALING LAMBAT 60 HARI sejak LHP diterima!',
-      'Pasal 20 ayat (3) UU Nomor 15 Tahun 2004 mewajibkan pejabat menindaklanjuti rekomendasi LHP serta memberi penjelasan paling lambat 60 hari setelah laporan diterima, yang dipantau ketat APIP (BPKP/Inspektorat) hingga tuntas (Opsi B).'
+      "Perhatikan siapa yang menerima jawaban dan peristiwa yang memulai hitungan hari.",
+      "Pasal 20 ayat (2) mengatur jawaban atau penjelasan kepada BPK. Ayat (3) menghitung paling lambat 60 hari setelah laporan hasil pemeriksaan diterima."
     ],
 
     /* --- 7. Risiko Fraud, ACFE Fraud Tree, Red Flags & PKKN (7 soal) --- */
@@ -808,17 +808,17 @@
     ],
     [
       'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6265',
-      'Seorang kandidat mengikuti tes kepribadian kerja BPKP dan khawatir pernyataan kesukaan kerja teliti di awal tes tidak cocok dengan pertanyaan kolaborasi tim di nomor akhir, sehingga ia berniat memilih jawaban berbeda-beda agar terlihat serba bisa di semua dimensi. Risiko psikometrik utama dari strategi mengarang jawaban tidak konsisten tersebut adalah...',
+      "Dalam latihan mengisi kuesioner kebiasaan kerja, satu butir meminta Anda memilih antara memeriksa rincian sebelum mengirim laporan atau segera berdiskusi ketika menemui kendala. Keduanya pernah Anda lakukan. Bagaimana menentukan pilihan?",
       [
-        'A. Sistem skoring otomatis langsung meluluskannya ke tahap wawancara akhir karena dianggap memiliki kepribadian paling fleksibel di atas rata-rata peserta',
-        'B. Skala konsistensi internal (consistency score) pada instrumen seperti EPPS/PAPI akan terbaca rendah sehingga profil dinilai kurang reliabel/manipulatif',
-        'C. Asesor psikolog BPKP akan langsung memberi bonus poin plus sepuluh persen pada nilai SKB CAT Badan Kepegawaian Negara karena kecerdasan menyamarkan profil',
-        'D. Tes kepribadian tidak pernah memiliki pertanyaan ulangan sehingga peserta bebas mengubah pilihan sikapnya pada setiap nomor tanpa akibat apa pun',
-        'E. Lembar jawaban otomatis terklasifikasi sebagai kandidat terbaik untuk posisi Pengendali Mutu utama tanpa memerlukan verifikasi wawancara kompetensi'
+        "A. Memilih respons yang terdengar lebih teknis karena formasi yang dilamar adalah auditor.",
+        "B. Mengikuti instruksi dan memilih perilaku yang lebih sering mencerminkan kebiasaan kerja Anda.",
+        "C. Menggunakan pilihan pada butir sebelumnya sebagai patokan untuk semua pertanyaan terkait.",
+        "D. Bergantian memilih kebiasaan analitis dan kolaboratif agar profil terlihat seimbang.",
+        "E. Memilih tindakan yang diambil pada kejadian paling baru walau biasanya berbeda."
       ],
       1,
-      'Wajib tahu soal EPPS/PAPI: Instrumen punya pasangan item pengulang untuk mengukur CONSISTENCY SCORE! Menjawab plin-plan demi "kelihatan sempurna" justru menjatuhkan skor konsistensi (terdeteksi faking/unreliable)!',
-      'Tes kepribadian seperti EPPS memiliki skala konsistensi yang membandingkan jawaban atas pasangan pernyataan sejenis di berbagai nomor. Bersikap jujur secara konsisten pada karakter teliti, analitis, dan kolaboratif jauh lebih efektif ketimbang merekayasa jawaban (Opsi B).'
+      "Perhatikan instruksi tentang situasi atau rentang waktu yang diminta.",
+      "Jika instruksi meminta kebiasaan umum, pertimbangkan beberapa pengalaman yang sebanding. Pilih perilaku yang paling menggambarkan kebiasaan Anda. Kedua perilaku dalam contoh dapat sesuai dalam situasi berbeda."
     ],
 
     /* --- 11. Tambahan Pemutakhiran PBJ Perpres 46/2025, MUS/TABK Benford, SCM Konstruksi, BLUD & Psikotes/Wawancara BPKP Lanjutan (15 soal: V6266–V6280) --- */
@@ -908,31 +908,31 @@
     ],
     [
       'Risiko Fraud & Audit Investigatif PKKN', 'aud62-fraud-forensik', 'SKB-AUD-V6274',
-      'Saat menerapkan Teknik Audit Berbantuan Komputer (TABK/CAATs) atas 18.000 baris transaksi belanja pemeliharaan dan kuitansi rapat bernilai bervariasi, auditor menggunakan analisis distribusi digit pertama Benford\'s Law. Hasil grafik menunjukkan anomali lonjakan tajam pada angka digit depan "5" dan "8" (masing-masing di atas 22%) sementara angka digit depan "1" hanya muncul 8%. Indikasi red flag investigatif yang paling kuat ditunjukkan oleh pola anomali Benford tersebut adalah...',
+      "Auditor menguji digit pertama atas 18.000 transaksi dari dua kelompok belanja. Pada data gabungan, digit 5 dan 8 muncul jauh lebih sering dari distribusi Benford. Salah satu kelompok memakai tarif tetap. Apa langkah lanjutan yang paling tepat?",
       [
-        'A. Data transaksi murni mengikuti distribusi alamiah pertumbuhan eksponensial tanpa campur tangan manipulasi angka manusia sama sekali di dalam pembukuan',
-        'B. Dugaan kuat manipulasi angka kuitansi buatan manusia (seperti pecah kuitansi di bawah batas Rp10 juta)',
-        'C. Aplikasi sistem keuangan pemerintah mengalami pembulatan wajar ke bawah terhadap seluruh tarif pajak penghasilan PPh Pasal 22 dari bendahara',
-        'D. Seluruh vendor penyedia barang secara jujur memotong harga jualnya menjadi tepat separuh di bawah Harga Perkiraan Sendiri yang ditetapkan dinas',
-        'E. Anggaran pendapatan dan belanja daerah berhasil dihemat secara alami berkat diterapkannya sistem katalog elektronik oleh pejabat pengadaan dinas'
+        "A. Menyimpulkan transaksi terpecah karena dua digit melewati distribusi acuan.",
+        "B. Pisahkan kelompok berdasarkan pembentuk nominal, nilai kelayakan uji Benford, lalu verifikasi transaksi yang diprioritaskan ke dokumen sumber.",
+        "C. Pilih semua transaksi bermula digit 5 atau 8 dan langsung hitung sebagai kerugian.",
+        "D. Hilangkan seluruh transaksi yang memakai tarif tetap dari semua pengujian audit.",
+        "E. Ulangi pengujian pada data gabungan dan abaikan pola bila jumlah transaksi cukup besar."
       ],
       1,
-      'Benford\'s Law: Secara alamiah angka finansial acak memiliki digit awal "1" ~30,1% (paling sering!). Saat manusia membuat kuitansi fiktif atau split di bawah ambang (misal 5,x jt atau 8,x jt), digit 5–8 melonjak tak wajar!',
-      'Menurut Benford\'s Law, digit awal 1 muncul sekitar 30,1% dalam dataset transaksi alami. Lonjakan tajam digit tengah/tinggi (5 atau 8) merupakan red flag kuat TABK bahwa angka transaksi direkayasa manual atau dipecah di bawah ambang otorisasi (Opsi B).'
+      "Tanyakan apakah angka dibentuk oleh tarif tetap atau timbul dari transaksi bernilai bervariasi.",
+      "Distribusi Benford tidak cocok untuk setiap dataset. Tarif tetap dapat menciptakan puncak yang wajar. Segmentasikan dan nilai kelompoknya, lalu gunakan anomali pada kelompok yang sesuai untuk memprioritaskan pemeriksaan dokumen. Dugaan pemecahan transaksi memerlukan bukti lain."
     ],
     [
       'Risiko Fraud & Audit Investigatif PKKN', 'aud62-fraud-forensik', 'SKB-AUD-V6275',
-      'Masih dalam analisis TABK/CAATs terhadap basis data pembayaran 12.000 faktur penyedia barang di tingkat provinsi selama satu tahun, perintah uji "Gap Test" (uji celah) dan "Duplicate Test" pada kolom nomor faktur serta nomor rekening tujuan paling efektif digunakan auditor investigatif untuk mendeteksi skema fraud berupa...',
+      "Tim memeriksa pembayaran faktur dan daftar bukti bayar yang bernomor urut per satker. Nomor faktur dapat sama pada dua vendor berbeda, dan satu faktur bisa dibayar dalam beberapa termin. Bagaimana merancang Gap Test dan Duplicate Test?",
       [
-        'A. Kesesuaian penulisan nama gelar akademik pejabat pembuat komitmen menurut kaidah EYD Edisi V dalam surat keputusan kepala dinas daerah',
-        'B. Pembayaran tagihan ganda faktur sama, nomor urut hilang, atau beberapa vendor memakai satu rekening',
-        'C. Efektivitas tingkat kepuasan masyarakat yang berkunjung ke loket pelayanan publik selama masa pemulihan gangguan listrik PLN di kecamatan',
-        'D. Penurunan jumlah anggaran belanja perjalanan dinas akibat digantinya sebagian agenda rapat tatap muka luring menjadi konferensi video daring rutin',
-        'E. Konsistensi struktur organisasi perangkat daerah dengan beban kerja analisis jabatan dan standar kompetensi manajerial pegawai aparatur sipil negara'
+        "A. Cari celah dari nomor faktur semua vendor dan tandai semua faktur dengan nominal sama sebagai pembayaran ganda.",
+        "B. Cari celah pada nomor bukti bayar per satker; cari calon duplikasi dari kombinasi vendor, nomor faktur, dan termin, lalu cek bukti sumber.",
+        "C. Cari celah dari nomor rekening vendor dan anggap semua nomor yang sama sebagai satu vendor.",
+        "D. Gunakan nominal sebagai kunci tunggal untuk kedua uji karena setiap pembayaran memiliki nilai unik.",
+        "E. Cari celah pada data setahun yang digabung lintas satker dan abaikan pengulangan pembayaran untuk faktur yang sama."
       ],
       1,
-      'CAATs Test: Duplicate Test -> tangkap Double Payment & vendor palsu ber-rekening/alamat sama! Gap Test -> tangkap nomor urut dokumen/kuitansi hilang yang berpotensi sengaja disembunyikan!',
-      'Duplicate test pada nomor faktur/rekening bank menyingkap pembayaran ganda maupun persekongkolan vendor terafiliasi, sedangkan gap test mendeteksi hilangnya nomor seri dokumen berurutan yang rawan disembunyikan/dipalsukan (Opsi B).'
+      "Tentukan dulu seri yang memang berurutan dan kombinasi kolom yang mengidentifikasi satu pembayaran.",
+      "Gap Test diterapkan pada seri bukti bayar masing-masing satker. Pengulangan kombinasi vendor, faktur, dan termin layak diperiksa untuk menilai kemungkinan pembayaran ganda. Konfirmasi lewat bukti bayar dan dokumen sumber, termasuk kemungkinan pembatalan atau pembayaran ulang yang sah."
     ],
     [
       'Wawancara Kompetensi & Etika BPKP', 'aud62-sjt-wawancara', 'SKB-AUD-V6276',
@@ -964,17 +964,17 @@
     ],
     [
       'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6278',
-      'Dalam tes ketelitian verifikasi data (Clerical Checking) yang mirip dengan pengecekan kesesuaian KKA SPM–SP2D pada psikotes BPKP, seorang kandidat harus mencocokkan empat pasangan nomor akun dan nominal kontrak berikut dalam waktu singkat:\n(1) `523121 - Rp84.560.200` vs `523121 - Rp84.650.200`\n(2) `521211 - Rp19.405.000` vs `521211 - Rp19.405.000`\n(3) `532111 - Rp270.115.000` vs `532111 - Rp270.151.000`\n(4) `522151 - Rp43.990.500` vs `522151 - Rp43.990.500`\nPasangan nomor berapakah yang MENGANDUNG KESALAHAN TRANSOPOSISI ANGKA (tidak sama)?',
+      "Bandingkan kode akun dan nominal pada dua sumber untuk setiap pasangan. Pada pasangan mana dua digit nominal bertukar tempat?\n(1) 523121 | Rp84.560.200 / 523121 | Rp84.650.200\n(2) 521211 | Rp19.405.000 / 521211 | Rp19.405.000\n(3) 532111 | Rp270.115.000 / 532111 | Rp270.151.000\n(4) 522151 | Rp43.990.500 / 522151 | Rp43.990.500",
       [
-        'A. Pasangan (1) dan pasangan (2) saja karena angka ratusan juta dan ribuan pada keduanya berbeda digit tengahnya',
-        'B. Pasangan (1) (`560` vs `650`) dan pasangan (3) (`115` vs `151`) yang mengalami kesalahan pertukaran posisi dua angka',
-        'C. Pasangan (2) dan pasangan (4) saja karena angka di bagian belakang kode akun belanja modalnya bertukar susunan',
-        'D. Hanya pasangan (3) yang berbeda susunan angkanya sedangkan pasangan (1), (2), dan (4) identik persis angka ke angkanya',
-        'E. Seluruh pasangan (1), (2), (3), dan (4) identik seratus persen tanpa ada satu digit angka pun yang berbeda susunan'
+        "A. Pasangan (1) dan (2)",
+        "B. Pasangan (1) dan (3)",
+        "C. Pasangan (2) dan (4)",
+        "D. Hanya pasangan (3)",
+        "E. Tidak ada pasangan"
       ],
       1,
-      'Trik Clerical Checking (Cek Digit ke Digit dari Kanan ke Kiri): Pasangan (1) `560` != `650` (transposisi 5&6!); Pasangan (2) persis; Pasangan (3) `115` != `151` (transposisi 1&5!); Pasangan (4) persis -> (1) dan (3)!',
-      'Pencocokan teliti digit demi digit menunjukkan transposisi angka terjadi pada pasangan (1) (`84.560.200` vs `84.650.200`) dan pasangan (3) (`270.115.000` vs `270.151.000`), sementara pasangan (2) dan (4) identik persis (Opsi B).'
+      "Bandingkan nominal per blok tiga digit, lalu periksa apakah dua digit bertukar tempat.",
+      "Pada pasangan (1), 560 menjadi 650. Pada pasangan (3), 115 menjadi 151. Nominal pada kedua pasangan lainnya tetap sama."
     ],
     [
       'Psikotes, Konsentrasi & SJT BPKP', 'aud62-psikotes-sjt', 'SKB-AUD-V6280',
