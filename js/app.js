@@ -624,14 +624,19 @@ function skbAuditorUltraPack() {
     questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
   };
 }
-function skbPsikotesAuditorPack() {
-  const qs = ordered('PSIKOTES_AUDITOR');
+const PSI_TRYOUT_SETS = [1, 2, 3, 4];
+function skbPsikotesAuditorPack(set = 0) {
+  const key = `SKB_PSI_AUDITOR-${set + 1}`;
+  const qs = ordered('PSIKOTES_AUDITOR').filter(q => (q.psiSet || 0) === set);
   return {
-    key: 'SKB_PSI_AUDITOR-1', group: 'PSIKOTES_AUDITOR', no: 'PSIKO', kind: 'SKB', mode: 'SKB',
-    skbBucket: 'SKB_AUDITOR', psiAuditor: true, preserveMix: true, noHistory: true, returnHash: '#/skb/SKB_AUDITOR',
-    title: 'Latihan Psikotes Auditor BPKP',
-    compose: `${qs.length} soal latihan GOCPNS · Penalaran, ketelitian dan respons kerja`,
-    questions: qs, minutes: 30
+    key, group: 'PSIKOTES_AUDITOR', no: set || 'PSIKO', kind: 'SKB', mode: 'SKB',
+    skbBucket: 'SKB_AUDITOR', psiAuditor: true, psiSet: set, preserveMix: true, noHistory: true,
+    forceTimed: !!set, returnHash: '#/skb/SKB_AUDITOR',
+    title: set ? `Tryout Psikotes BPKP · Paket ${set}` : 'Latihan Psikotes Auditor BPKP',
+    compose: set
+      ? 'Tingkat lanjut · 12 penalaran, 12 ketelitian, 8 konsistensi pernyataan, 8 respons kerja'
+      : `${qs.length} soal latihan GOCPNS · Penalaran, ketelitian dan respons kerja`,
+    questions: qs, minutes: set ? 45 : 30
   };
 }
 function skbPerkantoranUltraPack() {
@@ -702,7 +707,8 @@ function findPack(key) {
   if (key.indexOf('HOTS_STEP-') === 0) return hotsPackByKey(key);
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
-  if (key === 'SKB_PSI_AUDITOR-1') return skbPsikotesAuditorPack();
+  const psi = /^SKB_PSI_AUDITOR-([1-5])$/.exec(key);
+  if (psi) return skbPsikotesAuditorPack(Number(psi[1]) - 1);
   if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
   if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
@@ -1482,6 +1488,7 @@ function materiPool(t) {
   let out = [];
   buckets.forEach(b => {
     ordered(b).forEach(q => {
+      if (b === 'PSIKOTES_AUDITOR' && q.psiSet) return;
       const byFam = Boolean(q.fam && fams.has(q.fam));
       const bySub = !t.subs || t.subs.some(s => (q.sub || '').toLowerCase().includes(s.toLowerCase()));
       if (t.famOnly ? byFam : (byFam || bySub)) out.push(q);
@@ -2296,6 +2303,17 @@ function packCard(p) {
   </article>`;
 }
 
+function psikotesTryoutCards() {
+  const packs = PSI_TRYOUT_SETS.map(skbPsikotesAuditorPack).filter(p => p.questions.length);
+  if (!packs.length) return '';
+  const total = packs.reduce((sum, p) => sum + p.questions.length, 0);
+  return `<section id="tryout-psikotes" class="mt-4" aria-label="Tryout Psikotes BPKP">
+    <h2 class="text-base font-extrabold text-neutral">Tryout Psikotes BPKP</h2>
+    <p class="mb-3 mt-1 text-sm text-base-content/75">${packs.length} paket tingkat lanjut · ${total} soal berbeda. Bahas setelah sesi selesai.</p>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">${packs.map(packCard).join('')}</div>
+  </section>`;
+}
+
 /* ---------- SKD ---------- */
 function renderSkd() {
   const tabs = Object.entries(SKD_GROUPS).map(([id, g]) => {
@@ -2454,8 +2472,7 @@ function renderSkb(rawKey) {
     ${fullCard}
     ${key === 'SKB_AUDITOR' ? (() => {
       const ap = skbAuditorUltraPack(), ar = results[ap.key];
-      const pp = skbPsikotesAuditorPack(), pr = results[pp.key];
-      const psiBestPct = pr?.best?.max ? Math.round(pr.best.score / pr.best.max * 100) : null;
+      const pp = skbPsikotesAuditorPack();
       return `
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
         <div class="study-card-header">
@@ -2475,20 +2492,18 @@ function renderSkb(rawKey) {
           </div>
         </div>
       </div>
-      <div class="mb-4 rounded-3xl border-2 border-b-4 border-sky-300 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4 text-slate-900">
-        <div class="study-card-header">
-          <div class="study-card-copy">
-            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[0.68rem] font-extrabold uppercase text-sky-900">SKB Tambahan BPKP · Psikotes 40%</span>
-            <h2 class="mt-1 text-base font-extrabold leading-snug text-slate-900">${esc(pp.title)}</h2>
-            <p class="mt-0.5 text-xs text-slate-600">${esc(pp.compose)}${psiBestPct !== null ? ` · Nilai Latihan Terbaik: <b class="${psiBestPct >= 70 ? 'text-emerald-700' : 'text-amber-700'}">${psiBestPct}/100</b>` : ' · Ambang resmi BPKP 61'}</p>
-            <div class="mt-2.5 flex flex-wrap gap-1.5">
-              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-psikotes-v72">📘 Materi &amp; Taktik Psikotes</a>
-            </div>
+      <div class="mb-4 rounded-3xl border border-base-300 bg-base-100 p-4 text-neutral">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-extrabold">SKB Tambahan BPKP · Psikotes 40%</h2>
+            <p class="mt-1 text-sm text-base-content/75">Ambang nilai resmi TA 2026: 61.</p>
           </div>
-          <div class="study-card-actions">
-            <button type="button" class="lx-btn lx-blue sm:w-auto shrink-0 px-4" onclick="App.openStart('${pp.key}')">${icon('play', 'h-5 w-5')} ${psiBestPct !== null ? `Ulangi Psikotes (${psiBestPct}/100)` : `Simulasi Psikotes (${pp.questions.length} Soal)`}</button>
+          <div class="flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline" href="#/materi/aud-bpkp-psikotes-v72">Materi Psikotes</a>
+            <button type="button" class="btn btn-sm btn-outline" onclick="App.openStart('${pp.key}')">Latihan Awal · ${pp.questions.length} Soal</button>
           </div>
         </div>
+        ${psikotesTryoutCards()}
       </div>`;
     })() : ''}
     ${key === 'SKB_PERKANTORAN' ? (() => {
@@ -3394,7 +3409,7 @@ function renderMateriDetail(t) {
 
   const cta = t.psiAuditor
     ? `<div class="mt-4 flex flex-col gap-2 sm:flex-row">
-         <button class="lx-btn lx-gold sm:flex-1" onclick="App.openStart('SKB_PSI_AUDITOR-1')">${icon('play', 'h-5 w-5')} Simulasi Psikotes (30 Soal + Skor)</button>
+         <button type="button" class="lx-btn lx-gold sm:flex-1" onclick="document.getElementById('tryout-psikotes')?.scrollIntoView()">${icon('play', 'h-5 w-5')} Pilih Tryout Psikotes</button>
          <button class="lx-btn lx-green sm:flex-1" onclick="${allDone ? `App.lessonFinal('${t.id}')` : `App.lessonOpen('${t.id}',${nowIdx})`}">${icon(allDone ? 'trophy' : 'book', 'h-5 w-5')} ${allDone ? 'Tantangan 10 Soal' : (prog.done || prog.cur ? 'Lanjutkan Materi' : 'Baca Materi')}</button>
        </div>`
     : (allDone
@@ -3431,6 +3446,7 @@ function renderMateriDetail(t) {
       ${renderLessonResumeCard(t.id, 'mt-3')}
       ${core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
+      ${t.psiAuditor ? psikotesTryoutCards() : ''}
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
     </div>
   `);
@@ -6210,7 +6226,7 @@ function paintQuestion(react = false) {
       ${isDiag && !exam.finished ? planDiagRuleHTML('exam', isDk) : ''}
       <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
-      ${!exam.finished && !exam.paused && chosen === null && !isDk ? questionHint(q, catLabel, true) : ''}
+      ${!exam.finished && !exam.paused && chosen === null && !isDk && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk, react) : ''}
     </div>
@@ -6674,14 +6690,7 @@ function openResult({ animate = false } = {}) {
       verdict = `<div role="alert" class="alert border-success/40 bg-success/10 text-sm">${icon('trophy', 'h-5 w-5 text-success')}<span><b>Memenuhi passing grade ${esc(jl.id)}!</b> Kejar <b>+${Math.max(0, 500 - r.total)} poin</b> lagi menuju target elit <b>500++</b> agar aman peringkat Kementerian &amp; Pemda.</span></div>`;
     }
   } else if (exam.pack.psiAuditor) {
-    const msg = pct >= 80
-      ? '🏆 Sangat Aman & Kompetitif (>=80/100) — melampaui proyeksi passing grade Psikotes BPKP sekaligus menyumbang bobot besar ke 60% SKB!'
-      : pct >= 70
-        ? '✅ Aman Proyeksi Passing Grade Psikotes (70–79/100) — tingkatkan sedikit ketelitian klerikal & logika agar makin unggul di peringkat nasional.'
-        : pct >= 60
-          ? '⚠️ Zona Batas Rawan Passing Grade Psikotes (60–69/100) — sangat tipis jika PG tahun berjalan naik; latih ulang pilar terlemah sebelum hari-H.'
-          : '🚨 Risiko Gugur Ambang Batas Psikotes (<60/100) — wajib perbaiki pilar kognitif, klerikal KKA/IT, dan konsistensi SJT di materi Psikotes!';
-    verdict = `<div role="alert" class="alert ${pct >= 70 ? 'border-success/40 bg-success/10' : 'border-warning/50 bg-warning/15'} text-sm"><span>${msg}</span></div>`;
+    verdict = '<div class="alert border-primary/30 bg-primary/10 text-sm"><span>Ini skor latihan GOCPNS. Ambang 61 berlaku untuk nilai resmi BPKP. Gunakan rincian di bawah untuk memilih fokus latihan berikutnya.</span></div>';
   } else {
     const msg = perfect ? '' : pct >= 90 ? 'Sangat baik. Tinjau pembahasan untuk soal yang masih meragukan.'
       : pct >= 80 ? 'Baik. Tinjau jawaban yang kurang tepat untuk meningkatkan hasil.'
@@ -6699,9 +6708,10 @@ function openResult({ animate = false } = {}) {
 
   const psiReportHtml = exam.pack.psiAuditor ? (() => {
     const pillars = [
-      ['aud72-psi-kognitif', 'Kognitif, Analitis & Spasial'],
-      ['aud72-psi-klerikal', 'Ketelitian Klerikal KKA / Log IT'],
-      ['aud72-psi-kepribadian', 'Respons kerja (SJT latihan)']
+      ['aud72-psi-kognitif', 'Penalaran'],
+      ['aud72-psi-klerikal', 'Ketelitian dan tempo'],
+      ['psi26-konsistensi', 'Konsistensi membaca pernyataan'],
+      ['aud72-psi-kepribadian', 'Respons kerja']
     ].map(([fam, label]) => {
       let sc = 0, mx = 0;
       exam.qs.forEach((q, i) => {
@@ -6710,9 +6720,9 @@ function openResult({ animate = false } = {}) {
         if (exam.answers[i] !== null) sc += q.scores[exam.answers[i]] || 0;
       });
       const p = mx ? Math.round(sc / mx * 100) : 0;
-      return { fam, label, sc, mx, p };
-    });
-    const sorted = [...pillars].sort((a, b) => a.p - b.p);
+      return { label, sc, mx, p };
+    }).filter(part => part.mx);
+    const weakest = [...pillars].sort((a, b) => a.p - b.p)[0];
     return `
       <div class="rounded-2xl border-2 border-sky-300 bg-sky-50/70 p-4 text-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -6724,7 +6734,7 @@ function openResult({ animate = false } = {}) {
             </div>
           </div>
         </div>
-        <div class="mt-3 grid gap-2 sm:grid-cols-3">
+        <div class="mt-3 grid gap-2 grid-cols-2">
           ${pillars.map(pl => `<div class="rounded-xl border border-sky-200 bg-white p-2.5 text-xs">
             <div class="font-bold text-slate-800 leading-snug">${esc(pl.label)}</div>
             <div class="mt-1 flex items-baseline justify-between"><b class="text-base ${pl.p >= 75 ? 'text-emerald-700' : pl.p >= 60 ? 'text-amber-700' : 'text-rose-700'}">${pl.p}%</b><span class="text-slate-500">${pl.sc}/${pl.mx}</span></div>
@@ -6732,7 +6742,7 @@ function openResult({ animate = false } = {}) {
           </div>`).join('')}
         </div>
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
-          <span>Bagian latihan terlemah: <b>${esc(sorted[0].label)} (${sorted[0].p}%)</b> — kuasai taktik cepatnya lalu simulasi ulang.</span>
+          ${weakest ? `<span>Fokus latihan berikutnya <b>${esc(weakest.label)} (${weakest.p}%)</b></span>` : ''}
           <a href="#/materi/aud-bpkp-psikotes-v72" onclick="App.leaveToMateri()" class="btn btn-xs btn-primary font-bold">📘 Buka Materi Psikotes</a>
         </div>
       </div>`;
@@ -6962,7 +6972,7 @@ function openStart(key) {
   const isDiag = isPlanDiagnosticPack(p);
   const rules = (p.kind === 'FULL'
     ? 'TWK &amp; TIU: benar +5, salah 0. TKP: tiap opsi bernilai 1–5. Soal kosong bernilai 0.'
-    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : hasGraded ? 'Campuran benar +5 (kognitif/klerikal) &amp; skor 1–5 (kepribadian SJT), kosong 0.' : 'Benar +5, salah atau kosong 0.')
+    : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : hasGraded ? 'Campuran benar +5 (kognitif/klerikal) &amp; skor 1–5 (respons kerja), kosong 0.' : 'Benar +5, salah atau kosong 0.')
     + (isDiag ? ' Jika tidak tahu jawabannya, tekan tombol merah Tidak Tau.' : '');
   const fresh = p.questions.filter(q => !seenBefore(q)).length;
   const existingSame = activeExamSummary(s => s.pack.key === p.key);
@@ -6996,7 +7006,7 @@ function openStart(key) {
       <li class="hidden gap-2 md:flex">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>Pintasan keyboard: A–E untuk memilih, ← → untuk pindah soal.</span></li>
     </ul>
     ${isDiag ? planDiagRuleHTML('start') : ''}
-    ${p.forceTimed ? '<p class="mt-4 text-xs text-base-content/70">Pembahasan tersedia setelah simulasi selesai.</p>' : (() => {
+    ${p.forceTimed ? `<p class="mt-4 text-xs text-base-content/70">${p.psiAuditor ? 'Soal dikerjakan tanpa Hint. ' : ''}Pembahasan tersedia setelah simulasi selesai.</p>` : (() => {
       const defStrict = store.get(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', p.kind === 'FULL');
       const defInst = isDiag ? false : (defStrict ? false : store.get('cpns_instant', p.kind !== 'FULL'));
       return `<div class="mt-4 space-y-2.5">
