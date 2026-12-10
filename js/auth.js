@@ -59,6 +59,8 @@
         const newer = (last.date || 0) >= (prev.last.date || 0);
         const best = next.best.score > prev.best.score || (next.best.score === prev.best.score && newer) ? next.best : prev.best;
         R[key] = { attempts: Math.max(next.attempts || 0, prev.attempts || 0), best, last: newer ? last : prev.last };
+        const first = [prev.first, next.first].filter(dict).sort((x, y) => x.date - y.date)[0];
+        if (first) R[key].first = first;
       }
       for (const [bucket, next] of records(source.cpns_review_v1)) {
         if (!/^(?:SKD_(TWK|TIU|TKP)|SKB_[A-Z0-9_]+)$/.test(bucket) || !dict(next) || !Array.isArray(next.issues)) continue;

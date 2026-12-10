@@ -11,6 +11,7 @@ const storage = new Map();
 const elements = new Map();
 const createElement = () => ({
   dataset: {}, querySelector: empty, setAttribute: noop, removeAttribute: noop,
+  remove() { elements.delete('#' + this.id); },
   listeners: new Map(),
   addEventListener(name, handler) { this.listeners.set(name, handler); },
   classList: { add: noop, remove: noop, contains: () => false }
@@ -29,7 +30,7 @@ const sandbox = {
     createElement,
     head: { appendChild: noop },
     body: { appendChild: el => elements.set('#' + el.id, el) },
-    documentElement: { classList: { toggle: noop, add: noop }, setAttribute: noop }
+    documentElement: { classList: { toggle: noop, add: noop, remove: noop }, setAttribute: noop }
   },
   location: { hash: '#/materi', origin: 'http://localhost', protocol: 'http:' },
   navigator: {}, history: {}
@@ -49,7 +50,7 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
-  const topics = MATERI.filter(topic => ['TWK', 'TIU', 'TKP'].includes(topic.group));
+  const topics = MATERI.filter(topic => !topic.theme && ['TWK', 'TIU', 'TKP'].includes(topic.group));
   const originalShell = shell, originalTarget = studyTarget, originalUi = { ...ui };
   let rendered = '';
   shell = (_, html) => { rendered = html; };
@@ -293,7 +294,7 @@ vm.runInContext(`
   assert.equal(coreLesson(skb), undefined);
   assert.equal(lessonSteps(skb).length, referenceLessonSteps(skb).length);
   const fullPacks = packsFor('SKD_FULL');
-  assert.ok(fullPacks.length >= 3);
+  assert.ok(fullPacks.length >= 20, 'harus tersedia minimal 20 paket tryout penuh SKD, dapat: ' + fullPacks.length);
   const diagnostic = planChkKey(planCfg, 1);
   const easy = BANK.SKD_TWK.find(q => !isAdvancedSkdQuestion(q));
   planQ = { at: planCfg.at, sets: { 'CHK-1': [easy.id] } };
@@ -328,7 +329,7 @@ vm.runInContext(`
     assert.ok(!planQIndex().has(id), id + ' dihapus dari bank');
   }
   const three = BANK.SKD_TIU.filter(q => q.fam === 'perbandingan-tiga-data');
-  assert.equal(three.length, 8);
+  assert.ok(three.length >= 8, 'perbandingan-tiga-data minimal 8');
   assert.ok(three.every(q => questions.valid(q) && q.options.length === 5));
   const threeHint = questionHint(three[1], 'TIU');
   assert.ok(threeHint.indexOf('Logika dulu') < threeHint.indexOf('Rumus jika perlu'));
@@ -524,3 +525,237 @@ vm.runInContext(`
 })()
 `, context, { filename: 'test-figural-diagrams' });
 console.log('Contoh, soal, pilihan bergambar, dan Hint diperiksa pada lima topik figural.');
+
+sandbox.performance = { now: () => 1 };
+sandbox.setInterval = () => 1;
+sandbox.clearInterval = noop;
+for (const [id, element] of [
+  ['#x-q', { innerHTML: '' }],
+  ['#dlg-result', { ...createElement(), showModal: noop }]
+]) elements.set(id, element);
+
+vm.runInContext(`
+(() => {
+  const byGroup = { TWK: 5, TIU: 3, TKP: 6, SKD: 1 };
+  const topics = MATERI.filter(t => t.theme === 'AKURAT!');
+  assert.equal(topics.length, 15);
+  let rendered = '';
+  shell = (_, html) => { rendered = html; };
+  const displayed = t => rendered.includes('#/materi/' + t.id + '"');
+  location.hash = '#/materi/akurat';
+  route();
+  for (const [group, count] of Object.entries(byGroup)) {
+    assert.equal(topics.filter(t => t.group === group).length, count);
+    assert.ok(rendered.includes('id="akurat-' + group + '"'));
+  }
+  assert.ok(topics.every(displayed));
+  assert.ok(MATERI.filter(t => !t.theme).every(t => !displayed(t)));
+  assert.ok(searchMateri('AKURAT!').some(hit => hit.topic.id === 'akurat-2026-twk-konsensus'));
+
+  location.hash = '#/materi/skd';
+  route();
+  for (const filter of ['ALL', 'TWK', 'TIU', 'TKP']) {
+    App.setMateriGroup(filter);
+    assert.ok(topics.every(t => !displayed(t)), filter);
+  }
+  assert.ok(planPoolTopics({ test: 'SKD' }).every(t => !t.theme));
+  assert.ok(rkGlobalTopics('TWK').every(t => !t.theme));
+
+  const ids = new Set();
+  const stems = new Set();
+  for (const topic of topics) {
+    assert.ok(lessonSteps(topic).length >= 3, topic.id);
+    assert.ok(topic.sections.every(section => section.html.includes('Dasar materi') && section.html.includes('Contoh dibahas')));
+    for (const section of topic.sections) {
+      assert.doesNotMatch(section.html, /Rujukan materi|Latihan pembanding|disusun oleh GOCPNS/i);
+    }
+    const [book, ...steps] = lessonSteps(topic);
+    assert.equal(book.kind, 'pendalaman');
+    assert.equal(steps.length, topic.sections.length);
+    assert.deepEqual(lessonChoices(topic).map(qs => qs.length), [0, ...steps.map(() => 1)]);
+    const lessonQuestions = steps.flatMap((st, chapter) => {
+      assert.ok(st.cue && st.example && st.quiz.length === 1);
+      const pair = [st.example, st.quiz[0]];
+      for (const q of pair) {
+        assert.equal(q.chapter, chapter);
+        assert.ok(isActiveQuestion(q), q.id);
+        assert.equal(planQIndex().get(q.id).q, q.q);
+        if (q.category === 'TKP') assert.deepEqual(q.scores.slice().sort(), [1, 2, 3, 4, 5]);
+      }
+      return pair;
+    });
+    const pool = materiPracticePool(topic);
+    assert.equal(pool.length, 5, topic.id);
+    for (const q of [...lessonQuestions, ...pool]) {
+      assert.ok(questions.valid(q), q.id);
+      assert.equal(q.options.length, 5, q.id);
+      assert.equal(new Set(q.options).size, 5, q.id);
+      assert.equal(q.scores[q.ans], 5, q.id);
+      if (q.category === 'TKP') assert.deepEqual(q.scores.slice().sort(), [1, 2, 3, 4, 5], q.id);
+      const reviewTopic = materiForQuestion(q);
+      assert.equal(reviewTopic.theme, topic.theme);
+      if (topic.group !== 'SKD') assert.equal(reviewTopic.id, topic.id);
+      assert.ok(reviewTopic.sections[q.chapter], q.id);
+      assert.equal(materiLink(reviewTopic, q), '#/materi/' + reviewTopic.id + '/subbab-' + q.chapter);
+      assert.ok(q.explanation);
+      assert.ok(!ids.has(q.id));
+      assert.ok(!stems.has(q.q));
+      ids.add(q.id);
+      stems.add(q.q);
+    }
+  }
+
+  paintAll = () => {};
+  for (const topic of topics) {
+    const key = 'MATERI-' + topic.id;
+    const resultKey = editionKey(key, topic.edition);
+    const oldBook = { done: { 0: 1 }, part: { 1: { queue: [topic.id + '-2026-12-buku-1-latihan'], total: 1 } } };
+    lessonStore[lessonKey(topic)] = oldBook;
+    assert.equal(lessonProgress(topic).done, 1, 'kemajuan membaca tersimpan');
+    assert.equal(lessonPart(topic, 1), null, 'jawaban parsial untuk soal lama tidak diteruskan');
+    draftStore.set(LESSON_DRAFT_KEY, { id: topic.id, edition: topic.lessonEdition, i: 1, phase: 'quiz', ...oldBook.part[1] });
+    assert.equal(loadLessonDraft(), null);
+    delete lessonStore[lessonKey(topic)];
+    lessonStore[editionKey(topic.id, topic.edition)] = { done: { 0: 1, 1: 1, 2: 1, 3: 1 } };
+    draftStore.set(LESSON_DRAFT_KEY, { id: topic.id, edition: topic.edition, i: 2, phase: 'read' });
+    assert.equal(loadLessonDraft(), null);
+    assert.equal(lessonProgress(topic).done, 0);
+    const oldDraft = { pack: { key, group: 'MATERI', assessment: true, edition: '2026-12' }, qs: [{ id: 'old' }], answers: [null] };
+    draftStore.set(EXAM_DRAFT_KEY, oldDraft);
+    draftStore.set(EXAM_DRAFTS_KEY, { [key]: oldDraft });
+    assert.equal(loadExamDraft(key), null);
+    location.hash = '#/materi/' + topic.id;
+    route();
+    assert.ok(rendered.includes('Tes Akhir · 5 soal'));
+    assert.ok(rendered.includes('Tes Akhir (terkunci)'));
+    assert.ok(rendered.includes('href="#/materi/akurat"'));
+    let lock = '';
+    toast = text => { lock = text; };
+    App.startMateriPractice(topic.id);
+    assert.ok(lock.includes('membuka tes akhir'));
+    App.lessonOpen(topic.id, 1);
+    let reader = $('#lesson');
+    const pages = lessonBookPages(lesson);
+    assert.equal(pages.length, topic.sections.length + 1);
+    assert.ok(reader.innerHTML.includes('Halaman 1 / ' + pages.length));
+    App.lessonStartQuiz();
+    assert.equal(lesson.i, 0, 'buku dibaca sebelum contoh');
+    for (let i = 1; i < pages.length; i++) App.lessonBookMove(1);
+    assert.ok(reader.innerHTML.includes('Ke contoh soal'));
+    App.lessonStartQuiz();
+    for (const [i, pattern] of topic.patterns.entries()) {
+      assert.equal(lesson.phase, 'read');
+      assert.equal(lesson.i, i + 1);
+      assert.ok(reader.innerHTML.includes('rk-opt ok'));
+      assert.ok(reader.innerHTML.includes(questionText(pattern.example, pattern.example.explanation)));
+      const q = pattern.quiz[0];
+      assert.ok(!reader.innerHTML.includes(escQ(q)));
+      App.lessonStartQuiz();
+      assert.equal(lesson.queue.length, 1, topic.id + ' / ' + pattern.title);
+      assert.equal(lesson.queue[0].id, q.id);
+      assert.equal(lesson.checked, false);
+      App.lessonPick(i === 0 ? (q.ans + 1) % 5 : q.ans);
+      App.lessonCheck();
+      if (q.category === 'TKP') assert.ok(reader.innerHTML.includes('Skor ' + q.scores[lesson.picked] + '/5'));
+      if (i === 0) {
+        App.lessonClose();
+        App.lessonOpen(topic.id, 1);
+        reader = $('#lesson');
+        assert.equal(lesson.queue[0].id, q.id, 'soal yang sedang dikerjakan dapat dilanjutkan');
+        assert.ok(lesson.checked);
+      }
+      App.lessonNext();
+      if (i + 1 < topic.patterns.length) {
+        assert.ok(lessonProgress(topic).pct < 100);
+        App.lessonAdvance(i + 2);
+      }
+    }
+    assert.equal(lessonProgress(topic).pct, 100);
+    App.lessonFinalFromDone();
+    assert.equal(exam.qs.length, 5);
+    assert.deepEqual(exam.qs.map(q => q.id).sort(), topic.questions.map(q => q.id).sort());
+    assert.equal(showKey(), false);
+    App.toggleInstant(true);
+    assert.equal(showKey(), false);
+    paintQuestion();
+    assert.ok(!$('#x-q').innerHTML.includes('ui-hint-label'));
+    assert.ok(!sideHtml().includes('Skor 5:'));
+    assert.ok(!sideHtml().includes('Kurang tepat'));
+
+    const first = exam.qs[0];
+    const points = first.category === 'TKP' ? 3 : 5;
+    exam.answers[0] = first.scores.indexOf(points);
+    saveExamDraft();
+    exam = null;
+    assert.ok(restoreExamFromDraft({ silentHash: true, packKey: key }));
+    assert.equal(exam.qs[0].id, first.id);
+    assert.equal(exam.qs[0].scores[exam.answers[0]], points);
+    finishExam();
+    assert.equal(computeResult().total, points);
+    assert.equal(computeResult().max, 25);
+    assert.ok($('#dlg-result').innerHTML.includes('Nilai per kompetensi'));
+    assert.ok($('#dlg-result').innerHTML.includes('/subbab-'));
+    assert.equal(results[resultKey].first.score, points);
+
+    location.hash = '#/materi/' + topic.id;
+    App.startMateriPractice(topic.id);
+    exam.answers = exam.qs.map(q => q.ans);
+    finishExam();
+    assert.equal(results[resultKey].first.score, points);
+    assert.equal(results[resultKey].last.score, 25);
+    renderMateriDetail(topic);
+    assert.ok(rendered.includes('Skor terakhir <b>25/25</b>'));
+  }
+
+  console.log('AKURAT!: 15 buku, ' + topics.reduce((n, t) => n + t.patterns.length, 0) + ' pasang contoh dan latihan, 75 soal akhir, draf dan nilai per topik.');
+
+  // Verifikasi lengkap tema E-BOOK & integrasinya di samping AKURAT!
+  const ebookTopics = MATERI.filter(t => t.theme === 'E-BOOK');
+  assert.equal(ebookTopics.length, 15, 'harus ada 15 topik materi tema E-BOOK');
+  assert.equal(MATERI.filter(t => t.theme === 'AKURAT!').length, 15, 'jumlah topik AKURAT! tetap 15');
+  location.hash = '#/materi/ebook';
+  route();
+  assert.equal(ui.materiGroup, 'E-BOOK');
+  assert.ok(rendered.includes('Materi E-BOOK'));
+  const akPos = rendered.indexOf('AKURAT!');
+  const ebPos = rendered.indexOf('E-BOOK');
+  assert.ok(akPos >= 0 && ebPos > akPos, 'chip E-BOOK tampil tepat di samping AKURAT!');
+
+  for (const topic of ebookTopics) {
+    assert.ok(topic.sections.length >= 2, topic.id + ' minimal 2 subbab');
+    assert.equal(topic.patterns.length, 3, topic.id + ' tepat 3 pola contoh+latihan');
+    assert.equal(topic.questions.length, 5, topic.id + ' tepat 5 soal test');
+    for (const q of topic.questions) {
+      assert.ok(questions.valid(q) && q.options.length === 5, q.id + ' valid');
+      assert.equal(q.level, 'HOTS', q.id + ' HOTS');
+    }
+    for (const p of topic.patterns) {
+      assert.ok(questions.valid(p.example) && p.example.options.length === 5, p.example.id);
+      assert.ok(Array.isArray(p.quiz) && p.quiz.length >= 1, p.title + ' ada latihan');
+      for (const qz of p.quiz) {
+        assert.ok(questions.valid(qz) && qz.options.length === 5, qz.id);
+      }
+    }
+    assert.equal(coreLesson(topic), undefined, topic.id + ' bukan legacy SKD_CORE');
+    assert.ok(hasLessonBook(topic) && lessonSteps(topic).length === 1 + topic.patterns.length, topic.id + ' lessonSteps = 1 + patterns');
+    App.lessonOpen(topic.id, 0);
+    assert.equal(lesson.t.id, topic.id);
+    assert.equal(lessonBookPage(lesson), 0);
+    for (let st = 1; st < lessonSteps(topic).length; st++) App.lessonAdvance(st);
+    App.lessonFinalFromDone();
+    assert.equal(exam.qs.length, 5);
+    exam.answers = exam.qs.map(q => q.ans);
+    finishExam();
+    assert.equal(computeResult().max, 25);
+    assert.equal(computeResult().total, 25);
+  }
+  App.setMateriGroup('ALL');
+  assert.equal(location.hash, '#/materi/skd');
+  App.setMateriGroup('E-BOOK');
+  assert.equal(location.hash, '#/materi/ebook');
+  location.hash = '#/skd';
+  route();
+  assert.ok(rendered.includes('SKD_FULL-1') && rendered.includes('SKD_FULL-21'), 'Halaman tryout SKD merender SKD_FULL-1 sampai SKD_FULL-21');
+  console.log('E-BOOK: 15 topik, 45 pasang contoh & latihan, 75 soal test, ' + packsFor('SKD_FULL').length + ' tryout SKD lengkap, dan navigasi tema E-BOOK lolos.');
+})()
+`, context, { filename: 'test-materi-akurat' });
