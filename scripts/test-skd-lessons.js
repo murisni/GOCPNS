@@ -331,9 +331,11 @@ vm.runInContext(`
   const three = BANK.SKD_TIU.filter(q => q.fam === 'perbandingan-tiga-data');
   assert.ok(three.length >= 8, 'perbandingan-tiga-data minimal 8');
   assert.ok(three.every(q => questions.valid(q) && q.options.length === 5));
-  const threeHint = questionHint(three[1], 'TIU');
+  const threeHint = questionHint(three.find(q => q.id === 'SKD-TIU-K26-P1'), 'TIU');
   assert.ok(threeHint.indexOf('Logika dulu') < threeHint.indexOf('Rumus jika perlu'));
-  assert.ok(threeHint.includes('hasil ketiga'));
+  assert.match(threeHint, /berkas per jam/);
+  const kd = studyHintFor(three.find(q => q.id === 'SKD-TIU-EB-KD-1'), 'TIU');
+  assert.equal(kd.kind, 'data-compare', 'petunjuk kecukupan data mendahului label perbandingan tiga data');
   for (const st of hotsStepsFor('TIU')) {
     assert.ok(hotsPackByKey(st.id).questions.every(q => kisi2026.skill(q, 'SKD_TIU')));
   }
@@ -534,6 +536,96 @@ for (const [id, element] of [
   ['#dlg-result', { ...createElement(), showModal: noop }]
 ]) elements.set(id, element);
 
+vm.runInContext(String.raw`
+(() => {
+  const index = planQIndex();
+  const runner = index.get('SKD-TIU-EB-417');
+  const quantifier = index.get('SKD-TIU-EB-451');
+  const permutations = xs => xs.length
+    ? xs.flatMap((v, i) => permutations(xs.filter((_, k) => i !== k)).map(rest => [v, ...rest]))
+    : [[]];
+  assert.deepEqual(permutations(runner.options).filter(order => {
+    const pos = name => order.indexOf(name);
+    return pos('Ginting') === pos('Huri') + 1 && pos('Yudha') === pos('Ginting') + 2 && pos('Dana') > pos('Yudha');
+  }), [['Huri', 'Ginting', 'Wakhid', 'Yudha', 'Dana']]);
+  assert.match(runner.q, /Ginting finis tepat setelah Huri.*satu pelari.*Dana finis setelah Yudha/s);
+  assert.equal(runner.options[runner.ans], 'Wakhid');
+  assert.match(quantifier.q, /Semua laporan.*tanda tangan digital.*salah/s);
+  assert.match(quantifier.options[quantifier.ans], /^Ada laporan.*tidak memiliki tanda tangan digital/);
+  for (const [id, kind] of [
+    [runner.id, 'order-gap'], [quantifier.id, 'not-all'], ['SKD-TIU-K26-INDU34', 'tradeoff'],
+    ['SKD-TIU-0028', 'parallel-rate'], ['SKD-TIU-0112', 'repeat-time'], ['SKD-TIU-K26-KD58', 'survey-range'],
+    ['EBOOK-POLA-EBOOK-2026-TIU-FIGURAL-2-QZ', 'figural-polygon-step']
+  ]) {
+    const q = index.get(id);
+    const hint = studyHintFor(q, 'TIU');
+    assert.equal(hint.kind, kind, q.id);
+    assert.ok(hint.example && hint.example !== q.q, q.id);
+    assert.match(questionHint(q, 'TIU', true), /Contoh lain/);
+    assert.ok(!questionHint(q, 'TIU', true).includes(esc(q.options[q.ans])), q.id);
+  }
+  const unchanged = index.get('SKD-TIU-K26-P1');
+  clearExamDraft();
+  draftStore.set(EXAM_DRAFT_KEY, {
+    pack: { key: 'SKD_FULL-4', mode: 'SKD', kind: 'FULL', group: 'SKD_FULL', title: 'Tryout Paket 4' },
+    qs: [{ id: runner.id, ans: 1, sc: [0, 5, 0, 0, 0], opts: ['Lama A', 'Lama B', 'Lama C', 'Lama D', 'Lama E'] },
+      { raw: { ...quantifier, q: 'Teks OCR lama', revision: undefined } }, { id: unchanged.id }],
+    answers: [3, 1, 0], doubts: [true, true, false], struck: [[1], [2], []], spent: [15, 12, 9],
+    idx: 1, strict: true, remaining: 100, savedAt: Date.now()
+  });
+  assert.ok(restoreExamFromDraft({ silentHash: true }));
+  assert.deepEqual(exam.answers, [null, null, 0]);
+  assert.deepEqual(exam.doubts, [false, false, false]);
+  assert.deepEqual(exam.struck, [[], [], []]);
+  assert.deepEqual(exam.spent, [0, 0, 9]);
+  assert.equal(exam.idx, 1);
+  assert.equal(exam.qs[0].q, runner.q);
+  assert.equal(exam.qs[0].options[exam.qs[0].ans].replace(/^[A-E]\.\s*/, ''), runner.options[runner.ans]);
+  assert.equal(exam.qs[1].q, quantifier.q);
+  assert.equal(loadExamDraft().qs[0].rev, runner.revision);
+  const selected = exam.qs[0].ans;
+  exam.answers[0] = selected;
+  saveExamDraft();
+  exam = null;
+  assert.ok(restoreExamFromDraft({ silentHash: true }));
+  assert.deepEqual(exam.answers, [selected, null, 0]);
+  assert.equal(exam.qs[0].ans, selected);
+  clearExamDraft();
+  exam = null;
+})()
+`, context, { filename: 'test-revised-questions-and-hints' });
+console.log('Soal Paket 4, Hint sejenis, dan pemulihan draf lama lolos pemeriksaan.');
+
+vm.runInContext(String.raw`
+(() => {
+  const index = planQIndex();
+  const normalize = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const q of index.values()) {
+    const h = studyHintFor(q, q.category);
+    assert.ok(h.rule && (h.example || h.figure), q.id + ' belum memiliki contoh');
+    assert.ok(h.figure || normalize(h.example) !== normalize(q.q), q.id + ' menyalin pertanyaan');
+    assert.ok((h.steps || []).every(step => typeof step === 'string' && step.trim()), q.id + ' pembahasan kosong');
+  }
+  for (const [id, method] of [
+    ['SKD-TIU-X0119', 'alternating-work'], ['SKD-TIU-X3865', 'count-integers'],
+    ['SKD-TIU-X3903', 'order'], ['SKD-TIU-0019', 'seq-four-cycle'],
+    ['SKD-TIU-N1127', 'figural-latin-color'], ['SKD-TIU-N1111', 'figural-add-sides'],
+    ['SKD-TKP-0028', 'tsk-neutral'], ['SKD-TWK-0048', 'constitution'],
+    ['SKB-AUD-V6209', 'audit-objectivity'], ['PSI-BPKP26-1R07', 'exactly-one-tag'],
+    ['SKB-PRAKOM-X7405', 'availability'], ['SKB-KES-N0137', 'choking-signs'],
+    ['stat-v58-32', 'inflation-change'], ['pdk-teori-vygotsky-zpd', 'scaffolding']
+  ]) {
+    const q = index.get(id);
+    assert.equal(studyHintFor(q, q.category).kind, method, id);
+    assert.match(questionHint(q, q.category), /Contoh lain/, id);
+  }
+  const tea = index.get('SKD-TIU-EB-94');
+  assert.equal(tea.options[tea.ans], '5');
+  assert.equal(studyHintFor(tea, 'TIU').kind, 'set-only');
+  console.log('Hint: ' + index.size + ' ID soal memiliki contoh berbeda. Pola dan tampilan contoh diuji pada kasus regresi.');
+})()
+`, context, { filename: 'test-hint-bank-coverage' });
+
 vm.runInContext(`
 (() => {
   const byGroup = { TWK: 5, TIU: 3, TKP: 6, SKD: 1 };
@@ -678,7 +770,10 @@ vm.runInContext(`
     App.toggleInstant(true);
     assert.equal(showKey(), false);
     paintQuestion();
-    assert.ok(!$('#x-q').innerHTML.includes('ui-hint-label'));
+    assert.ok($('#x-q').innerHTML.includes('ui-hint-label'), 'Hint tersedia sebagai bantuan opsional pada tes akhir');
+    assert.equal(exam.assisted, false);
+    App.noteHint({ open: true, isConnected: true });
+    assert.equal(exam.assisted, true, 'membuka Hint menandai sesi berbantuan');
     assert.ok(!sideHtml().includes('Skor 5:'));
     assert.ok(!sideHtml().includes('Kurang tepat'));
 

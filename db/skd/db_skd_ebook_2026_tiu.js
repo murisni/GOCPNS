@@ -1674,13 +1674,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Desibel : Suara",
+      "q": "DESIBEL : TINGKAT INTENSITAS BUNYI = … : …",
       "options": [
-        "Kalori : bera",
-        "Are : jarak",
-        "Warna : merah",
-        "Suhu : temperatur",
-        "Volt : listrik"
+        "Watt : Massa",
+        "Are : Panjang",
+        "Merah : Warna",
+        "Suhu : Temperatur",
+        "Volt : Beda potensial listrik"
       ],
       "ans": 4,
       "scores": [
@@ -1690,8 +1690,9 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jawaban: D desibel : suara (desibel adalah satuan suara) volt : listrik (volt adalah satuan listrik)"
+      "trick": "Uji pasangan satuan → besaran.",
+      "explanation": "Desibel digunakan untuk menyatakan tingkat intensitas bunyi. Volt menyatakan beda potensial listrik.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-66",
@@ -1700,13 +1701,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Petunjuk : Afirmasi",
+      "q": "PUJIAN : TERSANJUNG = … : …",
       "options": [
-        "Didenda : ditahan",
-        "Setuju : berkata",
-        "Relasi : keadaan",
-        "Rejeksi : konfirmasi",
-        "Menolak : melawan"
+        "Ancaman : Takut",
+        "Buku : Pembaca",
+        "Jaket : Lengan",
+        "Bulan : Malam",
+        "Sendok : Garpu"
       ],
       "ans": 0,
       "scores": [
@@ -1716,8 +1717,9 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jawaban: B petunjuk : afirmasi didenda : ditahan"
+      "trick": "Pisahkan pemicu dan reaksi orang.",
+      "explanation": "Pujian dapat membuat seseorang tersanjung. Ancaman dapat membuat seseorang takut. Keduanya menghubungkan pemicu dengan reaksi.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-67",
@@ -1752,13 +1754,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Koran : Makalah : Buletin",
+      "q": "Koran : Majalah : Buletin. Pilih kelompok yang pola pengelompokannya paling serupa, yaitu tiga jenis benda dengan fungsi utama yang sama.",
       "options": [
-        "Sandal : sepatu : kaos",
-        "Air : roti : singkong",
-        "Bus : kereta api : delman",
-        "Restoran : hotel : losmen",
-        "Cat : kuas : lukisan"
+        "Sandal : Sepatu : Topi",
+        "Air : Roti : Singkong",
+        "Bus : Kereta api : Delman",
+        "Restoran : Hotel : Papan nama",
+        "Cat : Kuas : Lukisan"
       ],
       "ans": 2,
       "scores": [
@@ -1768,8 +1770,9 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jawaban: E koran, makalah, buletin sama-sama media massa bus, kereta api, delman sama-sama transportasi"
+      "trick": "Cari satu fungsi utama bersama, lalu uji ketiga anggota.",
+      "explanation": "Koran, majalah, dan buletin merupakan terbitan untuk menyampaikan informasi. Bus, kereta api, dan delman merupakan alat untuk mengangkut penumpang.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-69",
@@ -1830,13 +1833,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "18, 9, 3, 8, 4, 2, ...., ....",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n3, 6, 10, 7, 14, 18, …, …, 34, 31",
       "options": [
-        "7 3½",
-        "0 ½",
-        "15 5",
-        "10 5",
-        "0 -3"
+        "15, 30",
+        "16, 30",
+        "14, 31",
+        "15, 28",
+        "17, 32"
       ],
       "ans": 0,
       "scores": [
@@ -1846,8 +1849,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: D 7; 3 ½; Pola: dibagi 2, diakar, ditambah 5, dst"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +4, −3. Urutan lengkapnya 3, 6, 10, 7, 14, 18, 15, 30, 34, 31. Jadi isian yang diminta adalah 15, 30.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-72",
@@ -1908,13 +1913,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "15, 10, 5, 20, 15, 10, ...., ....",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n4, 8, 13, 10, 20, 25, 22, 44, …, …",
       "options": [
-        "20 25",
-        "100 50",
-        "5 10",
-        "40 35",
-        "5 15"
+        "50, 46",
+        "48, 47",
+        "49, 44",
+        "49, 46",
+        "51, 48"
       ],
       "ans": 3,
       "scores": [
@@ -1924,8 +1929,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: B 40 35; Pola: dikurangi 5, dikurangi 5, dikalikan 4, dst."
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +5, −3. Urutan lengkapnya 4, 8, 13, 10, 20, 25, 22, 44, 49, 46. Jadi isian yang diminta adalah 49, 46.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-75",
@@ -2142,7 +2149,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Jarak antara kota P dan Q adalah setengah jarak antara kota R dan S. Di antara kota P dan Q terdapat kota T. Jarak kota P ke kota R sama dengan jarak kota Q ke kota S, yaitu setengah jarak kota P ke kota T. Jarak yang paling jauh adalah antara kota ....",
+      "q": "Jarak langsung kota R ke S adalah dua kali jarak P ke Q. T berada di ruas jalan lurus antara P dan Q. Jarak langsung P ke R dan Q ke S masing-masing setengah jarak P ke T. Di antara pasangan berikut, mana yang pasti paling jauh?",
       "options": [
         "R dan T",
         "P dan Q",
@@ -2158,8 +2165,9 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Jawaban : B dari soal tersebut dapat dibuat perbandingan jarak di antara dua kota. Perbandingan jarak kota R dan S : P dan Q : P dan T : Q dan T : P dan R : Q dan S adalah 2 : 1 : ½ : ½ : ¼ : ¼ . Jadi, jarak kota R dan S adalah yang terjauh."
+      "trick": "Untuk R–T, gunakan batas atas dari rute R–P–T.",
+      "explanation": "Misalkan P–Q = d, sehingga R–S = 2d. P–T lebih kecil dari d. R–T paling jauh sebesar R–P + P–T = 1,5 kali P–T, sehingga kurang dari 2d. Pasangan lain juga kurang dari 2d.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-84",
@@ -2168,7 +2176,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Di dalam keluarga, Dani memiliki 5 saudara. Saat bapak dan ibu Dani menikah, mereka telah memiliki anak masing-masing dua anak dan satu anak. Doni lahir persis setahun setelah bapak dan ibunya menikah. Jumlah saudara kandung Doni adalah ....",
+      "q": "Doni memiliki lima saudara. Sebelum kedua orang tua Doni menikah, ayah telah memiliki dua anak dari pernikahan sebelumnya dan ibu telah memiliki satu anak dari pernikahan sebelumnya. Kelima saudara Doni berasal dari anak-anak tersebut dan anak lain dari kedua orang tua Doni. Berapa saudara sekandung Doni, yaitu yang ayah dan ibunya sama persis?",
       "options": [
         "4",
         "5",
@@ -2184,8 +2192,9 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jawaban : B Saudara tiri Doni adalah 3 maka Doni memiliki 2 saudara kandung"
+      "trick": "Hitung lima saudara Doni, lalu keluarkan yang hanya memiliki satu orang tua yang sama.",
+      "explanation": "Tiga saudara Doni berasal dari pernikahan sebelumnya. Jadi 5 − 3 = 2 saudara memiliki ayah dan ibu yang sama dengan Doni.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-85",
@@ -2402,24 +2411,25 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Dari 25 orang anak, ternyata 17 anak gemar minum kopi, 8 anak gemar minum kopi dan teh, dan 3 anak tidak gemar minum kopi dan teh. Banyaknya anak yang hanya gemar minum teh adalah …",
+      "q": "Dari 25 peserta, 17 menyukai kopi, 8 menyukai kopi sekaligus teh, dan 3 tidak menyukai minuman mana pun dari kedua pilihan. Berapa peserta yang hanya menyukai teh?",
       "options": [
-        "16",
-        "7",
-        "11",
+        "4",
+        "5",
+        "8",
         "13",
-        "15"
+        "17"
       ],
-      "ans": 3,
+      "ans": 1,
       "scores": [
         0,
-        0,
-        0,
         5,
+        0,
+        0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jawaban: C Himpunan seluruh anak = n(S) anak yang gemar minum kopi = n(K) anak yang gemar minum teh = n(T) n(S) = n(K) + n(T) + yang tidak suka minum kopi dan teh - yang suka keduanya 25 = 17 + n(T) + 3 – 8 25 = 12 + n(T) n(T) = 13"
+      "trick": "Seluruh peminat kopi sudah mencakup peminat kedua minuman.",
+      "explanation": "Ada 25 − 3 = 22 peserta yang menyukai setidaknya satu minuman. Dari mereka, 17 menyukai kopi. Jadi yang hanya menyukai teh berjumlah 22 − 17 = 5. Jumlah peminat teh seluruhnya adalah 5 + 8 = 13.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-95",
@@ -2662,13 +2672,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "3, 4, 30, 4, 4, 27, 5, 8, 21, 6, ..., ...",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n12, 4, 103, 15, 8, 95, 18, 16, 87, …, …, …",
       "options": [
-        "27,12",
-        "24, 10",
-        "24, 8",
-        "24, 12",
-        "26, 13"
+        "22, 32, 80",
+        "20, 33, 77",
+        "21, 30, 81",
+        "21, 32, 79",
+        "23, 34, 79"
       ],
       "ans": 3,
       "scores": [
@@ -2678,8 +2688,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: D Deret angka tersebut mempunyai tiga pola sekaligus Pola pertama: 3 (+1), 4 (+1), 5(+1), 6 Pola kedua: 4 (x1), 4 (x2), 8 (x3), 24 Pola ketiga: 30 (-3), 27 (-6), 21 (-9), 12"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 12, 4, 103, 15, 8, 95, 18, 16, 87, 21, 32, 79. Jadi isian yang diminta adalah 21, 32, 79.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-105",
@@ -2714,13 +2726,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "3, 8, ... , 24, 35, ...,23,14,3",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n6, 12, 19, 16, 32, 39, …, …, 79, 76",
       "options": [
-        "15 dan 30",
-        "9 dan 15",
-        "10 dan 30",
-        "11 dan 29",
-        "12 dan 27"
+        "36, 72",
+        "37, 72",
+        "35, 73",
+        "36, 70",
+        "38, 74"
       ],
       "ans": 0,
       "scores": [
@@ -2730,8 +2742,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: E Pola pertama : +5,+7,+9,+11 dan Pola kedua : -5,-7,-9,-11 Jadi, deret angka yang kosong adalah 8+7 = 15 dan 35-5 = 30 03/08/24 EVALUASI CPNS APTA SCHOOL"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +7, −3. Urutan lengkapnya 6, 12, 19, 16, 32, 39, 36, 72, 79, 76. Jadi isian yang diminta adalah 36, 72.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-107",
@@ -2766,13 +2780,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "3, 6, 5, 6, 9, 12, 17, 36, ...,...",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n256, 225, 196, 169, 144, 121, 100, 81, …, …",
       "options": [
-        "19, 72",
-        "34, 72",
-        "33,",
-        "34,",
-        "21, 40"
+        "65, 49",
+        "63, 50",
+        "64, 49",
+        "64, 47",
+        "66, 51"
       ],
       "ans": 2,
       "scores": [
@@ -2782,8 +2796,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: C Deret angka tersebut memiliki dua pola yang apabila dipecah menjadi sebagai berikut .. Pola pertama: 3 (+2), 5 (+4), 9 (+8), 17 (+16), 33 Pola kedua: 6 (x1), 6 (x2), 12 (x3), 36 (x4), 144"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 16. Urutan lengkapnya 256, 225, 196, 169, 144, 121, 100, 81, 64, 49. Jadi isian yang diminta adalah 64, 49.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-109",
@@ -2896,13 +2912,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika A — B maka A tidak sama dengan C. Bila P - A maka ....",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua dokumen final memiliki nomor agenda” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Bila P - CmakaB bukan A",
-        "BilaP -C makaP -B",
-        "Bila P - C maka P tidak sama dengan A",
-        "Bila PC maka P tidak sama dengan B",
-        "BilaP - CmakaP -A-B"
+        "Tidak satu pun dokumen final memiliki nomor agenda.",
+        "Sebagian besar dokumen final tidak memiliki nomor agenda.",
+        "Ada dokumen final yang tidak memiliki nomor agenda.",
+        "Ada dokumen final yang memiliki nomor agenda.",
+        "Tepat satu dokumen final tidak memiliki nomor agenda."
       ],
       "ans": 2,
       "scores": [
@@ -2912,8 +2928,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Kesimpulan pernyataan di atas adaah A tidak sama dengan C, sehinggan niai P tidak sama dengan A. Jawaban: B"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu dokumen final yang tidak memiliki nomor agenda. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-114",
@@ -2922,13 +2940,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Jikaa—-4,5 b-54danc-a4b? maka, hasil (a2 x b) -c adalah ....",
+      "q": "Jika a = −3, b = 4 dan c = 2a + b, berapakah nilai a² × b − 3c?",
       "options": [
-        "75,95",
-        "74,59",
-        "76,59",
-        "75,69",
-        "75,96"
+        "30",
+        "34",
+        "38",
+        "42",
+        "-30"
       ],
       "ans": 3,
       "scores": [
@@ -2938,8 +2956,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "a 545 b -54 Cc 545454 54,5 4 29,16 - 33,66 (2? xb)-c 5,4? x5,4- 33,66 20,25x5,4- 33,66 5 109,35 - 33,66 -75,69 Jawaban:B"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "c = −6 + 4 = −2. Hasilnya 9 × 4 − 3 × (−2) = 36 + 6 = 42.",
+      "hintKind": "algebra",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-115",
@@ -2948,13 +2968,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Nilai 37,596 dari0,333 adalah ....",
+      "q": "Berapakah nilai 37,5% dari 0,336?",
       "options": [
-        "0,321",
-        "0,008",
-        "0,015",
-        "Cc 01",
-        "0,125"
+        "0,0126",
+        "0,112",
+        "0,1344",
+        "1,26",
+        "0,126"
       ],
       "ans": 4,
       "scores": [
@@ -2964,8 +2984,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Ingat pecahan istimewa 37,596 dari 0,333 - 37,596 x 0,333 -3/8x2/3 -1/8 -0,125 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "37,5% setara dengan 3/8. Bagi 0,336 dengan 8 lalu kalikan 3 sehingga diperoleh 0,126.",
+      "hintKind": "percent",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-116",
@@ -2979,7 +3001,7 @@ window.registerCPNSQuestions({
         "Lebih baik kerja bakti dilakukan untuk kebersihan lingkungan saja.",
         "Sangat tidak diperlukan karena RT telah keluar uang banyak untuk membayar kontraktor tersebut.",
         "Penting untuk mempererat kebersamaan antarwarga RT.",
-        "Penting untuk menumbuhkan rasa memiliki warga RT terhadap fasilitas Gedung pertemuan tersebut. 74",
+        "Penting untuk menumbuhkan rasa memiliki warga RT terhadap fasilitas Gedung pertemuan tersebut.",
         "Hal itu kurang diperlukan karena pembangunan Gedung pertemuan sudah dikerjakan oleh ahlinya."
       ],
       "ans": 0,
@@ -2991,7 +3013,9 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan jawaban yang sesuai adalah: Skor Skor4 Skor3 Skor2 Skor1 B A D Cc Dalam bekerja kita harus tau job dest masing-masing, sehingga kinerja bisa lebih efiesien. Jawaban: B"
+      "explanation": "Urutan jawaban yang sesuai adalah: Skor Skor4 Skor3 Skor2 Skor1 B A D Cc Dalam bekerja kita harus tau job dest masing-masing, sehingga kinerja bisa lebih efiesien. Jawaban: B",
+      "hintKind": "teamwork",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-117",
@@ -3000,13 +3024,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Ehi 38. Perusahaan tempat anda bekerja menuntut pegawainya dapat m enguasai bahasa asing. Oleh sebab itu perusahaan akan mengadakan kursus untuk semua pegawai. Agar semua pegawai di kantor anda dapat m engikuti acara kursus bahasa asing untuk meningkatkan kemampuan SDM, maka sebagai panitia kegiatan tersebut anda akan ....",
+      "q": "Jika pelatihan dibuka, maka peserta mendaftar. Jika peserta mendaftar, maka panitia menyiapkan sertifikat. Diketahui bahwa kondisi “panitia menyiapkan sertifikat” tidak terjadi. Apa simpulan yang pasti?",
       "options": [
-        "Menyelenggarakan kursus pada jam istirahat",
-        "Menyelenggarakan kursus setelah jam kantor selesai",
-        "Menyelenggarakan kursus secara bertahap sehingga tidak engganggu kinerja instansi anda",
-        "Meminta pendapat rekan - rekan anda kapan sebaiknya kursus dilaksakan",
-        "Menyelenggarakan kursus di hari libur"
+        "Pasti pelatihan dibuka.",
+        "Tidak benar bahwa pelatihan dibuka.",
+        "Pasti peserta mendaftar.",
+        "Kondisi “pelatihan dibuka” masih mungkin terjadi.",
+        "Kondisi “peserta mendaftar” masih mungkin terjadi."
       ],
       "ans": 1,
       "scores": [
@@ -3016,8 +3040,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Urutan jawaban yang sesuai adalah: Skor Skor4 Skor3 Skor2 Skor1 D c A B Topik profesionalisme dan kemauan belajar berkelanjutan. Peningkatan kemampuan SDM sangat penting sehingga setiap karyawan harus memiliki semangat untuk belajar, meskipun begitu juga harus memperhatikan hak - hak karyawan sehingga pelaksanaan kursus lebih baik dilaksanakan pada secara bertahap sehingga tidak mengganggu kinerja instansi. Jawaban: C"
+      "trick": "Telusuri implikasi dari akibat yang dipastikan salah ke syarat sebelumnya.",
+      "explanation": "Karena akibat terakhir tidak terjadi, prasyarat yang menjaminnya tidak terpenuhi. Maka “peserta mendaftar” salah, dan dengan alasan yang sama “pelatihan dibuka” juga salah.",
+      "hintKind": "tollens",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-118",
@@ -3182,13 +3208,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PENNISILIN : FLEMMING = BAROMETER : _____",
+      "q": "PENISILIN : ALEXANDER FLEMING = BAROMETER RAKSA : …",
       "options": [
-        "Lavoiser",
-        "Marconi",
+        "Antoine Lavoisier",
+        "Guglielmo Marconi",
         "Archimedes",
-        "Toricelli",
-        "Machiaveli"
+        "Evangelista Torricelli",
+        "Niccolò Machiavelli"
       ],
       "ans": 3,
       "scores": [
@@ -3198,8 +3224,9 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Pennisilin ditemukan oleh Flemming. Barometer ditemukan oleh Toricelli."
+      "trick": "Hubungkan penemuan yang disebut dengan tokoh yang dikaitkan dengannya.",
+      "explanation": "Alexander Fleming menemukan penisilin. Evangelista Torricelli dikaitkan dengan penemuan barometer raksa.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-125",
@@ -3231,16 +3258,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-126",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Dari 500 anggota klub fitness, 300 menggunakan sauna dan 340 orang menggunakan kolam renang. Jika setidaktidaknya 75 orang tidak menggunakan dua fasilitas tersebut, maka jumlah anggota yang menggunakan kolam renang dan sauna adalah ...",
+      "q": "Dari 500 anggota sebuah klub, 300 menggunakan sauna dan 340 menggunakan kolam renang. Tepat 40 anggota tidak menggunakan kedua fasilitas itu sama sekali. Berapa orang menggunakan keduanya?",
       "options": [
-        "225 sampai dengan 300",
-        "40 sampai dengan 100",
-        "220 sampai dengan 300",
-        "225 sampai dengan 320",
-        "80 sampai dengan 220"
+        "180",
+        "140",
+        "160",
+        "220",
+        "260"
       ],
       "ans": 0,
       "scores": [
@@ -3250,8 +3277,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Untuk mencari jumlah maksimum orang yang menggunakan kedua fasilitas tersebut, maka jawabannya adalah himpunan yang menggunakan salah satu fasilitas tapi yang jumlah anggotanya terkecil, agar himpunan yang anggotanya lebih sedikit itu menjadi bagian dari himpunan yang lebih besar. Apabila digambarkan: Himpunan yang anggotanya lebih banyak Himpunan yang anggotanya lebih sedikit Dengan demikian, jumlah maksimum orang yang menggunakan dua fasilitas tersebut adalah 300 orang. Adalah tidak mungkin apabila yang menggunakan dua fasilitas tersebut maksimum 340 orang, karena jumlah yang menggunakan sauna lebih sedikit, yakni 300 orang. (logika ini dapat pula dicapai dengan pendekatan jumlah maksimum orang yang tidak menggunakan kedua sarana tersebut). Sekarang, untuk mencari jumlah minimum dari pengguna kedua sarana tersebut, yang harus dibcari adalah jumlah yang paling minimal dari orang yang tidak menggunakan kolam renang dan sauna. Disini, jumlah minimalnya adalah 75 orang, sehingga kalau dimasukkan ke dalam rumus: S+D=L 500 + D = 300 + 340 + 75 500 + D = 715 D = 215 Oleh karena itu, rentang orang pengguna dua sarana tersebutb adalah 215 < X < 300 orang"
+      "trick": "Hitung banyak pengguna minimal satu fasilitas dahulu.",
+      "explanation": "Gabungan = 500 − 40 = 460. Irisan = 300 + 340 − 460 = 180.",
+      "hintKind": "venn",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-127",
@@ -3442,13 +3471,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika penyataan: \"Semua dokter adalah lakilaki\" adalah salah, maka...",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua dokter jaga mengikuti pengarahan” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Tidak ada kesimpulan yang benar.",
-        "Sementara dokter adalah laki-laki.",
-        "Sementara laki-laki adalah bukan dokter.",
-        "Sementara dokter adalah bukan laki-laki.",
-        "Tidak ada dokter yang bukan laki-laki."
+        "Tidak satu pun dokter jaga mengikuti pengarahan.",
+        "Sebagian besar dokter jaga tidak mengikuti pengarahan.",
+        "Ada dokter jaga yang mengikuti pengarahan.",
+        "Ada dokter jaga yang tidak mengikuti pengarahan.",
+        "Tepat satu dokter jaga tidak mengikuti pengarahan."
       ],
       "ans": 3,
       "scores": [
@@ -3458,8 +3487,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Tip : kalimat yang salah, berarti yang benar, adalah ingkaran/lawannya. lawan semua adalah beberapa/sementara. Perhatikan : Kalimat : semua A adalah B Ingkarannya : beberapa A adalah bukan B Kalimat : beberapa A adalah B Ingkarannya : semua A adalah bukan B Semua dokter adalah laki-laki. Maka ingkarannya adalah : beberapa dokter adalah bukan laki-laki Atau sementara dokter adalah bukan lakilaki"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu dokter jaga yang tidak mengikuti pengarahan. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-135",
@@ -3673,16 +3704,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-143",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Keluarga Sanarhadi mempunyai 5 orang anak. Sananhadi lahir sebelum Wana Hadi. Wana Hadi lahir sesudah Yana Hadi, tetapi sebelum Alex Hadi. Yan Hadi lahir sesudah Zani Hadi. Vira Hadi lahir sesudah Alex Hadi.",
+      "q": "Lima peserta mempresentasikan usulan secara bergiliran. Satu orang mendapat satu giliran: Damar, Sari, Yuni, Mira, dan Intan. Sari paling awal. Damar tepat sebelum Yuni. Intan sebelum Damar. Mira tepat setelah Intan. Siapa yang mendapat giliran keempat?",
       "options": [
-        "Yan Hadi lebih muda daripada Alex Hadi.",
-        "Vira Hadi paling tua.",
-        "Zani Hadi paling tua.",
-        "Yan Hadi paling tua.",
-        "Wana Hadi lebih tua daripada Yan Hadi."
+        "Sari",
+        "Yuni",
+        "Damar",
+        "Mira",
+        "Intan"
       ],
       "ans": 2,
       "scores": [
@@ -3692,8 +3723,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Mari kita urutkan pernyatan dalam bentuk tabel : Zani Yani Wana Alex Vira Kesimpulan : Zani Hadi paling tua"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan presentasi yang memenuhi semua syarat ialah Sari → Intan → Mira → Damar → Yuni. Posisi keempat ditempati Damar.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-144",
@@ -3754,13 +3787,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Yang termasuk produk garmen adalah …",
+      "q": "Sebuah sentra garmen menerima kain dari pabrik tekstil, menjahitnya menjadi seragam, lalu mengirim produk jadi ke koperasi. Manekin di ruang pajang dipinjam dari toko lain. Berdasarkan uraian itu, apa produk akhir sentra tersebut?",
       "options": [
-        "Manekin",
-        "Kain",
-        "Benang",
-        "Kapas",
-        "Jaket"
+        "Seragam yang sudah dijahit",
+        "Kain dari pabrik",
+        "Manekin pajangan",
+        "Mesin jahit",
+        "Benang yang belum dipakai"
       ],
       "ans": 0,
       "scores": [
@@ -3770,8 +3803,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Garmen merupakan pakaian jadi. Sedangkan, manekin adalah boneka untuk memajang pakaian. Jadi, pilihan yang tepat adalah manekin. Jawaban: A. Manekin 83"
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Produk akhir adalah hasil pengolahan yang dikirim ke koperasi. Kain adalah bahan masukan dan manekin hanya alat pajang.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-147",
@@ -3780,13 +3815,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Kesalahan penggunaan ejaan ditemukan pada kalimat …",
+      "q": "Perhatikan kalimat ini. (1) Petugas membuka loket. (2) Surat itu di simpan dalam map. (3) Peta tergantung di dinding. (4) Warga diminta menunggu diluar. Pada kalimat nomor berapa penulisan di harus diperbaiki?",
       "options": [
-        "5 dan 6",
-        "6 dan 7",
-        "7 dan 8",
-        "2 dan 5",
-        "4 dan 8"
+        "1 dan 2",
+        "2 dan 4",
+        "1 dan 3",
+        "2 dan 3",
+        "3 dan 4"
       ],
       "ans": 1,
       "scores": [
@@ -3796,8 +3831,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Kesalahan ejaan ditemukan pada kalimat ke-6 dan 7. Kalimat 6 pada kata “mutahir” seharusnya menjadi mutakhir. Kalimat 7, yaitu pada kata “sekali pun” seharusnya menjadi “sekalipun”. Jawaban: D. 6 dan 7."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Kata kerja pasif ditulis disimpan, sedangkan penunjuk tempat di luar ditulis terpisah. Penulisan di dinding sudah benar.",
+      "hintKind": "spelling",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-148",
@@ -3806,13 +3843,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Kelemahan pada paragraf pertama di atas adalah …",
+      "q": "(1) Perpustakaan memperpanjang jam buka sampai malam. (2) Mahasiswa pekerja kini sempat meminjam buku setelah bekerja. (3) Taman kota memiliki enam jenis tanaman buah. (4) Jumlah peminjam pada malam hari terus bertambah. Apa kelemahan utama paragraf itu?",
       "options": [
-        "Gagasan utama terletak di tengah",
-        "Tidak ada kalimat utama",
-        "Terdapat kalimat sumbang",
-        "Gagasan penjelas tidak mendukung gagasan utama",
-        "Gagasan utama lebih dari satu"
+        "Kalimat pertama mengulang kalimat ketiga.",
+        "Kalimat kedua membantah kalimat pertama.",
+        "Kalimat ketiga tidak mendukung gagasan utama.",
+        "Tidak ada keterangan waktu pada paragraf itu.",
+        "Kalimat keempat mengalihkan topik ke taman."
       ],
       "ans": 2,
       "scores": [
@@ -3822,8 +3859,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Kelemahan pada paragraf pertama yaitu terdapat kalimat sumbang. Jawaban: D. Terdapat Kalimat Sumbang."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Kalimat 1, 2, dan 4 membahas dampak perubahan jam buka. Tanaman buah tidak terkait dengan fokus tersebut.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-149",
@@ -3838,7 +3877,7 @@ window.registerCPNSQuestions({
         "Kemacetan lalu lintas belum dapat diatasi secara maksimal.",
         "Kemacetan dapat diatasi apabila masyarakat turut berperan aktif.",
         "Kemacetan lalu lintas disebabkan oleh berbagai faktor.",
-        "Kemacetan lalu lintas selalu menimbulkan ketegangan fisik dan mental. 73"
+        "Kemacetan lalu lintas selalu menimbulkan ketegangan fisik dan mental."
       ],
       "ans": 3,
       "scores": [
@@ -3849,7 +3888,9 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Kesimpulan yang sesuai dengan wacana yaitu Kemacetan lalu lintas disebabkan oleh berbagai faktor. Jawaban: C. Kemacetan lalu lintas disebabkan oleh berbagai faktor."
+      "explanation": "Kesimpulan yang sesuai dengan wacana yaitu Kemacetan lalu lintas disebabkan oleh berbagai faktor. Jawaban: C. Kemacetan lalu lintas disebabkan oleh berbagai faktor.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-150",
@@ -3910,13 +3951,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Karangan di atas bersifat …",
+      "q": "Air hujan ditampung dalam bak melalui talang. Filter pertama menahan daun dan pasir. Air kemudian melewati saringan halus sebelum masuk ke wadah penyimpanan. Apa tujuan utama penulis paragraf ini?",
       "options": [
-        "Argumentatif 75",
-        "Eksposisi",
-        "Naratif",
-        "Deskriptif",
-        "Kritik"
+        "Membujuk warga membeli filter tertentu",
+        "Menjelaskan tahapan penampungan air hujan",
+        "Menyanggah hasil penelitian tentang air",
+        "Mengisahkan pengalaman pribadi saat hujan",
+        "Membandingkan biaya dua metode pengolahan"
       ],
       "ans": 1,
       "scores": [
@@ -3926,8 +3967,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Karangan bersifat eksposisi. Jawaban: E. Eksposisi"
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Penulis memaparkan urutan proses dari talang sampai penyimpanan tanpa ajakan, perbandingan biaya atau cerita pribadi.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-153",
@@ -3941,8 +3984,8 @@ window.registerCPNSQuestions({
         "Direnungkan (kalimat 5)",
         "Terabaikan (kalimat 3)",
         "Terjadi (kalimat 4)",
-        "Tercermin (kalimat 2) 76",
-        "Diakui (kaliamat 1)"
+        "Tercermin (kalimat 2)",
+        "Diakui (kalimat 1)"
       ],
       "ans": 2,
       "scores": [
@@ -3953,7 +3996,9 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Pilihan kata yang kurang tepat pada paragraf adalah kata terjadi (kalimat 4). Jawaban: C. Terjadi (kalimat 4)"
+      "explanation": "Pilihan kata yang kurang tepat pada paragraf adalah kata terjadi (kalimat 4). Jawaban: C. Terjadi (kalimat 4)",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-154",
@@ -3962,13 +4007,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Adam Osbore adalah …",
+      "q": "Perpustakaan membeli perangkat lunak dari usaha rintisan yang didirikan Arya. Sinta merancang perangkat tersebut, sementara Arya melatih pengguna dan Rini menguji sistem. Siapa yang berperan sebagai perancang perangkat?",
       "options": [
-        "Penemu komputer",
-        "Pemilik pabrik komputer",
-        "Penulis yang gagal",
-        "Pembuat software",
-        "Artis"
+        "Arya",
+        "Rini",
+        "Petugas perpustakaan",
+        "Sinta",
+        "Pengguna aplikasi"
       ],
       "ans": 3,
       "scores": [
@@ -3978,8 +4023,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Adam Osborne adalah pembuat software. Jawaban: D. Pembuat software"
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Pisahkan pendiri usaha, perancang dan penguji. Teks menyebut Sinta secara eksplisit sebagai perancang.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-155",
@@ -3988,13 +4035,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Induktif",
       "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Keunggulan software ciptaan Osborne adalah …",
+      "q": "Aplikasi baru dapat dipakai tanpa internet dan baru menyelaraskan catatan saat jaringan tersedia. Biaya langganannya sama dengan aplikasi lama yang selalu memerlukan koneksi. Bagi petugas di daerah dengan jaringan tidak stabil, keunggulan apa yang didukung teks?",
       "options": [
-        "Memiliki antivirus",
-        "Mudah digunakan",
-        "Harganya lebih murah",
-        "Harganya lebih mahal",
-        "Semua benar"
+        "Seluruh pembaruan langsung diterima saat luring.",
+        "Langganan menjadi lebih murah.",
+        "Pencatatan dapat berlangsung selama koneksi terputus.",
+        "Petugas tidak akan pernah membutuhkan jaringan.",
+        "Seluruh catatan pasti bebas kesalahan."
       ],
       "ans": 2,
       "scores": [
@@ -4004,8 +4051,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Keunggulan software ciptaan Osborne adalah harganya lebih murah. Jawaban: C. Harganya lebih murah"
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Pencatatan tetap berjalan tanpa internet, tetapi sinkronisasi tetap memerlukan koneksi. Tidak ada bukti biaya turun.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-156",
@@ -4122,7 +4171,7 @@ window.registerCPNSQuestions({
       "options": [
         "Asap menyebabkan oksigen",
         "Udara kotor membahayakan",
-        "Asap sisa pembakaran membahayakan 81",
+        "Asap sisa pembakaran membahayakan",
         "Udara kotor berkurang",
         "Udara kotor menyebabkan oksigen berkurang"
       ],
@@ -4135,7 +4184,9 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Inti dari sebuah kalimat adalah terdapat subjek dan predikat. Inti subjek dari kalimat tersebut adalah udara kotor. Inti predikatnya yaitu menyebabkan. Jadi, pilihan jawaban yang tepat yaitu Udara kotor menyebabkan oksigen berkurang. Jawaban: B. Udara kotor menyebabkan oksigen berkurang."
+      "explanation": "Inti dari sebuah kalimat adalah terdapat subjek dan predikat. Inti subjek dari kalimat tersebut adalah udara kotor. Inti predikatnya yaitu menyebabkan. Jadi, pilihan jawaban yang tepat yaitu Udara kotor menyebabkan oksigen berkurang. Jawaban: B. Udara kotor menyebabkan oksigen berkurang.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-161",
@@ -4170,7 +4221,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Upi mengonsumsi 8 liter air minum dalam waktu 6 hari. Berapa liter air yang dihabiskan Upi dalam waktu 1 6. bulan?",
+      "q": "Upi menggunakan 8 liter air minum dalam 6 hari. Jika laju penggunaan tetap, berapa liter yang diperlukan untuk 30 hari?",
       "options": [
         "20 liter",
         "40 liter",
@@ -4186,8 +4237,9 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "8 liter → 6 hari x liter → 30 hari Logikanya, jika dalam waktu 6 hari bisa menghabiskan 8 liter air, maka dalam waktu sebulan akan menghabiskan air lebih dari 8 liter. Oleh karena itu, penyelesaian soal ini menggunakan prinsip perbandingan senilai. 8 𝑥 = 6 30 8 ×30 x= 6 x = 40 liter Jawaban: D"
+      "trick": "Bandingkan lama penggunaan pada laju yang sama.",
+      "explanation": "30 hari sama dengan lima kali 6 hari. Jumlah airnya 5 × 8 = 40 liter.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-163",
@@ -4196,13 +4248,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Sederhanakan bentuk akar √192",
+      "q": "Sederhanakan √192 − √48 + √12.",
       "options": [
-        "3 √2",
-        "3 3",
-        "4 √3 3",
-        "4 √2",
-        "4 4"
+        "4√3",
+        "5√3",
+        "6√3",
+        "8√3",
+        "10√3"
       ],
       "ans": 2,
       "scores": [
@@ -4212,8 +4264,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "3 3 3 √192 = √4 . 3 3 = √43 . √3 3 3 = 4 √3 Jawaban: C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Keluarkan kuadrat sempurna. Diperoleh (8 − 4 + 2)√3 = 6√3.",
+      "hintKind": "root",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-164",
@@ -4274,13 +4328,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Hasil penjumlahan 35% dari 1.324 dengan 32‰ dari 1.234 adalah ...",
+      "q": "Berapakah hasil penjumlahan 35% dari 1.324 dan 32‰ dari 1.234?",
       "options": [
-        "502,888 3 5",
-        "501",
-        "474,268",
-        "855,58",
-        "503,88"
+        "502,888",
+        "458,936",
+        "467,348",
+        "498,288",
+        "858,28"
       ],
       "ans": 0,
       "scores": [
@@ -4290,8 +4344,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "35 × 1.324 = 463,4 100 32 1000 × 1.234 = 39,488 463,4 + 39,488 = 502,888 Jawaban: E"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "0,35 × 1.324 = 463,4 dan 0,032 × 1.234 = 39,488. Jumlahnya 502,888.",
+      "hintKind": "permille",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-167",
@@ -4326,13 +4382,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "log 512 – log 64 – log 8 = ... 2 2",
+      "q": "Hitung log₂(512) − log₂(64) − log₂(8).",
       "options": [
-        "4",
+        "1",
         "2",
         "0",
-        "3 2 3 4",
-        "1"
+        "3",
+        "6"
       ],
       "ans": 2,
       "scores": [
@@ -4342,8 +4398,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "2 log 512 – 2log 64 – 2log 8 = ... = 2log (521: 64 : 8) = 2log 1 = 2log 20 =0 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Karena 512 = 2⁹, 64 = 2⁶ dan 8 = 2³, hasilnya 9 − 6 − 3 = 0.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-169",
@@ -4378,13 +4436,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "4log 2569 = ...",
+      "q": "Jika 4ˣ = 256 dan 2ʸ = 32, berapa nilai log₄(256) + y?",
       "options": [
-        "32",
-        "43",
-        "64",
-        "34",
-        "36"
+        "7",
+        "8",
+        "10",
+        "13",
+        "9"
       ],
       "ans": 4,
       "scores": [
@@ -4394,23 +4452,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "4 log 2569 = 9 . 4log 44 =9.4 = 36 Jawaban: B"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "4⁴ = 256 sehingga log₄(256) = 4. Karena y = 5, jumlahnya 9.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-171",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Jika log 2 = 0,3010; log 3 = 0,4771; log 54 4 = 0,6020; maka log = ...",
+      "q": "Diketahui log₁₀(2) = 0,3010 dan log₁₀(3) = 0,4771. Berdasarkan pendekatan ini, berapakah log₁₀(54/4)?",
       "options": [
         "1,1303",
-        "2,9870",
-        "1,7889",
-        "1,6785",
-        "1,0023"
+        "0,9542",
+        "1,2552",
+        "1,4313",
+        "1,7323"
       ],
       "ans": 0,
       "scores": [
@@ -4420,8 +4480,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "54 log = log 54 – log 4 4 = log (3 × 3 × 3 × 2) – log 4 = log 3 + log 3 + log 3 + log 2 – log 4 = 0,4771 + 0,4771 + 0,4771 + 0,3010 – 0,6020 = 1,1303 Jawaban: B"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "54/4 = 3³/2. Maka nilainya 3 × 0,4771 − 0,3010 = 1,1303.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-172",
@@ -4430,13 +4492,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "3log 27 . 27log 729 = ...",
+      "q": "Hitung hasil log₃(27) × log₂₇(729).",
       "options": [
-        "4",
+        "2",
         "6",
-        "8",
-        "1",
-        "2"
+        "3",
+        "5",
+        "9"
       ],
       "ans": 1,
       "scores": [
@@ -4446,8 +4508,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "3 log 27 . 27log 729 = 3log 729 = 3log 36 =6 Jawaban: C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "3³ = 27 dan 27² = 729. Jadi hasil kali kedua logaritma itu 3 × 2 = 6.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-173",
@@ -4456,13 +4520,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "2a2 × 3ab-2 × (2-2a-5b)2 = ... 3 -7",
+      "q": "Jika a dan b tidak nol, bentuk sederhana dari (2a³b²)² ÷ (4a²b) adalah …",
       "options": [
-        "8 𝑎𝑏 5",
-        "8 ab",
-        "a 8 1 2",
-        "2 ab 3",
-        "𝑏 8 3"
+        "a³b²",
+        "a⁴b",
+        "a⁴b³",
+        "a⁸b⁵",
+        "2a⁴b³"
       ],
       "ans": 2,
       "scores": [
@@ -4472,8 +4536,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "2a2 × 3ab-2 × (2-2a-5b)2 = ... 3𝑎 𝑏2 = 2a2 × 2 × 𝑏 24 𝑎10 6𝑎3 𝑏2 = 16𝑎10 𝑏2 3 = a-7 8 Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Kuadrat pembilang adalah 4a⁶b⁴. Koefisien saling habis dan pangkat masing-masing variabel dikurangkan sehingga tersisa a⁴b³.",
+      "hintKind": "power",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-174",
@@ -4482,13 +4548,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "log 49 + log 343 – log 7 = ... 7 7",
+      "q": "Nilai log₇(49) + log₇(343) − log₇(7) adalah …",
       "options": [
         "2",
         "3",
         "5",
         "4",
-        "6 3 3 3 83"
+        "6"
       ],
       "ans": 3,
       "scores": [
@@ -4498,8 +4564,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "7 log 49 + 7log 343 – 7log 7 = ... = 7log 72 + 7log 73 – 7log 71 =2+3–1 =4 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Ubah menjadi pangkat tujuh. Hasilnya 2 + 3 − 1 = 4.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-175",
@@ -4508,13 +4576,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "√4 × √32 ∶ √ 3 = ... 4",
+      "q": "Sederhanakan (√18 × √12) ÷ √4.",
       "options": [
-        "4 √2 3",
-        "3 √3 3",
-        "4 √3 3",
-        "2 √3 3",
-        "2 √2 3"
+        "3√2",
+        "6√2",
+        "6√3",
+        "9√2",
+        "3√6"
       ],
       "ans": 4,
       "scores": [
@@ -4524,8 +4592,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "3 3 3 83 √4 × √32 ∶ √43 = ... 3 3 3 √83 = √4 × √8 × 4 ∶ 3 3 √4 3 3 8 = √4 × 2√4 ∶ 4 3 3 4 = √4 × 2√4 × 8 4 3 = 2√4 × 4 × 8 3 4 = 2√16 × 8 3 1 = 2√8 × 2 × 2 3 1 = 2 . 2 √2 × 2 3 1 = 4√2 × 2 3 = 2√2 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Gabungkan akar menjadi √(18 × 12 ÷ 4) = √54 = 3√6.",
+      "hintKind": "root",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-176",
@@ -4534,13 +4604,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "502 + 1282 − 1622 = ...",
+      "q": "Berapakah hasil √50 + √128 − √162?",
       "options": [
         "4√2",
-        "3√3 3 3",
-        "16",
-        "170",
-        "4√3"
+        "2√2",
+        "3√2",
+        "6√2",
+        "8√2"
       ],
       "ans": 0,
       "scores": [
@@ -4550,8 +4620,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 1 1 50 + 128 − 162 = ... 2 2 2 = √25 × 2 + √64 × 2 − √81 × 2 = √52 × 2 + √42 22 × 2 − √32 32 × 2 = 5√2 + 4 . 2 √2 – 3 . 3 √2 = 5√2 + 8√2 – 9√2 = 4√2 Jawaban: D jam = 6 menit"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Ketiga suku menjadi 5√2, 8√2 dan 9√2. Kurangkan koefisiennya sehingga tersisa 4√2.",
+      "hintKind": "root",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-177",
@@ -4583,16 +4655,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-178",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Jika log 3 = 0,4771; log 4 = 0,6020; dan log 9 = 0,9543; maka log √1083 = ...",
+      "q": "Untuk x positif, log₃(x) = 4. Berapakah log₃(√(3x))?",
       "options": [
-        "3,223",
-        "2,779",
-        "3,049",
-        "1,232",
-        "2,789"
+        "1,5",
+        "2",
+        "2,5",
+        "3",
+        "4,5"
       ],
       "ans": 2,
       "scores": [
@@ -4602,8 +4674,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "3 log √1083 = log 1082 3 = 2 × log 108 3 = 2 × log (3 × 4 × 9) 3 = 2 × log 3 + log 4 + log 9 3 = 2 × 0,4771 + 0,6020 + 0,954 3 = 2 × 2,0331 = 3,049 Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "x = 3⁴, jadi √(3x) = 3 pangkat 5/2. Logaritmanya 2,5.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-179",
@@ -4612,13 +4686,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "log 2 + log 3 – log 3 = ...",
+      "q": "Diketahui log₁₀(2) = a dan log₁₀(3) = b. Nyatakan log₁₀(12) dalam a dan b.",
       "options": [
-        "log 4",
-        "log 2",
-        "log 5",
-        "log 3",
-        "log 6"
+        "a + 2b",
+        "a + b",
+        "2ab",
+        "2a + b",
+        "3a − b"
       ],
       "ans": 3,
       "scores": [
@@ -4628,8 +4702,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "9 4 log 2 + log 3 – log 3 = ... 9 4 × 2 3 = log ( ) 3 36 6 = log 3 = log 3 Jawaban: D B. TES ARITMETIKA SOSIAL, GEOMETRI, DAN MATEMATIKA DASAR Terdapat berbagai jenis soal matematika yang harus dikerjakan saat Anda mengikuti psikotes. Soal tersebut biasanya terkait dengan persoalan dalam kehidupan sehari-hari yang sangat penting, yaitu mengenai sistem jual beli atau perdagangan. Dalam hal ini Anda harus memahami seputar harga beli, harga jual, untung, rugi, rabat, dan bunga yang merupakan bagian dari aritmetika sosial. Anda juga dituntut untuk memahami bagaimana cara pengukuran volume bangun ruang maupun luas bidang datar yang termasuk dalam materi Geometri. Selain itu, pemahaman tentang persamaan dan pertidaksamaan matematika, statistika, dan himpunan menjadi bagian penting yang harus Anda persiapkan sebelum Anda mengikuti ujian psikotes. 1. Persamaan linear satu variabel x + 8 = 12 3n + 2 = 15 Kedua contoh di atas merupakan bentuk persamaan karena menggunakan tanda hubung “=” (sama dengan). Masing-masing persamaan tersebut hanya memiliki satu variabel, yaitu x dan n, sehingga persamaan tersebut dinamakan persamaan satu variabel. Dinamakan 121 persamaan linear karena variabel tersebut berpangkat 1 (satu), sehingga kedua persamaan itu adalah persamaan linear satu variabel. Contoh soal: a. Berapa hasil penjumlahan x dan y dari persamaan x + 15 = -34 dan y + (-5) = 33? Penyelesaian:  Menentukan nilai x: x + 15 = -34 x = -34 – 54 x = -49  Menentukan nilai y: y + (-5) = 33 y – 5 = 33 y = 33 + 5 y = 38  Penjumlahan nilai x dan nilai y: x + y = -49 + 38 = -11 b. Umur Dina 8 tahun lebih tua daripada umur Nia. Lima tahun kemudian jumlah umur keduanya adalah 32. Berapa umur Dina dan Nia sekarang? Penyelesaian: Soal tipe seperti ini harus menggunakan pemisalan variabel. Perhatikan penjelasan berikut.  Dimisalkan: Umur Dina: x Umur Nia: y  Menentukan nilai x dan y: Umur sekarang: x=8+y lima tahun kemudian: (y + 5) + (x + 5) = 32 y + 5 + y + 8 + 5 = 32 2y + 18 = 32 2y = 32 – 18 2y = 14 y=7 nilai x: x=y+8 x=7+8 x = 15 Jadi, umur Dina sekarang adalah 15 dan umur Nia sekarang adalah 7. 2. Persamaan linear dua variabel 2x + y = 5 5n + 3m = 15 Kedua contoh tersebut dinamakan persamaan linear dua variabel karena terdiri dari dua variabel, yaitu x, y dan n, m yang masing-masing berpangkat satu. Contoh soal: a. Berapa hasil perhitungan 3x – 3y dari persamaan berikut: 2x + y = 14 3x + 2y = 22 Penyelesaian:  Menentukan nilai x dan y: 122 2x + y = 14 y = 14 – 2x Nilai y disubstitusikan dalam persamaan lainnya: 3x + 2y = 22 3x + 2 (14 – 2x) = 22 3x +28 – 4x = 22 -x = 22 – 28 -x = -6 x=6 menentukan nilai y: y = 14 – 2x y = 14 – 2 . (6) y = 14 – 12 y=2  Hasil perhitungan 3x – 3y adalah: 3x – 3y = 3(6) – 3(2) = 18 – 6 = 12 b. Nia membali 2 kg jeruk dan 3 kg apel seharga Rp37.900,00. Nuri membeli 4 kg jeruk dan 1 kg apel seharga Rp33.300,00. Berapakah harga jeruk dan apel masingmasing per kg? Penyelesaian: Dimisalkan: Jeruk: x Apel: y 2x + 3y = 37.900 4x + y = 33.300 Menentukan nilai x: 4x + y = 33.300 y = 33.300 – 4x ke Persamaan y = 33.300 – 4x disubstitusikan ke dalam persamaan lainnya: 2x + 3y = 37.900 2x + 3(33.300 – 4x) = 37.900 2x + 99.900 – 12x = 37.900 -10 x = -62.000 x = 6.200 Menentukan nilai y: y = 33.300 – 4x y = 33.300 – 4 (6.200) y = 33.300 – 24.800 y = 8.500 Jadi, harga jeruk 1 kg adalah 6.200 dan harga apel 1 kg adalah 8.500. 3. Pertidaksamaan linear 2x + 9 ≤ 10 3y + 2 > 3 Kedua contoh tersebut dinamakan pertidaksamaan linear. Ciri-ciri yang biasa digunakan dalam bentuk pertidaksamaan adalah: < : kurang dari ≤ : kurang dari atau sama dengan, maksimum > : lebih dari ≥ : lebih dari atau sama dengan, minimum 123 Sifat-sifat pertidaksamaan: a. Pengurangan dan penjumlahan dengan sembarang bilangan real. Jika a > b dikurangi atau ditambah c, maka: a+c>b+c Tanda a–c>b–c tidak berubah b. Pembagian dan perkalian dengan bilangan real positif Jika a > b dikali dan dibagi dengan c, maka: a.c>b.c 𝑎 𝑏 > 𝑐 𝑐 c. Pembagian dan perkalian dengan bilangan real negatif Jika jika a > b dikali dan dibagi dengan –c, maka: a . (-c) < b . (-c) a 𝑏 < −𝑐 Tanda −𝑐 berubah (dibalik) d. Jika ruas kiri dan ruas kanan positif, maka suatu pertidaksamaan dikuadratkan tanpa mengubah tanda. 2 2 Jika a > b > 0, maka a > b > 0 e. Jika ruas kiri dan kanan negatif maka suatu pertidaksamaan dapat dikuadratkan tetapi tandanya harus dibalik. Jika a > b > c, maka a < b < c Contoh soal: a. Tentukan himpunan penyelesaian dari pertidaksamaan berikut: 1) x + 5 < -7 2) 2x – 4 ≤ 6x – 16 Pembahasan: 1) Terdapat dua cara yang bisa digunakan untuk menyelesaikan soal ini: Cara I x + 5 < -7 x + 5 – 5 < -7 – 5 (sifat pertama) x < -12 Sehingga himpunan penyelesaiannya adalah semua nilai yang kurang dari -12. Secara matematis ditulis: HP : {-13, -14, -15, ...} Cara II x + 5 < -7 x < -7 – 5 (angka 5 pindah ruas kanan) x < -12 Sehingga, HP : {-13, -14, -15, ....} 2) 2x – 4 ≤ 6x – 16 Cara I 2x – 4 ≤ -6x – 16 2x – 4 + 16 ≤ -6x – 16 + 16 (sifat pertama) 2x + 12 ≤ -6x 2x + 12 – 2x ≤ -6x – 2x (sifat pertama) 12 ≤ -8x 1 1 12 . − 8 ≥ -8x . − 8 (sifat ketiga) 124 12 − 8 ≥x 12 13 14 HP : {− 8 , − 8 , − 8 , .....} Cara II 2x – 4 ≤ -6x – 16 2x ≤ -6x – 16 + 4 (pindah ruas) 2x ≤ -6x – 12 12 ≤ -6x – 2x (pindah ruas) 12 ≤ -8x 12 ≥x −8 12 13 14 HP : {− 8 , − 8 , − 8 , .....} b. Untuk memperoleh nilai A, Nani harus mempunyai rata-rata nilai ulangan minimal 95. Jika dia memiliki nilai 88, 96, dan 95 yang diperoleh dari ulangan pertama, kedua, dan ketiga. Tentukan nilai minimal ulangan keempat yang harus diperoleh Nani agar mendapatkan nilai A! Pembahasan: Dimisalkan nilai ulangan keempat Nani adalah x. Maka agar mendapatkan nilai A, rata-rata nilai ulangannya harus lebih dari sama dengan 95. 91+96+95+𝑥 ≥ 95 4 282 + x ≥ 95 × 4 282 + x ≥ 380 x ≥ 380 – 282 x ≥ 98 Jadi, agar mendapatkan nilai A, maka ulangan Nina yang keempat harus memperoleh nilai 98. 4. Statistika  Sampel dan populasi Populasi adalah seluruh data yang akan diteliti. Sampel adalah sebagian dari populasi yang diamati. Dalam sampel ada yang dinamakan datum dan data. Datum adalah catatan keterangan atau informasi yang diperoleh dari sebuah penelitian. Datum dapat berupa bilangan, lambang, sifat, atau keadaan dari objek yang diteliti. Datum-datum yang telah terkumpul dinamakan data.  Ukuran pemusatan data Mean Mean adalah rata-rata hitung suatu data. a. Mean data tunggal 𝑥1 +𝑥2 +𝑥3 +⋯+𝑥𝑛 𝑥̅ = 𝑛 Keterangan: 𝑥̅ : rata-rata n : banyaknya data xn: data ke-n b. Mean dari data distribusi frekuensi 125 Penyajian data distribusi frekuensi seperti tabel berikut: Nilai Matematika Frekuensi Siswa 6 5 7 6 8 17 9 7 Apabila data disajikan disajikan dalam tabel distribusi frekuensi maka rata-rata dirumuskan sebagai berikut: 𝑓1 𝑥1 +𝑓2 𝑥2 +𝑓3 𝑥3 +⋯+𝑓𝑛 𝑥𝑛 𝑥̅ = 𝑓1 +𝑓2 + …+𝑓𝑛 Keterangan: fn : frekuensi untuk nilai n xn : data ke-n c. Mean data bergolong Penyajian data bergolong atau data berkelompok seperti tabel berikut: Berat Badan (kg) Frekuensi 40 – 44 5 45 – 49 6 50 – 54 17 55 – 59 7 Batas bawah Batas atas Apabila data disajikan seperti tabel data bergolong, maka rata-rata atau rataan dirumuskan sebagai berikut: ∑ 𝑓𝑖 . 𝑥𝑖 𝑥̅ = ∑𝑓𝑖 Keterangan: 𝑥̅ = Mean 𝑓𝑖 = frekuensi data 𝑥𝑖 = titik tengah Nilai tengah ditentukan dengan rumus: 1 × (𝑏𝑎𝑡𝑎𝑠 𝑎𝑡𝑎𝑠 + 𝑏𝑎𝑡𝑎𝑠 𝑏𝑎𝑤𝑎ℎ) 2 Median a. Median data tunggal Median (Me) adalah nilai tengah dari suatu data yang telah diurutkan. Terdapat dua cara menentukan median data tunggal, yaitu: 1) Mengurutkan data kemudian dicari nilai tengahnya. 2) Jika jumlah data besar, setelah diurutkan, digunakan rumus berikut: Untuk n ganjil: Me = 𝑥1(𝑛+1) 2 𝑥𝑛 +𝑥𝑛 +1 Untuk n genap: Me = 2 2 2 Keterangan: 𝑛 𝑥𝑛 = data pada urutan ke-2 setelah 2 diurutkan 126 b. Median data kelompok Jika data itu dikelompokkan ke dalam interval-interval kelas yang sama panjang, nilai median dapat ditentukan dengan rumus berikut: 1 𝑁−𝐹 2 Me = b2 + c ( ) 𝑓 Keterangan: b2 = tepi bawah kelas median c = lebar kelas N = banyaknya data F = frekuensi kumulatif kurang dari sebelum kelas median f = frekuensi kelas median Cara menentukan lebar kelas: Lebar kelas = tepi atas – tepi bawah Tepi bawah = batas bawah – 0,5 Tepi atas = batas atas – 0,5 Modus a. Modus data tunggal Modus adalah nilai yang sering muncul atau nilai yang memiliki frekuensi paling tinggi. b. Modus data kelompok Modus data berkelompok dirumuskan sebagai berikut: 𝑑1 Mo = b0 + l ( ) 𝑑1 +𝑑2 Keterangan: b0 = tepi bawah kelas modus l = lebar kelas d1 = selisih frekuensi kelas modus dengan kelas sebelumnya d2 = selisih frekuensi kelas modus dengan kelas sesudahnya  Ukuran letak data Kuartil Kuartil adalah membagi data yang telah diurutkan menjadi empat bagian yang sama banyak. 1 1 1 1 bagian bagian bagian bagian 4 4 4 4 xmin Q1 Q2 Q3 xmax 1 bagian a. 4Kuartil data tunggal Q1 = 𝑥1(𝑛+1) 4 Q2 = 𝑥1(𝑛+1) 2 Q3 = 𝑥3(𝑛+1) 4 Keterangan: Q1 = kuartil ke-1 Q2 = kuartil ke-2 Q3 = kuartil ke-3 n = jumlah data b. Kuartil data kelompok 127 1 𝑛−𝐹1 4 Q1 = b1 + l ( ) 𝑓 1 𝑛−𝐹1 4 Q1 = b2 + l ( ) 𝑓 1 𝑛−𝐹1 4 Q1 = b3 + l ( ) 𝑓 Keterangan: Q1 = kuartil ke-1 Q2 = kuartil ke-2 Q3 = kuartil ke-3 b = tepi bawah kelas kuartil l = lebar kelas n = banyaknya data F = frekuensi kumulatif kelas sebelum kelas kuartil f = frekuensi kelas kuartil c. Jangkauan interkuartil dan semi kuartil Jangkauan interkuartil (H) adalah selisih kuartil ketiga dan kuartil pertama. H = Q3 – Q2 Jangkauan semi kuartil dirumuskan: 1 H= (Q3 – Q1) 2 Desil dan Persentil Desil membagi data menjadi sepuluh bagian yang sama, sehingga terdapat desil ke-1 sampai desil ke-9. Persentil membagi data menjadi seratus bagian yang sama, sehingga terdapat persentil ke-1 sampai persentil ke-99. a. Desil data tunggal 𝑖 (𝑛+1) Letak Di di urutan data ke- , 10 atau Di = 𝑥𝑖(𝑛+1) 10 Keterangan: Di = desil ke-i i = 1, 2, 3, 4, ..., 9 n = banyaknya data b. Persentil data tunggal 𝑖 (𝑛+1) Letak Pi di urutan data ke- , 100 atau Pi = 𝑥𝑖(𝑛+1) 100 Keterangan: Pi = persentil ke-i i = 1, 2, 3, 4, ..., 99 n = banyaknya data c. Desil dan persentil data kelompok 𝑖∙𝑛 10 −𝐹 Di = 𝑏 + 𝑙 ( 𝑓 ) 𝑖∙𝑛 100 −𝐹 Pi = 𝑏 + 𝑙 ( 𝑓 ) Keterangan: Di = desil ke-i Pi = persentil ke-i b = tepi bawah 128 l = lebar kelas n = banyaknya data F = frekuensi kumulaitf kelas desil atau frekuensi kumulatif kelas persentil f = frekuensi kelas desil atau frekuensi kelas persentil b = tepi bawah kelas 5. Himpunan Himpunan adalah kumpulan dari beberapa benda hidup ataupun benda tak hidup dengan ciri-ciri sama yang memiliki batasan yang jelas. Jika P adalah himpunan alat tulis, maka P = {pensil, pulpen, penghapus, penggaris, jangka} Banyaknya anggota P = 5, ditulis n(P) = 5. Notasi pembentuk himpunan: A: {x| x < 5, x bilangan asli} Maka, anggota himpunannya adalah: A: {1, 2, 3, 4} Jika terdapat himpunan yang memuat seluruh anggota atau objek yang sedang dibicarakan, maka himpunan tersebut dinamakan himpunan semesta. Diagram Venn Cara efektif untuk menyatakan himpunan serta hubungan antara beberapa himpunan dengan gambar himpunan adalah Diagram Venn. Perhatikan contoh berikut: Diketahui: S = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9} R = {1, 2, 4, 5} T = {2, 3, 6, 7} Maka gambar Diagram Venn-nya adalah: S R T •5 •9 •1 •2 •3 •4 •7 •6 Himpunan •8 Bagian Diketahui: C = {1, 4, 5, 7} D = {1, 5} Setiap anggota D juga merupakan anggota C, perhatikan: 1 ∈ C dan 5 ∈ C (dibaca: 1 merupakan anggota himpunan C dan 5 merupakan anggota himpunan C) Jika setiap anggota D merupakan anggota C, maka D ⊂ C, dibaca D merupakan himpunan bagian dari C. Bukan Himpunan Bagian Diketahui: A = {1, 4, 5, 7} B = {1, 3} Tidak semua anggota B juga merupakan anggota himpunan A, dapat ditulis: 3 ∈ B dan 3 ∉ A. Dapat dikatakan bahwa B bukan merupakan himpunan bagian dari A. Jika suatu himpunan A bukan merupakan himpunan bagian dari B, ditulis A⊄B. 129 Himpunan Kosong Diketahui: C = {bilangan prima antara 5 dan 7} Tidak ada bilangan prima antara 5 dan 7 sehingga n(C) = 0, himpunan C disebut himpunan kosong. Dapat disimpulkan bahwa suatu himpunan yang tidak memiliki anggota disebut himpunan kosong, yang disimbolkan dengan Ø. Operasi Himpunan a. Irisan himpunan Irisan himpunan A dan himpunan B adalah himpunan semua anggota A yang menjadi anggota B yang dilambangkan dengan A ∩ B. Perhatikan contoh berikut: Diketahui: P = {2, 4, 5, 7} Q = {4, 7, 6} P ∩ Q = {4, 7} Jika digambarkan dengan Diagram Venn, maka diperoleh: S P∩Q •2 •5 •4 •7 •6 Bagian yang diarsir menunjukkan P ∩ Q. Hal yang harus diperhatikan dalam irisan himpunan antara lain:  Sifat irisan: jika A ⊂ B, maka A ∩ B =A  Kesamaan himpunan Dua himpunan dikatakan sama bila anggota-anggotanya sama. Jika A = B, maka A ∩ B = A = B  Himpunan yang tidak saling lepas: Dua himpunan dikatakan tidak saling lepas jika himpunan yang satu bukan merupakan himpunan bagian dari himpunan yang lain.  Himpunan yang saling lepas Dua himpunan dikatakan tidak saling lepas jika kedua himpunan tersebut tidak memiliki anggota yang sama. Irisan dari dua himpunan yang saling lepas adalah himpunan kosong (Ø). b. Gabungan Himpunan Diketahui: P = {1, 2, 3, 4} Q = {2, 3, 5, 6} P ∪ Q = {1, 2, 3, 4, 5, 6} Jadi, semua anggota himpunan P atau Q itu yang merupakan gabungan himpunan P dan Q, yang dilambangkan dengan P ∪ Q. S P Q •1 •2 •6 •4 •3 •5 Bagian yang diarsir menunjukkan P ∪ Q. 130 Hal yang harus diperhatikan dalam gabungan himpunan antara lain:  Sifat gabungan: jika A ⊂ B, maka A ∪ B=B  Kesamaan himpunan, jika A = B, maka A ∪ B = A = B  Himpunan yang tidak saling lepas: Jika dua himpunan tidak saling lepas, maka gabungannya adalah menggabungkan setiap elemen dari kedua himpunan itu tetapi elemen irisannya hanya dihitung sekali.  Himpunan yang saling lepas: Jika himpunan A dan Himpunan B saling lepas, maka gabungan keduanya adalah himpunan yang memuat semua anggota himpunan A dan anggota himpunan B. c. Komplemen dan Selisih Himpunan Diketahui: A = {2, 3, 5, 7} Himpunan komplemen dari himpunan A dilambangkan A’ dan dibaca “komplemen A”. Himpunan komplemen A adalah himpunan yang anggotanya bukan merupakan anggota himpunan A masing-masing merupakan anggota himpunan semesta S. Contoh soal: Diketahui: S = himpunan 10 bilangan asli G = himpunan 4 bilangan prima pertama Gambarlah diagram venn G’. Pembahasan: S = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} G = {2, 3, 5, 7} G’ = {1, 4, 6, 8, 9, 10} Diagram Venn-nya: S G •1 •4 •6 •2 •3 •8 •8 •5 •7 •9 •10 Bagian yang berwarna adalah G’. 6. Aritmetika Sosial Aritmetika sosial membahas tentang sistem jual beli yang sering dilakukan oleh pedagang dan konsumen. Istilahistilah yang harus dipahami antara lain: harga jual, harga beli, untung, dan rugi. Untung = harga penjualan – harga pembelian Rugi = harga pembelian – harga penjualan Persentase untung dan rugi: 𝑢𝑛𝑡𝑢𝑛𝑔 Untung = ℎ𝑎𝑟𝑔𝑎 𝑝𝑒𝑚𝑏𝑒𝑙𝑖𝑎𝑛 × 100% 𝑟𝑢𝑔𝑖 Rugi = ℎ𝑎𝑟𝑔𝑎 𝑝𝑒𝑚𝑏𝑒𝑙𝑖𝑎𝑛 × 100% 131 Rabat Rabat memliki pengertian yang sama dengan diskon atau potongan harga. Harga bersih = harga kotor – rabat Di mana: Harga kotor: harga sebelum dipotong rabat Harga bersih: harga sesudah dipotong rabat Bunga Persen bunga selalu dinyatakan dalam satu tahun, kecuali jika ada keterangan lain pada soal. Bunga 1 tahun = persen bunga × modal Bunga n tahun = n × bunga 1 tahun 𝑛 Bunga n bulan = × bunga 1 tahun 12 Contoh soal: a. Seorang pedagang buah-buahan membeli 8 kg rambutan seharga Rp60.000,00, kemudian seseorang membeli 3 kg rambutannya dengan harga Rp24.300,00. Berapa persentase untung atau rugi yang diperoleh pedagang tersebut? Pembahasan:  Menentukan harga beli rambutan per kg: 8 kg → Rp60.000,00 1 kg → x 1 8 = 𝑥 60.000 60.000 ×1 x= 8 x = 7.500  Menentukan harga jual rambutan per kg: 3 kg → Rp24.300,00 1 kg → y 1 3 = 𝑦 24.300 24.300 ×1 y= 3 y = 8.100  Menentukan persentase untung: Untung = harga jual – harga beli = 8.100 – 7.500 = 600 𝑢𝑛𝑡𝑢𝑛𝑔 Untung = ℎ𝑎𝑟𝑔𝑎 𝑝𝑒𝑚𝑏𝑒𝑙𝑖𝑎𝑛 × 100% 600 = 7500 × 100% = 8% b. Seorang pedagang membeli sebuah sepeda dengan harga Rp234.00,00. Agar pedagang tersebut mendapatkan keuntungan 16%, berapa harga jual sepeda tersebut? Pembahasan: Keuntungan 16% artinya 16% dari harga pembelian. Untung = 16% × Rp234.000,00 = 37.440 Jadi, sepeda tersebut harus dijual dengan harga 234.000 + 37.440 = 271.440. 132 7. Geometri a. Segitiga 1 Luas segitiga = 2 𝑎 × 𝑡 Di mana: a = alas t = tinggi keliling segitiga = AB + BC + AC Teorema Phytagoras berlaku pada segitiga siku-siku, yaitu: B a b2= a2+ c2 A a b. Persegi luas persegi = sisi × sisi keliling persegi = 4 × panjang sisi c. Persegi panjang Luas persegi panjang = p × l Keliling persegi panjang = 2 (p + l) Di mana: p = panjang, dan l = lebar d. Jajargenjang D Luas = a × t Keliling = AB + BC + A CD + AD e. Belah ketupat 1 Luas = AC × BD 2 Keliling = AB + BC + A CD + AD atau, keliling = 4 × AB A f. Layang-layang 1 Luas = AC × BD 2 Keliling = AB + BC + CD + AD atau, keliling = 2 (AB + CD) g. Trapesium 1 Luas = × t (AB + CD) 2 b Keliling D C C = AB + BC + CD + AD t A B h. Lingkaran • Luas = π × r2 r Keliling = 2 × π × r Di mana r = jari-jari lingkaran r i. Kubus Luas permukaan = 6s2 C Volume kubus = s2 t a B j. Balok H G E F t D D C l C A p B O Jumlah panjang rusuknya B = 4(p + l + t) Luas permukaan D = 2 (p × l) + (l ×t) + (p × t) C O Volume balok 133 B =p×l×t k. Prisma Luas permukaan = (2 × luas alas) + (keliling alas × tinggi) Volume prisma = luas alas × tinggi l. Limas Luas permukaan = luas alas + jumlah luas seluruh sisi tegak 1 Volume limas = × alas × ting 3 m. Tabung D Luas selimut tabung = 2πrt Luas permukaan tabung = A 2πrt (r + t) Volume tabung = luas alas × tinggi = πr2t n. Kerucut Luas selimut kerucut = πrs Luas permukaan kerucut = πr (s + r) 1 Volume kerucut = 3 πr2t o. Bola • Luas permukaan bola = 4πr2 4 Volume bola = πr3 3 gi C r B r 134"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "12 = 2² × 3. Logaritma hasil kali merupakan jumlah logaritma faktor, yaitu 2a + b.",
+      "hintKind": "log",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-180",
@@ -4638,13 +4714,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Umur Mita saat ini adalah 4 kali umur Danu. Enam tahun ke depan, umur Mita 6 kali umur Danu. Berapa umur Mita dan Danu enam tahun mendatang secara berturut-turut?",
+      "q": "Usia Mita sekarang empat kali usia Danu. Enam tahun lagi, usia Mita menjadi dua kali usia Danu pada saat itu. Berapa usia Mita dan Danu enam tahun lagi?",
       "options": [
-        "9 dan 12",
-        "9 dan 18",
-        "7 dan 16",
-        "12 dan 19",
-        "18 dan 9"
+        "12 dan 3 tahun",
+        "18 dan 6 tahun",
+        "24 dan 12 tahun",
+        "16 dan 8 tahun",
+        "18 dan 9 tahun"
       ],
       "ans": 4,
       "scores": [
@@ -4654,8 +4730,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": " Dimisalkan: Umur Danu = x Umur Mita = y y = 4x y + 6 = 6x  Menentukan nilai x = y + 6 = 6x 4x + 6 = 6x 6 = 6x – 4x 6 = 2x x=3  Menentukan nilai y = y = 4x y = 4 (3) y = 12  Umur Danu dan Mita 6 tahun kedepan: Mita = 12 + 6 = 18 Danu = 3 + 6 = 9 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Jika usia Danu sekarang x, maka 4x + 6 = 2(x + 6). Diperoleh x = 3. Enam tahun lagi mereka berusia 18 dan 9 tahun.",
+      "hintKind": "age",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-181",
@@ -4690,13 +4768,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Tentukan desil ke-4!",
+      "q": "Sebelas nilai yang sudah diurutkan adalah 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90. Jika letak desil ke-k adalah k(n+1)/10 dengan interpolasi linear, berapa desil keempat?",
       "options": [
-        "5",
-        "8",
-        "9",
-        "6",
-        "7"
+        "55",
+        "59",
+        "56",
+        "58",
+        "60"
       ],
       "ans": 1,
       "scores": [
@@ -4706,23 +4784,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "𝑗𝑢𝑚𝑙𝑎ℎ 𝑘𝑒𝑠𝑒𝑙𝑢𝑟𝑢ℎ𝑎𝑛 𝑛𝑖𝑙𝑎𝑖 𝑥̅ = 𝑛  Sebelum penambahan nilai: 144 𝑗𝑢𝑚𝑙𝑎ℎ 𝑘𝑒𝑠𝑒𝑙𝑢𝑟𝑢ℎ𝑎𝑛 � 83 = 9 Jumlah keseluruhan nilai = 83 × 9 = 747  Setelah penambahan nilai: 𝑗𝑢𝑚𝑙𝑎ℎ 𝑘𝑒𝑠𝑒𝑙𝑢𝑟𝑢ℎ𝑎𝑛 84,1 = 10 Jumlah keseluruhan nilai = 84,1 × 10 = 841  Nilai yang ditambahkan: 841 – 747 = 94 Jawaban: B"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Posisinya 4 × 12/10 = 4,8. Dari nilai keempat 55 bergerak 0,8 × (60 − 55), sehingga hasilnya 59.",
+      "hintKind": "quantile",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-183",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Umur Dadang berselisih satu tahun lebih tua dibandingkan Dini. Sepuluh tahun ke depan umur Dini dua kali umur Danang saat ini. Berapakah umur Danang dan Dani sekarang secara berturut-turut?",
+      "q": "Dina dua tahun lebih tua dari Dani. Delapan tahun lagi jumlah usia keduanya 46 tahun. Berapa usia Dina dan Dani sekarang?",
       "options": [
-        "11 dan 10",
-        "8 dan 7",
-        "9 dan 8",
-        "6 dan 7",
-        "4 dan 5"
+        "15 dan 13 tahun",
+        "17 dan 15 tahun",
+        "16 dan 14 tahun",
+        "14 dan 12 tahun",
+        "24 dan 22 tahun"
       ],
       "ans": 2,
       "scores": [
@@ -4732,8 +4812,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": " Dimisalkan: Umur Dini saat ini = x Umur Dadang saat ini = y y=x+1 x + 10 = 2y  Menentukan nilai x: �𝑖𝑙𝑎𝑖 x + 10 = 2y x + 10 = 2 (x + 1) x + 10 = 2x + 2 x – 2x = -10 + 2 -x = -8 𝑛𝑖𝑙𝑎𝑖 x=8  Menentukan nilai y: y=x+1 y=8+1 y=9 Jadi, umur Danang dan Dini sekarang adalah 9 dan 8. Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Jumlah usia sekarang 46 − 2 × 8 = 30. Usia yang lebih muda (30 − 2)/2 = 14 tahun. Dina berusia 16 tahun.",
+      "hintKind": "age",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-184",
@@ -4765,15 +4847,15 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-185",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Berikut tabel ulangan Kimia siswa kelas XI IPA. Nilai Frekuensi 6 5 7 18 8 12 Hitunglah rata-rata nilai Kimia siswa kelas XI IPA tersebut!",
+      "q": "Dalam ujian ada 5 peserta bernilai 6, 18 peserta bernilai 7, dan 12 peserta bernilai 8. Berapa rata-rata nilai seluruh peserta?",
       "options": [
-        "5,7",
-        "6",
-        "8,1",
-        "6,7",
+        "6,8",
+        "7,0",
+        "7,4",
+        "7,6",
         "7,2"
       ],
       "ans": 4,
@@ -4784,8 +4866,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Nilai (x) Frekuensi (f) f.x 145 6 5 30 7 18 126 8 12 96 ∑ 35 252 ∑ 𝑓⋅𝑥 252 𝑥̅ = = = 7,2 ∑𝑓 35 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Jumlah nilai 30 + 126 + 96 = 252. Ada 35 peserta, sehingga rata-ratanya 252/35 = 7,2.",
+      "hintKind": "freq",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-186",
@@ -4794,13 +4878,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Zahroni meminjam uang dari bank sebanyak Rp5.550.000,00. memberikan bunga 12% per tahun. Uang tersebut dicicil selama 5 tahun. Berapakah besar cicilan setiap bulan?",
+      "q": "Pinjaman Rp6.000.000 dikenai bunga tunggal 12% per tahun atas pokok awal. Pokok dan bunga dilunasi dalam 15 angsuran bulanan sama besar. Berapa satu angsuran?",
       "options": [
-        "Rp148.000,00",
-        "Rp145.000,00",
-        "Rp134.000,00 4",
-        "Rp130.000,00",
-        "Rp132.000,00"
+        "Rp460.000",
+        "Rp400.000",
+        "Rp440.000",
+        "Rp448.000",
+        "Rp490.000"
       ],
       "ans": 0,
       "scores": [
@@ -4810,23 +4894,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "12 Bunga 1 tahun = × 5.550.000 100 = 666.000 Bunga 5 tahun = 5 × 666.000 = 3.330.000 Menentukan cicilan perbulan 𝑏𝑢𝑛𝑔𝑎 5 𝑡𝑎ℎ𝑢𝑛+𝑢𝑎𝑛𝑔 𝑝𝑖𝑛𝑗𝑎𝑚𝑎𝑛 = 5 × 12 𝑏𝑢𝑙𝑎𝑛 3.330.000+5.550.000 = 60 𝑏𝑢𝑙𝑎𝑛 = 148.000 Jawaban: C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Bunga selama 15 bulan = 6.000.000 × 12% × 15/12 = 900.000. Total Rp6.900.000 dibagi 15 menjadi Rp460.000.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-187",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Jika 3x + y = z, dan y adalah 6 𝑥, maka ...",
+      "q": "Diketahui 3x + y = z dan y = 6x. Jika z = 99, berapakah selisih y dan x?",
       "options": [
-        "z = 3x 3",
-        "x = 11z",
-        "y = 2x 3",
-        "z = 11x 2",
-        "x = 3z 1"
+        "11",
+        "55",
+        "33",
+        "44",
+        "66"
       ],
       "ans": 1,
       "scores": [
@@ -4836,8 +4922,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "3x + y = z 4 3x + x= z 6 18 4 x+ x=z 6 6 22 x=z 6 11 x=z 3 3 x= z 11 Jawaban: E"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Substitusi memberi 9x = 99 sehingga x = 11 dan y = 66. Selisihnya 55.",
+      "hintKind": "algebra",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-188",
@@ -4846,12 +4934,12 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Seorang guru menyebarkan angket terhadap 40 siswa tentang makanan kesukaan mereka. Angket berguna dalam penentuan menu makan siang. Didapatkan data bahwa 19 siswa ulangan menyukai bakso, 27 siswa menyukai soto, dan 2 orang tidak menyukai keduanya. Berapakah jumlah siswa yang menyukai soto dan bakso?",
+      "q": "Guru menyurvei 40 siswa. Sebanyak 19 menyukai bakso, 27 menyukai soto, dan 2 tidak menyukai salah satu pun dari kedua makanan. Berapa siswa menyukai keduanya?",
       "options": [
         "6 orang",
         "7 orang",
         "8 orang",
-        "5 orang Bank",
+        "5 orang",
         "2 orang"
       ],
       "ans": 2,
@@ -4862,8 +4950,9 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Dimisalkan: x = jumlah siswa yang menyukai soto dan bakso Perhatikan Diagram Venn berikut! S Bakso Soto 19 – x X 27 – x 2 Menentukan nilai x: 19 – x + x + 27 – x + 2 = 40 19 + 27 – x + 2 = 40 48 – x = 40 -x = 40 – 48 x=8 Jadi, jumlah siswa yang suka keduanya adalah 40 siswa. Jawaban: D"
+      "trick": "Cari gabungan dengan mengeluarkan siswa di luar dua kelompok.",
+      "explanation": "Gabungan berisi 40 − 2 = 38 siswa. Irisan berisi 19 + 27 − 38 = 8 siswa.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-189",
@@ -4872,7 +4961,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Pak Jono menyimpan uang di bank dengan bunga 12% per tahun. Jika Pak Zahroni Jono menyimpan uang selama 1 tahun lebih 1 bulan, dan mendapatkan bunga sebesar Rp968.500,00. Berapakah jumlah uang yang disimpan Pak Jono di bank?",
+      "q": "Pak Jono menabung dengan bunga tunggal 12% per tahun. Setelah 13 bulan, bunga yang diperolehnya Rp968.500. Berapa pokok tabungannya?",
       "options": [
         "Rp4.570.000,00",
         "Rp9.680.000,00",
@@ -4888,22 +4977,23 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Dimisalkan: uang yang disimpan di bank = y 13 12 Bunga 13 bulan = 12 × 100 × y 156 968.500 = 1200 × y 968.500 ×1200 y= 156 y = 7.450.000 Jadi, uang yang disimpan Pak Joko sebesar Rp7.450.000,00. Jawaban: D"
+      "trick": "Hitung persentase bunga terhadap pokok untuk 13 bulan.",
+      "explanation": "Persentase bunga adalah 12% × 13/12 = 13%. Pokok = Rp968.500 ÷ 0,13 = Rp7.450.000.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-190",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Jika 2x + 3y + 7 = 31, dan 13x + 12 = 51, maka hasil perhitungan x2 + y2 – (x + y) adalah ...",
+      "q": "Jika 2x + 3y + 7 = 31 dan 13x + 12 = 51, berapa nilai x² + y² − (x + y)?",
       "options": [
-        "23",
-        "32",
-        "46",
-        "56",
+        "30",
+        "39",
+        "42",
+        "45",
         "36"
       ],
       "ans": 4,
@@ -4914,23 +5004,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": " Menentukan nilai x: 13x + 12 = 51 146 13x = 51 – 12 13x = 39 x=3  Menentukan nilai y: 2x + 3y + 7 = 31 2(3)+ 3y + 7 = 31 6 + 3y + 7 = 31 3y + 13 = 31 3y = 31 – 13 3y = 18 y=6  Hasil perhitungan: x2 + y2 – (x + y) = 3 + 6 – (3 + 6) 2 2 = 9 + 36 – 9 = 36 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Dari persamaan kedua x = 3. Substitusi menghasilkan y = 6. Hasil akhirnya 9 + 36 − 9 = 36.",
+      "hintKind": "algebra",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-191",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Suatu tes terhadap 40 siswa didapat data sebagai berikut. Nilai Frekuensi 5 5 6 7 7 9 8 12 9 7 Berdasarkan data di atas tentukan kuartil ke-3.",
+      "q": "Nilai 5, 6, 7, 8, dan 9 berturut-turut diperoleh 5, 7, 9, 12, dan 7 peserta. Berapa kuartil ketiga jika dihitung sebagai median dari separuh atas data terurut?",
       "options": [
         "8",
-        "9",
+        "5",
         "6",
         "7",
-        "5"
+        "9"
       ],
       "ans": 0,
       "scores": [
@@ -4940,8 +5032,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Nilai Frekuensi Frekuensi Kumulatif 5 5 5 6 7 12 7 9 21 8 12 33 9 7 40 Banyaknya data = 40 Kuartil ketiga (Q3) = 𝑥3(𝑛+1) 4 = 𝑥3(40+1) 4 = 𝑥3(41) 4 = 𝑥303 4 3 = 𝑥30 + (𝑥31 − 𝑥30 ) 4 3 = 8 + × (8 – 8) 4 =8 Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Ada 40 peserta. Kuartil ketiga memakai data ke-30 dan ke-31. Data ke-22 hingga ke-33 bernilai 8.",
+      "hintKind": "quantile",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-192",
@@ -4976,13 +5070,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Nilai yang memenuhi pertidaksamaan 1 5 1 1 𝑥− <− 𝑥+ adalah ... 2 6 3",
+      "q": "Tentukan himpunan bilangan real x yang memenuhi (x − 2)/3 < (x + 4)/5.",
       "options": [
-        "1,6",
-        "1,7",
-        "1,3",
-        "1,4",
-        "1,5"
+        "x > 11",
+        "x ≤ 11",
+        "x < 11",
+        "x < 7",
+        "x > 7"
       ],
       "ans": 2,
       "scores": [
@@ -4992,8 +5086,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 5 1 1 𝑥− <− 𝑥+ 2 6 3 3 1 1 5 1 𝑥+ 𝑥< + 2 3 6 3 3 2 5 2 𝑥+ 𝑥< + 6 6 6 6 147 5 7 𝑥< 6 6 7 6 𝑥< × 6 5 7 𝑥< 6 x < 1,4 x kurang dari 1,4 dalam pilihan jawaban adalah 1,3. Jawaban: E"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Kalikan kedua ruas dengan 15 sehingga 5x − 10 < 3x + 12. Maka 2x < 22 dan x < 11.",
+      "hintKind": "ineq",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-194",
@@ -5028,13 +5124,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Tentukan modus dari data berikut ini! 138 Nilai Frekuensi 55–59 3 60–64 4 65–69 6 70–74 10 75–79 9 80–84",
+      "q": "Sebuah tabel memuat pasangan nilai dan frekuensi berikut. Nilai 55 muncul 3 kali, 60 muncul 4 kali, 65 muncul 6 kali, 70 muncul 10 kali, 75 muncul 9 kali, dan 80 muncul 5 kali. Setelah tiga nilai 70 dikoreksi menjadi 65, berapa modus baru?",
       "options": [
-        "72",
-        "73",
-        "74",
-        "70,3",
-        "73,5"
+        "65 saja",
+        "70 saja",
+        "75 saja",
+        "70 dan 75",
+        "65 dan 75"
       ],
       "ans": 4,
       "scores": [
@@ -5044,8 +5140,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Nilai Frekuensi 55 – 59 3 60 – 64 4 65 – 69 6 70 – 74 10 75 – 79 9 80 – 84 8 Frekuensi modusnya 10 dan kelas modusnya adalah 70–74. b0 = 69,5 l = 74,5 – 69,5 = 5 d1 = 10 – 6 = 4 d2 = 10 – 9 = 1 𝑑1 Mo = b0 + l ( ) 𝑑1 +𝑑2 4 Mo = 69,5 + 5 ( ) 4+1 Mo = 69,5 + 4 Mo = 73,5 Jawaban: E"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Frekuensi 65 naik menjadi 9 dan frekuensi 70 turun menjadi 7. Nilai 75 masih muncul 9 kali. Keduanya sama-sama terbanyak.",
+      "hintKind": "mode",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-196",
@@ -5054,13 +5152,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Nilai x yang memenuhi 1 1 pertidaksamaan (𝑥 + 5) − (𝑥 + 2) 2 3 > 3 adalah ...",
+      "q": "Jika (x + 5)/2 − (x + 2)/3 ≥ 3, berapakah bilangan bulat terkecil yang memenuhi?",
       "options": [
-        "0",
-        "-2",
-        "-4",
-        "-6",
-        "-3"
+        "7",
+        "3",
+        "5",
+        "6",
+        "8"
       ],
       "ans": 0,
       "scores": [
@@ -5070,8 +5168,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 1 (𝑥 + 5) − (𝑥 − 2) > 3 (dikalikan 6) 2 3 3 (x +5) – 2 (x – 2) > 18 3x + 15 – 2x + 4 > 18 x > 18 – 15 – 4 x>–l Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Kalikan semua suku dengan 6. Dari 3x + 15 − 2x − 4 ≥ 18 diperoleh x ≥ 7.",
+      "hintKind": "ineq",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-197",
@@ -5106,13 +5206,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Persegi panjang memiliki panjang (x+4) cm dan lebar (x+1) cm. Jika kelilingnya tidak lebih dari 50 cm, berapa luas maksimum persegi panjang tersebut?",
+      "q": "Panjang sebuah persegi panjang (x + 4) cm dan lebarnya (x + 1) cm. Kelilingnya tidak lebih dari 50 cm. Berapakah luas maksimum yang mungkin?",
       "options": [
-        "120",
-        "59",
-        "100",
-        "50",
-        "90"
+        "120 cm²",
+        "140 cm²",
+        "154 cm²",
+        "150 cm²",
+        "156 cm²"
       ],
       "ans": 2,
       "scores": [
@@ -5122,8 +5222,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Keliling ≤ 50 2p + 2l ≤ 50 2 (x + 4) + 2 ( x + 1) ≤ 50 2x + 8 + 2x + 2 ≤ 50 4x + 10 ≤ 50 4x ≤ 50 – 10 4x ≤ 40 x ≤ 10 luas maksimal persegi panjang = 102 = 100 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "4x + 10 ≤ 50 memberi x ≤ 10. Kedua sisi bertambah bersama x. Luas terbesar adalah 14 × 11 = 154 cm².",
+      "hintKind": "rect",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-199",
@@ -5132,13 +5234,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Suatu segitiga dengan panjang sisisisinya 3a cm, 4a cm, dan 5a cm. Jika kelilingnya tidak lebih dari 84 cm, berapakah luas maksimum segitiga tersebut?",
+      "q": "Sisi-sisi segitiga siku-siku berukuran 3a, 4a, dan 5a cm dengan a positif. Jika kelilingnya paling banyak 84 cm, berapa luas maksimumnya?",
       "options": [
-        "54",
-        "33",
-        "43",
-        "42",
-        "64"
+        "42 cm²",
+        "147 cm²",
+        "252 cm²",
+        "294 cm²",
+        "588 cm²"
       ],
       "ans": 3,
       "scores": [
@@ -5148,8 +5250,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Keliling ≤ 84 3a + 4a + 5a ≤ 84 12a ≤ 84 a≤7 luas maksimum segitiga sisi-sisi segitiga (3a, 4a, 5a) merupakan tripel phytagoras. 1 Luas = a.t 2 1 = . 3a . 4a 2 = 6a = 6 (7) = 42 Jawaban: C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "12a ≤ 84 sehingga a terbesar 7. Kedua sisi tegak lurus berukuran 21 dan 28 cm. Luas = 21 × 28/2 = 294 cm².",
+      "hintKind": "triangle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-200",
@@ -5158,13 +5262,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Sebuah segitiga mempunyai luas 18 1 cm2. Bila alasnya kali tingginya, 4 berapakah tinggi dan alas segitiga tersebut secara berturut-turut?",
+      "q": "Luas segitiga 36 cm². Panjang alasnya setengah tinggi. Berapa alas dan tingginya secara berurutan?",
       "options": [
-        "12 dan 4",
-        "4 dan 12",
-        "3 dan 12",
-        "14 dan 4",
-        "12 dan 3"
+        "4 cm dan 8 cm",
+        "3 cm dan 12 cm",
+        "8 cm dan 16 cm",
+        "12 cm dan 6 cm",
+        "6 cm dan 12 cm"
       ],
       "ans": 4,
       "scores": [
@@ -5174,8 +5278,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 Diketahui: alas = t 4 Menentukan t: 149 1 Luas = at 2 1 1 18 = 2 × t. t 4 1 2 18 = t 8 18 × 8 = t2 144 = t2 t = 12 Menentukan alas: 1 Alas = t 4 1 = . 12 4 =3 Jadi tinggi segitiga 12 cm dan alasnya 3 cm. Jawaban: C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Untuk alas a dan tinggi 2a, luas = a². Jadi a = 6 cm dan tinggi 12 cm.",
+      "hintKind": "triangle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-201",
@@ -5184,13 +5290,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Tentukan rata-rata dari data berikut ini! Tinggi Badan Frekuensi (f) (cm) 140–144 4 145–149 6 150–154 8 155–159",
+      "q": "Empat kelompok siswa memiliki rata-rata tinggi 142, 147, 152, dan 157 cm. Jumlah siswa tiap kelompok berturut-turut 4, 6, 8, dan 2. Berapa rata-rata tinggi seluruh siswa?",
       "options": [
-        "150,6",
-        "157,5",
-        "150",
-        "151",
-        "155,5"
+        "149 cm",
+        "148 cm",
+        "149,5 cm",
+        "150 cm",
+        "151 cm"
       ],
       "ans": 0,
       "scores": [
@@ -5200,8 +5306,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Tinggi Titik badan (f) tengah fi . xi (cm) (xi) 140–144 4 142 568 145–149 6 147 882 150–154 8 152 1216 155–159 7 157 1099 ∑ 25 598 3765 ∑ 𝑓⋅𝑥𝑖 𝑥̅ = ∑𝑓 3765 𝑥̅ = 25 𝑥̅ = 150,6 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Jumlah tinggi 568 + 882 + 1.216 + 314 = 2.980 cm. Bagikan kepada 20 siswa sehingga rata-ratanya 149 cm.",
+      "hintKind": "freq",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-202",
@@ -5236,13 +5344,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Himpunan penyelesaian pertidaksamaan x + 1 ≤ 4 dan 2 ≤ 𝑥 + 7 adalah ...",
+      "q": "Berapa banyak bilangan bulat x yang memenuhi x + 1 ≤ 4 dan 2 ≤ x + 7 secara bersamaan?",
       "options": [
-        "HP = { x| 3 ≤ 𝑥 ≤ 1, 𝑥 ∈ R }",
-        "HP = { x| −7 ≤ 𝑥 ≤ 3, 𝑥 ∈ R }",
-        "HP = {x| 1 ≤ 𝑥 ≤ 3, 𝑥 ∈ R}",
-        "HP = { x| 1 ≤ 𝑥 ≤ 4, 𝑥 ∈ R }",
-        "HP = { x| −2 ≤ 𝑥 ≤ 3, 𝑥 ∈ R }"
+        "3",
+        "5",
+        "9",
+        "7",
+        "8"
       ],
       "ans": 2,
       "scores": [
@@ -5252,23 +5360,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": " Menentukan x pertama: 𝑥+1≤4 𝑥 ≤4−1 𝑥≤3  Menentukan kedua : 2≤𝑥+1 2−1≤ 𝑥 1≤𝑥  Menentukan himpunan penyelesaian: 1 3 1≤𝑥 𝑥≤3 Jadi, HP = {x| 1≤ 𝑥 ≤ 3, x ∈ R } Jawaban: A"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Kedua syarat memberi −5 ≤ x ≤ 3. Dengan menyertakan kedua ujungnya ada 3 − (−5) + 1 = 9 bilangan.",
+      "hintKind": "ineq",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-204",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Tentukan median dari data berat badan siswa kelas VII digambarkan pada tabel distribusi frekuensi berikut! Berat Badan Frekuensi (kg) 40–44 8 45–49 7 50–54 9 55–59",
+      "q": "Data berat 24 siswa adalah 40 kg sebanyak 5 siswa, 45 kg sebanyak 7 siswa, 50 kg sebanyak 9 siswa, dan 55 kg sebanyak 3 siswa. Berapa median berat badan mereka?",
       "options": [
-        "43",
-        "55,5",
-        "56,625",
-        "50,125",
-        "49,5"
+        "45 kg",
+        "46,5 kg",
+        "48 kg",
+        "47,5 kg",
+        "50 kg"
       ],
       "ans": 3,
       "scores": [
@@ -5278,8 +5388,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Berat Badan Frekuensi Frekuensi (kg) Kumulatif 40–44 8 8 45–49 7 15 50–54 9 24 55–59 12 36 Letak kelas median pada frekuensi: 1 × 36 = 18, yaitu pada interval 50–54 2 b2 = 50–0,5 = 49,5 c = 54,5–49,5 = 5 N = 36 F = 15 f = 24 1 𝑁−𝐹 2 Me = b2 + c ( ) 𝑓 1 (36)−15 2 Me = 49,5 +5( ) 24 Me = 49,5 + 0,625 Me = 50,125 Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Posisi ke-12 bernilai 45 kg dan posisi ke-13 bernilai 50 kg. Median adalah (45 + 50)/2 = 47,5 kg.",
+      "hintKind": "median",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-205",
@@ -5314,13 +5426,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Diketahui: Q = { x| 2 < x < 7, x ∈ bilangan prima} yang R = {x| x < 7, x ∈ bilangan asli ganjil} Himpunan penyelesaian dari Q ∩ R’ adalah ...",
+      "q": "Dalam himpunan bilangan asli 1 sampai 10, Q memuat bilangan prima dan R memuat bilangan ganjil. Berapa jumlah seluruh anggota Q yang tidak menjadi anggota R?",
       "options": [
-        "HP = {Ø}",
-        "HP = {2, 4}",
-        "HP = {3, 5}",
-        "HP = {3, 5, 7}",
-        "HP = {3, 5, 2}"
+        "2",
+        "3",
+        "5",
+        "15",
+        "17"
       ],
       "ans": 0,
       "scores": [
@@ -5330,23 +5442,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Diketahui: Q = { x| 2 < x < 7, x ∈ bilangan prima} R = {x| x < 7, x ∈ bilangan asli ganjil} Menentukan anggota himpunan Q dan R: Q = {3, 5} R = {1, 3, 5} R’ = {2, 4, 6} Operasi irisan himpunan: P ∩ R’ = {Ø} Jika himpunan Q irisan dengan komplemen himpunan R, maka hasilnya himpunan kosong yang tak memiliki anggota. Jawaban: D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Q berisi 2, 3, 5, 7. Hanya 2 yang tidak ganjil. Jumlah yang diminta adalah 2.",
+      "hintKind": "sets",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-207",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Panjang alas segitiga A adalah (2 + x) cm dengan tinggi (4x) cm. Panjang alas segitiga B adalah (2x) cm dengan tinggi (4 + x) cm. Berapa perbandingan luas segitiga A dan segitiga B?",
+      "q": "Segitiga A beralas (x + 4) cm dan tinggi 4x cm. Segitiga B beralas 2x cm dan tinggi (x + 4) cm, dengan x positif. Tentukan rasio luas A terhadap B.",
       "options": [
-        "3 : 1",
+        "1 : 2",
         "2 : 1",
-        "4 : 7",
-        "3 : 4",
-        "4 : 5"
+        "1 : 1",
+        "3 : 2",
+        "4 : 1"
       ],
       "ans": 1,
       "scores": [
@@ -5356,8 +5470,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": " Menentukan luas segitiga A: 1 A= ×a.t 2 1 A= × (2 + x) (4x) 2 152 1 A = (8x + 4x2) 2 A= 4x + 2x2  Menentukan luas segitiga B: 1 B= ×a.t 2 1 B = (2x) (2+x) 2 1 B = (4x + 4x2) 2 B = 2x + 2x2  Perbandingan A dan B: A:B 4x + 2x2 : 2x + 2x2 2 (2x + 2x2) : 2x + 2x2 2:1 Jawaban: D C. TES DERET BILANGAN"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Faktor 1/2, x dan (x + 4) sama pada kedua luas. Rasio tersisa 4 : 2 atau 2 : 1.",
+      "hintKind": "triangle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-208",
@@ -5366,13 +5482,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "17 69 ... ... 68 113 136 135",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n6, 9, 17, 28, 47, 77, 126, 205, …, …",
       "options": [
-        "13 dan 97",
-        "32 dan 14",
-        "34 dan 91",
-        "23 dan 12",
-        "23 dan 14"
+        "334, 540",
+        "332, 541",
+        "333, 540",
+        "333, 538",
+        "335, 542"
       ],
       "ans": 2,
       "scores": [
@@ -5382,8 +5498,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal di atas adalah perkalian dengan angka 2 dan penjumlahan dengan angka 22. +22 +22 +22 17 69 34 91 68 113 136 135 ×2 ×2 ×2 Jawaban: D"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 6, 9, 17, 28, 47, 77, 126, 205, 333, 540. Jadi isian yang diminta adalah 333, 540.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-209",
@@ -5392,13 +5510,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "26 33 ... 57 74",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n16, 8, 107, 19, 16, 99, 22, …, …, …, 64, 83",
       "options": [
-        "60",
-        "24",
-        "27",
-        "50",
-        "46"
+        "33, 91, 26",
+        "31, 92, 23",
+        "32, 89, 27",
+        "32, 91, 25",
+        "34, 93, 25"
       ],
       "ans": 3,
       "scores": [
@@ -5408,8 +5526,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 7, lalu diikuti penjumlahan dengan angka 17. 26 33 50 57 74 +7 +17 +7 +17 +7 Jawaban: C"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 16, 8, 107, 19, 16, 99, 22, 32, 91, 25, 64, 83. Jadi isian yang diminta adalah 32, 91, 25.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-210",
@@ -5418,13 +5538,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "347 336 324 ... 301",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n12, 24, 14, 28, 18, 36, 26, 52, …, …",
       "options": [
-        "332",
-        "112",
-        "131",
-        "213",
-        "313"
+        "43, 84",
+        "41, 85",
+        "42, 82",
+        "44, 86",
+        "42, 84"
       ],
       "ans": 4,
       "scores": [
@@ -5434,8 +5554,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 11 lalu dikurangi lagi dengan angka 12. 347 336 324 313 301 -11 -12 -11 -12 Jawaban: D"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 12, 24, 14, 28, 18, 36, 26, 52, 42, 84. Jadi isian yang diminta adalah 42, 84.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-211",
@@ -5444,13 +5566,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... ... 74 108 148 324 296 972",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n23, 272, 34, 266, 45, 260, 56, 254, …, …",
       "options": [
-        "37 dan 36",
-        "78 dan 78",
-        "34 dan 35",
-        "46 dan 47",
-        "43 dan"
+        "67, 248",
+        "68, 248",
+        "66, 249",
+        "67, 246",
+        "69, 250"
       ],
       "ans": 0,
       "scores": [
@@ -5460,8 +5582,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 2 dan perkalian dengan angka 3. ×3 ×3 ×3 37 36 74 108 148 324 296 972 ×2 ×2 ×2 Jawaban: D"
+      "trick": "Pisahkan dua baris, satu untuk tiap posisi ganjil dan satu untuk posisi genap.",
+      "explanation": "Posisi ganjil bertambah 11 dan posisi genap berkurang 6. Urutan lengkapnya 23, 272, 34, 266, 45, 260, 56, 254, 67, 248. Jadi isian yang diminta adalah 67, 248.",
+      "hintKind": "seq-split",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-212",
@@ -5470,13 +5594,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "568 565 552 ... 536",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n87, 5, 81, 10, 75, 20, …, …, 63, 80",
       "options": [
-        "556",
-        "549",
-        "534",
-        "334",
-        "254"
+        "70, 40",
+        "69, 40",
+        "68, 41",
+        "69, 38",
+        "71, 42"
       ],
       "ans": 1,
       "scores": [
@@ -5486,8 +5610,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 3 lalu pengurangan lagi dengan angka 13. 568 565 552 549 536 -3 -13 -3 -13 Jawaban: B"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 6 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 87, 5, 81, 10, 75, 20, 69, 40, 63, 80. Jadi isian yang diminta adalah 69, 40.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-213",
@@ -5496,13 +5622,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "19 38 ... 228 684",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n12, 16, 22, 30, 40, 52, 66, 82, …, …",
       "options": [
-        "112",
-        "154",
-        "144",
-        "114",
-        "124"
+        "101, 120",
+        "99, 121",
+        "100, 120",
+        "100, 118",
+        "102, 122"
       ],
       "ans": 2,
       "scores": [
@@ -5512,8 +5638,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 2 lalu dikalikan lagi dengan angka 3. 19 38 114 228 684 ×2 ×3 ×2 ×3 Jawaban: C"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 4. Tiap selisih berikutnya bertambah 2. Urutan lengkapnya 12, 16, 22, 30, 40, 52, 66, 82, 100, 120. Jadi isian yang diminta adalah 100, 120.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-214",
@@ -5522,13 +5650,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "564 324 282 356 ... ... 70,5 420",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n14, 28, 36, 33, 66, 74, 71, 142, …, …",
       "options": [
-        "134 dan",
-        "126 dan",
-        "117 dan",
-        "141 dan",
-        "244 dan"
+        "151, 147",
+        "149, 148",
+        "150, 145",
+        "150, 147",
+        "152, 149"
       ],
       "ans": 3,
       "scores": [
@@ -5538,8 +5666,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pembagian dengan angka 2 dan penjumlahan dengan angka 32. +32 +32 +32 564 324 282 356 141 388 70,5 420 :2 :2 :2 Jawaban: A"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +8, −3. Urutan lengkapnya 14, 28, 36, 33, 66, 74, 71, 142, 150, 147. Jadi isian yang diminta adalah 150, 147.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-215",
@@ -5548,13 +5678,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "61 122 129 ... 265",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n576, 529, 484, 441, 400, 361, …, …, 256, 225",
       "options": [
-        "273",
-        "234",
-        "574",
-        "324",
-        "258"
+        "325, 289",
+        "323, 290",
+        "324, 287",
+        "326, 291",
+        "324, 289"
       ],
       "ans": 4,
       "scores": [
@@ -5564,8 +5694,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 2 lalu penjumlahan dengan angka 7. 61 122 129 258 265 ×2 +7 ×2 +7 Jawaban: D"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 24. Urutan lengkapnya 576, 529, 484, 441, 400, 361, 324, 289, 256, 225. Jadi isian yang diminta adalah 324, 289.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-216",
@@ -5574,13 +5706,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "114 ... 214 325 314",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n3, 17, 22, 41, 65, 108, 175, 285, …, …",
       "options": [
-        "225",
-        "11",
-        "112",
-        "244",
-        "263"
+        "462, 749",
+        "463, 749",
+        "461, 750",
+        "462, 747",
+        "464, 751"
       ],
       "ans": 0,
       "scores": [
@@ -5590,8 +5722,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penambahan dengan angka 100. +100 114 225 214 325 314 +100 +100 Jawaban: D"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 3, 17, 22, 41, 65, 108, 175, 285, 462, 749. Jadi isian yang diminta adalah 462, 749.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-217",
@@ -5600,13 +5734,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "579 345 576 376 ... ... 570 438",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n24, 8, 115, 27, 16, 107, 30, 32, 99, …, …, …",
       "options": [
-        "134 dan",
-        "573 dan",
-        "235 dan",
-        "560 dan",
-        "994 dan"
+        "34, 64, 92",
+        "33, 64, 91",
+        "32, 65, 89",
+        "33, 62, 93",
+        "35, 66, 91"
       ],
       "ans": 1,
       "scores": [
@@ -5616,8 +5750,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 3 dan penjumlahan dengan angka 31. +31 +31 +31 579 345 576 376 573 407 570 438 -3 -3 -3 Jawaban: B 161"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 24, 8, 115, 27, 16, 107, 30, 32, 99, 33, 64, 91. Jadi isian yang diminta adalah 33, 64, 91.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-218",
@@ -5626,13 +5762,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "13 459 65 510 ... ... 1625 612",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n20, 40, 30, 60, 50, 100, …, …, 170, 340",
       "options": [
-        "122 dan",
-        "144 dan 766",
-        "325 dan",
-        "125 dan",
-        "335 dan"
+        "91, 180",
+        "89, 181",
+        "90, 180",
+        "90, 178",
+        "92, 182"
       ],
       "ans": 2,
       "scores": [
@@ -5642,8 +5778,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 5 dan penjumlahan dengan angka 51. +51 +51 +51 13 459 65 510 325 561 1625 612 ×5 ×5 ×5 Jawaban: A"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 20, 40, 30, 60, 50, 100, 90, 180, 170, 340. Jadi isian yang diminta adalah 90, 180.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-219",
@@ -5652,13 +5790,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... ... 268 448 287 429 306 410",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n31, 304, 40, 297, 49, 290, 58, 283, …, …",
       "options": [
-        "279 dan",
-        "213 dan",
-        "122 dan",
-        "249 dan",
-        "443 dan"
+        "68, 276",
+        "66, 277",
+        "67, 274",
+        "67, 276",
+        "69, 278"
       ],
       "ans": 3,
       "scores": [
@@ -5668,8 +5806,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 19 dan pengurangan dengan angka 19. -19 -19 -19 249 486 268 448 287 429 306 410 +i9 +19 +19 Jawaban: C"
+      "trick": "Pisahkan dua baris, satu untuk tiap posisi ganjil dan satu untuk posisi genap.",
+      "explanation": "Posisi ganjil bertambah 9 dan posisi genap berkurang 7. Urutan lengkapnya 31, 304, 40, 297, 49, 290, 58, 283, 67, 276. Jadi isian yang diminta adalah 67, 276.",
+      "hintKind": "seq-split",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-220",
@@ -5678,13 +5818,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "89 96 87 ...",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n111, 6, 103, 12, 95, 24, 87, 48, …, …",
       "options": [
-        "99",
-        "45",
-        "33",
-        "89",
-        "94"
+        "80, 96",
+        "78, 97",
+        "79, 94",
+        "81, 98",
+        "79, 96"
       ],
       "ans": 4,
       "scores": [
@@ -5694,8 +5834,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 7 lalu dikurangi dengan angka 9. 89 96 87 94 85 +7 -9 +7 -9 Jawaban: D"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 8 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 111, 6, 103, 12, 95, 24, 87, 48, 79, 96. Jadi isian yang diminta adalah 79, 96.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-221",
@@ -5704,13 +5846,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... ... 284 326 142 295 71 264",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n20, 23, 31, 44, 62, 85, …, …, 184, 227",
       "options": [
-        "568 dan",
-        "224 dan",
-        "540 dan",
-        "334 dan",
-        "228 dan"
+        "113, 146",
+        "114, 146",
+        "112, 147",
+        "113, 144",
+        "115, 148"
       ],
       "ans": 0,
       "scores": [
@@ -5720,8 +5862,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pembagian dengan angka 2 dan pengurangan dengan angka 31. -31 -31 -31 568 357 284 326 142 295 71 264 :2 :2 :2 Jawaban: A"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 3. Tiap selisih berikutnya bertambah 5. Urutan lengkapnya 20, 23, 31, 44, 62, 85, 113, 146, 184, 227. Jadi isian yang diminta adalah 113, 146.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-222",
@@ -5730,13 +5874,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... 53 90 127 164",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n5, 10, 19, 16, 32, 41, 38, 76, …, …",
       "options": [
-        "19",
-        "16",
-        "23",
-        "24",
-        "13"
+        "86, 82",
+        "85, 82",
+        "84, 83",
+        "85, 80",
+        "87, 84"
       ],
       "ans": 1,
       "scores": [
@@ -5746,8 +5890,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 37. 16 53 90 127 164 +37 +37 +37 +37 Jawaban: E"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +9, −3. Urutan lengkapnya 5, 10, 19, 16, 32, 41, 38, 76, 85, 82. Jadi isian yang diminta adalah 85, 82.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-223",
@@ -5756,13 +5902,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... ... 66 36 53 108 40 324",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n1024, 961, 900, 841, 784, 729, 676, 625, …, …",
       "options": [
-        "79 dan 11",
-        "45 dan 13",
-        "79 dan 12",
-        "89 dan 12",
-        "16 dan 77"
+        "577, 529",
+        "575, 530",
+        "576, 529",
+        "576, 527",
+        "578, 531"
       ],
       "ans": 2,
       "scores": [
@@ -5772,8 +5918,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 13 dan perkalian dengan angka 3. ×3 ×3 ×3 79 12 66 36 53 108 40 324 27 -13 -13 -13 Jawaban: C"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 32. Urutan lengkapnya 1024, 961, 900, 841, 784, 729, 676, 625, 576, 529. Jadi isian yang diminta adalah 576, 529.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-224",
@@ -5782,13 +5930,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "9 45 20 ... 75 375",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n11, 25, 38, 65, 105, 172, …, …, 734, 1189",
       "options": [
-        "70",
-        "38",
-        "40",
-        "100",
-        "98"
+        "280, 453",
+        "278, 454",
+        "279, 451",
+        "279, 453",
+        "281, 455"
       ],
       "ans": 3,
       "scores": [
@@ -5798,8 +5946,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 5 lalu dikurangi angka 25. 9 45 20 100 75 ×5 -25 ×5 -25 Jawaban: D"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 11, 25, 38, 65, 105, 172, 279, 453, 734, 1189. Jadi isian yang diminta adalah 279, 453.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-225",
@@ -5808,13 +5958,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "16 96 62 89 108 ... ...",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n32, 8, 123, 35, 16, 115, 38, 32, 107, …, …, …",
       "options": [
-        "97 dan",
-        "85 dan",
-        "88 dan",
-        "95 dan",
-        "82 dan"
+        "42, 64, 100",
+        "40, 65, 97",
+        "41, 62, 101",
+        "43, 66, 99",
+        "41, 64, 99"
       ],
       "ans": 4,
       "scores": [
@@ -5824,8 +5974,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 46 dan pengurangan dengan angka 7. -7 -7 -7 16 96 62 89 108 82 154 +46 +46 +46 Jawaban: D"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 32, 8, 123, 35, 16, 115, 38, 32, 107, 41, 64, 99. Jadi isian yang diminta adalah 41, 64, 99.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-226",
@@ -5834,13 +5986,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "168 17 147 34 126 ... ... 136",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n28, 56, 46, 92, 82, 164, 154, 308, …, …",
       "options": [
-        "66 dan",
-        "68 dan",
-        "88 dan",
-        "67 dan",
-        "13 dan"
+        "298, 596",
+        "299, 596",
+        "297, 597",
+        "298, 594",
+        "300, 598"
       ],
       "ans": 0,
       "scores": [
@@ -5850,8 +6002,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 21 dan perkalian dengan angka 2. ×2 ×2 ×2 168 17 147 34 126 68 105 136 -21 -21 -21 Jawaban: A 75"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 28, 56, 46, 92, 82, 164, 154, 308, 298, 596. Jadi isian yang diminta adalah 298, 596.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-227",
@@ -5860,13 +6014,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "19 ... ... 72 76 88 152 104",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n39, 336, 51, 328, 63, 320, …, …, 87, 304",
       "options": [
-        "34 dan 56",
-        "56 dan 38",
-        "23 dan 56",
-        "34 dan 55",
-        "33 dan 38"
+        "76, 312",
+        "75, 312",
+        "74, 313",
+        "75, 310",
+        "77, 314"
       ],
       "ans": 1,
       "scores": [
@@ -5876,8 +6030,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 2 dan penjumlahan dengan angka 16. +16 +16 +16 19 56 38 72 76 88 152 104 ×2 ×2 ×2 Jawaban: B 163"
+      "trick": "Pisahkan dua baris, satu untuk tiap posisi ganjil dan satu untuk posisi genap.",
+      "explanation": "Posisi ganjil bertambah 12 dan posisi genap berkurang 8. Urutan lengkapnya 39, 336, 51, 328, 63, 320, 75, 312, 87, 304. Jadi isian yang diminta adalah 75, 312.",
+      "hintKind": "seq-split",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-228",
@@ -5886,13 +6042,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "113 144 157 ... 201",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n135, 7, 131, 14, 127, 28, 123, 56, …, …",
       "options": [
-        "144",
-        "189",
-        "188",
-        "156",
-        "122"
+        "120, 112",
+        "118, 113",
+        "119, 112",
+        "119, 110",
+        "121, 114"
       ],
       "ans": 2,
       "scores": [
@@ -5902,8 +6058,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 31 lalu penjumlahan dengan angka 13. 113 144 157 188 201 +31 +13 +31 +13 Jawaban: D"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 4 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 135, 7, 131, 14, 127, 28, 123, 56, 119, 112. Jadi isian yang diminta adalah 119, 112.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-229",
@@ -5912,13 +6070,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "24 ... 144 432 864",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n28, 39, 53, 70, 90, 113, 139, 168, …, …",
       "options": [
-        "134",
-        "89",
-        "67",
-        "72",
-        "98"
+        "201, 235",
+        "199, 236",
+        "200, 233",
+        "200, 235",
+        "202, 237"
       ],
       "ans": 3,
       "scores": [
@@ -5928,8 +6086,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 3 lalu perkalian dengan angka 2. 24 72 144 432 864 ×3 ×2 ×3 ×2 Jawaban: D"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 11. Tiap selisih berikutnya bertambah 3. Urutan lengkapnya 28, 39, 53, 70, 90, 113, 139, 168, 200, 235. Jadi isian yang diminta adalah 200, 235.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-230",
@@ -5938,13 +6098,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "... ... 76 460 103 4600 130 46000",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n13, 26, 36, 33, 66, 76, …, …, 156, 153",
       "options": [
-        "36 dan 39",
-        "24 dan 26",
-        "22 dan 27",
-        "45 dan 57",
-        "49 dan 46"
+        "74, 146",
+        "72, 147",
+        "73, 144",
+        "75, 148",
+        "73, 146"
       ],
       "ans": 4,
       "scores": [
@@ -5954,8 +6114,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 27 dan perkalian dengan angka 10. ×10 ×10 ×10 49 46 76 460 103 4600 130 46000 +27 +27 +27 Jawaban: B"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +10, −3. Urutan lengkapnya 13, 26, 36, 33, 66, 76, 73, 146, 156, 153. Jadi isian yang diminta adalah 73, 146.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-231",
@@ -5964,13 +6126,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "495 459 452 416 409 ...",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n1600, 1521, 1444, 1369, 1296, 1225, 1156, 1089, …, …",
       "options": [
-        "373",
-        "339",
-        "173",
-        "337",
-        "172"
+        "1024, 961",
+        "1025, 961",
+        "1023, 962",
+        "1024, 959",
+        "1026, 963"
       ],
       "ans": 0,
       "scores": [
@@ -5980,8 +6142,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah pengurangan dengan angka 36 lalu pengurangan dengan angka 7. 495 459 452 416 409 373 -36 -7 -36 -7 -36 Jawaban: D"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 40. Urutan lengkapnya 1600, 1521, 1444, 1369, 1296, 1225, 1156, 1089, 1024, 961. Jadi isian yang diminta adalah 1024, 961.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-232",
@@ -5990,13 +6154,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "169 200 213 ... 257",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n8, 33, 43, 78, 123, 203, 328, 533, …, …",
       "options": [
-        "286",
-        "244",
-        "299",
-        "223",
-        "224"
+        "864, 1398",
+        "863, 1398",
+        "862, 1399",
+        "863, 1396",
+        "865, 1400"
       ],
       "ans": 1,
       "scores": [
@@ -6006,8 +6170,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah penjumlahan dengan angka 31 lalu dijumlahkan lagi dengan angka 13. 169 200 213 244 257 +31 +13 +31 +13 Jawaban: D"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 8, 33, 43, 78, 123, 203, 328, 533, 863, 1398. Jadi isian yang diminta adalah 863, 1398.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-233",
@@ -6016,13 +6182,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "28 112 ... 1792",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n40, 8, 131, 43, 16, 123, 46, …, …, …, 64, 107",
       "options": [
-        "334",
-        "422",
-        "448",
-        "496",
-        "445"
+        "33, 115, 50",
+        "31, 116, 47",
+        "32, 115, 49",
+        "32, 113, 51",
+        "34, 117, 49"
       ],
       "ans": 2,
       "scores": [
@@ -6032,8 +6198,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola hubungan antarbilangan dalam soal adalah perkalian dengan angka 4. 28 112 448 1792 ×4 ×4 ×4 Jawaban: C D. TES MATEMATIKA BERPOLA"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 40, 8, 131, 43, 16, 123, 46, 32, 115, 49, 64, 107. Jadi isian yang diminta adalah 32, 115, 49.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-234",
@@ -6065,16 +6233,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-235",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Faza adalah anggota paling pandai di kelompoknya. Hendra lebih pandai daripada Faza. Hanya anggota yang pandai yang boleh mengikuti lomba cerdas cermat.",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Galih, Vera, Bima, Puri, dan Luki. Luki sebelum Galih. Vera mendahului Luki. Puri tepat sebelum Galih. Bima setelah Galih. Siapa yang berada di peringkat kelima?",
       "options": [
-        "Hanya Hendra yang boleh ikut lomba.",
-        "Hendra satu kelompok dengan Faza dan boleh mengikuti lomba.",
-        "Hendra berbeda kelompok dengan Faza dan tidak mengikuti lomba cerdas cermat.",
-        "Hanya Faza yang bisa mengikuti lomba.",
-        "Hendra adalah lawan Faza dalam lomba cerdas cermat. SIMULASI AN LOGIS : 40 Menit"
+        "Galih",
+        "Vera",
+        "Puri",
+        "Luki",
+        "Bima"
       ],
       "ans": 4,
       "scores": [
@@ -6084,8 +6252,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika Faza paling pandai dikelompoknya, sedang Hendra lebih pandai dari Faza, maka mereka pasti berbeda kelompok. Karena mereka berdua pandai, maka mereka boleh mengikuti lomba, dan keduanya adalah lawan. Jadi, jawaban yang paling tepat adalah Hendra adalah lawan Faza dalam lomba cerdas cermat. Jawaban: D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Karena satu posisi tepat sebelum posisi lain sudah terisi, semua yang mendahului pasangan itu harus berada di luarnya. Urutan menurut nilai yang memenuhi semua syarat ialah Vera → Luki → Puri → Galih → Bima. Posisi kelima ditempati Bima.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-236",
@@ -6094,13 +6264,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika pernyataan “semua tetangga Ibu Dwi dermawan” salah, maka ...",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua warga blok C menghadiri rapat” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Sementara tetangga Ibu Dwi tidak selalu dermawan",
-        "Semua yang dermawan tidak selalu tetangga Ibu Dwi",
-        "Sementara tetangga Ibu Dwi ada yang dermawan",
-        "Tidak ada tetangga Ibu Dwi yang tidak dermawan",
-        "Tidak ada kesimpulan yang tepat"
+        "Ada warga blok C yang tidak menghadiri rapat.",
+        "Tidak satu pun warga blok C menghadiri rapat.",
+        "Sebagian besar warga blok C tidak menghadiri rapat.",
+        "Ada warga blok C yang menghadiri rapat.",
+        "Tepat satu warga blok C tidak menghadiri rapat."
       ],
       "ans": 0,
       "scores": [
@@ -6110,8 +6280,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika pernyataan “semua tetangga Ibu Dwi dermawan” salah, maka pernyataan yang benar adalah sementara tetangga Ibu Dwi tidak selalu dermawan. Jadi, jawaban yang paling tepat adalah sementara tetangga Ibu Dwi tidak selalu dermawan. Jawaban: A"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu warga blok C yang tidak menghadiri rapat. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-237",
@@ -6432,13 +6604,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua pemandu wisata adalah perempuan. Sebagian pemandu wisata pandai berbahasa Mandarin.",
+      "q": "Semua pemandu di museum telah mengikuti pelatihan keselamatan. Sebagian pemandu di museum menguasai bahasa Mandarin. Apa yang pasti dapat disimpulkan?",
       "options": [
-        "Sementara perempuan pemandu wisata tidak pandai berbahasa mandarin",
-        "Semua pemandu wisata pandai berbahasa mandarin",
-        "Tidak ada kesimpulan yang tepat",
-        "Ada pemandu wisata selain perempuan",
-        "Beberapa pemandu wisata yang tidak pandai berbahasa mandarin adalah bukan perempuan"
+        "Semua peserta pelatihan adalah pemandu.",
+        "Semua pemandu menguasai bahasa Mandarin.",
+        "Tak satu pun peserta pelatihan menguasai bahasa Mandarin.",
+        "Ada orang yang menguasai bahasa Mandarin dan telah mengikuti pelatihan keselamatan.",
+        "Ada pemandu yang belum mengikuti pelatihan."
       ],
       "ans": 3,
       "scores": [
@@ -6448,8 +6620,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Bu Mirah menjual miniatur candi karena merupakan pedagang di kawasan Borobudur, dan ia juga suka menjual lukisan. Jadi, selain menjual miniatur candi, Bu Mirah juga menjual lukisan. Jadi, jawaban yang paling tepat adalah selain menjual miniatur candi, Bu Mirah menjual lukisan. Jawaban: A"
+      "trick": "Terapkan premis universal pada anggota yang dijamin ada.",
+      "explanation": "Ambil satu pemandu yang menguasai bahasa Mandarin. Aturan umum mewajibkan pemandu tersebut sudah mengikuti pelatihan.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-250",
@@ -6588,13 +6762,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Beberapa kusir ada yang menjadi tukang becak. 196 Semua kusir memiliki delman.",
+      "q": "Semua pemandu menguasai bahasa asing. Sebagian pemandu bertugas di museum. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Tidak ada kesimpulan yang tepat.",
-        "Semua kusir adalah tukang becak dan memiliki delman.",
-        "Beberapa kusir adalah tukang becak dan tidak memiliki delman.",
-        "Tidak ada kusir yang memiliki delman yang menjadi tukang becak.",
-        "Sementara kusir yang menjadi tukang becak dan memiliki delman."
+        "Semua pemandu bertugas di museum.",
+        "Ada pemandu yang bertugas di museum dan tidak menguasai bahasa asing.",
+        "Tidak ada pemandu yang bertugas di museum.",
+        "Ada pemandu yang tidak menguasai bahasa asing.",
+        "Ada pemandu yang bertugas di museum dan menguasai bahasa asing."
       ],
       "ans": 4,
       "scores": [
@@ -6604,8 +6778,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Semua kusir memiliki delman dan sebagiannya menjadi seorang tukang becak. Artinya, ada kusir yang memiliki delman sekaligus menjadi tukang becak. Jadi, jawaban yang paling tepat adalah sementara kusir yang menjadi tukang becak dan memiliki delman. Jawaban: D"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu pemandu yang bertugas di museum dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti menguasai bahasa asing. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-256",
@@ -6770,13 +6946,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua ikan bernapas dengan insang. Hiu bernapas dengan paru-paru.",
+      "q": "Jika air masuk ke saluran utama, maka bak terisi. Jika bak terisi, maka indikator menyala. Diketahui bahwa kondisi “indikator menyala” tidak terjadi. Apa simpulan yang pasti?",
       "options": [
-        "Sementara hiu adalah ikan",
-        "Hiu bukan ikan",
-        "Hiu adalah ikan",
-        "Ada ikan yang tidak bernapas dengan insang",
-        "Beberapa ikan adalah bukan hiu"
+        "Pasti air masuk ke saluran utama.",
+        "Tidak benar bahwa air masuk ke saluran utama.",
+        "Pasti bak terisi.",
+        "Kondisi “air masuk ke saluran utama” masih mungkin terjadi.",
+        "Kondisi “bak terisi” masih mungkin terjadi."
       ],
       "ans": 1,
       "scores": [
@@ -6786,8 +6962,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Ikan adalah hewan yang berkembang biak dengan bernapas dengan insang. Jika hiu juga bernapas dengan insang, maka hiu termasuk ke dalam ikan. Jadi, jawaban yang paling tepat adalah Hiu bukan ikan. Jawaban: D"
+      "trick": "Telusuri implikasi dari akibat yang dipastikan salah ke syarat sebelumnya.",
+      "explanation": "Karena akibat terakhir tidak terjadi, prasyarat yang menjaminnya tidak terpenuhi. Maka “bak terisi” salah, dan dengan alasan yang sama “air masuk ke saluran utama” juga salah.",
+      "hintKind": "tollens",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-263",
@@ -7030,13 +7208,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua anggota keluarga Yoga berprofesi sebagai fotografer. Rossi adalah seorang dokter.",
+      "q": "Semua fotografer tidak membawa kamera. Sebagian fotografer memakai tripod. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Rossi anggota keluarga Yoga yang adalah seorang dokter",
-        "Rossi bukan anggota keluarga Yoga",
-        "Rossi belum tentu anggota keluarga Yoga",
-        "Rossi adalah anggota keluarga Yoga",
-        "Anggota keluarga Yoga adalah Rossi"
+        "Semua fotografer memakai tripod.",
+        "Ada fotografer yang memakai tripod dan tidak membawa kamera.",
+        "Ada fotografer yang memakai tripod dan membawa kamera.",
+        "Tidak ada fotografer yang memakai tripod.",
+        "Ada fotografer yang membawa kamera."
       ],
       "ans": 1,
       "scores": [
@@ -7046,23 +7224,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Rossi adalah seorang dokter, sedangkan keluarga Yoga semua adalah fotografer. Maka, Rossi bukan anggota keluarga Yoga. Jadi, jawaban yang paling tepat adalah Rossi bukan anggota keluarga Yoga. Jawaban: E B. TES PENALARAN ANALITIS"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu fotografer yang memakai tripod dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak membawa kamera. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-273",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Pada pernyataan di atas, jika Deni membeli kue rasa stroberi, dan Agus membeli kue rasa original, maka pernyataan yang benar adalah …",
+      "q": "Lima peserta mempresentasikan usulan secara bergiliran. Satu orang mendapat satu giliran: Puri, Fina, Karin, Asri, dan Vera. Asri tepat sebelum Puri. Puri sebelum Karin. Fina sebelum Vera. Vera sebelum Asri. Siapa yang mendapat giliran pertama?",
       "options": [
-        "Agus dan Huda sama-sama membeli kue rasa vanila",
-        "Deni dan Huda bisa membeli kue 4. rasa stroberi",
-        "Huda bisa membeli kue rasa original ataupun vanila",
-        "Hanya Agus yang bisa membeli kue rasa original Menit Berdasarkan kondisi pada nomor 1, maka kue yang bisa dibeli Huda adalah …",
-        "Deni bisa juga membeli kue rasa cokelat"
+        "Puri",
+        "Karin",
+        "Fina",
+        "Asri",
+        "Vera"
       ],
       "ans": 2,
       "scores": [
@@ -7072,23 +7252,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Poin 1: Deni membeli rasa stroberi, maka tidak ada yang membeli rasa cokelat. Poin 2: Agus membeli rasa original, artinya Huda tidak membeli kue rasa stroberi. Kemungkinan: Deni Agus Huda Stroberi Original Original - - Vanila Maka pernyataan yang benar adalah Huda bisa membeli kue rasa original ataupun vanila. Jawaban: D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan presentasi yang memenuhi semua syarat ialah Fina → Vera → Asri → Puri → Karin. Posisi pertama ditempati Fina.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-274",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Karyawan yang paling banyak memiliki sepatu adalah …",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Tia, Intan, Nino, Damar, dan Zaki. Zaki tepat setelah Intan. Tia sesudah Damar tetapi sebelum Nino. Zaki lebih dahulu daripada Damar. Siapa yang berada di peringkat kedua?",
       "options": [
-        "Siti",
-        "Evi",
-        "Dian",
-        "Tika",
-        "Ana"
+        "Tia",
+        "Intan",
+        "Nino",
+        "Zaki",
+        "Damar"
       ],
       "ans": 3,
       "scores": [
@@ -7098,8 +7280,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Pernyataan b: Sepatu Tika > sepatu Siti Pernyataan a: Sepatu Tika > Dian dan Evi, di mana pernyataan c, Sepatu Ana = Evi Jadi, sepatu yang paling banyak adalah sepatu milik Tika. Jawaban: B"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan menurut nilai yang memenuhi semua syarat ialah Intan → Zaki → Damar → Tia → Nino. Posisi kedua ditempati Zaki.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-275",
@@ -7108,13 +7292,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika sepatu Siti lebih banyak dari sepatu milik Dian, maka pernyataan yang benar adalah …",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Wira, Luki, Raka, Galih, dan Citra. Raka paling akhir. Citra tepat sebelum Galih. Luki sebelum Citra. Wira sesudah Galih. Siapa yang berada di peringkat ketiga?",
       "options": [
-        "Jumlah sepatu milik Evi dan milik Dian lebih banyak dari sepatu milik Siti.",
-        "Sepatu Dian lebih banyak dari sepatu milik Tika.",
-        "Sepatu Siti adalah sepatu paling banyak.",
-        "Sepatu Ana lebih banyak dari sepatu Dian.",
-        "Sepatu Ana dan Evi adalah sepatu paling sedikit."
+        "Wira",
+        "Luki",
+        "Raka",
+        "Citra",
+        "Galih"
       ],
       "ans": 4,
       "scores": [
@@ -7124,23 +7308,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Jika sepatu Siti > Dian, maka urutannya menjadi: Tika > Siti > Dian > Evi = Ana Jadi, sepatu Ana dan Evi adalah sepatu yang paling sedikit. Jawaban: C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan menurut nilai yang memenuhi semua syarat ialah Luki → Citra → Galih → Wira → Raka. Posisi ketiga ditempati Galih.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-276",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Bayu menjadi ketua panitia, maka yang memungkinkan menjadi bendahara adalah …",
+      "q": "Tiga dari enam calon (Mira, Damar, Asri, Joko, Puri, Galih) akan masuk panitia seleksi. Jika Asri terpilih, Damar juga harus terpilih. Galih dan Damar tidak boleh bersama. Tepat satu dari Joko dan Mira harus terpilih. Jika Asri dipastikan masuk dan Mira berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Ayu, Rika, dan Nita",
-        "Santi dan Nita",
-        "Yogi",
-        "Yogi atau Ayu",
-        "Johan saja"
+        "Damar dan Joko",
+        "Damar dan Puri",
+        "Galih dan Joko",
+        "Joko dan Puri",
+        "Damar dan Mira"
       ],
       "ans": 0,
       "scores": [
@@ -7150,23 +7336,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Perhatikan pernyataan di bawah ini: Jika ketua laki-laki, bendahara harus seorang perempuan. Jika Bayu ketua, maka sekretaris adalah Santi, sehingga ia tidak mungkin menjadi bendahara. Maka, yang memungkinkan adalah Ayu, Rika, dan Nita. Jawaban: A"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Asri mewajibkan Damar sekaligus menyingkirkan Galih. Karena Mira berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Joko masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-277",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Rika menjadi sekretaris, Nita menjadi bendahara, dan Yogi menjadi wakil ketua panitia, maka yang menjadi ketua panitia yang benar adalah …",
+      "q": "Tiga dari enam calon (Oki, Fina, Citra, Luki, Sari, Intan) akan masuk tim riset. Jika Citra terpilih, Fina juga harus terpilih. Intan dan Fina tidak boleh bersama. Tepat satu dari Luki dan Oki harus terpilih. Jika Citra dipastikan masuk dan Oki berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Bayu",
-        "Johan",
-        "Ayu",
-        "Santi",
-        "Tidak ada yang mungkin"
+        "Fina dan Sari",
+        "Fina dan Luki",
+        "Intan dan Luki",
+        "Luki dan Sari",
+        "Fina dan Oki"
       ],
       "ans": 1,
       "scores": [
@@ -7176,23 +7364,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Perhatikan pernyataan di bawah ini: Ayu tidak mungkin menjadi ketua panitia karena Rika dan Nita adalah panitia inti. Jika Yogi adalah wakil ketua, maka Bayu tidak boleh menjadi ketua panitia. Maka, siswa yang menjadi ketua panitia adalah Johan. Jadi, jawaban yang paling tepat adalah Johan. Jawaban: E"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Citra mewajibkan Fina sekaligus menyingkirkan Intan. Karena Oki berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Luki masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-278",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Ahmad dan Ririn berangkat les bersama-sama, maka anak yang akan berangkat adalah …",
+      "q": "Lima peserta mempresentasikan usulan secara bergiliran. Satu orang mendapat satu giliran: Asri, Oki, Umar, Joko, dan Fina. Oki paling awal. Asri tepat sebelum Umar. Fina sebelum Asri. Joko tepat setelah Fina. Siapa yang mendapat giliran keempat?",
       "options": [
-        "Zahra dan Johan",
-        "Johan",
-        "Zahra",
-        "Zahra dan Alvin",
-        "Johan dan Alvin"
+        "Oki",
+        "Umar",
+        "Asri",
+        "Joko",
+        "Fina"
       ],
       "ans": 2,
       "scores": [
@@ -7202,23 +7392,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Ahmad tidak terikat jadwal dengan siapa pun. Sedangkan jika Chika berangkat, maka Alvin dan Johan tidak boleh berangkat. 219 Jadi, jawaban yang tepat adalah Zahra saja. Jawaban: E"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan presentasi yang memenuhi semua syarat ialah Oki → Fina → Joko → Asri → Umar. Posisi keempat ditempati Asri.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-279",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Alvin tidak berangkat, maka jumlah anak yang bisa berangkat adalah …",
+      "q": "Lima peserta mempresentasikan usulan secara bergiliran. Satu orang mendapat satu giliran: Damar, Sari, Yuni, Mira, dan Intan. Intan sebelum Damar. Sari mendahului Intan. Mira tepat sebelum Damar. Yuni setelah Damar. Siapa yang mendapat giliran kelima?",
       "options": [
-        "Tidak bisa ditentukan",
-        "1",
-        "2",
-        "3",
-        "4 (Soal nomor 16–20 berdasarkan informasi di bawah ini!) Lima orang anak mengikuti permainan teka-teki, yaitu Winda, Diah, Joko, Sari, dan Reni. Berikut adalah hasil skor permainan mereka:  Skor Winda lebih tinggi dari Diah, tetapi tidak lebih tinggi dari Reni.  Skor Sari lebih tinggi dari Joko, tetapi lebih rendah dibanding skor Diah."
+        "Damar",
+        "Sari",
+        "Mira",
+        "Yuni",
+        "Intan"
       ],
       "ans": 3,
       "scores": [
@@ -7228,23 +7420,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Perhatikan pernyataan di bawah ini:  Zahra pasti berangkat  Ahmad boleh berangkat  Chika berangkat  Johan tidak berangkat Jadi, jumlah siswa yang bisa les adalah 3. Jawaban: D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Karena satu posisi tepat sebelum posisi lain sudah terisi, semua yang mendahului pasangan itu harus berada di luarnya. Urutan presentasi yang memenuhi semua syarat ialah Sari → Intan → Mira → Damar → Yuni. Posisi kelima ditempati Yuni.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-280",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Di bawah ini merupakan pernyataan yang benar adalah …",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Galih, Vera, Bima, Puri, dan Luki. Puri tepat sebelum Galih. Galih sebelum Bima. Vera sebelum Luki. Luki sebelum Puri. Siapa yang berada di peringkat pertama?",
       "options": [
-        "Skor Sari lebih tinggi dibanding skor Winda",
-        "Skor Diah sama dengan skor Winda",
-        "Skor Winda dan Sari lebih tinggi dibanding skor Diah",
-        "Skor Reni lebih tinggi dari Winda, tetapi lebih rendah dari skor Sari",
-        "Skor Winda lebih tinggi dibanding skor Joko"
+        "Galih",
+        "Bima",
+        "Puri",
+        "Luki",
+        "Vera"
       ],
       "ans": 4,
       "scores": [
@@ -7254,8 +7448,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Urutan skor dari yang paling tinggi ke yang paling rendah adalah: Reni > Winda > Diah > Sari > Joko. Jadi, jawaban yang tepat adalah skor Winda lebih tinggi dibanding skor Joko. Jawaban: A"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan menurut nilai yang memenuhi semua syarat ialah Vera → Luki → Puri → Galih → Bima. Posisi pertama ditempati Vera.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-281",
@@ -7264,13 +7460,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Anak yang mendapat skor di urutan ketiga adalah …",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Joko, Zaki, Elin, Tia, dan Oki. Oki tepat setelah Zaki. Joko sesudah Tia tetapi sebelum Elin. Oki lebih dahulu daripada Tia. Siapa yang berada di peringkat ketiga?",
       "options": [
-        "Diah",
+        "Tia",
         "Joko",
-        "Sari",
-        "Winda",
-        "Reni"
+        "Zaki",
+        "Elin",
+        "Oki"
       ],
       "ans": 0,
       "scores": [
@@ -7280,23 +7476,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan skor dari yang paling tinggi ke yang paling rendah adalah: Reni > Winda > Diah > Sari > Joko. Jadi, jawaban yang tepat adalah Diah. Jawaban: E"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan menurut nilai yang memenuhi semua syarat ialah Zaki → Oki → Tia → Joko → Elin. Posisi ketiga ditempati Tia.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-282",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Di bawah ini merupakan anak yang ikut berlatih di hari pertama, kecuali …",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Puri, Fina, Vera, Asri, Karin, masing-masing satu hari dan satu orang per hari. Karin mendapat Rabu. Puri tepat sehari sebelum Vera. Asri lebih awal dari Fina, yang harus hadir sebelum Karin. Siapa yang dijadwalkan pada hari Senin?",
       "options": [
-        "Indah",
-        "Vira",
-        "Gina",
-        "Yani",
-        "Siska"
+        "Vera",
+        "Asri",
+        "Karin",
+        "Puri",
+        "Fina"
       ],
       "ans": 1,
       "scores": [
@@ -7306,23 +7504,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Berikut kemungkinan jadwal latihan berpasangan. Hari Pasangan Pasangan Tidak berlatih 1 YaniIndahSiska Gina Vira 2 YaniIndahGina Siska Vira 3 ViraGinaYani Siska Indah 4 YaniGinaVira Indah Siska Jadi, jawaban yang tepat adalah Siska. Jawaban: C"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Asri dan Fina harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Puri kemudian Vera. Urutan Senin–Jumat ialah Asri, Fina, Karin, Puri, Vera.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-283",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Pasangan Indah di hari kedua adalah …",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Tia, Intan, Zaki, Damar, Nino, masing-masing satu hari dan satu orang per hari. Nino mendapat Rabu. Tia tepat sehari sebelum Zaki. Damar lebih awal dari Intan, yang harus hadir sebelum Nino. Siapa yang dijadwalkan pada hari Selasa?",
       "options": [
-        "Gina",
-        "Yani",
-        "Vira",
-        "Indah tidak berlatih",
-        "Siska"
+        "Zaki",
+        "Nino",
+        "Intan",
+        "Damar",
+        "Tia"
       ],
       "ans": 2,
       "scores": [
@@ -7332,8 +7532,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Hari Pasangan Pasangan Tidak berlatih 1 Yani-Gina IndahSiska Vira 2 Yani-Siska IndahGina Vira 3 Vira-Siska GinaYani Indah 4 YaniGinaVira Indah Siska Yang berlatih dengan Indah pada hari kedua adalah Vira. Jadi, jawaban yang tepat adalah Vira. Jawaban: E"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Damar dan Intan harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Tia kemudian Zaki. Urutan Senin–Jumat ialah Damar, Intan, Nino, Tia, Zaki.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-284",
@@ -7342,13 +7544,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Anak yang mungkin berlatih di hari terakhir adalah …",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Wira, Luki, Citra, Galih, Raka, masing-masing satu hari dan satu orang per hari. Raka mendapat Rabu. Wira tepat sehari sebelum Citra. Galih lebih awal dari Luki, yang harus hadir sebelum Raka. Siapa yang dijadwalkan pada hari Jumat?",
       "options": [
-        "Siska dan Vira",
-        "Yani dan Gina",
-        "Indah dan Gina",
-        "Gina dan Siska",
-        "Vira dan Indah"
+        "Raka",
+        "Galih",
+        "Wira",
+        "Citra",
+        "Luki"
       ],
       "ans": 3,
       "scores": [
@@ -7358,23 +7560,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Hari Pasangan Pasangan Tidak berlatih 1 YaniIndahSiska Gina Vira 2 YaniIndahGina Siska Vira 3 ViraGinaYani Siska Indah 4 YaniGinaVira Indah Siska Yang mungkin berlatih di hari terakhir adalah Gina dan Siska. Jadi, jawaban yang tepat adalah Gina dan Siska. Jawaban: B"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Galih dan Luki harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Wira kemudian Citra. Urutan Senin–Jumat ialah Galih, Luki, Raka, Wira, Citra.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-285",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Kapan Indah berlatih dengan Gina?",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Asri, Oki, Fina, Joko, Umar, masing-masing satu hari dan satu orang per hari. Umar mendapat Rabu. Asri tepat sehari sebelum Fina. Joko lebih awal dari Oki, yang harus hadir sebelum Umar. Siapa yang dijadwalkan pada hari Kamis?",
       "options": [
-        "Hari keempat",
-        "Tidak pernah berlatih bersama",
-        "Hari pertama",
-        "Hari kedua",
-        "Hari ketiga"
+        "Fina",
+        "Umar",
+        "Joko",
+        "Oki",
+        "Asri"
       ],
       "ans": 4,
       "scores": [
@@ -7384,8 +7588,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Hari Pasangan Pasangan Tidak berlatih 1 Yani-Gina IndahSiska Vira 2 Yani-Siska IndahGina Vira 3 Vira-Siska GinaYani Indah 4 YaniGinaVira Indah Siska Indah berlatih dengan Gina di hari ketiga. 221 Jadi, jawaban yang tepat adalah hari ketiga. Jawaban: C"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Joko dan Oki harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Asri kemudian Fina. Urutan Senin–Jumat ialah Joko, Oki, Umar, Asri, Fina.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-286",
@@ -7394,13 +7600,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Urutan jenis buku pelajaran pada rak tersebut dari kiri ke kanan adalah …",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Kimia, Fisika, Sejarah, Geografi, dan Biologi. Urutan dibaca dari kiri. Sejarah paling akhir. Biologi tepat sebelum Geografi. Fisika sebelum Biologi. Kimia sesudah Geografi. Buku apa yang menempati posisi ketiga dari kiri?",
       "options": [
-        "Buku Geografi, Fisika, Sejarah, Biologi, Kimia, dan Matematika.",
-        "Buku Fisika, Geografi, Biologi, Sejarah, Kimia, dan Matematika.",
-        "Buku Matematika, Fisika, Sejarah, Kimia, Biologi, dan Geografi.",
-        "Buku Geografi, Sejarah, Biologi, Fisika, Kimia, dan Matematika.",
-        "Buku Matematika, Sejarah, Biologi, Geografi, Fisika, dan Kimia."
+        "Geografi",
+        "Kimia",
+        "Fisika",
+        "Sejarah",
+        "Biologi"
       ],
       "ans": 0,
       "scores": [
@@ -7410,23 +7616,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan buku yang benar adalah: Buku Geografi – Fisika – Sejarah – Biologi – Kimia – Matematika. Jawaban: C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan dari kiri yang memenuhi semua syarat ialah Fisika → Biologi → Geografi → Kimia → Sejarah. Posisi ketiga ditempati Geografi.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-287",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika buku sejarah dipindah di ujung kiri rak buku, maka urutannya menjadi:",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Sejarah, Kimia, Biologi, Geografi, dan Fisika. Urutan dibaca dari kiri. Kimia paling awal. Sejarah tepat sebelum Biologi. Fisika sebelum Sejarah. Geografi tepat setelah Fisika. Buku apa yang menempati posisi keempat dari kiri?",
       "options": [
-        "Buku Sejarah, Fisika, Geografi, Biologi, Kimia, dan Matematika.",
-        "Buku Sejarah, Geografi, Fisika, Biologi, Kimia, dan Matematika.",
-        "Buku Sejarah, Geografi, Biologi, Fisika, Kimia, dan Matematika.",
-        "Buku Sejarah, Matematika, Biologi, Geografi, Fisika, dan Kimia.",
-        "Buku Sejarah, Matematika, Fisika, Kimia, Biologi, dan Geografi."
+        "Kimia",
+        "Sejarah",
+        "Biologi",
+        "Geografi",
+        "Fisika"
       ],
       "ans": 1,
       "scores": [
@@ -7436,8 +7644,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika buku Sejarah dipindah di ujung kiri rak buku, maka urutannya menjadi: Buku Sejarah – Geografi – Fisika – Biologi – Kimia –Matematika. Jawaban: E"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan dari kiri yang memenuhi semua syarat ialah Kimia → Fisika → Geografi → Sejarah → Biologi. Posisi keempat ditempati Sejarah.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-288",
@@ -7446,13 +7656,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika posisi urutan letak buku pelajaran pada soal nomor sebelumnya, buku geografi berada di antara:",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Fisika, Biologi, Geografi, Kimia, dan Sejarah. Urutan dibaca dari kiri. Sejarah sebelum Fisika. Biologi mendahului Sejarah. Kimia tepat sebelum Fisika. Geografi setelah Fisika. Buku apa yang menempati posisi kelima dari kiri?",
       "options": [
-        "Buku Fisika dan Biologi",
-        "Buku Sejarah dan Biologi",
-        "Buku Sejarah dan Fisika",
-        "Buku Matematika dan Sejarah",
-        "Buku Kimia dan Biologi"
+        "Fisika",
+        "Biologi",
+        "Geografi",
+        "Kimia",
+        "Sejarah"
       ],
       "ans": 2,
       "scores": [
@@ -7462,23 +7672,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Dengan urutan sebagai berikut: Buku Sejarah – Buku Geografi – Fisika – Biologi – Kimia – Matematika. Maka, buku Geografi berada di antara buku Sejarah dan buku Fisika. Jawaban: B"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Karena satu posisi tepat sebelum posisi lain sudah terisi, semua yang mendahului pasangan itu harus berada di luarnya. Urutan dari kiri yang memenuhi semua syarat ialah Biologi → Sejarah → Kimia → Fisika → Geografi. Posisi kelima ditempati Geografi.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-289",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika pada susunan semula, buku biologi bertukar posisi dengan buku Kimia, dan buku Fisika bertukar posisi dengan buku Sejarah, maka pernyataan yang benar adalah …",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Kimia, Sejarah, Biologi, Fisika, dan Geografi. Urutan dibaca dari kiri. Fisika tepat sebelum Kimia. Kimia sebelum Biologi. Sejarah sebelum Geografi. Geografi sebelum Fisika. Buku apa yang menempati posisi pertama dari kiri?",
       "options": [
-        "Buku Biologi berada di sebelah kanan buku Fisika",
-        "Buku Kimia berada di sebelah kiri buku Geografi",
-        "Buku Biologi berada di antara buku Matematika dan buku Fisika",
-        "Buku Fisika berada di sebelah kiri buku Kimia",
-        "Buku Kimia berada di antara buku Geografi dan buku Biologi"
+        "Kimia",
+        "Biologi",
+        "Fisika",
+        "Sejarah",
+        "Geografi"
       ],
       "ans": 3,
       "scores": [
@@ -7488,23 +7700,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika pada susunan semula, buku Biologi bertukar posisi dengan buku Kimia, dan buku Fisika bertukar posisi dengan buku Sejarah, maka pernyataan yang benar: a. Buku Geografi – Fisika – Sejarah – Kimia – Biologi – Matematika. b. Buku Geografi – Sejarah – Fisika – Kimia – Biologi – Matematika. Posisi akhir adalah di nomor (2), maka pernyataan yang benar buku Fisika berada di sebelah kiri buku Kimia. Jadi, jawaban yang tepat adalah buku Fisika berada di sebelah kiri buku Kimia. Jawaban: D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan dari kiri yang memenuhi semua syarat ialah Sejarah → Geografi → Fisika → Kimia → Biologi. Posisi pertama ditempati Sejarah.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-290",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika pada susunan semula, buku Biologi dipindah di ujung kiri rak buku dan buku Geografi dipindah di sebelah kanan buku Kimia, maka susunannya menjadi …",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Biologi, Geografi, Sejarah, Fisika, dan Kimia. Urutan dibaca dari kiri. Kimia tepat setelah Geografi. Biologi sesudah Fisika tetapi sebelum Sejarah. Kimia lebih dahulu daripada Fisika. Buku apa yang menempati posisi kedua dari kiri?",
       "options": [
-        "Buku Biologi, Kimia, Geografi, buku Fisika, Sejarah, dan Matematika",
-        "Buku Biologi, Sejarah, Matematika, Kimia, Geografi, dan Fisika",
-        "Buku Biologi, Fisika, Kimia, Geografi, Sejarah, dan Matematika",
-        "Buku Biologi, Fisika, Sejarah, Kimia, Geografi, dan Matematika",
-        "Buku Biologi, Fisika, Kimia, buku Geografi, Matematika, dan Sejarah"
+        "Biologi",
+        "Geografi",
+        "Sejarah",
+        "Fisika",
+        "Kimia"
       ],
       "ans": 4,
       "scores": [
@@ -7514,23 +7728,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika pada susunan semula, buku Biologi dipindah di ujung kiri rak buku 222 dan buku Geografi dipindah di sebelah kanan buku Kimia, maka susunannya menjadi: a. Buku Biologi – Geografi – Fisika – Sejarah – Kimia – Matematika. b. Buku Biologi – Fisika – Sejarah – Kimia – Geografi – Matematika. Posisi akhir adalah di nomor (2), maka susunannya adalah: Buku Biologi – Fisika – Sejarah – Kimia – Geografi – Matematika. Jawaban: D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan dari kiri yang memenuhi semua syarat ialah Geografi → Kimia → Fisika → Biologi → Sejarah. Posisi kedua ditempati Kimia.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-291",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Berdasarkan soal nomor sebelumnya, letak buku Fisika ada di …",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Fisika, Kimia, Geografi, Sejarah, dan Biologi. Urutan dibaca dari kiri. Geografi paling akhir. Biologi tepat sebelum Sejarah. Kimia sebelum Biologi. Fisika sesudah Sejarah. Buku apa yang menempati posisi ketiga dari kiri?",
       "options": [
-        "Di sebelah kanan buku Sejarah",
-        "Di sebelah kanan buku Biologi",
-        "Di sebelah kiri buku Matematika",
-        "Di antara buku Kimia dan buku Sejarah",
-        "Di antara buku Sejarah dan buku Geografi"
+        "Sejarah",
+        "Fisika",
+        "Kimia",
+        "Geografi",
+        "Biologi"
       ],
       "ans": 0,
       "scores": [
@@ -7540,23 +7756,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Dengan posisi sebagai berikut: Buku Biologi – Fisika – Sejarah – Kimia – Geografi – Matematika. Maka letak buku Fisika adalah di sebelah kanan buku Sejarah. Jawaban: A"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan dari kiri yang memenuhi semua syarat ialah Kimia → Biologi → Sejarah → Fisika → Geografi. Posisi ketiga ditempati Sejarah.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-292",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Berdasarkan soal pada nomor sebelumnya, letak buku Sejarah berada di antara …",
+      "q": "Lima buku berbeda berjajar dari kiri ke kanan: Fisika, Biologi, Kimia, Sejarah, dan Geografi. Urutan dibaca dari kiri. Biologi paling awal. Fisika tepat sebelum Kimia. Geografi sebelum Fisika. Sejarah tepat setelah Geografi. Buku apa yang menempati posisi keempat dari kiri?",
       "options": [
-        "Buku Biologi dan Matematika",
-        "Buku Fisika dan Kimia",
-        "Buku Fisika dan Biologi",
-        "Buku Geografi dan Matematika",
-        "Buku Kimia dan Geografi"
+        "Biologi",
+        "Fisika",
+        "Kimia",
+        "Sejarah",
+        "Geografi"
       ],
       "ans": 1,
       "scores": [
@@ -7566,23 +7784,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Dengan posisi sebagai berikut: Buku Biologi – Fisika – Sejarah – Kimia – Geografi – Matematika. Maka posisi buku sejarah adalah berada di antara buku Fisika dan buku Kimia. Jawaban: C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan dari kiri yang memenuhi semua syarat ialah Biologi → Geografi → Sejarah → Fisika → Kimia. Posisi keempat ditempati Fisika.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-293",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Berdasarkan kondisi pilihan pemilihan jurusan nomor 34, maka kemungkinan pilihan pemilihan jurusan yang dipilih Diki adalah …",
+      "q": "Tiga dari enam calon (Raka, Hana, Elin, Nino, Umar, Karin) akan masuk delegasi kampus. Jika Elin terpilih, Hana juga harus terpilih. Karin dan Hana tidak boleh bersama. Tepat satu dari Nino dan Raka harus terpilih. Jika Elin dipastikan masuk dan Raka berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "IPA saja",
-        "IPS, Agama, dan Bahasa",
-        "IPA dan Agama",
-        "IPS saja",
-        "IPA dan Bahasa"
+        "Hana dan Umar",
+        "Karin dan Nino",
+        "Hana dan Nino",
+        "Nino dan Umar",
+        "Hana dan Raka"
       ],
       "ans": 2,
       "scores": [
@@ -7592,23 +7812,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Jurusan yang bisa dipilih Diki adalah IPA dan Agama. (lihat penjelasan soal nomor 34) 223 Jadi, jawaban yang tepat adalah IPA dan Agama. Jawaban: A"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Elin mewajibkan Hana sekaligus menyingkirkan Karin. Karena Raka berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Nino masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-294",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika tak seorang pun mengambil jurusan IPS dan Jepang, maka pernyataan yang benar adalah …",
+      "q": "Tiga dari enam calon (Tia, Joko, Galih, Puri, Wira, Mira) akan masuk kelompok studi. Jika Galih terpilih, Joko juga harus terpilih. Mira dan Joko tidak boleh bersama. Tepat satu dari Puri dan Tia harus terpilih. Jika Galih dipastikan masuk dan Tia berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Diki dan Amir bisa mengambil jurusan Bahasa maupun IPA",
-        "Diki bisa mengambil jurusan IPA dan Bahasa",
-        "Tidak seorang pun bisa mengambil jurusan IPA",
-        "Amir dan Anas bisa mengambil jurusan Bahasa",
-        "Diki dan Anas bisa mengambil jurusan Bahasa"
+        "Joko dan Wira",
+        "Mira dan Puri",
+        "Puri dan Wira",
+        "Joko dan Puri",
+        "Joko dan Tia"
       ],
       "ans": 3,
       "scores": [
@@ -7618,23 +7840,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika tidak ada yang mengambil jurusan IPS, maka ada yang memilih Bahasa. Jika tidak ada yang memilih jurusan Agama, maka Amir berarti tidak memilih Agama, sehingga Diki tidak memilih Bahasa. Diki dan Amir bisa mengambil IPA, karena tidak ada persyaratan pada pernyataan. Hanya Anas saja yang tidak mengambil IPA Diki Anas Amir IPA Bahasa Bahasa IPA Jadi, jawaban yang tepat adalah Amir dan Anas bisa mengambil Bahasa. Jawaban: C"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Galih mewajibkan Joko sekaligus menyingkirkan Mira. Karena Tia berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Puri masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-295",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Rara menjadi sekretaris, Laras menjadi bendahara, dan Rio menjadi wakil ketua kelas, maka yang menjadi ketua kelas adalah …",
+      "q": "Tiga dari enam calon (Vera, Luki, Intan, Sari, Zaki, Oki) akan masuk pengurus kelas. Jika Intan terpilih, Luki juga harus terpilih. Oki dan Luki tidak boleh bersama. Tepat satu dari Sari dan Vera harus terpilih. Jika Intan dipastikan masuk dan Vera berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Windy",
-        "Tidak ada yang mungkin",
-        "Imam",
-        "Aini",
-        "Abu"
+        "Luki dan Zaki",
+        "Oki dan Sari",
+        "Sari dan Zaki",
+        "Luki dan Vera",
+        "Luki dan Sari"
       ],
       "ans": 4,
       "scores": [
@@ -7644,23 +7868,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Perhatikan pernyataan di bawah ini:  Windy tidak mungkin menjadi ketua kelas karena Rara dan Laras adalah pengurus kelas.  Jika Rio adalah wakil ketua, maka Imam tidak boleh menjadi ketua kelas. Maka, siswa yang menjadi ketua kelas adalah Abu. Jawaban: E"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Intan mewajibkan Luki sekaligus menyingkirkan Oki. Karena Vera berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Sari masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-296",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Imam menjadi ketua kelas, maka yang memungkinkan menjadi bendahara adalah …",
+      "q": "Tiga dari enam calon (Yuni, Nino, Karin, Umar, Bima, Raka) akan masuk tim verifikasi. Jika Karin terpilih, Nino juga harus terpilih. Raka dan Nino tidak boleh bersama. Tepat satu dari Umar dan Yuni harus terpilih. Jika Karin dipastikan masuk dan Yuni berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Windy, Rara, dan Laras",
-        "Abu saja",
-        "Rio",
-        "Rio atau Windy",
-        "Aini dan Laras"
+        "Nino dan Umar",
+        "Nino dan Bima",
+        "Raka dan Umar",
+        "Umar dan Bima",
+        "Nino dan Yuni"
       ],
       "ans": 0,
       "scores": [
@@ -7670,23 +7896,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Perhatikan pernyataan di bawah ini:  Jika ketua laki-laki, bendahara harus seorang perempuan.  Jika Imam ketua, maka sekretaris adalah Aini, sehingga ia tidak mungkin menjadi bendahara. Yang memungkinkan adalah Windy, Rara, dan Laras. Jawaban: B"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Karin mewajibkan Nino sekaligus menyingkirkan Raka. Karena Yuni berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Umar masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-297",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Aini menjadi sekretaris, dan Laras menjadi bendahara, maka pasangan ketua dan wakil ketua yang diperbolehkan adalah …",
+      "q": "Tiga dari enam calon (Asri, Puri, Mira, Wira, Damar, Tia) akan masuk kelompok presentasi. Jika Mira terpilih, Puri juga harus terpilih. Tia dan Puri tidak boleh bersama. Tepat satu dari Wira dan Asri harus terpilih. Jika Mira dipastikan masuk dan Asri berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Imam dan Rio",
-        "Imam dan Abu",
-        "Windy dan Imam",
-        "Rara dan Windy",
-        "Windy dan Rara"
+        "Puri dan Damar",
+        "Puri dan Wira",
+        "Tia dan Wira",
+        "Wira dan Damar",
+        "Puri dan Asri"
       ],
       "ans": 1,
       "scores": [
@@ -7696,8 +7924,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Poin (b) : Imam harus menjadi ketua, karena Aini menjadi sekretaris. Imam tidak mungkin wakilnya Rio. Maka, pasangan ketua dan wakil ketua yang diperbolehkan adalah Imam dan Abu. Jawaban: A 224"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Mira mewajibkan Puri sekaligus menyingkirkan Tia. Karena Asri berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Wira masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-298",
@@ -7706,13 +7936,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PLAKAT 1 = ...",
+      "q": "Padanan kata yang paling dekat untuk “plakat” adalah …",
       "options": [
-        "Iklan",
-        "Gambar",
-        "Poster",
-        "Pengumuman",
-        "Promosi"
+        "laporan keuangan",
+        "formulir kosong",
+        "papan pengumuman",
+        "nomor induk",
+        "perjanjian kerja"
       ],
       "ans": 2,
       "scores": [
@@ -7722,8 +7952,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 PLAKAT berarti surat pengumuman berupa gambar tulisan yang ditempel di dinding, tembok, dan tempat-tem pat umum untuk penyebaran yang lebih luas. Plakat juga dikenal sebagai surat tempelan atau poster. Jadi, kata jawaban yang tepat pada soal terse but adalah POSTER. JAWABAN: D"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “plakat” dan “papan pengumuman”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-299",
@@ -7732,13 +7964,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROGRESIF 1 ><",
+      "q": "Lawan kata yang paling dekat untuk “progresif” adalah …",
       "options": [
-        "Mundur",
-        "Meningkat",
-        "Berkembang",
-        "Stagnan",
-        "Maju"
+        "maju",
+        "berkembang",
+        "inovatif",
+        "mundur",
+        "dinamis"
       ],
       "ans": 3,
       "scores": [
@@ -7748,8 +7980,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 PROGRESIF bersifat ke arah kema juan; berhaluan ke arah perbaikan keadaan sekarang; berkembang; dan bertingkat-tingkat naik. Sedangkan kata berkembang berlawanan dengan kata tidak bekembang atau s tagnan. Jadi, lawan kata progresif adalah STAGNAN. JAWABAN: B"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah pertentangan makna. Pasangan yang sesuai ialah “progresif” dan “mundur”.",
+      "hintKind": "antonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-301",
@@ -7758,7 +7992,7 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Masyarakat 1 … bahwa dalam waktu dekat akan terjadi kehabisan minyak tanah di beberapa daerah. Hal ini me rupakan konsekuensi logis dari … pro gram konversi minyak tanah ke elpiji guna mengurangi besarnya … subsidi BBM. Program ini mulai dicanangkan tahun 2006. Kata-kata yang tepat untuk melengkapi paragraf tersebut adalah …",
+      "q": "Masyarakat … bahwa dalam waktu dekat akan terjadi kehabisan minyak tanah di beberapa daerah. Hal ini me rupakan konsekuensi logis dari … pro gram konversi minyak tanah ke elpiji guna mengurangi besarnya … subsidi BBM. Program ini mulai dicanangkan tahun 2006. Kata-kata yang tepat untuk melengkapi paragraf tersebut adalah …",
       "options": [
         "diingatkan, penerapan, besarnya",
         "diumumkan, diterapkan, jumlahnya",
@@ -7775,7 +8009,9 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "1 Kata-kata yang tepat untuk meleng kapi paragraf tersebut adalah diingat kan, penerapan, dan besarnya. Masya rakat diingatkan bahwa dalam waktu dekat akan terjadi kehabisan minyak tanah di beberapa daerah. Hal ini me rupakan konsekuensi logis dari pene rapan program konversi minyak tanah ke elpiji guna mengurangi besarnya subsidi BBM. Program ini mulai di canangkan tahun 2006. JAWABAN: C"
+      "explanation": "1 Kata-kata yang tepat untuk meleng kapi paragraf tersebut adalah diingat kan, penerapan, dan besarnya. Masya rakat diingatkan bahwa dalam waktu dekat akan terjadi kehabisan minyak tanah di beberapa daerah. Hal ini me rupakan konsekuensi logis dari pene rapan program konversi minyak tanah ke elpiji guna mengurangi besarnya subsidi BBM. Program ini mulai di canangkan tahun 2006. JAWABAN: C",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-302",
@@ -7784,13 +8020,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika 1 kasih ibu sepanjang galah, maka tentu saja kau tidak akan sukses se perti sekarang ini. Jika kau saat ini tidak sukses, maka kau tidak dapat membahagiakan ibumu. Saat ini kau telah membahagiakan ibumu",
+      "q": "Semua anggota koperasi memiliki rekening. Sebagian anggota koperasi meminjam modal. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Jika kasih ibu tidak sepanjang galah, kamu tidak akan mampu membahagiakan ibu",
-        "Kasih ibu tidak sepanjang galah",
-        "Jika kau sukses, kau pasti dapat membahagiakan ibumu",
-        "Jika kasih ibu sepanjang galah, kau pasti akan dapat membaha giakan orang tua",
-        "Jika kasih ibu sepanjang galah, maka kau tidak akan mampu membahagiakan ibumu"
+        "Semua anggota koperasi meminjam modal.",
+        "Ada anggota koperasi yang meminjam modal dan memiliki rekening.",
+        "Ada anggota koperasi yang meminjam modal dan tidak memiliki rekening.",
+        "Tidak ada anggota koperasi yang meminjam modal.",
+        "Ada anggota koperasi yang tidak memiliki rekening."
       ],
       "ans": 1,
       "scores": [
@@ -7800,8 +8036,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "1 P1: Jika kasih ibu sepanjang galah (p), maka tentu saja kau tidak akan sukses seperti sekarang ini (~q). P2: Jika kau saat ini tidak sukses (~q), maka kau tidak dapat membaha giakan ibumu (~r) P3: Saat ini kau telah membahagiakan ibumu (r) Kesimpulannya ~p Kasih ibu tidak sepanjang galah. JAWABAN: E"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu anggota koperasi yang meminjam modal dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki rekening. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-303",
@@ -7810,13 +8048,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua 1 penjahit mampu menjahit baju dengan baik. Ibu Nurtik mampu menjahit baju de ngan baik",
+      "q": "Semua peserta lomba tidak mengisi formulir. Sebagian peserta lomba datang terlambat. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Ibu Nurtik bukanlah seorang pen jahit",
-        "Ibu Nurtik hanya memiliki hobi menjahit",
-        "Ibu Nurtik adalah seorang penjahit",
-        "Penjahit itu mampu menjahit baju, kecuali ibu Nurtik",
-        "Ibu Nurtik seorang tukang tenun"
+        "Semua peserta lomba datang terlambat.",
+        "Ada peserta lomba yang datang terlambat dan mengisi formulir.",
+        "Ada peserta lomba yang datang terlambat dan tidak mengisi formulir.",
+        "Tidak ada peserta lomba yang datang terlambat.",
+        "Ada peserta lomba yang mengisi formulir."
       ],
       "ans": 2,
       "scores": [
@@ -7826,23 +8064,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "1 Jika semua penjahit mampu menjahit baju dengan baik dan ibu Nurtik juga memiliki kemampuan tersebut, maka ibu Nurtik adalah seorang penjahit. JAWABAN: D"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu peserta lomba yang datang terlambat dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak mengisi formulir. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-304",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Mengapa 1 kemiskinan di Indonesia masih dipertanyakan?",
+      "q": "Laporan kemiskinan menyebut penurunan jumlah rumah tangga rentan. Namun, survei tahun kedua tidak lagi menjangkau tiga desa dengan tingkat kerentanan tertinggi. Mengapa penurunan itu masih perlu diuji?",
       "options": [
-        "Karena orang miskin terlihat bia sa dengan orang mampu.",
-        "Karena harta orang miskin belum ada yang memperhitungkan.",
-        "Karena politik ‘jual miskin’ sering kali dilakukan untuk mendapat kan empati",
-        "Karena tidak didukung dengan keakuratan data.",
-        "EKarena politikus menjadikan ke miskinan sebagai komoditas da lam berpolitik. 54 ... 1 ... 114, 228, 290,"
+        "Jumlah rumah tangga di ketiga desa pasti berkurang.",
+        "Pendapatan setiap rumah tangga pasti turun.",
+        "Semua survei dua tahunan selalu keliru.",
+        "Cakupan sampel berubah sehingga dua hasil belum langsung sebanding.",
+        "Angka kemiskinan tidak mungkin turun dalam dua tahun."
       ],
       "ans": 3,
       "scores": [
@@ -7852,8 +8092,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "1 Kemiskinan di Indonesia masih diper tanyakan karena tidak didukung dengan keakuratan data. Hal ini dibuk tikan pada kalimat ke-4 yaitu: Celaka nya, keakuratan data kemi skinan di I ndonesia sering kali diper tanyakan karena ditengarahi tidak didukung data akurat. JAWABAN: D 974"
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Tiga desa yang dikeluarkan bisa mengubah angka agregat tanpa perubahan kondisi warga. Bandingkan cakupan yang sama dahulu.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-305",
@@ -7862,13 +8104,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "16, 480, 36, 240, 56, 120, ..., ..., ..., ...",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n153, 6, 149, 12, 145, 24, 141, 48, …, …",
       "options": [
-        "80, 46, 102, 28",
-        "74, 50, 102, 20",
-        "68, 64, 90, 32",
-        "72, 46, 86, 34",
-        "76, 60, 96, 30"
+        "138, 96",
+        "136, 97",
+        "137, 94",
+        "139, 98",
+        "137, 96"
       ],
       "ans": 4,
       "scores": [
@@ -7878,8 +8120,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu pola pertama merupakan deret bilangan dengan beda +20. Sedangkan pola kedua merupakan deret bilangan dengan rasio :2. Sehingga lanjutan dari deret tersebut adalah: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 76, 60, 96, dan 30. Jawaban: D"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 4 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 153, 6, 149, 12, 145, 24, 141, 48, 137, 96. Jadi isian yang diminta adalah 137, 96.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-306",
@@ -7888,13 +8132,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "225, 196, 169, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n1936, 1849, 1764, 1681, 1600, 1521, 1444, 1369, …, …",
       "options": [
-        "148, 125,",
-        "144, 121,",
-        "136, 117, 96",
-        "154, 132,",
-        "152, 130,"
+        "1296, 1225",
+        "1297, 1225",
+        "1295, 1226",
+        "1296, 1223",
+        "1298, 1227"
       ],
       "ans": 0,
       "scores": [
@@ -7904,8 +8148,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jadi, dari perhitungan diperoleh lanjutan dari deret di atas adalah 135, 104 dan 405. Jawaban: C"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 44. Urutan lengkapnya 1936, 1849, 1764, 1681, 1600, 1521, 1444, 1369, 1296, 1225. Jadi isian yang diminta adalah 1296, 1225.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-307",
@@ -7914,13 +8160,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "180, 41, 170, 51, …, …, …, 83, 116",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n159, 8, 153, 16, 147, 32, …, …, 135, 128",
       "options": [
-        "148, 54,",
-        "156, 65,",
-        "160, 59,",
-        "143, 41,",
-        "154, 73,"
+        "142, 64",
+        "141, 64",
+        "140, 65",
+        "141, 62",
+        "143, 66"
       ],
       "ans": 1,
       "scores": [
@@ -7930,8 +8176,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu yang pertama merupakan deret bilangan yang selalu dikurangi dengan pengurangnya akan bertambah 4 pada pola selanjutnya. Sedangkan pola kedua merupakan deret bilangan yang selalu ditambah dengan penambahnya akan terus bertambah 4 pada pola selanjutnya. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari perhitungan diperoleh lanjutan dari deret di atas adalah 152, 65, dan 138. Jawaban: A"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 6 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 159, 8, 153, 16, 147, 32, 141, 64, 135, 128. Jadi isian yang diminta adalah 141, 64.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-308",
@@ -7940,13 +8188,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "47, 45, 59, 47, 40, 64, …, …, …, 47,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n36, 46, 62, 84, 112, 146, 186, 232, …, …",
       "options": [
-        "50, 37, 67",
-        "47, 35, 69",
-        "44, 32, 73",
-        "40, 41, 77",
-        "46, 38, 63"
+        "285, 342",
+        "283, 343",
+        "284, 342",
+        "284, 340",
+        "286, 344"
       ],
       "ans": 2,
       "scores": [
@@ -7956,8 +8204,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama ialah deret bilangan dengan beda +2. Pola kedua yaitu deret dengan rasio suku berikutnya ialah ×3. Pola yang ketiga yaitu deret dengan rasio suku berikutnya ×2. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 13, 45, dan 32. Jawaban: C 211"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 10. Tiap selisih berikutnya bertambah 6. Urutan lengkapnya 36, 46, 62, 84, 112, 146, 186, 232, 284, 342. Jadi isian yang diminta adalah 284, 342.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-309",
@@ -7966,13 +8216,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "45, 54, 51, 62, 57, 70, …, …, …,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n4, 8, 12, 9, 18, 22, 19, 38, …, …",
       "options": [
-        "63, 78, 69",
-        "65, 73, 67",
-        "60, 75, 85",
-        "61, 76, 76",
-        "62, 77, 73"
+        "43, 39",
+        "41, 40",
+        "42, 37",
+        "42, 39",
+        "44, 41"
       ],
       "ans": 3,
       "scores": [
@@ -7982,8 +8232,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama sukunya selalu tetap pada suku sebelum sama sesudahnya. Pola yang kedua merupakan deret dengan beda selalu tetap -5. Sedangkan pola ketiga ialah deret dengan beda selalu konstan +5. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan diperoleh lanjutan dari deret di atas adalah 47, 35 dan 69. Jawaban: B"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +4, −3. Urutan lengkapnya 4, 8, 12, 9, 18, 22, 19, 38, 42, 39. Jadi isian yang diminta adalah 42, 39.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-310",
@@ -7992,13 +8244,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "2, 3, 5, 4, 9, 25, …, …, …,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n2304, 2209, 2116, 2025, 1936, 1849, …, …, 1600, 1521",
       "options": [
-        "25, 104,",
-        "16, 81,",
-        "18, 88,",
-        "14, 77,",
-        "22, 96,"
+        "1765, 1681",
+        "1763, 1682",
+        "1764, 1679",
+        "1766, 1683",
+        "1764, 1681"
       ],
       "ans": 4,
       "scores": [
@@ -8008,8 +8260,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas terdiri dari dua pola, yaitu pola yang pertama ialah deret bilangan dengan beda yang selalu bertambah 6 untuk suku selanjutnya. Pola kedua ialah deret bilangan dengan beda selalu bertambah 8 dengan suku sebelumnya. Sehingga lanjutan dari deret tersebut dapat ditentukan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret di atas adalah 63, 78, dan 69. Jawaban: D 212"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 48. Urutan lengkapnya 2304, 2209, 2116, 2025, 1936, 1849, 1764, 1681, 1600, 1521. Jadi isian yang diminta adalah 1764, 1681.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-311",
@@ -8018,13 +8272,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "5, 5, 8, 10, 12, 13, …, …, …, 40,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n5, 41, 48, 91, 141, 234, 377, 613, …, …",
       "options": [
-        "20, 19, 18",
-        "19, 18, 17",
-        "17, 21, 23",
-        "22, 24, 27",
-        "23, 21, 19"
+        "992, 1607",
+        "993, 1607",
+        "991, 1608",
+        "992, 1605",
+        "994, 1609"
       ],
       "ans": 0,
       "scores": [
@@ -8034,8 +8288,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola suku berikutnya merupakan kuadrat dari bilangan sebelumnya. Pada deret di atas terdapat tiga pola yang sama, sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, lanjutan dari deret di atas adalah 16, 81, dan 625. Jawaban: A"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 5, 41, 48, 91, 141, 234, 377, 613, 992, 1607. Jadi isian yang diminta adalah 992, 1607.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-312",
@@ -8044,13 +8300,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "70, 74, 62, 50, 54, …, …, …,",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n48, 8, 139, 51, 16, 131, 54, 32, 123, …, …, …",
       "options": [
-        "40, 38, 32",
-        "42, 42, 34",
-        "46, 44, 36",
-        "46, 42, 32",
-        "44, 40, 38"
+        "58, 64, 116",
+        "57, 64, 115",
+        "56, 65, 113",
+        "57, 62, 117",
+        "59, 66, 115"
       ],
       "ans": 1,
       "scores": [
@@ -8060,8 +8316,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama ialah deret bilangan dengan beda ×2. Pola kedua yaitu deret dengan rasio suku berikutnya ialah +7. Pola yang ketiga yaitu deret dengan rasio suku berikutnya +5. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 20, 19, dan 18. Jawaban: A"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 48, 8, 139, 51, 16, 131, 54, 32, 123, 57, 64, 115. Jadi isian yang diminta adalah 57, 64, 115.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-313",
@@ -8070,13 +8328,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "40, 44, 36, 52, …, …, …,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n44, 88, 78, 156, 146, 292, …, …, 554, 1108",
       "options": [
-        "34, 88, -22",
-        "20, 84, -44",
-        "64, 98, 18",
-        "52, 94, 12",
-        "48, 92, -4"
+        "283, 564",
+        "281, 565",
+        "282, 564",
+        "282, 562",
+        "284, 566"
       ],
       "ans": 2,
       "scores": [
@@ -8086,8 +8344,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu yang pertama bilangan berikutnya merupakan bilangan sebelumnya dikurangi 8. Pola kedua ialah bilangan berikutnya merupakan bilangan sebelumnya dikali 2. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas diperoleh bahwa lanjutan dari deret tersebut adalah 52, 51, dan 104. Jawaban: A"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 44, 88, 78, 156, 146, 292, 282, 564, 554, 1108. Jadi isian yang diminta adalah 282, 564.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-314",
@@ -8096,13 +8356,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "1, …, …, …, 125, 216, 343",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n1, 8, 27, 64, 125, 216, 343, 512, …, …",
       "options": [
-        "4, 18, 56",
-        "8, 27, 64",
-        "12, 36, 71",
-        "14, 42, 84",
-        "2, 8, 24"
+        "730, 1000",
+        "728, 1001",
+        "729, 998",
+        "729, 1000",
+        "731, 1002"
       ],
       "ans": 3,
       "scores": [
@@ -8112,8 +8372,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola bertingkat, dimana pola yang kedua adalah selalu dikali -2. Sedangkan pola pertama merupakan perkalian antara pengkali pertama dengan -2. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari perhitungan diperoleh lanjutan deret di atas adalah 20, 84, dan -44. Jawaban: E"
+      "trick": "Uji akar pangkat tiga dari suku-suku yang diketahui.",
+      "explanation": "Deret terdiri dari kubik bilangan 1 sampai 10. Urutan lengkapnya 1, 8, 27, 64, 125, 216, 343, 512, 729, 1000. Jadi isian yang diminta adalah 729, 1000.",
+      "hintKind": "seq-cube",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-315",
@@ -8122,13 +8384,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "24, 15, 18, 23, 36, …, …, …,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n183, 9, 175, 18, 167, 36, 159, 72, …, …",
       "options": [
-        "32, 31, 72",
-        "42, 33, 98",
-        "40, 35, 86",
-        "33, 29, 76",
-        "34, 30, 84"
+        "152, 144",
+        "150, 145",
+        "151, 142",
+        "153, 146",
+        "151, 144"
       ],
       "ans": 4,
       "scores": [
@@ -8138,8 +8400,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola yang sama yang saling selang-seling. Dimana deret tersebut mempunyai beda yang selang-seling yaitu -8 dan -10. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: 213 Jadi, dari perhitungan diperoleh lanjutan dari deret tersebuta adalah 61, 59, dan 53. Jawaban: A"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 8 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 183, 9, 175, 18, 167, 36, 159, 72, 151, 144. Jadi isian yang diminta adalah 151, 144.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-316",
@@ -8148,13 +8412,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "45, 51, 55, 41, 69, 27, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n44, 53, 66, 83, 104, 129, …, …, 228, 269",
       "options": [
-        "75, 13, 93",
-        "78, 15, 85",
-        "67, 7,",
-        "69, 19,",
-        "87, 9,"
+        "158, 191",
+        "159, 191",
+        "157, 192",
+        "158, 189",
+        "160, 193"
       ],
       "ans": 0,
       "scores": [
@@ -8164,8 +8428,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu pola yang pertama ialah deret bilangan dengan beda +4 dengan suku sesudahnya. Pola kedua ialah deret bilangan dengan beda +8 dengan suku sesudahnya. Pola yang ketiga ialah deret bilangan dengan rasio ×2 dengan suku sesudahnya. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret di atas adalah 32, 31, dan 72. Jawaban: B"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 9. Tiap selisih berikutnya bertambah 4. Urutan lengkapnya 44, 53, 66, 83, 104, 129, 158, 191, 228, 269. Jadi isian yang diminta adalah 158, 191.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-317",
@@ -8174,13 +8440,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "30, 14, 12, 34, 22, 24, …, …, ….,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n12, 24, 29, 26, 52, 57, 54, 108, …, …",
       "options": [
-        "39, 32, 56",
-        "43, 35, 58",
-        "31, 37, 62",
-        "33, 27, 52",
-        "35, 28, 54"
+        "114, 110",
+        "113, 110",
+        "112, 111",
+        "113, 108",
+        "115, 112"
       ],
       "ans": 1,
       "scores": [
@@ -8190,8 +8456,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola bahwa bilangan sesudahnya merupakan hasil antara bilangan sebelumnya dengan bilangan asli. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari perhitungan diperoleh lanjutan dari deret tersebut adalah 240, 1440, dan 10080. Jawaban: D"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +5, −3. Urutan lengkapnya 12, 24, 29, 26, 52, 57, 54, 108, 113, 110. Jadi isian yang diminta adalah 113, 110.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-318",
@@ -8200,13 +8468,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "13, 6, 6, 15, 12, 18, …, …, …, 19,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n3136, 3025, 2916, 2809, 2704, 2601, 2500, 2401, …, …",
       "options": [
-        "23, 43, 65",
-        "21, 38, 58",
-        "17, 24, 54",
-        "27, 46, 86",
-        "34, 56, 68 79"
+        "2305, 2209",
+        "2303, 2210",
+        "2304, 2209",
+        "2304, 2207",
+        "2306, 2211"
       ],
       "ans": 2,
       "scores": [
@@ -8216,8 +8484,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu pola yang pertama ialah deret bilangan dengan beda +4 dengan suku sesudahnya. Pola kedua ialah deret bilangan dengan beda +8 dengan suku sesudahnya. Pola yang ketiga ialah deret bilangan dengan rasio ×2 dengan suku sesudahnya. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret di atas adalah 39, 32, dan 56. Jawaban: C"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 56. Urutan lengkapnya 3136, 3025, 2916, 2809, 2704, 2601, 2500, 2401, 2304, 2209. Jadi isian yang diminta adalah 2304, 2209.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-319",
@@ -8226,13 +8496,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "400, 361, 324, 289, …, …, …, 169",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n3249, 3136, 3025, 2916, 2809, 2704, …, …, 2401, 2304",
       "options": [
-        "214, 164,",
-        "286, 264,",
-        "256, 225,",
-        "242, 214,",
-        "238, 196,"
+        "2602, 2500",
+        "2600, 2501",
+        "2601, 2498",
+        "2601, 2500",
+        "2603, 2502"
       ],
       "ans": 3,
       "scores": [
@@ -8242,8 +8512,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama ialah deret bilangan dengan beda +2. Pola kedua yaitu deret dengan rasio suku berikutnya ialah ×2. Pola yang ketiga yaitu deret dengan rasio suku berikutnya ×3. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 17, 24, dan 54. Jawaban: C"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 57. Urutan lengkapnya 3249, 3136, 3025, 2916, 2809, 2704, 2601, 2500, 2401, 2304. Jadi isian yang diminta adalah 2601, 2500.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-320",
@@ -8252,13 +8524,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "110, 98, 86, …, …, …, 38,",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n56, 8, 147, 59, 16, 139, 62, 32, 131, …, …, …",
       "options": [
-        "74, 62, 50",
-        "70, 58, 52",
-        "68, 54, 44",
-        "82, 74, 60",
-        "80, 66, 56"
+        "66, 64, 124",
+        "64, 65, 121",
+        "65, 62, 125",
+        "67, 66, 123",
+        "65, 64, 123"
       ],
       "ans": 4,
       "scores": [
@@ -8268,8 +8540,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola bilangan kuadrat yang susunannya menurun. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 256, 225, dan 196. Jawaban: B"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 56, 8, 147, 59, 16, 139, 62, 32, 131, 65, 64, 123. Jadi isian yang diminta adalah 65, 64, 123.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-321",
@@ -8278,13 +8552,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "28, 30, 47, 25, 33, 50, …, …, …, 19,",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n52, 104, 94, 188, 178, 356, 346, 692, …, …",
       "options": [
-        "24, 40, 57",
-        "21, 35, 52",
-        "25, 37, 59",
-        "22, 36, 53",
-        "23, 38, 55"
+        "682, 1364",
+        "683, 1364",
+        "681, 1365",
+        "682, 1362",
+        "684, 1366"
       ],
       "ans": 0,
       "scores": [
@@ -8294,8 +8568,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai sebuah pola yaitu deret bilangan mempunyi beda yang tetap yaitu -12. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: 215 Jadi, dari pembahasan diperoleh lanjutan dari deret di atas adalah 74, 62, dan 50. Jawaban: C"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 52, 104, 94, 188, 178, 356, 346, 692, 682, 1364. Jadi isian yang diminta adalah 682, 1364.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-322",
@@ -8304,13 +8580,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "13, 4, 18, 12, 23, 36, …, …, …, 324",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n204, 9, 201, 18, 198, 36, …, …, 192, 144",
       "options": [
-        "28, 108, 33",
-        "42, 214, 53",
-        "38, 196, 45",
-        "32, 154, 39",
-        "29, 114, 35"
+        "196, 72",
+        "195, 72",
+        "194, 73",
+        "195, 70",
+        "197, 74"
       ],
       "ans": 1,
       "scores": [
@@ -8320,8 +8596,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Jawaban: A"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 3 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 204, 9, 201, 18, 198, 36, 195, 72, 192, 144. Jadi isian yang diminta adalah 195, 72.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-323",
@@ -8330,13 +8608,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "B, 12, G, 36, L, …, …, …, V, 972",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n207, 3, 203, 6, 199, 12, 195, 24, …, …",
       "options": [
-        "126, O,",
-        "140, S,",
-        "164, T,",
-        "98, P,",
-        "108, Q,"
+        "192, 48",
+        "190, 49",
+        "191, 48",
+        "191, 46",
+        "193, 50"
       ],
       "ans": 2,
       "scores": [
@@ -8346,8 +8624,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu yang pertama ialah deret bilangan dengan beda selalu tetap yaitu +5. Sedangkan pola kedua yaitu deret bilangan dengan rasio yang sama, yaitu ×3. Sehingga awalan dari deret di atas dapat ditentukan sebagai berikut: 216 Jadi, dari perhitungan diperoleh awalan dari deret di atas adalah 28, 108, dan 33. Jawaban: E"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 4 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 207, 3, 203, 6, 199, 12, 195, 24, 191, 48. Jadi isian yang diminta adalah 191, 48.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-324",
@@ -8356,13 +8636,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "116, 94, 108, 86, 96, 74, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n52, 60, 70, 82, 96, 112, 130, 150, …, …",
       "options": [
-        "88, 52, 68 80",
-        "88, 66, 76",
-        "90, 54, 64",
-        "86, 66, 72",
-        "84, 54, 76"
+        "173, 196",
+        "171, 197",
+        "172, 194",
+        "172, 196",
+        "174, 198"
       ],
       "ans": 3,
       "scores": [
@@ -8372,8 +8652,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu yang pertama adalah deret huruf alfabeta dengan beda +4. Sedangkan pola kedua merupakan deret dengan suku berikutnya merupakan hasil kali perkalian antara suku sebelumnya dikali 3. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 108, Q, dan 324. Jawaban: C"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 8. Tiap selisih berikutnya bertambah 2. Urutan lengkapnya 52, 60, 70, 82, 96, 112, 130, 150, 172, 196. Jadi isian yang diminta adalah 172, 196.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-325",
@@ -8382,13 +8664,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "9, 85, 14, 79, 21, 71, …, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n3, 6, 12, 9, 18, 24, …, …, 48, 45",
       "options": [
-        "28, 58, 44, 57",
-        "30, 61, 41, 49",
-        "34, 67, 46, 35",
-        "37, 78, 48, 31",
-        "33, 65, 45, 53"
+        "22, 42",
+        "20, 43",
+        "21, 40",
+        "23, 44",
+        "21, 42"
       ],
       "ans": 4,
       "scores": [
@@ -8398,8 +8680,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu pola pertama merupakan deret bilangan dengan beda +20. Sedangkan pola kedua merupakan deret bilangan dengan rasio :2. Sehingga lanjutan dari deret tersebut adalah: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 73, 112, 93, dan 56. Jawaban: D"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +6, −3. Urutan lengkapnya 3, 6, 12, 9, 18, 24, 21, 42, 48, 45. Jadi isian yang diminta adalah 21, 42.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-326",
@@ -8408,13 +8692,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "17, 80, 23, 72, 29, 64, …, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n4096, 3969, 3844, 3721, 3600, 3481, 3364, 3249, …, …",
       "options": [
-        "35, 56, 41, 48",
-        "31, 62, 47, 57",
-        "33, 58, 43, 50",
-        "47, 57, 65, 71",
-        "42, 48, 56, 64"
+        "3136, 3025",
+        "3137, 3025",
+        "3135, 3026",
+        "3136, 3023",
+        "3138, 3027"
       ],
       "ans": 0,
       "scores": [
@@ -8424,8 +8708,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas terdiri dari dua pola, yaitu pola yang pertama ialah deret bilangan dengan beda yang selalu bertambah 2 untuk suku selanjutnya. Pola kedua ialah deret bilangan dengan beda yang selalu berkurang 2 juga untuk suku berikutnya. Sehingga lanjutan dari deret tersebut dapat ditentukan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret di atas adalah 30, 61, 41, dan 49. Jawaban: A"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 64. Urutan lengkapnya 4096, 3969, 3844, 3721, 3600, 3481, 3364, 3249, 3136, 3025. Jadi isian yang diminta adalah 3136, 3025.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-327",
@@ -8434,13 +8720,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "60, 9, 51, 27, 42, …, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n10, 57, 69, 128, 199, 329, 530, 861, …, …",
       "options": [
-        "91, 27, 314, 17",
-        "65, 41, 186, 31",
-        "73, 37, 214, 27",
-        "81, 33, 243, 24",
-        "85, 30, 276, 21"
+        "1394, 2256",
+        "1393, 2256",
+        "1392, 2257",
+        "1393, 2254",
+        "1395, 2258"
       ],
       "ans": 1,
       "scores": [
@@ -8450,8 +8736,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola bilangan, yaitu pola yang pertama merupakan deret bilangan dengan beda tetap yaitu +6. Pola kedua merupakan deret bilangan dengan beda tetap yaitu -8. Sehingga lanjutan dari deret di atas dapat dilengakpkan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret tersebut adalah 35, 56, 41, dan 48. Jawaban: A"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 10, 57, 69, 128, 199, 329, 530, 861, 1393, 2256. Jadi isian yang diminta adalah 1393, 2256.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-328",
@@ -8460,13 +8748,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "14, 30, 20, 18, 25, 20, …, …., …, …",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n64, 8, 155, 67, 16, 147, 70, …, …, …, 64, 131",
       "options": [
-        "32, 28, 20, 22",
-        "29, 26, 24, 34",
-        "28, 30, 30, 22",
-        "24, 26, 22, 24",
-        "22, 20, 20, 26"
+        "33, 139, 74",
+        "31, 140, 71",
+        "32, 139, 73",
+        "32, 137, 75",
+        "34, 141, 73"
       ],
       "ans": 2,
       "scores": [
@@ -8476,8 +8764,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu pola yang pertama ialah deret bilangan dengan beda yang selalu tetap yaitu -9. Pola yang kedua merupakan deret bilangan dengan rasio selalu konstan ×3. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: 217 Jadi, dari pembahasan diperoleh lanjutan dari deret tersebut adalah 81, 33, 243 dan 24. Jawaban: C"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 64, 8, 155, 67, 16, 147, 70, 32, 139, 73, 64, 131. Jadi isian yang diminta adalah 32, 139, 73.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-329",
@@ -8486,13 +8776,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "47, 112, 35, 123, 23, 134, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n60, 120, 110, 220, 210, 420, 410, 820, …, …",
       "options": [
-        "15, 163, 3",
-        "13, 159, 0",
-        "11, 145, -1",
-        "9, 149, -3",
-        "18, 176, 5"
+        "811, 1620",
+        "809, 1621",
+        "810, 1618",
+        "810, 1620",
+        "812, 1622"
       ],
       "ans": 3,
       "scores": [
@@ -8502,8 +8792,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu pola yang pertama ialah deret bilangan dengan beda tetap +4. Pola yang kedua merupakan deret bilangan dengan beda yang konstan yaitu -5. Sedangkan pola ketiga merupakan deret bilangan dengan suku yang selalu tetap yaitu 13. Sehingga lanjutand ari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan dapat disimpulkan bahwa lanjutan dari deret di atas adalah 22, 20, 20 dan 26. Jawaban: E"
+      "trick": "Uji pengali pada langkah ganjil dan pengurang pada langkah genap.",
+      "explanation": "Ulangi operasi ×2 lalu −10 dari kiri. Urutan lengkapnya 60, 120, 110, 220, 210, 420, 410, 820, 810, 1620. Jadi isian yang diminta adalah 810, 1620.",
+      "hintKind": "seq-alternate",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-330",
@@ -8512,13 +8804,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "17, 384, 37, 192, 57, …, …, …., ….",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n71, 464, 80, 459, 89, 454, 98, 449, …, …",
       "options": [
-        "87, 75, 51,",
-        "114, 63, 59, 77",
-        "108, 71, 53, 85",
-        "96, 77, 48, 97",
-        "92, 79, 45,"
+        "108, 444",
+        "106, 445",
+        "107, 442",
+        "109, 446",
+        "107, 444"
       ],
       "ans": 4,
       "scores": [
@@ -8528,8 +8820,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu pola pertama ialah deret bilangan dengan beda yang selalu konstan yaitu -12. Pola yang kedua ialah deret bilangan dengan beda yang konstan ialah +11. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: 218 Jadi, dari pembahasan dapat simpulkan lanjutan dari deret di atas adalah 11, 145, dan -1. Jawaban: D"
+      "trick": "Pisahkan dua baris, satu untuk tiap posisi ganjil dan satu untuk posisi genap.",
+      "explanation": "Posisi ganjil bertambah 9 dan posisi genap berkurang 5. Urutan lengkapnya 71, 464, 80, 459, 89, 454, 98, 449, 107, 444. Jadi isian yang diminta adalah 107, 444.",
+      "hintKind": "seq-split",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-331",
@@ -8538,13 +8832,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "19, 6, 11, 21, 12, 33, 23, .., …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n231, 4, 225, 8, 219, 16, …, …, 207, 64",
       "options": [
-        "24, 99, 25, 48",
-        "23, 107, 31, 55",
-        "34, 134, 45, 77",
-        "26, 78, 29, 37",
-        "25, 86, 33, 41"
+        "213, 32",
+        "214, 32",
+        "212, 33",
+        "213, 30",
+        "215, 34"
       ],
       "ans": 0,
       "scores": [
@@ -8554,8 +8848,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu pola pertama merupakan deret bilangan dengan beda +20. Sedangkan pola kedua merupakan deret bilangan dengan rasio :2. Sehingga lanjutan dari deret tersebut adalah: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 77, 48, dan 97. Jawaban: C"
+      "trick": "Uji selisih dan rasio secara terpisah pada tiap jalur berselang-seling.",
+      "explanation": "Di posisi ganjil, kurangi 6 setiap langkah. Di posisi genap, kalikan dua. Urutan lengkapnya 231, 4, 225, 8, 219, 16, 213, 32, 207, 64. Jadi isian yang diminta adalah 213, 32.",
+      "hintKind": "seq-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-332",
@@ -8564,13 +8860,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "3, 4, 5, 9, 16, 25, …, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n60, 67, 79, 96, 118, 145, 177, 214, …, …",
       "options": [
-        "68, 182, 248, 4536",
-        "71, 222, 512, 5981",
-        "81, 256, 625, 6561",
-        "89, 315, 729, 7563",
-        "64, 144, 164, 3879"
+        "257, 303",
+        "256, 303",
+        "255, 304",
+        "256, 301",
+        "258, 305"
       ],
       "ans": 1,
       "scores": [
@@ -8580,8 +8876,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama ialah deret bilangan dengan beda +2. Pola kedua yaitu deret dengan rasio suku berikutnya ialah ×2. Pola yang ketiga yaitu deret dengan rasio suku berikutnya ×3. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 24, 99, 25, dan 48. Jawaban: C"
+      "trick": "Buat baris selisih pertama dan cari kenaikan tetap pada baris itu.",
+      "explanation": "Selisih pertama sebesar 7. Tiap selisih berikutnya bertambah 5. Urutan lengkapnya 60, 67, 79, 96, 118, 145, 177, 214, 256, 303. Jadi isian yang diminta adalah 256, 303.",
+      "hintKind": "seq-diff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-333",
@@ -8590,13 +8888,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "43, 89, 49, 96, 55, 105, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n11, 22, 29, 26, 52, 59, 56, 112, …, …",
       "options": [
-        "59, 135, 75",
-        "65, 123, 83",
-        "73, 145, 93",
-        "85, 169,",
-        "61, 116, 67"
+        "120, 116",
+        "118, 117",
+        "119, 116",
+        "119, 114",
+        "121, 118"
       ],
       "ans": 2,
       "scores": [
@@ -8606,8 +8904,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola suku berikutnya merupakan kuadrat dari bilangan sebelumnya. Pada deret di atas terdapat tiga pola yang sama, sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, lanjutan dari deret di atas adalah 81, 256, 625, dan 6561. Jawaban: D"
+      "trick": "Uji apakah rangkaian tiga operasi yang sama terulang dua kali.",
+      "explanation": "Ulangi satu putaran ×2, +7, −3. Urutan lengkapnya 11, 22, 29, 26, 52, 59, 56, 112, 119, 116. Jadi isian yang diminta adalah 119, 116.",
+      "hintKind": "seq-cycle",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-334",
@@ -8616,13 +8916,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "29, 62, 31, 66, 36, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n5184, 5041, 4900, 4761, 4624, 4489, …, …, 4096, 3969",
       "options": [
-        "66, 66, 94",
-        "82, 36, 90",
-        "72, 44, 80",
-        "70, 48, 94",
-        "62, 54, 86"
+        "4357, 4225",
+        "4355, 4226",
+        "4356, 4223",
+        "4356, 4225",
+        "4358, 4227"
       ],
       "ans": 3,
       "scores": [
@@ -8632,8 +8932,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai pola dimana suku berikutnya mempunyai beda +9 dengan suku sebelumnya. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan diperoleh lanjutan dari deret di atas adalah 60, 69, dan 78. Jawaban: B 219"
+      "trick": "Cari akar kuadrat suku yang diketahui dan perhatikan arah urutannya.",
+      "explanation": "Akar kuadratnya turun satu demi satu dari 72. Urutan lengkapnya 5184, 5041, 4900, 4761, 4624, 4489, 4356, 4225, 4096, 3969. Jadi isian yang diminta adalah 4356, 4225.",
+      "hintKind": "seq-square",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-335",
@@ -8642,13 +8944,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "34, 7, 8, 36, 21, 16, 38, 63, …, …, …",
+      "q": "Tentukan dua bilangan yang hilang, dari kiri ke kanan.\n7, 65, 74, 141, 217, 360, 579, 941, …, …",
       "options": [
-        "32, 40,",
-        "56, 22,",
-        "48, 28,",
-        "42, 32,",
-        "37, 36,"
+        "1523, 2465",
+        "1521, 2466",
+        "1522, 2463",
+        "1524, 2467",
+        "1522, 2465"
       ],
       "ans": 4,
       "scores": [
@@ -8658,8 +8960,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai dua pola, yaitu yang pertama ialah deret bilangan dengan beda selalu tetap yaitu +5. Sedangkan pola kedua yaitu deret bilangan dengan rasio yang sama, yaitu ×3. Sehingga awalan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari perhitungan diperoleh awalan dari deret di atas adalah 11, 10, dan 16. Jawaban: D 220"
+      "trick": "Hitung selisih setiap suku dengan jumlah dua suku sebelumnya.",
+      "explanation": "Setiap suku baru merupakan jumlah dua suku sebelumnya ditambah 2. Urutan lengkapnya 7, 65, 74, 141, 217, 360, 579, 941, 1522, 2465. Jadi isian yang diminta adalah 1522, 2465.",
+      "hintKind": "seq-recur",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-336",
@@ -8668,13 +8972,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
       "level": "HOTS",
-      "q": "82, 80, 75, 82, 75, 80, 82, …, …, …",
+      "q": "Tentukan tiga bilangan yang hilang, dari kiri ke kanan.\n72, 8, 163, 75, 16, 155, 78, 32, 147, …, …, …",
       "options": [
-        "85, 87, 89",
-        "77, 87, 97",
-        "79, 91,",
-        "70, 85, 82",
-        "67, 83, 93"
+        "81, 64, 139",
+        "82, 64, 140",
+        "80, 65, 137",
+        "81, 62, 141",
+        "83, 66, 139"
       ],
       "ans": 0,
       "scores": [
@@ -8684,23 +8988,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pembahasan: TIPS: Deret di atas mempunyai tiga pola, yaitu yang pertama ialah deret bilangan dengan beda +2. Pola kedua yaitu deret dengan rasio suku berikutnya ialah ×3. Pola yang ketiga yaitu deret dengan rasio suku berikutnya ×2. Sehingga lanjutan dari deret di atas dapat ditentukan sebagai berikut: Jadi, dari pembahasan di atas dapat disimpulkan bahwa lanjutan dari deret di atas adalah 32, 40, dan 189. Jawaban: E"
+      "trick": "Buat tiga kolom dan bandingkan suku yang terpisah tiga posisi.",
+      "explanation": "Baca tiap kolom pada kelompok tiga suku. Kolom pertama naik 3, kolom kedua dikali 2, kolom ketiga turun 8. Urutan lengkapnya 72, 8, 163, 75, 16, 155, 78, 32, 147, 81, 64, 139. Jadi isian yang diminta adalah 81, 64, 139.",
+      "hintKind": "seq-three",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-337",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Setiap hari Heri menabung sebesar Rp500,00. Jika jumlah tabungan Heri saat ini adalah Rp12.500,00, maka setelah 13 hari besar tabungan Heri menjadi ….",
       "options": [
-        "Rp19.000,00",
-        "Rp21.000,00",
-        "Rp6.500,00",
-        "Rp13.000,00",
-        "Rp18.000,00"
+        "Rp6.500",
+        "Rp19.000",
+        "Rp18.500",
+        "Rp19.500",
+        "Rp21.000"
       ],
       "ans": 1,
       "scores": [
@@ -8710,8 +9016,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "JAWABAN: E Menurut KBBI, kata graha atau gerha memiliki makna yang sama dengan kata tempat tinggal atau kantor. Sehigga, pilihan yang tepat adalah pilihan E. kantor."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Setoran selama 13 hari = 13 × 500 = 6.500. Jumlahkan dengan saldo awal Rp12.500.",
+      "hintKind": "linear",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-338",
@@ -8722,11 +9030,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Andi membeli 12 celana dengan harga Rp336.000,00. Apabila Riski ingin membeli 18 celana yang sama seperti yang dibeli Andi, maka Riski harus membayar sebesar …",
       "options": [
-        "Rp486.000,00",
-        "Rp478.000,00",
-        "Rp624.000,00",
-        "Rp530.000,00",
-        "Rp504.000,00"
+        "Rp424.000",
+        "Rp448.000",
+        "Rp504.000",
+        "Rp560.000",
+        "Rp624.000"
       ],
       "ans": 2,
       "scores": [
@@ -8736,8 +9044,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Hubungan sistematis antara kalimat dalam suatu paragraf suatu wacana antara lain: sebab-akibat, parafrasis, perbandingan, amplifikasi, aditif, identifikasi, umum-khusus, dan referensi. Hubungan sebab-akibat adalah kalimat yang satu menjadi sebab dari satu kejadian dan kalimat yang lain merupakan akibatnya. Hubungan sebab-akibat yang dapat disimpulkan dari teks tersebut adalah Akibat adanya perang dagang antara Amerika dan China, pasar ekspor kayu di Indonesia terutama untuk kayu sengon dan kayu karet semakin meningkat."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Satu celana berharga 336.000/12 = 28.000. Harga 18 celana = 18 × 28.000 = 504.000.",
+      "hintKind": "unit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-339",
@@ -8746,13 +9056,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Seorang pedagang buah membeli 50 kg mangga dengan harga Rp400.000,00. Kemudian pedagang tersebut menjual kembali mangga tersebut dengan harga Rp9.000,00 tiap kilogramnya. Karena terlalu lama ditampung, ada 1 kg mangga tersebut membusuk dan tidak dapat dijual kembali. Maka dari penjualan mangga tersebut diperoleh bahwa 86 pedagang buah tersebut mengalami … (SOAL HOTS)",
+      "q": "Seorang pedagang buah membeli 50 kg mangga dengan harga Rp400.000,00. Kemudian pedagang tersebut menjual kembali mangga tersebut dengan harga Rp9.000,00 tiap kilogramnya. Karena terlalu lama ditampung, ada 1 kg mangga tersebut membusuk dan tidak dapat dijual kembali. Maka dari penjualan mangga tersebut diperoleh bahwa pedagang buah tersebut mengalami …",
       "options": [
-        "Untung sebesar Rp41.000,00",
-        "Rugi sebesar Rp45.000,00",
-        "Rugi sebesar Rp41.000,00 Koperasi sekolah membeli 5 lusin pulpen dengan harga Rp18.000 per lusin. Jika koperasi tersebut menghendaki mendapatkan keuntungan sebesar Rp36.000,00, maka harga jual untuk setiap pulpen adalah ….",
-        "Untung sebesar Rp 50.000,00",
-        "Untung sebesar Rp45.000,00"
+        "Untung Rp50.000",
+        "Rugi Rp41.000",
+        "Untung Rp32.000",
+        "Untung Rp41.000",
+        "Untung Rp49.000"
       ],
       "ans": 3,
       "scores": [
@@ -8762,23 +9072,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Kalimat sumbang adalah kalimat yang tidak sesuai dengan topik pembicaraan atau gagasan utama dalam suatu paragraf. Kalimat sumbang seringkali disebut dengan kalimat tidak padu. Ciri-ciri kalimat sumbang: Kalimatnya bertolak belakang dengan pokok pembicaraan Jika dibaca secara runtut, kalimat ini tidak ada hubungannya dengan kalimat sebelum maupun sesudahnya Dengan demikian, kalimat sumbang pada teks tersebut dapat ditemukan pada kalimat nomor 1, yaitu: Akibat perang dagang itu, Indonesia punya potensi untuk mengekspor barang ke kedua negara itu."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Hanya 49 kg terjual. Pendapatan 49 × 9.000 = 441.000. Setelah dikurangi seluruh modal, laba Rp41.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-340",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Pak Roni menjual 50 buah mobil-mobilan dengan harga tiap mobil-mobilan adalah Rp3000,00. Jika setelah menjual semua mobil-mobilannya, ternyata Pak Roni mengalami kerugian sebesar Rp25.000,00, maka harga pembelian seluruh mobil-mobilan itu adalah ….",
+      "q": "Pak Roni menjual 50 buah mobil-mobilan dengan harga tiap mobil-mobilan adalah Rp3.000,00. Jika setelah menjual semua mobil-mobilannya, ternyata Pak Roni mengalami kerugian sebesar Rp25.000,00, maka harga pembelian seluruh mobil-mobilan itu adalah ….",
       "options": [
-        "Rp150.000,00",
-        "Rp175.000,00",
-        "Rp200.000,00",
-        "Rp100.000,00",
-        "Rp125.000,00"
+        "Rp125.000",
+        "Rp147.000",
+        "Rp150.000",
+        "Rp200.000",
+        "Rp175.000"
       ],
       "ans": 4,
       "scores": [
@@ -8788,8 +9100,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "JAWABAN: B Berdasarkan informasi dalam teks, hanya pertanyaan pada pilihan B. Apa saja keuntungan dari peningkatan ekspor kayu bagi Indonesia? yang jawabannya tidak ditemukan dalam teks tersebut."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Omzet 50 × 3.000 = 150.000. Karena rugi, harga pembelian sama dengan omzet ditambah Rp25.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-341",
@@ -8798,13 +9112,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Ibu akan membuat minuman yang 1 terdiri dari sirup 2 liter, air mineral 2 3 1 22 liter, dan cairan pewarna liter. 4 4 Minuman tersebut dimasukkan ke da- 1 lam botol kemasan liter. Banyaknya 4 botol yang diperlukan adalah ….(SOAL HOTS)",
+      "q": "Sebuah usaha mencampur 2,5 liter sari buah, 24,25 liter air dan 0,25 liter sirop. Seluruh campuran dibagi ke dalam botol berisi 1/4 liter. Berapa botol yang terisi penuh?",
       "options": [
-        "108",
-        "105",
-        "104",
-        "102",
-        "100"
+        "108 botol",
+        "102 botol",
+        "104 botol",
+        "106 botol",
+        "112 botol"
       ],
       "ans": 0,
       "scores": [
@@ -8814,8 +9128,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Komentar adalah tanggapan yang ditujukan untuk menerangkan atau menjelaskan hal/ peristiwa yang dibahas. Komentar yang baik adalah yang sesuai dengan isi permasalahan, jelas, tidak bersifat menjatuhkan satu pihak, memiliki alasan logis, menunjukkan kekurangan atau kelemahan beserta 253 buktinya, dan memiliki manfaat yang bersifat membangun. Teks tersebut membahas tentang solusi yang ditawarkan oleh Koran The New York Times terkait konflik India-Pakistan. Dengan demikian, tanggapan logis yang sesuai adalah Semakin tingginya ancaman perang nuklir yang dapat terjadi maka pertikaian diantara kedua negara harus diselesaikan segera."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Volume total 2,5 + 24,25 + 0,25 = 27 liter. Banyak botol = 27 ÷ 0,25 = 108.",
+      "hintKind": "portion",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-342",
@@ -8824,13 +9140,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Ali menabung uang sebesar Rp1.500.000,00 di sebuah bank. Setelah 8 bulan jumlah tabungannya menjadi Rp1.600.000,00. Persentase suku bunga bank tersebut per tahun adalah ….",
+      "q": "Ali menabung uang sebesar Rp1.500.000,00 di sebuah bank. Setelah 8 bulan jumlah tabungannya menjadi Rp1.600.000,00. Persentase suku bunga bank tersebut per tahun adalah …. Gunakan bunga tunggal tanpa biaya administrasi.",
       "options": [
-        "8%",
-        "7,5%",
-        "12,5%",
+        "6,67%",
         "10%",
-        "8,5%"
+        "7,5%",
+        "8%",
+        "12%"
       ],
       "ans": 1,
       "scores": [
@@ -8840,8 +9156,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: E Tujuan penulisan suatu teks berbedabeda, namun umumnya berisi hal-hal berikut: ajakan, larangan, imbauan, kritik dan saran, atau suatu informasi mengenai hal-hal yang baru terjadi. Tujuan penulis dalam wacana tersebut adalah agar pemerintah dapat mempertimbangkan solusi perdamaian bagi kedua negara."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bunga delapan bulan Rp100.000. Suku bunga tahunan = 100.000/1.500.000 × 12/8 × 100% = 10%.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-343",
@@ -8850,13 +9168,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Ahmad membeli sebuah sepeda dengan harga Rp2.250.000,00. Sebulan kemudian Ahmad menjual sepeda tersebut dan mengalami kerugian 20%. Harga jual sepeda tersebut adalah ….(SOAL HOTS)",
+      "q": "Ahmad membeli sebuah sepeda dengan harga Rp2.250.000,00. Sebulan kemudian Ahmad menjual sepeda tersebut dan mengalami kerugian 20%. Harga jual sepeda tersebut adalah ….",
       "options": [
-        "Rp1.750.000,00",
-        "Rp2.300.000,00",
-        "Rp2.150.000,00",
-        "Rp2.000.000,00",
-        "Rp1.800.000,00"
+        "Rp1.750.000",
+        "Rp1.875.000",
+        "Rp1.800.000",
+        "Rp2.150.000",
+        "Rp2.700.000"
       ],
       "ans": 2,
       "scores": [
@@ -8866,23 +9184,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Saran merupakan sebuah solusi yang ditujukan kepada seseorang untuk menyelesaikan suatu permasalahan yang terjadi. Saran yang tepat bagi wacana tersebut adalah: Pemerintah dari kedua negara sebaiknya mulai menurunkan ketegangan dan mencari solusi damai terkait konflik di wilayah Kashmir."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Harga jual menyisakan 80% modal, yaitu 0,8 × 2.250.000 = 1.800.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-344",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Dengan mobil jarak 120 km dapat ditempuh dalam waktu 2 jam, sedangkan dengan jalan kaki jarak 100 meter dapat ditempuh dalam waktu 2 menit. Perbandingan kecepatan mobil dan jalan kaki adalah …",
       "options": [
-        "40 : 1",
-        "30 : 1",
-        "20 : 1",
         "10 : 1",
-        "50 : 1"
+        "12 : 1",
+        "15 : 1",
+        "20 : 1",
+        "30 : 1"
       ],
       "ans": 3,
       "scores": [
@@ -8892,8 +9212,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: E Diantara pilihan jawaban yang ada, hanya informasi pada pilihan jawaban E. Dikenal sebagai jembatan besi pertama di Jawa, jembatan ‘Brug Over Den Brantas te Kediri’ karya John Augustus Roebling ini akhirnya dijadikan cagar budaya oleh Pemkot Kediri pada 18 Maret 2019 yang salah atau tidak sesuai dengan informasi dalam teks. Karena jembatan 254 ‘Brug Over Den Brantas te Kediri’ adalah karya Sytze Westerbaan Muurling."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Mobil melaju 60 km/jam. Pejalan kaki menempuh 50 meter per menit atau 3 km/jam. Rasionya 60 : 3.",
+      "hintKind": "speed-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-345",
@@ -8904,11 +9226,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Perbandingan kelereng Fajri, Fadil, dan Fikri adalah 3 : 7 : 9. Jika jumlah kelereng Fajri dan Fikri 96 butir, jumlah kelereng ketiganya adalah …",
       "options": [
-        "190 butir",
-        "152 butir",
-        "133 butir",
-        "112 butir 87",
-        "210 butir"
+        "96 butir",
+        "144 butir",
+        "168 butir",
+        "210 butir",
+        "152 butir"
       ],
       "ans": 4,
       "scores": [
@@ -8918,23 +9240,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Sebagaimana telah dijelaskan pada soal sebelumnya, yang dimaksud dengan topik adalah ide karangan yang bersifat umum, terdiri dari satu satu dua kata yang singkat. Jadi, topik yang mencakup keseluruhan ide wacana di atas adalah Jembatan ‘Brug Over Den Brantas te Kediri’."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Fajri dan Fikri mewakili 3 + 9 = 12 bagian. Tiap bagian berisi 8 butir. Total 19 × 8 = 152.",
+      "hintKind": "partial-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-346",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Hasil pendataan 30 balita di suatu puskesmas terdapat 6 balita pernah diberi vaksin imunisasi penyakit campak dan polio, 3 balita belum pernah diberi vakin imunisasi kedua penyakit tersebut. Banyak balita yang diberi vaksin campak 2 kali lipat dari vaksin polio. Banyak balita yang diberi vaksin imunisasi campak adalah ….(SOAL HOTS)",
+      "q": "Dari 30 anak, 6 mengikuti kelas musik sekaligus tari dan 3 tidak mengikuti keduanya. Peserta musik dua kali sebanyak peserta tari. Berapa anak yang mengikuti musik, termasuk yang juga mengikuti tari?",
       "options": [
-        "11 balita",
-        "25 balita",
-        "22 balita",
-        "16 balita",
-        "15 balita"
+        "22 anak",
+        "11 anak",
+        "16 anak",
+        "18 anak",
+        "24 anak"
       ],
       "ans": 0,
       "scores": [
@@ -8944,8 +9268,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: E Kelemahan suatu teks dapat dilihat dari runtut atau tidaknya paragraf-paragraf yang membentuk teks tersebut, kesatuan masalah/topik, uraian dari istilahistilah sulit, kelengkapan unsur-unsur pembangun paragraf (gagasan utama, subyek kalimat, kalimat penjelas, ..dll). Dari pengertian tersebut, dapat diketahui kelemahan teks tersebut adalah terdapat kalimat sumbang dalam teks."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Sebanyak 27 anak masuk sedikitnya satu kelompok. Jumlah kedua kelompok 27 + 6 = 33. Dua dari tiga bagian berjumlah 22 anak.",
+      "hintKind": "venn",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-347",
@@ -8954,13 +9280,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Panitia kegiatan sosial menerima sumbangan gula pasir beratnya 22 2 kg, 4 1 1 27 kg, dan 25 kg untuk dibagikan 2 4 kepada sekelompok warga. Setiap warga menerima 2 1 kg. Berapa banyak 2 warga yang menerima gula pasir tersebut?(SOAL HOTS)",
+      "q": "Panitia memperoleh tiga kiriman gula seberat 22,25 kg, 27,5 kg, dan 25,25 kg. Jika setiap warga menerima 2,5 kg dan tidak ada sisa, berapa warga yang menerima gula?",
       "options": [
-        "27",
-        "30",
-        "35",
-        "36",
-        "25"
+        "28 warga",
+        "30 warga",
+        "29 warga",
+        "31 warga",
+        "32 warga"
       ],
       "ans": 1,
       "scores": [
@@ -8970,8 +9296,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Gagasan utama suatu wacana terdapat pada kata kunci (kata yang sering diulang-ulang pemaparannya). Selanjutnya, jika kita perhatikan teks tersebut secara umum memaparkan tentang tudingan Maduro terhadap partai oposisi pimpinan Juan Guaido atas peristiwa pemadaman listrik besar-besaran di Venezuela. Hal ini diperjelas dengan kutipan narasumber, kondisi Venezuela, bukti-bukti, dll dengan subyek penulisan adalah kondisi Venezuela setelah pemadaman listrik. Dengan demikian, ide pokok wacana ini yang tepat adalah: Tudingan Maduro terhadap oposisi dibalik pemadaman listrik di negara tersebut."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Total gula 22,25 + 27,5 + 25,25 = 75 kg. Jumlah penerima 75 ÷ 2,5 = 30.",
+      "hintKind": "portion",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-348",
@@ -8980,13 +9308,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Seorang pedagang membeli 40 kg terigu seharga Rp340.000,00. Terigu ter- 88 sebut dijual dengan keuntungan 12%. Berapakah harga penjualan setiap kg terigu tersebut?",
+      "q": "Seorang pedagang membeli 40 kg terigu seharga Rp340.000,00. Terigu tersebut dijual dengan keuntungan 12%. Berapakah harga penjualan setiap kg terigu tersebut?",
       "options": [
-        "Rp8.500,00",
-        "Rp9.520,00",
-        "Rp9.700,00",
-        "Rp10.200,00",
-        "Rp 8.000,00"
+        "Rp8.500",
+        "Rp9.460",
+        "Rp9.520",
+        "Rp9.700",
+        "Rp10.200"
       ],
       "ans": 2,
       "scores": [
@@ -8996,8 +9324,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: D Sebagaimana telah dijelaskan dalam soal sebelumnya, kelemahan suatu teks dapat dilihat dari runtut atau tidaknya paragraf-paragraf yang membentuk teks tersebut, kesatuan masalah/topik, uraian dari istilah-istilah sulit, kelengkapan unsur-unsur pembangun paragraf (gagasan utama, subyek kalimat, kalimat penjelas, dll). Dari pengertian tersebut, dapat diketahui kelemahan teks tersebut adalah Tidak dijelaskan alasan pelarangan warga untuk keluar rumah saat pemadaman listrik terjadi."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Modal per kg 340.000/40 = 8.500. Harga jualnya 1,12 × 8.500 = 9.520.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-349",
@@ -9006,13 +9336,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Putri menabung uang sebesar Rp2.000.000,00 di sebuah bank. Setelah 7 bulan jumlah tabungannya menjadi Rp2.105.000,00. Persentase suku bunga bank tersebut per tahun adalah …",
+      "q": "Putri menabung uang sebesar Rp2.000.000,00 di sebuah bank. Setelah 7 bulan jumlah tabungannya menjadi Rp2.105.000,00. Persentase suku bunga bank tersebut per tahun adalah … Gunakan bunga tunggal tanpa biaya administrasi.",
       "options": [
-        "12%",
-        "15%",
+        "5,25%",
         "7%",
+        "8,5%",
         "9%",
-        "10%"
+        "10,5%"
       ],
       "ans": 3,
       "scores": [
@@ -9022,23 +9352,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Sebagaimana telah dijelaskan pada soal sebelumnya, tanggapan logis adalah kritik, komentar, dan sebagainya yang sesuai logika atau masuk akal. Teks tersebut membahas tentang aturan perubahan pemadaman listrik besar-besaran di Venezuela. Diantara pilihan jawaban yang ada, tanggapan logis yang sesuai dengan informasi dalam teks adalah Maraknya penjarahan akibat pemadaman listrik di negara tersebut membuat masyarakat menjadi takut untuk keluar rumah."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bunga tujuh bulan Rp105.000. Persentase setahun = 105.000/2.000.000 × 12/7 × 100% = 9%.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-350",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Sepeda motor menempuh jarak 45 km per jam. Sementara becak menempuh jarak 9000 meter per jam. Perbandingan kecepatan sepeda motor dan becak adalah …",
       "options": [
-        "7 : 1",
-        "6 : 1",
-        "5 : 1",
-        "4 : 3",
-        "3 : 1"
+        "1 : 5",
+        "3 : 1",
+        "4 : 1",
+        "9 : 1",
+        "5 : 1"
       ],
       "ans": 4,
       "scores": [
@@ -9048,8 +9380,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: E Kalimat kritik adalah kalimat yang berisi tanggapan atau ungkapan mengenai baik atau buruknya suatu tindakan yang akan atau sudah dilakukan. Kalimat kritik yang sesuai dengan wacana tersebut adalah: Masalah mengembalikan pasokan listrik di Venezuela sebaiknya segera ditangani secara serius mengingat pemadaman listrik yang terjadi telah menaikkan tingkat kriminalitas di negara itu."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "9.000 m/jam sama dengan 9 km/jam. Sederhanakan 45 : 9 dengan membagi kedua bilangan dengan 9.",
+      "hintKind": "speed-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-351",
@@ -9060,11 +9394,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Perbandingan permen Aurel, Rani dan Dhea adalah 5 : 3 : 2. Sementara jumlah permen Aurel dan Rani adalah 64. Jumlah permen tiga orang tersebut adalah ….",
       "options": [
-        "108",
-        "88",
         "80",
+        "64",
         "72",
-        "112"
+        "96",
+        "108"
       ],
       "ans": 0,
       "scores": [
@@ -9074,8 +9408,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Sebagaimana telah dijelaskan pada soal sebelumnya, gagasan utama suatu wacana terdapat pada kata kunci (kata yang sering diulang-ulang pemaparannya). Selanjutnya, jika kita perhatikan teks tersebut secara umum memaparkan tentang jembatan trans Papua. Hal ini diperjelas dengan alasan pembangunan, kondisi daerah, kendala, dan lain-lain. Dengan demikian, ide pokok wacana ini yang tepat adalah Pembangunan jembatan trans di Papua. 255"
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Delapan bagian bernilai 64, sehingga tiap bagian bernilai 8. Ketiganya berjumlah 10 bagian atau 80.",
+      "hintKind": "partial-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-352",
@@ -9084,13 +9420,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Dalam kegiatan bakti sosial, Pak Riski menerima sumbangan gula dari tiga 1 warga sebanyak 24 kg, 28 kg dan 4 3 47 kg. Gula tersebut dibagikan 4 kepada sejumlah warga yang masing- 1 masing warga memperoleh 2 kg. 2 Banyaknya warga yang mendapatkan gula tersebut adalah …",
+      "q": "Tiga kiriman gula seberat 24,25 kg, 28 kg dan 47,75 kg akan dibagikan. Setiap warga menerima 2½ kg gula. Berapa warga yang memperoleh bagian jika gula habis dibagikan?",
       "options": [
-        "80 orang",
-        "60 orang",
-        "50 orang",
-        "40 orang",
-        "100 orang"
+        "36 warga",
+        "40 warga",
+        "38 warga",
+        "42 warga",
+        "50 warga"
       ],
       "ans": 1,
       "scores": [
@@ -9100,23 +9436,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Hubungan sistematis antara kalimat dalam suatu paragraf suatu wacana antara lain: sebab-akibat, parafrasis, perbandingan, amplifikasi, aditif, identifikasi, umum-khusus, dan referensi. Hubungan sebab-akibat adalah kalimat yang satu menjadi sebab dari satu kejadian dan kalimat yang lain merupakan akibatnya. Hubungan kalimat perbandingan yang dapat disimpulkan dari teks tersebut adalah: Perbedaan fasilitas infrastruktur di Jawa dan Papua yang bagaikan bumi dan langit."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Berat gula 24,25 + 28 + 47,75 = 100 kg. Tiap warga menerima 2,5 kg sehingga ada 100/2,5 = 40 penerima.",
+      "hintKind": "portion",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-353",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Sebuah sepeda motor menghabiskan 8 liter bensin untuk menempuh jarak 56 km. Apabila sepeda motor tersebut menempuh jarak 84 km, maka jumlah bensin yang dihabiskan adalah sebanyak ….",
       "options": [
-        "7 liter",
-        "5,5 liter",
-        "14 liter",
+        "10 liter",
+        "11 liter",
         "12 liter",
-        "10,5 liter"
+        "14 liter",
+        "16 liter"
       ],
       "ans": 2,
       "scores": [
@@ -9126,8 +9464,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: A Berdasarkan informasi pada teks, hanya pilihan A. Jalan Trans Papua yang telah dibangun sejak masa pemerintahan Presiden BJ Habibie telah mencapai 4330,07 kilometer yang tidak sesuai dengan informasi dalam teks, sebagaimana kutipan teks berikut: Jalan Trans Papua yang telah dibangun sejak kep residenan BJ Habibie itu direncanakan menghubungkan provinsi Papua Barat dan Papua dengan target total panjang 4330,07 kilometer."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Konsumsi tetap 56/8 = 7 km per liter. Perjalanan 84 km membutuhkan 84/7 = 12 liter.",
+      "hintKind": "unit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-354",
@@ -9136,13 +9476,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Bu Tanti menyimpan uang di bank dengan bunga 8% per tahun. Apabila setelah 9 bulan, uang tabungan bu Tanti menjadi Rp2.120.000,00, maka besar uang yang ditabung bu Tanti pada awalnya adalah ….",
+      "q": "Bu Tanti menyimpan uang di bank dengan bunga 8% per tahun. Apabila setelah 9 bulan, uang tabungan bu Tanti menjadi Rp2.120.000,00, maka besar uang yang ditabung bu Tanti pada awalnya adalah …. Gunakan bunga tunggal tanpa biaya administrasi.",
       "options": [
-        "Rp2.120.000,00",
-        "Rp2.000.000,00",
-        "Rp1.992.800,00",
-        "Rp1.950.400,00",
-        "Rp1.875.000,00"
+        "Rp1.950.400",
+        "Rp1.962.963",
+        "Rp1.992.800",
+        "Rp2.000.000",
+        "Rp2.060.000"
       ],
       "ans": 3,
       "scores": [
@@ -9152,23 +9492,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: D Simpulan adalah kalimat hasil dari menyimpulkan. Kalimat yang menjadi kesimpulan tidak harus sama persis dengan kalimat yang terdapat dalam bacaan yang dimaksud karena kesimpulan dapat diartikan dari suatu pernyataan yang dibuat berdasarkan ide pokok dan kata kunci dari kalimat penjelas dengan kalimat sendiri. Simpulan dapat dinyatakan dalam bentuk kalimat, bagan, kerangka, resume dan lain- 256 lain. Jadi, simpulan yang tepat sesuai dengan wacana di atas adalah Ambisi presiden Jokowi untuk merampungkan jalan trans Papua bukan hanya untuk mengurangi waktu tempuh antar daerah di Papua tapi juga menurunkan harga barang dan sebagai bentuk keadilan sosial bagi masyarakat Papua."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bunga sembilan bulan 8% × 9/12 = 6%. Tabungan awal = 2.120.000 ÷ 1,06 = 2.000.000.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-355",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Uang Wati berbanding uang Dini adalah 1 : 3. Jika selisih uang Wati dan Dini Rp120.000,00 maka jumlah uang mereka adalah …",
       "options": [
-        "Rp180.000,00",
-        "Rp160.000,00",
-        "Rp380.000,00",
-        "Rp360.000,00",
-        "Rp240.000,00"
+        "Rp60.000",
+        "Rp120.000",
+        "Rp180.000",
+        "Rp360.000",
+        "Rp240.000"
       ],
       "ans": 4,
       "scores": [
@@ -9178,8 +9520,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "JAWABAN: C Sebagaimana telah dijelaskan pada soal sebelumnya, yang dimaksud dengan topik adalah ide karangan yang bersifat umum. Jadi, topik yang mencakup keseluruhan ide wacana di atas adalah Terbongkarnya jaringan penjual bayi di Instagram oleh polisi."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Selisih dua bagian bernilai Rp120.000 sehingga satu bagian Rp60.000. Jumlah empat bagian Rp240.000.",
+      "hintKind": "diff-ratio",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-356",
@@ -9188,12 +9532,12 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Kakak menabung di bank sebesar Rp800.000,00 dengan suku bunga tunggal 9% setahun. Tabungan kakak saat diambil sebesar Rp920.000,00. Lama kakak menabung adalah ….",
+      "q": "Kakak menabung di bank sebesar Rp800.000,00 dengan suku bunga tunggal 9% setahun. Tabungan kakak saat diambil sebesar Rp920.000,00. Lama kakak menabung adalah …. Gunakan bunga tunggal tanpa biaya administrasi.",
       "options": [
-        "22 bulan",
         "20 bulan",
-        "18 bulan",
         "16 bulan",
+        "18 bulan",
+        "22 bulan",
         "24 bulan"
       ],
       "ans": 0,
@@ -9204,23 +9548,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Tujuan penulisan suatu teks berbedabeda, namun umumnya berisi hal-hal berikut: ajakan, larangan, imbauan, kritik dan saran, atau suatu informasi mengenai hal-hal yang baru terjadi. Tujuan penulis dalam wacana tersebut adalah agar pembaca mengetahui bagaimana jaringan penjualan bayi di instagram dapat terbongkar."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bunga per bulan = 800.000 × 9%/12 = 6.000. Selisih saldo 120.000 diperoleh selama 20 bulan.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-357",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Ada 40 peserta yang mengikuti lomba. Lomba baca puisi diikuti oleh 23 orang, lomba baca puisi dan menulis cerpen diikuti 12 orang. Banyak peserta yang mengikuti lomba menulis cerpen adalah ….",
+      "q": "Semua 40 peserta mengikuti lomba baca puisi atau menulis cerpen atau keduanya. Ada 23 peserta baca puisi dan 12 peserta mengikuti keduanya. Berapa peserta lomba menulis cerpen?",
       "options": [
-        "16 orang",
-        "35 orang",
+        "17 orang",
         "29 orang",
+        "23 orang",
         "28 orang",
-        "12 orang"
+        "35 orang"
       ],
       "ans": 1,
       "scores": [
@@ -9230,8 +9576,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: B Ide pokok suatu paragraf bersifat khusus atau lebih spesifik yang sifatnya tersirat. Paragraf terakhir teks tersebut secara umum membicarakan tentang tanggapan masyarakat dengan adanya booth pelayanan paspor di Lippo Mall Puri. Jadi, ide pokok yang sesuai isi paragraf terakhir teks tersebut adalah Antusiasme masyarakat terhadap layanan pembuatan paspor di Lippo Mall Puri, Jakarta"
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Sebanyak 40 − 23 = 17 orang hanya mengikuti cerpen. Tambahkan 12 yang ikut keduanya.",
+      "hintKind": "venn",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-358",
@@ -9240,13 +9588,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Ibu Aminah membeli 100 kg ikan dengan harga Rp18.000 per kg dengan biaya transportasi Rp45.000,00. Selanjutnya, ikan-ikan itu Ibu Aminah jual dengan harga Rp19.500,00 per kg. Sementara sisa ikan yang tidak laku dijual sebanyak 2 kg. Dalam keadaan ini, hasil yang diperoleh ibu Aminah adalah … (SOAL HOTS)",
+      "q": "Ibu Aminah membeli 100 kg ikan dengan harga Rp18.000 per kg dengan biaya transportasi Rp45.000,00. Selanjutnya, ikan-ikan itu Ibu Aminah jual dengan harga Rp19.500,00 per kg. Sementara sisa ikan yang tidak laku dijual sebanyak 2 kg. Dalam keadaan ini, hasil yang diperoleh ibu Aminah adalah …",
       "options": [
-        "Rugi Rp105.000,00",
-        "Rugi Rp60.000,00 89",
-        "Untung Rp 110.000,00",
-        "Untung Rp105.000,00",
-        "Untung Rp66.000,00"
+        "Untung Rp111.000",
+        "Untung Rp105.000",
+        "Untung Rp66.000",
+        "Rugi Rp66.000",
+        "Untung Rp150.000"
       ],
       "ans": 2,
       "scores": [
@@ -9256,8 +9604,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Dalam suatu teks berita terdapat fakta dan opini yang diungkapkan. Fakta merupakan hal yang berupa kenyataan atau sesuatu yang benar-benar ada, terjadi, dan ada buktinya. Opini merupakan pendapat, pikiran, atau pendirian seseorang tentang sesuatu. Dalam wacana tersebut, kalimat fakta ditunjukkan oleh kalimat: Jumlah kuota untuk pelayanan paspor di Lippo Mall Puri dibatasi hingga 96 orang pemohon setiap harinya."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Modal termasuk ongkos = 1.845.000. Hasil penjualan 98 × 19.500 = 1.911.000. Selisihnya laba Rp66.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-359",
@@ -9268,11 +9618,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Pak Joko membeli sepeda motor bekas dengan harga Rp5.500.000,00. Kemudian sepeda motor tersebut diperbaiki dengan biaya Rp500.000,00. Sepeda motor tersebut kemudian dijual dengan harga Rp7.000.000,00. Besar persentase keuntungan Pak Joko adalah ….",
       "options": [
-        "23,34%",
-        "25,33%",
-        "27,56%",
+        "14,29%",
+        "18,18%",
+        "21,43%",
         "16,67%",
-        "20,25%"
+        "27,27%"
       ],
       "ans": 3,
       "scores": [
@@ -9282,8 +9632,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Sebagaimana telah dijelaskan pada kalimat sebeumnya, maka opini pada teks tersebut ditunjukkan oleh kalimat: Menurut Farida, pelayanan paspor di Lippo Mall Puri termasuk mudah dan cepat."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Modal termasuk perbaikan Rp6.000.000 dan laba Rp1.000.000. Laba dibagi modal × 100% = 16,67% setelah pembulatan.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-360",
@@ -9292,13 +9644,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Bu Titin membeli 3 lusin piring dengan harga Rp234.000,00. Apabila piringpiring tersebut dijual kembali dengan harga Rp7.000,00 per buah, maka bu Titin akan mengalami …",
+      "q": "Bu Titin membeli 3 lusin piring dengan harga Rp234.000,00. Apabila piring-piring tersebut dijual kembali dengan harga Rp7.000,00 per buah, maka bu Titin akan mengalami …",
       "options": [
-        "Rugi Rp24.000,00",
-        "Rugi Rp18.000,00",
-        "Untung Rp24.000,00",
-        "Untung Rp20.000,00",
-        "Untung Rp18.000,00"
+        "Untung Rp12.000",
+        "Rugi Rp18.000",
+        "Untung Rp24.000",
+        "Rugi Rp24.000",
+        "Untung Rp18.000"
       ],
       "ans": 4,
       "scores": [
@@ -9308,8 +9660,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Sebagiamana telah dijelaskan pada soal sebelumnya, masalah utama atau ide pokok suatu teks umumnya masih berupa gagasan umum (yang kemudian diuraikan pada masing-masing paragraf yang membentuknya) dan menjadi dasar pengembangan teks tersebut. Masalah utama yang dibahas atau dibicarakan dalam wacana tersebut adalah: Faktor-faktor pemicu apresiasi nilai mata uang rupiah terhadap dollar AS."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Tiga lusin berisi 36 piring. Omzet 36 × 7.000 = 252.000. Laba = 252.000 − 234.000 = 18.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-361",
@@ -9320,11 +9674,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Pak Dani membeli 40 kg sawo dengan harga Rp360.000,00. Kemudian 30 kg sawo dijual dengan harga Rp10.000,00 tiap kg, dan sisanya dijual dengan harga Rp9.500,00 tiap kg. Besar keuntungan yang diperoleh pak Dani adalah ….",
       "options": [
-        "Rp25.000,00",
-        "Rp60.000,00",
-        "Rp50.000,00",
-        "Rp45.000,00",
-        "Rp35.000,00"
+        "Rp35.000",
+        "Rp15.000",
+        "Rp25.000",
+        "Rp30.000",
+        "Rp40.000"
       ],
       "ans": 0,
       "scores": [
@@ -9334,23 +9688,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: E Pernyataan pada pilihan jawaban yang tidak dapat ditemukan dalam teks terdapat pada pilihan jawaban E. Salah satu penyebab melemahnya dollar AS terhadap berbagai mata uang asing adalah karena meningkatnya kebutuhan impor dari Cina."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Dua kelompok penjualan menghasilkan 30 × 10.000 + 10 × 9.500 = 395.000. Kurangi modal Rp360.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-362",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Koperasi sekolah membeli 6 lusin buku tulis dengan harga Rp36.000,00 tiap lusin. Jika koperasi sekolah menghendaki keuntungan sebesar Rp72.000,00, maka harga penjualan tiap buku tulis adalah …",
       "options": [
-        "Rp4.000,00",
-        "Rp4.500,00",
-        "Rp5.000,00",
-        "Rp5.500,00",
-        "Rp6.000,00"
+        "Rp3.000",
+        "Rp4.000",
+        "Rp3.500",
+        "Rp4.500",
+        "Rp5.000"
       ],
       "ans": 1,
       "scores": [
@@ -9360,8 +9716,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "JAWABAN: B Kata yang bercetak tebal pada teks yaitu kata bond memiliki kemiripan makna dengan kata obligasi."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Modal = 6 × 36.000 = 216.000. Target penerimaan 288.000 dibagi 72 buku, yaitu Rp4.000 per buku.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-363",
@@ -9372,11 +9730,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Pak Ahmad membeli 90 kg buah jambu dengan harga Rp360.000,00. Kemudian jambu-jambu tersebut dijual kembali dengan harga Rp4.500,00 tiap kg, maka persentase keuntungan yang diperoleh Pak Ahmad adalah ….",
       "options": [
-        "15,5%",
-        "12,5%",
+        "10%",
         "10,5%",
-        "25,5%",
-        "20,5%"
+        "12,5%",
+        "11,11%",
+        "15%"
       ],
       "ans": 2,
       "scores": [
@@ -9386,8 +9744,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: E Rangkuman adalah intisari dari suatu bacaan yang singkat dan tetap mempertahankan urutan isi dan sudut pandang bacaan tanpa mengubah struktur wacananya. Jadi rangkuman yang tepat sesuai dengan isi wacana tersebut adalah: Selama 9 hari sejak tanggal 1 November 2018 mata uang rupiah telah menguat sebesar 0,57% terhadap dollar AS. Penyebabnya antara lain dikarenakan penurunan indeks pembelian manufaktur di Amerika sehingga para investor di berbagai sektor manufaktur memandang pesimis terhadap performa industri AS dan buruknya situasi politik di AS saat ini. Meskipun telah mengalami apresiasi, tingginya nilai defisit dari PDB masih menjadi ancaman yang serius bagi keuangan Indonesia. Oleh sebab itu, diperlukan upaya perbaikan struktural terutama pada aspek daya saing produk ekspor dan perdagangan jasa."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Laba 90 × 4.500 − 360.000 = 45.000. Persentase laba = 45.000/360.000 × 100% = 12,5%.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-364",
@@ -9398,11 +9758,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Tegar menjual sebuah sepatu dengan harga Rp120.000,00. Ternyata dari hasil penjualan tersebut Tegar memperoleh keuntungan 20%, maka harga pembelian sepatu tersebut adalah …",
       "options": [
-        "Rp70.000,00",
-        "Rp110.000,00",
-        "Rp100.000,00",
-        "Rp90.000,00",
-        "Rp80.000,00"
+        "Rp90.000",
+        "Rp96.000",
+        "Rp104.000",
+        "Rp100.000",
+        "Rp144.000"
       ],
       "ans": 3,
       "scores": [
@@ -9412,23 +9772,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Sebagaimana telah dijelaskan dalam soal sebelumnya, tema adalah ide pokok suatu paragraf atau wacana yang bersifat khusus atau lebih spesifik, tersirat/tersurat, terdiri dari kata atau kalimat spesifik. Teks tersebut secara umum membicarakan tentang produk printer terbaru dari Pixma. Jadi, tema 257 yang sesuai keseluruhan isi wacana di atas adalah: Varian printer terbaru dari Pixma."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Harga jual 120% dari harga beli. Modalnya 120.000/1,2 = 100.000.",
+      "hintKind": "reverse-profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-365",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Seorang pedagang gandum membeli 200 kg gandum dengan harga Rp4.200,00 tiap kg. Apabila semua gandum terjual semua, pedagang tersebut mengalami kerugian 10%. Maka total harga penjualan gandum tersebut adalah ….(SOAL HOTS)",
+      "q": "Seorang pedagang gandum membeli 200 kg gandum dengan harga Rp4.200,00 tiap kg. Apabila semua gandum terjual semua, pedagang tersebut mengalami kerugian 10%. Maka total harga penjualan gandum tersebut adalah ….",
       "options": [
-        "Rp800.000,00",
-        "Rp784.000,00",
-        "Rp756.000,00",
-        "Rp724.000,00",
-        "Rp712.000,00"
+        "Rp712.000",
+        "Rp774.000",
+        "Rp840.000",
+        "Rp924.000",
+        "Rp756.000"
       ],
       "ans": 4,
       "scores": [
@@ -9438,8 +9800,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "JAWABAN: E Titik pandang (intisari) kedua paragraf pada teks di atas menyoroti tentang Pararaf pertama berisi tentang kelebihan printer Pixma G-Series, Paragraf kedua berisi tentang tampilan fisik printer Pixma G-Series."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Total modal 200 × 4.200 = 840.000. Kerugian 10% menyisakan 90% dari modal yaitu Rp756.000.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-366",
@@ -9450,11 +9814,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Riski menjual sepeda motor dengan harga Rp8.000.000,00. Ternyata dari penjualan tersebut Riski mendapatkan keuntungan 25%. Maka harga beli sepeda motor tersebut adalah ….",
       "options": [
-        "Rp7.600.000,00",
-        "Rp7.200.000,00",
-        "Rp6.800.000,00",
-        "Rp6.600.000,00",
-        "Rp6.400.000,00"
+        "Rp6.400.000",
+        "Rp6.000.000",
+        "Rp6.600.000",
+        "Rp7.600.000",
+        "Rp10.000.000"
       ],
       "ans": 0,
       "scores": [
@@ -9464,8 +9828,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Kalimat saran adalah kalimat yang berisi solusi yang ditujukan kepada seseorang guna menyelesaikan suatu permasalahan yang terjadi. Kalimat saran yang tepat sesuai dengan wacana tersebut adalah Upaya penanggulangan yang dilakukan oleh pemerintah Beijing sudah cukup baik meski demikian, sebaiknya pemerintah menerapkan aturan jumlah kendaraan dan pabrik yang beroperasi."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Harga jual sama dengan 125% dari modal. Modal = 8.000.000/1,25 = 6.400.000.",
+      "hintKind": "reverse-profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-367",
@@ -9474,13 +9840,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Di suatu toko memberlakukan harga diskon 20% untuk sebuah celana panjang dan 10% untuk sebuah jaket. Fata membeli sebuah celana panjang dengan harga yang tertera Rp200.000,00 dan sebuah jaket dengan harga yang tertera Rp300.000,00 dari toko tersebut. Maka jumlah uang yang harus dibayarkan Fata setelah dipotong diskon adalah ….(SOAL HOTS)",
+      "q": "Sebuah toko memberi diskon 20% untuk celana panjang dan 10% untuk jaket. Fata membeli celana berlabel Rp200.000 dan jaket berlabel Rp300.000. Berapa total pembayaran setelah diskon?",
       "options": [
-        "Rp500.000,00",
-        "Rp470.000,00",
-        "Rp430.000,00",
-        "Rp410.000,00",
-        "Rp380.000,00"
+        "Rp350.000",
+        "Rp430.000",
+        "Rp400.000",
+        "Rp420.000",
+        "Rp470.000"
       ],
       "ans": 1,
       "scores": [
@@ -9490,8 +9856,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Upaya pemerintah Beijing untuk mengurangi dampak kabut asap menurut wacana di atas dapat ditemukan dalam kalimat berikut ini: Pemerintah di Beijing memerintahkan lebih dari 2.000 pabrik untuk menghen tikan operasi atau mengurangi kegiat an sebagai bagian dari upaya darurat mengatasi kabut asap di ibu kota China tersebut. Media setempat memberitakan taman kanak kanak dan sekolah dimin ta libur pada hari Senin (21/12) dan Se lasa (22/12). (paragraf pertama kalimat ke 2 dan ke 3) … pemerintah akan mengirim petugas untuk memeriksa pabrik pabrik di dan 258 sekitar Beijing setiap hari, untuk memas tikan pabrik pabrik ini mematuhi seruan pemerintah. Selama status bahaya ter tinggi ini berlaku, pihak berwenang di Beijing melarang pemakaian setengah dari total kendaraan di kota ini, dengan pengecualian bus, taksi, mobil listrik, dan kendaraan kendaraan darurat seperti ambulans. (paragraf 2 kalimat ke 2 dan ke 3)"
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Celana dibayar 80% × 200.000 = 160.000 dan jaket 90% × 300.000 = 270.000. Jumlahkan kedua harga bersihnya.",
+      "hintKind": "discount-items",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-368",
@@ -9500,13 +9868,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Yahya mempunya penghasilan sebesar Rp2.500.000,00. Apabila ia ingin menyedekahkan kepada yatim piatu sebesar 5%, maka besar gaji yang diterima Yahya adalah sebesar ….",
+      "q": "Yahya menyisihkan 5% dari gaji Rp2.500.000 untuk donasi. Berapa uang yang tersisa setelah donasi?",
       "options": [
-        "Rp2.000.000,00",
-        "Rp1.950.000,00",
-        "Rp2.375.000,00",
-        "Rp2.350.000,00",
-        "Rp2.250.000,00"
+        "Rp125.000",
+        "Rp2.250.000",
+        "Rp2.375.000",
+        "Rp2.400.000",
+        "Rp2.625.000"
       ],
       "ans": 2,
       "scores": [
@@ -9516,8 +9884,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Topik adalah inti utama dari seluruh isi tulisan yang hendak disampaikan pada pembaca. Biasanya topik hanya terdiri dari satu atau dua kata. Persamaan antara topik dan tema adalah sama-sama dapat dijadikan judul wacana/cerita. Perbedaan topik dan tema terletak pada ruang lingkupnya, topik masih memiliki ruang lingkup permasalahan yang lebih luas dan belum terurai dibanding dengan tema yang ruang lingkupnya lebih sempit dan spesifik. Jadi, topik yang sesuai dengan isi wacana di atas adalah Kabut asap di Beijing."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Sisa penghasilan 95% × 2.500.000 = 2.375.000.",
+      "hintKind": "percent",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-369",
@@ -9528,11 +9898,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Sebuah sepatu dijual dengan harga Rp300.000,00. Dari penjual tersebut ternyata penjual mendapatkan keuntungan sebesar 20%. Maka harga pembelian sepatu tersebut adalah …",
       "options": [
-        "Rp210.000,00",
-        "Rp280.000,00",
-        "Rp260.000,00",
-        "Rp250.000,00",
-        "Rp230.000,00"
+        "Rp225.000",
+        "Rp240.000",
+        "Rp270.000",
+        "Rp250.000",
+        "Rp360.000"
       ],
       "ans": 3,
       "scores": [
@@ -9542,8 +9912,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Informasi mengenai lama peringatan bahaya tertinggi di Beijing dalam wacana di atas dapat ditemukan dalam paragraf pertama kalimat ke-5, yaitu: Pada hari Sabtu lalu pemerintah di Bei jing mengumumkan peringatan bahaya tertinggi, yang berlaku selama empat hari, terkait kabut asap ini."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bagilah harga jual dengan 1,20. Modal sepatu = 300.000/1,20 = 250.000.",
+      "hintKind": "reverse-profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-370",
@@ -9552,13 +9924,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Proyek perbaikan jalan harus selesai selama 30 hari dengan pekerja sebanyak 15 orang. Setelah 6 hari pelaksanaan, proyek tersebut dihentikan selama 4 hari karena sesuatu hal. Jika kemampuan pekerja setiap orang sama dan agar proyek dapat selesai tepat waktu, pekerja tambahan yang diperlukan adalah ....(SOAL HOTS)",
+      "q": "Proyek perbaikan jalan harus selesai selama 30 hari dengan pekerja sebanyak 15 orang. Setelah 6 hari pelaksanaan, proyek tersebut dihentikan selama 4 hari karena sesuatu hal. Jika kemampuan pekerja setiap orang sama dan agar proyek dapat selesai tepat waktu, pekerja tambahan yang diperlukan adalah ....",
       "options": [
-        "9 orang",
-        "6 orang",
-        "3 orang",
-        "1 orang",
-        "12 orang"
+        "2 orang",
+        "4 orang",
+        "12 orang",
+        "18 orang",
+        "3 orang"
       ],
       "ans": 4,
       "scores": [
@@ -9568,8 +9940,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: A Pokok pikiran atau ide pokok merupakan inti paragraf. Dapat terletak di bagian awal paragraf, tengah, atau akhir paragraf. Ide pokok paragraf terakhir wacana tersebut adalah turnamen kejuaraan Victory Open yang diadakan oleh PB Victory Bogor."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Sisa beban 15 × 24 = 360 orang-hari. Setelah jeda tersisa 20 hari sehingga perlu 18 pekerja. Tambahan = 18 − 15 = 3.",
+      "hintKind": "work-delay",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-371",
@@ -9578,13 +9952,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Seorang pedagang kelontong membeli 45 kg gula pasir. Gula itu akan dijual eceran dengan dibungkus plastik masing-masing beratnya 1 kg. Banyaknya 4 kantong plastik berisi gula yang diperlukan adalah ....",
+      "q": "Pedagang mengemas 45 kg gula menjadi kantong-kantong kecil yang masing-masing berisi 1/4 kg. Berapa kantong yang diperlukan?",
       "options": [
-        "160 kantong 91",
-        "120 kantong",
-        "80 kantong",
-        "10 kantong",
-        "180 kantong"
+        "180 kantong",
+        "160 kantong",
+        "170 kantong",
+        "190 kantong",
+        "200 kantong"
       ],
       "ans": 0,
       "scores": [
@@ -9594,8 +9968,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Tema pokok atau tema utama adalah ide pokok suatu paragraf atau wacana yang bersifat khusus atau lebih spesifik. Tema pokok wacana biasanya dapat ditemukan setelah membaca wacana dan bersifat tersirat. Tema pokok wacana biasanya dapat menjadi judul wacana tersebut. Jadi, tema pokok wacana di atas adalah Pengurangan umur para atlet saat turnamen meresahkan masa depan bulu tangkis Indonesia."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Setiap kilogram menghasilkan empat kantong. Total 45 × 4 = 180 kantong.",
+      "hintKind": "portion",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-372",
@@ -9606,11 +9982,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Seorang pedagang membeli 3 lusin buku dengan harga Rp64.800,00. Dua lusin buku terjual dengan harga Rp2.500,00 per buah dan 1 lusin buku dengan harga Rp1.750,00 per buah. Persentase keuntungan yang diperoleh pedagang itu adalah ...",
       "options": [
+        "20%",
         "25%",
         "22,5%",
-        "20%",
-        "32,5%",
-        "30%"
+        "24%",
+        "27,5%"
       ],
       "ans": 1,
       "scores": [
@@ -9620,23 +9996,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: D Rangkuman adalah intisari dari suatu bacaan yang singkat dan tetap mempertahankan urutan isi dan sudut pandang bacaan tanpa mengubah struktur wacananya. Jadi rangkuman yang tepat sesuai dengan isi wacana tersebut adalah: Kemunduran dunia bulu tangkis Indonesia, menurut Joko Supriyanto karena banyaknya pencurian umur yang dilakukan oleh klub-klub bulu tangkis, sehingga Joko berharap PBSI dapat berperan lebih untuk mencegah maraknya kasus ini. Kejuaraan Victory Open mengalami peningkatan dari tahun ke tahun sejak berdiri pada tahun 2011."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Omzet = 24 × 2.500 + 12 × 1.750 = 81.000. Laba = 16.200. Dibagi modal 64.800 menghasilkan 25%.",
+      "hintKind": "profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-373",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Dalam kompetisi matematika, setiap jawaban benar diberi nilai 4, salah -2 dan tidak dijawab -1. Dari 40 soal yang diberikan, Laskar berhasil menjawab benar 30 dan salah 6. Skor yang diperoleh Laskar adalah ....(SOAL HOTS)",
+      "q": "Dalam kompetisi matematika, setiap jawaban benar diberi nilai 4, salah -2 dan tidak dijawab -1. Dari 40 soal yang diberikan, Laskar berhasil menjawab benar 30 dan salah 6. Skor yang diperoleh Laskar adalah ....",
       "options": [
-        "114",
-        "110",
+        "96",
+        "100",
+        "104",
         "108",
-        "106",
-        "104"
+        "112"
       ],
       "ans": 2,
       "scores": [
@@ -9646,8 +10024,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: C Pilihan jawaban C bahwa ikan yang mati berasal dari spesies yang berbedabeda adalah tidak benar, karena tidak sesuai dengan informasi dalam wacana, pada paragraf pertama kalimat ketiga, yaitu Petugas perikanan dan kelautan akhirnya mengunjungi tempat kejadian dan memperkirakan ada sekitar 4.000 ikan mati di sepanjang garis pantai, yang semua tampaknya berasal dari spesies yang sama."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Ada 40 − 30 − 6 = 4 soal kosong. Skor = 30 × 4 − 6 × 2 − 4 = 104.",
+      "hintKind": "weighted",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-374",
@@ -9656,13 +10036,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Pak Ahmad menabung pada sebuah bank swasta. Uang Pak Ahmad berjumlah Rp456.000,00 setelah disimpan di bank tersebut selama 8 bulan. Apabila bank tersebut memberikan bunga sebesar 21% dalam setahun. Maka jumlah uang yang ditabung Pak Ahmad adalah ...",
+      "q": "Pak Ahmad menabung pada sebuah bank swasta. Uang Pak Ahmad berjumlah Rp456.000,00 setelah disimpan di bank tersebut selama 8 bulan. Apabila bank tersebut memberikan bunga sebesar 21% dalam setahun. Maka jumlah uang yang ditabung Pak Ahmad adalah ... Gunakan bunga tunggal tanpa biaya administrasi.",
       "options": [
-        "Rp390.000,00",
-        "Rp435.000,00",
-        "Rp420.000,00",
-        "Rp400.000,00 92",
-        "Rp380.000,00"
+        "Rp360.000",
+        "Rp380.000",
+        "Rp392.160",
+        "Rp400.000",
+        "Rp420.000"
       ],
       "ans": 3,
       "scores": [
@@ -9672,23 +10052,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: E Rangkuman adalah intisari dari suatu bacaan yang singkat dan tetap mempertahankan urutan isi dan sudut pan- 259 dang bacaan tanpa mengubah struktur wacananya. Jadi rangkuman yang tepat sesuai dengan isi wacana tersebut adalah: Sebuah pantai di Pilbara, Australia Barat mengalami kematian ikan massal dan belum diketahui penyebabnya, sehingga penduduk sekitar diminta untuk tidak mengkonsumsi dan mendekati kawasan pantai tersebut."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Bunga selama delapan bulan = 21% × 8/12 = 14%. Bagilah 456.000 dengan 1,14 untuk memperoleh modal awal.",
+      "hintKind": "interest",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-375",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Numerik - Soal Cerita",
+      "fam": "ebook-cerita",
       "level": "HOTS",
       "q": "Sebuah taman berbentuk persegi panjang berukuran panjang 32 m dan lebar 24 m. Di sekeliling taman akan dipasang lampu dengan jarak antarlampu 4 m. Jumlah lampu yang diperlukan sebanyak ....",
       "options": [
-        "28 lampu",
         "14 lampu",
-        "120 lampu",
-        "112 lampu",
-        "52 lampu"
+        "27 lampu",
+        "29 lampu",
+        "56 lampu",
+        "28 lampu"
       ],
       "ans": 4,
       "scores": [
@@ -9698,8 +10080,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: C Pokok pikiran paragraf adalah kalimat yang menjadi inti suatu paragraf. Pokok pikiran dari paragraf pertama wacana tersebut adalah Perwakilan negara negara yang akan menghadiri acara COP21."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Keliling 2 × (32 + 24) = 112 m. Pada lintasan tertutup, titik akhir bertemu titik awal sehingga ada 112/4 = 28 lampu.",
+      "hintKind": "perimeter",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-376",
@@ -9710,11 +10094,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Seorang pedagang membeli 2 karung beras seharga Rp300.000,00. Tiap karung tertulis bruto 40 kg dan tara 1,25%. Pedagang itu menjual beras secara eceran dengan harga Rp4.200,00 tiap kg dan karungnya dijual Rp2.600,00 per buah. Keuntungan yang diperoleh pedagang tersebut adalah …",
       "options": [
-        "Rp52.000,00",
-        "Rp48.400,00",
-        "Rp42.000,00",
-        "Rp37.000,00",
-        "Rp55.000,00"
+        "Rp37.000",
+        "Rp31.800",
+        "Rp36.000",
+        "Rp41.200",
+        "Rp52.000"
       ],
       "ans": 0,
       "scores": [
@@ -9724,8 +10108,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: B Syarat sebuah judul adalah singkat, menarik dan mewakili keseluruhan isi wacana. Kalimat COP21, Pemerintah Yakin Prancis Beri Pengamanan Ekstra dapat mewakili keseluruhan isi wacana tersebut. 260"
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Berat bersih 80 × 98,75% = 79 kg. Hasil beras dan karung = 79 × 4.200 + 2 × 2.600 = 337.000. Kurangi modal Rp300.000.",
+      "hintKind": "net",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-378",
@@ -9736,11 +10122,11 @@ window.registerCPNSQuestions({
       "level": "HOTS",
       "q": "Pak Hamid menjual sepeda motor seharga Rp10.800.000,00, dengan kerugian 10%. Harga pembelian sepeda motor Pak Hamid adalah …",
       "options": [
-        "Rp9.500.000,00",
-        "Rp9.800.000,00",
-        "Rp11.000.000,00",
-        "Rp11.880.000,00",
-        "Rp12.000.000,00 93 TES PEMAHAMAN WACANA Wacana berikut ini untuk menjawab"
+        "Rp9.720.000",
+        "Rp11.000.000",
+        "Rp12.000.000",
+        "Rp11.880.000",
+        "Rp12.500.000"
       ],
       "ans": 2,
       "scores": [
@@ -9750,23 +10136,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "JAWABAN: C Berdasarkan informasi yang terdapat dalam paragraf ke-2 kalimat ke-1 wacana di atas, kota yang merasakan gempa termasuk Lima, Arequipa, Tacna, Pucallpa, Chiclayo, Cusco, Oxapampa, Moyobamba, Yurimaguas, Bagua dan kotakota di Bolivia, Argentina dan Chile."
+      "trick": "Tentukan besaran yang ditanya dan satuannya. Periksa hasil dengan memasukkan kembali ke data awal.",
+      "explanation": "Harga jual hanya 90% dari modal. Modal = 10.800.000/0,9 = 12.000.000.",
+      "hintKind": "reverse-profit",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-379",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "ini pasar ekspor Indonesia masih fokus pada interior, baik untuk hotel maupun rumah. Misalnya saja di AS, rumah dengan interior kayu sangat diminati, sehingga produksi kayu fokus pada pembuatan decking. Lebih lanjut lagi dijelaskan oleh Tio, Sampoerna Kayoe saat ini memiliki daerah-daerah pemasok yang potensial. Khusus Jawa Tengah pasokan kayu berasal dari Kabupaten Temanggung dan Wonosobo. Menurut dia, saat ini Sampoerna Kayoe membina sekitar 500 kelompok petani. Dari tahun ke tahun, jelas dia, produksi kayunya terus meningkat sekitar 15-20 persen. “Tahun lalu, kayu yang dihasilkan 1,6 juta kubik selama setahun. Dari jumlah ini menghasilkan 800 ribu kubik produk kayu. Untuk tahun ini kami menargetkan ada 900 ribu kubik kayu yang bisa diproduksi,” jelasnya lagi. Head of Plantation Sampoerna Kayoe Muhammad Matori menambahkan, saat ini komposisi pasar ekspor dan dalam negeri masih belum seimbang. Jumlah ekspor baru sebanyak 30 persen dan lebih kecil dari pasar dalam negeri. “Meski begitu komposisi ekspor saat ini terus meningkat seiring berjalannya waktu,” pungkas Matori. (Diambil dari: https://www.merdeka.com/) Pokok bahasan teks di atas membicarakan tentang ...",
+      "q": "Pengiriman mebel ke luar negeri bertambah setelah produsen mengikuti pameran daring. Volume pesanan naik, tetapi kenaikan ongkos pengiriman menyerap sebagian margin penjual. Apa inti laporan tersebut?",
       "options": [
-        "Keuntungan akibat naiknya pasar ekspor kayu di Indonesia",
-        "Efek positif meningkatnya perang dagang Amerika-China bagi Indonesia",
-        "Kondisi pasar ekspor Indonesia saat ini Hubungan sebab-akibat yang dapat menggambarkan wacana di atas berikut ini adalah ...",
-        "Peningkatan pasar ekspor kayu Indonesia",
-        "Perang dagang Amerika-China yang semakin meningkat"
+        "Pameran daring selalu menurunkan biaya produksi.",
+        "Pengiriman mebel ke luar negeri terhenti.",
+        "Seluruh kenaikan pesanan berubah menjadi laba.",
+        "Pesanan ekspor meningkat, tetapi biaya pengiriman menekan margin.",
+        "Pedagang hanya menerima pesanan lokal."
       ],
       "ans": 3,
       "scores": [
@@ -9776,23 +10164,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: A Hubungan sistematis antara kalimat dalam suatu paragraf suatu wacana antara lain: sebab-akibat, parafrasis, perbandingan, amplifikasi, aditif, identifikasi, umum-khusus, dan referensi. Hubungan sebab-akibat adalah kalimat yang satu menjadi sebab dari satu kejadian dan kalimat yang lain merupakan akibatnya. Hubungan sebab-akibat yang dapat disimpulkan dari teks tersebut adalah Akibat adanya perang dagang antara Amerika dan China, pasar ekspor kayu di Indonesia terutama untuk kayu sengon dan kayu karet semakin meningkat."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Kalimat terakhir membatasi berita kenaikan volume dengan dampak ongkos. Simpulan yang tepat mempertahankan dua fakta tersebut.",
+      "hintKind": "tradeoff",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-380",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Manakah pertanyaan berikut yang jawabannya tidak dapat ditemukan dalam bacaan?",
+      "q": "Pelatihan diadakan di aula kecamatan pada Senin pagi. Dua instruktur mendampingi 36 peserta yang mempelajari pencatatan stok. Pertanyaan manakah yang jawabannya tidak tersedia dalam bacaan ini?",
       "options": [
-        "Siapa saingan utama ekspor kayu Indonesia?",
-        "Mengapa ekspor kayu di Indonesia difokuskan pada interior dan pembuatan decking?",
-        "Mengapa Tio I Huat yakin bahwa pasar ekspor kayu Indonesia masih yang terkuat di Asia Tenggara? Wacana berikut ini untuk menjawab",
-        "Mengapa perang dagang yang terjadi antara Amerika dan China malah menguntungkan Indonesia?",
-        "Apa saja keuntungan dari peningkatan ekspor kayu bagi Indonesia?"
+        "Di mana pelatihan berlangsung?",
+        "Berapa peserta yang hadir?",
+        "Apa materi pelatihan?",
+        "Siapa yang mendampingi peserta dan berapa jumlahnya?",
+        "Berapa lama pelatihan berlangsung?"
       ],
       "ans": 4,
       "scores": [
@@ -9802,23 +10192,25 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: B Berdasarkan informasi dalam teks, hanya pertanyaan pada pilihan B. Apa saja keuntungan dari peningkatan ekspor kayu bagi Indonesia? yang jawabannya tidak ditemukan dalam teks tersebut."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Teks memuat tempat, peserta, topik, peran pendamping dan waktu mulai secara umum. Lama pelatihan memerlukan informasi durasi atau waktu selesai.",
+      "hintKind": "missing",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-381",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Analitis",
-      "fam": "ebook-analitis",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Tajuk berita di atas membicarakan tentang …",
+      "q": "Jembatan baru mempersingkat perjalanan petani ke pasar. Kini sayuran tiba lebih pagi dan jumlah hasil panen yang rusak dalam perjalanan berkurang. Topik utama berita tersebut ialah …",
       "options": [
-        "Jembatan ‘Brug Over Den Brantas te Kediri’",
-        "Sejarah jembatan ‘Brug Over Den Brantas te Kediri’",
-        "Peresmian cagar budaya baru di Kediri, jembatan ‘Brug Over Den Brantas te Kediri’",
-        "Perbandingan usia jembatanjembatan di dunia",
-        "Alasan dijadikannya jembatan ‘Brug Over Den Brantas te Kediri’ sebagai cagar budaya"
+        "Manfaat jembatan bagi distribusi hasil panen",
+        "Pemilihan bahan konstruksi jembatan",
+        "Perubahan harga pupuk di pasar",
+        "Jadwal tanam sepanjang tahun",
+        "Peningkatan luas lahan sayuran"
       ],
       "ans": 0,
       "scores": [
@@ -9828,23 +10220,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "JAWABAN: A Sebagaimana telah dijelaskan pada soal sebelumnya, yang dimaksud dengan topik adalah ide karangan yang bersifat umum, terdiri dari satu satu dua kata yang singkat. Jadi, topik yang mencakup keseluruhan ide wacana di atas adalah Jembatan ‘Brug Over Den Brantas te Kediri’."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Perjalanan lebih singkat dan berkurangnya sayur rusak sama-sama menjelaskan manfaat jembatan bagi distribusi.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-382",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Pernyataan berikut yang tidak dijelaskan dalam wacana adalah ...",
+      "q": "Rute baru bus desa melayani tiga dusun sejak awal Juni. Bus berangkat dua kali setiap pagi dan menerima pembayaran tunai. Informasi apa yang belum dijelaskan oleh teks tersebut?",
       "options": [
-        "Fasilitas infrastruktur, menurut Presiden Jokowi haruslah adil dan dapat dirasakan manfaatnya oleh seluruh masyarakat Indonesia.",
-        "Jalan Trans Papua yang telah dibangun sejak masa pemerintahan Presiden BJ Habibie telah mencapai 4330,07 kilometer.",
-        "Pembangunan jalan trans Papua dilakukan agar jarak antarkabupaten di Papua ditempuh dengan waktu yang lebih singkat.",
-        "Banyak kendala yang dialami selama pembangunan jalan terjadi, salah satunya adalah kendala keamanan oleh Kelompok Kriminal Bersenjata.",
-        "Diharapkan dengan meningkatnya fasilitas infrastruktur di Papua, akan menurunkan harga barangbarang di Papua."
+        "Jumlah dusun yang dilayani",
+        "Tarif perjalanan per penumpang",
+        "Waktu awal pengoperasian rute",
+        "Frekuensi keberangkatan pagi",
+        "Cara pembayaran yang diterima"
       ],
       "ans": 1,
       "scores": [
@@ -9854,23 +10248,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: A Berdasarkan informasi pada teks, hanya pilihan A. Jalan Trans Papua yang telah dibangun sejak masa pemerintahan Presiden BJ Habibie telah mencapai 4330,07 kilometer yang tidak sesuai dengan informasi dalam teks, sebagaimana kutipan teks berikut: Jalan Trans Papua yang telah dibangun sejak kep residenan BJ Habibie itu direncanakan menghubungkan provinsi Papua Barat dan Papua dengan target total panjang 4330,07 kilometer."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Cara pembayaran tidak menunjukkan nominal tarif. Empat informasi lainnya disebutkan langsung.",
+      "hintKind": "missing",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-383",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Tujuan tajuk rencana di atas adalah ...",
+      "q": "Banyak warga telah memilah sampah, tetapi truk masih mencampurkannya saat pengangkutan. Redaksi mengusulkan jadwal berbeda bagi setiap jenis sampah agar upaya warga tetap bermanfaat. Tujuan utama tajuk ini adalah …",
       "options": [
-        "agar pembaca dapat menyimpulkan proses penangkapan pelaku penjualan bayi di instagram Wacana berikut ini untuk menjawab",
-        "agar pembaca lebih berhati-hati dalam menjaga bayinya",
-        "agar pembaca mengetahui bagaimana jaringan penjualan bayi di instagram dapat terbongkar",
-        "agar pembaca dapat menjelaskan bagaimana pelaku penjualan bayi tertangkap",
-        "agar pembaca mengetahui bagaimana penjualan bayi di instagram dapat dilakukan"
+        "Meminta warga berhenti melakukan pemilahan",
+        "Membandingkan harga beberapa jenis truk",
+        "Mendorong perubahan cara mengangkut sampah terpilah",
+        "Mengabarkan keberhasilan penuh sistem angkut",
+        "Menyatakan warga menolak memilah sampah"
       ],
       "ans": 2,
       "scores": [
@@ -9880,23 +10276,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: B Tujuan penulisan suatu teks berbedabeda, namun umumnya berisi hal-hal berikut: ajakan, larangan, imbauan, kritik dan saran, atau suatu informasi mengenai hal-hal yang baru terjadi. Tujuan penulis dalam wacana tersebut adalah agar pembaca mengetahui bagaimana jaringan penjualan bayi di instagram dapat terbongkar."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Usulan redaksi ditujukan kepada pelaksana pengangkutan agar pemilahan yang sudah dilakukan warga terjaga.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-384",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Induktif",
+      "fam": "ebook-induktif",
       "level": "HOTS",
-      "q": "Saran yang tepat untuk pemerintah Beijing untuk mengatasi bahaya kabut asap adalah…",
+      "q": "Pemantauan udara di sekitar sekolah menunjukkan lonjakan polusi terutama saat mobil pengantar menunggu dengan mesin menyala. Pada akhir pekan lonjakan itu tidak muncul. Saran awal yang paling sesuai dengan bukti tersebut adalah …",
       "options": [
-        "Kabut asap di Beijing merupakan salah satu contoh nyata tentang bahaya polusi udara bagi masyarakat dan lingkungan.",
-        "Kurangnya perhatian pemerintah Beijing terhadap peningkatan pabrik di kota menyebabkan polusi udara tidak dapat terhindari.",
-        "Sebaiknya masyarakat Beijing mulai memikirkan cara untuk mengu- 114 rangi emisi gas dan waktu kerja pabrik.",
-        "Upaya penanggulangan yang dilakukan oleh pemerintah Beijing sudah cukup baik meski demikian, sebaiknya pemerintah menerapkan aturan jumlah kendaraan dan pabrik yang beroperasi.",
-        "Seharusnya pemerintah menindak tegas pabrik-pabrik dan kendaraan yang sudah melewatkan masa servisnya."
+        "Menghentikan kegiatan belajar sepanjang tahun",
+        "Menghapus seluruh pengukuran di hari kerja",
+        "Mengurangi penggunaan listrik ruang guru pada akhir pekan",
+        "Menguji zona tunggu dengan mesin dimatikan dan memantau kembali kualitas udara",
+        "Memindahkan pengukuran ke lokasi yang sepi agar angkanya rendah"
       ],
       "ans": 3,
       "scores": [
@@ -9906,8 +10304,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "JAWABAN: A Kalimat saran adalah kalimat yang berisi solusi yang ditujukan kepada seseorang guna menyelesaikan suatu permasalahan yang terjadi. Kalimat saran yang tepat sesuai dengan wacana tersebut adalah Upaya penanggulangan yang dilakukan oleh pemerintah Beijing sudah cukup baik meski demikian, sebaiknya pemerintah menerapkan aturan jumlah kendaraan dan pabrik yang beroperasi."
+      "trick": "Cocokkan setiap pernyataan dengan bukti langsung di bacaan. Perhatikan jika yang diminta justru informasi yang tidak disebutkan.",
+      "explanation": "Uji tindakan yang menyasar dugaan sumber polusi dan ukur kembali dampaknya. Data belum mendukung perubahan yang tidak terkait.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-387",
@@ -9916,13 +10316,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "0,002 x 0, 015 = ...",
+      "q": "Hasil 0,002 × 0,015 dalam penulisan desimal adalah …",
       "options": [
-        "3 x 10-4",
-        "3 x 10-5",
-        "3 x 10-6",
-        "3 x 10-2",
-        "3 x 10-3"
+        "0,000003",
+        "0,00003",
+        "0,0003",
+        "0,003",
+        "0,03"
       ],
       "ans": 1,
       "scores": [
@@ -9932,23 +10332,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Lihatlah penyelesaian berikut: 0,002 x 0, 015 = 0,00003 = 3 x 10-5 Jawaban C"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "2 × 15 = 30. Karena ada enam tempat desimal, hasilnya 0,000030.",
+      "hintKind": "decimal",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-388",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Numerik - Berhitung",
+      "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "2 jam + 12 menit + 80 detik = ... detik",
+      "q": "Sebuah proses berlangsung 2 jam 12 menit 80 detik. Berapakah durasinya dalam detik?",
       "options": [
-        "7000",
+        "7280",
         "7920",
-        "8000 72",
-        "8290",
-        "6000"
+        "8000",
+        "7980",
+        "8080"
       ],
       "ans": 2,
       "scores": [
@@ -9958,8 +10360,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Lihatlah penyelesaian berikut: 1 jam = 3600 detik 1 menit = 60 detik 2 jam + 12 menit + 80 detik = 7200 detik + 720 detik + 80 detik = 8000 detik Jawaban D"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Jumlahkan 2 × 3.600 + 12 × 60 + 80 = 8.000 detik.",
+      "hintKind": "time",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-389",
@@ -9994,13 +10398,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "(2 x 3 x 10)2 = ...",
+      "q": "Hitung nilai (2 × 3 × 10)² − 2 × 3 × 10.",
       "options": [
+        "1800",
+        "3480",
+        "3600",
         "3660",
-        "900",
-        "2500",
-        "3000",
-        "3600"
+        "3540"
       ],
       "ans": 4,
       "scores": [
@@ -10010,8 +10414,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Lihatlah penyelesaian berikut: (2 x 3 x 10)2 = 602 = 3600 00 Jawaban A B"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Hasil dalam kurung 60. Hitung kuadratnya dahulu lalu kurangi 60 sehingga didapat 3.540.",
+      "hintKind": "power",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-391",
@@ -10124,13 +10530,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "5% dari 200 kwintal = ...kg",
+      "q": "Sebuah gudang menerima 200 kuintal beras. Sebanyak 5% dipindahkan ke gudang kedua. Berapa kilogram beras yang dipindahkan?",
       "options": [
-        "200",
-        "1000",
-        "10",
-        "20",
-        "100"
+        "10 kg",
+        "100 kg",
+        "500 kg",
+        "10.000 kg",
+        "1.000 kg"
       ],
       "ans": 4,
       "scores": [
@@ -10140,8 +10546,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Lihatlah penyelesaian berikut: 1 kwintal = 100 kg 5% x 200 kwintal = 10 kwintal = 10 x 10 kg = 100 kg Jawaban C B. Tes Deret Bilangan Pengantar"
+      "trick": "Tuliskan besaran yang diminta dan periksa kembali hasil dengan syarat awal.",
+      "explanation": "Satu kuintal adalah 100 kg. Sebanyak 5% × 20.000 kg sama dengan 1.000 kg.",
+      "hintKind": "percent",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-396",
@@ -10202,13 +10610,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika Kurnia tidak pergi maka ia tidak akan kecelakaan. Jika Kurnia tidak kecelakaan maka ia dapat mengajar les 109 vokal. Andi tidak mengajar les vokal, maka ...",
+      "q": "Jika sistem arsip siap, maka daftar diperbarui. Jika daftar diperbarui, maka laporan dapat dicetak. Diketahui bahwa kondisi “laporan dapat dicetak” tidak terjadi. Apa simpulan yang pasti?",
       "options": [
-        "Kurnia tidak kecelakaan",
-        "Kurnia pergi dan kecelakaan",
-        "Kurnia tidak pergi dan tidak kecelakaan",
-        "Kurnia pergi",
-        "Kurnia tidak pergi"
+        "Pasti sistem arsip siap.",
+        "Pasti daftar diperbarui.",
+        "Tidak benar bahwa sistem arsip siap.",
+        "Kondisi “sistem arsip siap” masih mungkin terjadi.",
+        "Kondisi “daftar diperbarui” masih mungkin terjadi."
       ],
       "ans": 2,
       "scores": [
@@ -10218,8 +10626,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika Kurnia tidak pergi maka ia tidak akan kecelakaan. Jika Kurnia tidak kecelakaan maka ia dapat mengajar les vokal. Andi tidak mengajar les vokal, maka Kurnia tidak pergi dan tidak kecelakaan. Jawaban B"
+      "trick": "Telusuri implikasi dari akibat yang dipastikan salah ke syarat sebelumnya.",
+      "explanation": "Karena akibat terakhir tidak terjadi, prasyarat yang menjaminnya tidak terpenuhi. Maka “daftar diperbarui” salah, dan dengan alasan yang sama “sistem arsip siap” juga salah.",
+      "hintKind": "tollens",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-399",
@@ -10329,16 +10739,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-403",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa anak tertua dari keluarga Jayabarata?",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Joko, Zaki, Elin, Tia, dan Oki. Oki sebelum Joko. Zaki mendahului Oki. Tia tepat sebelum Joko. Elin setelah Joko. Siapa yang menempati urutan pertama?",
       "options": [
-        "Doli",
-        "Sakhiya",
-        "Leny",
-        "Ahmad",
-        "Monang"
+        "Joko",
+        "Elin",
+        "Zaki",
+        "Tia",
+        "Oki"
       ],
       "ans": 2,
       "scores": [
@@ -10348,23 +10758,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Anak tertua dari keluarga Amir adalah Leny. Jawaban A"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Karena satu posisi tepat sebelum posisi lain sudah terisi, semua yang mendahului pasangan itu harus berada di luarnya. Urutan menurut usia yang memenuhi semua syarat ialah Zaki → Oki → Tia → Joko → Elin. Posisi pertama ditempati Zaki.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-404",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa anak bungsu atau paling muda dari keluarga Jayabarata?",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Mira, Citra, Hana, Wira, dan Sari. Wira tepat sebelum Mira. Mira sebelum Hana. Citra sebelum Sari. Sari sebelum Wira. Siapa yang menempati urutan kelima?",
       "options": [
-        "Ahmad",
-        "Monang",
-        "Doli",
-        "Sakhiya",
-        "Leny"
+        "Mira",
+        "Citra",
+        "Wira",
+        "Hana",
+        "Sari"
       ],
       "ans": 3,
       "scores": [
@@ -10374,23 +10786,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Anak termuda dari keluarga Amir adalah Sakhiya. Jawaban E"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan menurut usia yang memenuhi semua syarat ialah Citra → Sari → Wira → Mira → Hana. Posisi kelima ditempati Hana.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-405",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Penalaran Induktif",
-      "fam": "ebook-induktif",
+      "sub": "Verbal - Silogisme",
+      "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua peserta didik dengan nilai Bahasa Inggris di atas 75 tidak melakukan remidi. Nilai Ulangan Rayi yaitu 67. Kesimpulan yang tepat yaitu ...",
+      "q": "Semua siswa mengikuti orientasi. Sebagian siswa mendapat beasiswa. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Rayi tidak melakukan remidi",
-        "Rayi belum tentu melakukan remidi",
-        "Ulangan bahasa Inggris sangat sulit untuk tidak melakukan remidi",
-        "Remidi Ulangan bahasa Inggris adalah hal biasa",
-        "Rayi melakukan remidi"
+        "Semua siswa mendapat beasiswa.",
+        "Ada siswa yang mendapat beasiswa dan tidak mengikuti orientasi.",
+        "Tidak ada siswa yang mendapat beasiswa.",
+        "Ada siswa yang tidak mengikuti orientasi.",
+        "Ada siswa yang mendapat beasiswa dan mengikuti orientasi."
       ],
       "ans": 4,
       "scores": [
@@ -10400,8 +10814,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Jaga batas fakta dalam teks: Memperkuat = dukung kausalitas inti; Memperlemah = patahkan asumsi atau beri bukti tandingan.",
-      "explanation": "Semua peserta didik dengan nilai ulangan Bahasa Inggris di atas 75 tidak melakukan remidi. Nilai ulangan Rayi yaitu 67. Jadi Rayi melakukan remidi. Jawaban A"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu siswa yang mendapat beasiswa dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti mengikuti orientasi. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-406",
@@ -10459,16 +10875,16 @@ window.registerCPNSQuestions({
       "id": "SKD-TIU-EB-408",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Verbal - Silogisme",
+      "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Andri merupakan salah satu mahasiswa di perguruan tinggi. Banyak para mahasiswa yang memiliki IPK di atas 3,5. Wiwin adalah teman Riswan, maka ...",
+      "q": "Jika mahasiswa memenuhi syarat, maka proposal diterima. Jika proposal diterima, maka jadwal sidang terbit. Diketahui bahwa kondisi “jadwal sidang terbit” tidak terjadi. Apa simpulan yang pasti?",
       "options": [
-        "Teman-teman Andri semuanya memiliki IPK dia atas 3,5",
-        "Andri tidak memiliki IPK di atas 3,5",
-        "Wiwin mungkin teman satu perguruan tinggi dengan Andri",
-        "Andri memiliki IPK di atas 3,5",
-        "Wiwin memiliki IPK di atas 3,5"
+        "Pasti mahasiswa memenuhi syarat.",
+        "Pasti proposal diterima.",
+        "Tidak benar bahwa mahasiswa memenuhi syarat.",
+        "Kondisi “mahasiswa memenuhi syarat” masih mungkin terjadi.",
+        "Kondisi “proposal diterima” masih mungkin terjadi."
       ],
       "ans": 2,
       "scores": [
@@ -10478,8 +10894,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Andri merupakan salah satu mahasiswa di perguruan tinggi. Banyak para mahasiswa yang memiliki IPK di atas 3,5. Wiwin adalah teman Riswan, maka Wiwin mungkin teman satu perguruan tinggi dengan Andri. Jawaban E"
+      "trick": "Telusuri implikasi dari akibat yang dipastikan salah ke syarat sebelumnya.",
+      "explanation": "Karena akibat terakhir tidak terjadi, prasyarat yang menjaminnya tidak terpenuhi. Maka “proposal diterima” salah, dan dengan alasan yang sama “mahasiswa memenuhi syarat” juga salah.",
+      "hintKind": "tollens",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-409",
@@ -10566,24 +10984,25 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Setiap membeli sabun cuci X mendapat bonus gelas cantik. Bu Muniroh mendapat bonus piring cantik.",
+      "q": "Setiap pelanggan yang membeli deterjen X mendapatkan gelas. Rini mendapat piring. Promosi gelas dan promosi piring dapat diikuti bersamaan, dan tidak ada keterangan lain tentang belanja Rini. Apa yang dapat disimpulkan?",
       "options": [
-        "Hanya yang membeli sabun cuci X yang dapat bonus gelas cantik.",
-        "Selain membeli sabun cuci tidak mendapat bonus gelas cantik.",
-        "Bu Muniroh tetap mendapat bonus gelas cantik.",
-        "Bu Muniroh suka mendapat bonus.",
-        "Bu Muniroh membeli 3 sabun cuci"
+        "Rini pasti membeli deterjen X.",
+        "Rini pasti tidak membeli deterjen X.",
+        "Rini pasti mendapat gelas.",
+        "Rini pasti tidak mendapat gelas.",
+        "Belum dapat dipastikan apakah Rini mendapat gelas."
       ],
-      "ans": 1,
+      "ans": 4,
       "scores": [
         0,
-        5,
         0,
         0,
-        0
+        0,
+        5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Setiap membeli sabun cuci X mendapat bonus gelas cantik. Bu Muniroh mendapat bonus piring cantik. Kesimpulan yang tepat yaitu selain membeli sabun cuci tidak mendapat bonus gelas cantik. Jawaban A"
+      "trick": "Jangan membalik implikasi atau menambahkan syarat yang tidak diberikan.",
+      "explanation": "Mendapat piring tidak menetapkan pembelian deterjen atau bonus gelas. Rini dapat saja memenuhi syarat gelas atau tidak, sehingga bonus gelas belum pasti.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-413",
@@ -10592,39 +11011,40 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Kambing adalah hewan herbivora. Kambing suka makan rumput.",
+      "q": "Seekor kambing yang diamati termasuk hewan herbivor. Kambing itu memakan rumput. Pernyataan mana yang pasti mengikuti kedua pengamatan?",
       "options": [
-        "Rumput adalah makanan favorit kambing",
-        "Hewan herbivora bukan hanya kambing",
-        "Semua hewan herbivora suka makan rumput",
-        "Bukan hanya rumput yang disukai kambing",
-        "Kambing yang suka makan rumput adalah hewan herbivore"
+        "Semua herbivor hanya memakan rumput.",
+        "Ada hewan herbivor yang memakan rumput.",
+        "Semua pemakan rumput adalah kambing.",
+        "Tidak ada herbivor yang memakan tumbuhan lain.",
+        "Setiap kambing memakan rumput pada saat yang sama."
       ],
-      "ans": 2,
+      "ans": 1,
       "scores": [
-        0,
         0,
         5,
         0,
+        0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Kambing adalah hewan herbivora. Kambing suka makan rumput. Kesimpulan yang tepat yaitu semua hewan herbivora suka makan rumput. Jawaban C"
+      "trick": "Gunakan satu anggota yang disebut sebagai bukti untuk klaim “ada”.",
+      "explanation": "Kambing yang diamati adalah satu contoh hewan herbivor yang memakan rumput. Premis tentang satu hewan tidak mendukung klaim tentang semua anggota kelompok.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-414",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa yang nilai UTS mata pelajaran Farmakologi paling tinggi?",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Puri, Fina, Karin, Asri, dan Vera. Vera tepat setelah Fina. Puri sesudah Asri tetapi sebelum Karin. Vera lebih dahulu daripada Asri. Siapa yang berada di peringkat pertama?",
       "options": [
-        "Putra",
-        "Afik",
-        "Adit",
-        "Seto",
-        "Rifki"
+        "Puri",
+        "Karin",
+        "Asri",
+        "Fina",
+        "Vera"
       ],
       "ans": 3,
       "scores": [
@@ -10634,23 +11054,25 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Urutan nilai UTS mata pelajaran Farmakologi sebagai berikut : Seto – Afik/ Rifki – Adit – Putra Nilai UTS mata pelajaran Farmakologi paling tinggi adalah Seto. Jawaban C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan menurut nilai yang memenuhi semua syarat ialah Fina → Vera → Asri → Puri → Karin. Posisi pertama ditempati Fina.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-415",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa yang nilai UTS mata pelajaran Farmakologi paling rendah?",
+      "q": "Lima peserta diurutkan dari nilai tertinggi ke terendah tanpa nilai seri: Tia, Intan, Nino, Damar, dan Zaki. Nino paling akhir. Zaki tepat sebelum Damar. Intan sebelum Zaki. Tia sesudah Damar. Siapa yang berada di peringkat kelima?",
       "options": [
-        "Afik",
-        "Adit",
-        "Seto",
-        "Rifki",
-        "Putra"
+        "Tia",
+        "Intan",
+        "Damar",
+        "Zaki",
+        "Nino"
       ],
       "ans": 4,
       "scores": [
@@ -10660,8 +11082,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Nilai UTS mata pelajaran Farmakologi paling rendah adalah Putra. Jawaban E"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan menurut nilai yang memenuhi semua syarat ialah Intan → Zaki → Damar → Tia → Nino. Posisi kelima ditempati Nino.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-416",
@@ -10670,13 +11094,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa yag menjadi juara dalam perlombaan lari tingkat kabupaten Sleman tersebut?",
+      "q": "Lima pelari mencapai finis tanpa waktu yang sama: Huri, Yudha, Wakhid, Dana, dan Ginting. Yudha paling awal. Huri tepat sebelum Wakhid. Ginting sebelum Huri. Dana tepat setelah Ginting. Siapa pelari yang finis di urutan pertama?",
       "options": [
+        "Yudha",
         "Huri",
-        "Ginting",
-        "Dana",
         "Wakhid",
-        "Yudha"
+        "Dana",
+        "Ginting"
       ],
       "ans": 0,
       "scores": [
@@ -10686,8 +11110,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan pelari dalam lomba lari tingkat kabupaten Sleman sebagai berikut : Huri – Ginting – Wakhid – Yudha – Dana Sang Juara dalam perlombaan lari tingkat kabupaten Sleman tersebut adalah Huri. Jawaban A"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan finis yang memenuhi semua syarat ialah Yudha → Ginting → Dana → Huri → Wakhid. Posisi pertama ditempati Yudha.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-417",
@@ -10696,7 +11122,7 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa pelari urutan ketiga?",
+      "q": "Pada final lomba lari, Dana, Wakhid, Yudha, Huri, dan Ginting mencapai finis pada waktu yang berbeda. Ginting finis tepat setelah Huri. Ada tepat satu pelari di antara Ginting dan Yudha, dengan Ginting lebih dahulu. Dana finis setelah Yudha. Siapa pelari yang finis di urutan ketiga?",
       "options": [
         "Dana",
         "Wakhid",
@@ -10712,8 +11138,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Pelari urutan ketiga adalah Wakhid. Jawaban D"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Ginting paling cepat di posisi 2 karena didahului Huri. Yudha dua posisi setelah Ginting dan Dana masih harus menyusul. Jadi Ginting tidak mungkin lebih lambat dari posisi 2. Huri, Ginting, Yudha, dan Dana berturut-turut menempati posisi 1, 2, 4, dan 5. Satu-satunya tempat untuk Wakhid adalah posisi 3.",
+      "hintKind": "order-gap",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-418",
@@ -10722,13 +11150,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa pelari urutan keempat?",
+      "q": "Lima pelari mencapai finis tanpa waktu yang sama: Ginting, Wakhid, Huri, Yudha, dan Dana. Yudha tepat sebelum Ginting. Ginting sebelum Huri. Wakhid sebelum Dana. Dana sebelum Yudha. Siapa pelari yang finis di urutan keempat?",
       "options": [
-        "Dana",
         "Wakhid",
-        "Yudha",
         "Huri",
-        "Ginting"
+        "Ginting",
+        "Yudha",
+        "Dana"
       ],
       "ans": 2,
       "scores": [
@@ -10738,8 +11166,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Pelari urutan keempat adalah Yudha. Jawaban E 120"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan finis yang memenuhi semua syarat ialah Wakhid → Dana → Yudha → Ginting → Huri. Posisi keempat ditempati Ginting.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-419",
@@ -10748,13 +11178,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Siapa pelari urutan terakhir?",
+      "q": "Lima pelari mencapai finis tanpa waktu yang sama: Wakhid, Ginting, Yudha, Dana, dan Huri. Huri tepat setelah Ginting. Wakhid sesudah Dana tetapi sebelum Yudha. Huri lebih dahulu daripada Dana. Siapa pelari yang finis di urutan kelima?",
       "options": [
-        "Yudha",
-        "Huri",
+        "Wakhid",
         "Ginting",
         "Dana",
-        "Wakhid"
+        "Yudha",
+        "Huri"
       ],
       "ans": 3,
       "scores": [
@@ -10764,8 +11194,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Pelari di urutan terakhir adalah Dana. Jawaban C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan finis yang memenuhi semua syarat ialah Ginting → Huri → Dana → Wakhid → Yudha. Posisi kelima ditempati Yudha.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-420",
@@ -10774,13 +11206,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika rambut Rumi lebih panjang daripada rambut Tia, hal tersebut berarti ...",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Joko, Zaki, Elin, Tia, dan Oki. Elin paling akhir. Oki tepat sebelum Tia. Zaki sebelum Oki. Joko sesudah Tia. Siapa yang menempati urutan ketiga?",
       "options": [
-        "Rambut Maya lebih panjang daripada rambut Arti",
-        "Rambut Tia paling pendek diantara yang lainnya",
-        "Rambut Yuli lebih panjang daripada rambut Uci",
-        "Rambut Arti lebih panjang daripada rambut Rumi",
-        "Rambut Rumi paling panjang diantara yang lainnya"
+        "Joko",
+        "Zaki",
+        "Elin",
+        "Oki",
+        "Tia"
       ],
       "ans": 4,
       "scores": [
@@ -10790,8 +11222,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan dari yang rambutnya paling panjang hingga paling pendek sebagai berikut: Rumi, Tia – Maya – Yuli, Uci, Siti Jika rambut Rumi lebih panjang daripada rambut Tia, hal tersebut berarti rambut Rumi paling panjang diantara yang lainnya. Jawaban B"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan menurut usia yang memenuhi semua syarat ialah Zaki → Oki → Tia → Joko → Elin. Posisi ketiga ditempati Tia.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-421",
@@ -10800,13 +11234,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika rambut Uci lebih panjang daripada rambut Arti, hal tersebut berarti ...",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Mira, Citra, Hana, Wira, dan Sari. Citra paling awal. Mira tepat sebelum Hana. Sari sebelum Mira. Wira tepat setelah Sari. Siapa yang menempati urutan keempat?",
       "options": [
-        "Rambut Maya lebih panjang daripada rambut Arti",
-        "Rambut Uci lebih panjang daripada rambut rambut Tia",
-        "Rambut Yuli lebih panjang daripadda rambut Arti",
-        "Rambut Tia lebih panjang daripada rambut Rumi",
-        "Semua jawaban salah"
+        "Mira",
+        "Citra",
+        "Hana",
+        "Wira",
+        "Sari"
       ],
       "ans": 0,
       "scores": [
@@ -10816,8 +11250,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Jika rambut Uci lebih panjang daripada rambut Arti, hal tersebut berarti susunan menjadi Rumi, Tia – Maya, Uci – Yuli, Arti Sehingga jawaban yang tepat adalah rambut Maya lebih panjang daripada rambut Arti. Jawaban A"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Kunci posisi pertama dan urutkan kedua pasangan sesuai syarat. Urutan menurut usia yang memenuhi semua syarat ialah Citra → Sari → Wira → Mira → Hana. Posisi keempat ditempati Mira.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-422",
@@ -10826,13 +11262,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika rambut Rumi lebih panjang daripada rambut Tia, maka siapa yang mempunyai rambut paling panjang?",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Puri, Fina, Karin, Asri, dan Vera. Vera sebelum Puri. Fina mendahului Vera. Asri tepat sebelum Puri. Karin setelah Puri. Siapa yang menempati urutan kelima?",
       "options": [
-        "Rumi",
-        "Tia",
-        "Maya",
-        "Yuli",
-        "Uci"
+        "Puri",
+        "Karin",
+        "Fina",
+        "Asri",
+        "Vera"
       ],
       "ans": 1,
       "scores": [
@@ -10842,23 +11278,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Jika rambut Rumi lebih panjang daripada rambut Tia maka susunannya menjadi Tia – Rumi – Maya – Yuli, Uci, Arti Jadi yang rambutnya paling panjang adalah Tia. Jawaban B"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Karena satu posisi tepat sebelum posisi lain sudah terisi, semua yang mendahului pasangan itu harus berada di luarnya. Urutan menurut usia yang memenuhi semua syarat ialah Fina → Vera → Asri → Puri → Karin. Posisi kelima ditempati Karin.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-423",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Manakah dari penyataan berikut yang benar?",
+      "q": "Lima peserta mempresentasikan usulan secara bergiliran. Satu orang mendapat satu giliran: Tia, Intan, Nino, Damar, dan Zaki. Damar tepat sebelum Tia. Tia sebelum Nino. Intan sebelum Zaki. Zaki sebelum Damar. Siapa yang mendapat giliran pertama?",
       "options": [
-        "Rambut Uci lebih panjang daripada rambut Arti",
-        "Rambut Arti lebih panjang daripada rambut Yuli",
-        "Rambut Tia lebih panjang daripada rambut Uci",
-        "Rambut Arti lebih panjang daripada rambut Maya",
-        "Semua jawaban salah"
+        "Tia",
+        "Nino",
+        "Intan",
+        "Damar",
+        "Zaki"
       ],
       "ans": 2,
       "scores": [
@@ -10868,23 +11306,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Susunan yang mungkin yaitu Rumi, Tia – Maya – Yuli, Uci, Arti Pernyataan yang benar adalah rambut Tia lebih panjang daripada rambut Uci. Jawaban C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Urutkan pasangan yang berdampingan, lalu masukkan unsur lain sesuai syarat. Urutan presentasi yang memenuhi semua syarat ialah Intan → Zaki → Damar → Tia → Nino. Posisi pertama ditempati Intan.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-424",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Silogisme",
+      "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Peserta didik yang melanggar aturan sekolah wajib mendapatkan sanksi. Seno tidak melanggar aturan sekolah. Manakah pernyataan di bawah ini yang tepat?",
+      "q": "Semua petugas tidak membawa surat tugas. Sebagian petugas bekerja di lapangan. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Hanya peserta didik yang bandel yang berhak mendapatkan sanksi",
-        "Aturan sekolah ada untuk dilanggar",
-        "Tidaka ada kesimpulan yang tepat",
-        "Seno tidak perlu mendapatkan sanksi",
-        "Seno tidak terbukti melanggar aturan"
+        "Semua petugas bekerja di lapangan.",
+        "Ada petugas yang bekerja di lapangan dan membawa surat tugas.",
+        "Tidak ada petugas yang bekerja di lapangan.",
+        "Ada petugas yang bekerja di lapangan dan tidak membawa surat tugas.",
+        "Ada petugas yang membawa surat tugas."
       ],
       "ans": 3,
       "scores": [
@@ -10894,8 +11334,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Peserta didik yang melanggar aturan sekolah wajib mendapatkan sanksi. Seno tidak melanggar aturan sekolah. Kesimpulan yang tepat yaitu Seno tidak perlu mendapatkan sanksi. Jawaban A"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu petugas yang bekerja di lapangan dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak membawa surat tugas. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-425",
@@ -10930,7 +11372,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "Berdasarkan hasil tes tertulis penerimaan peserta didik baru SMK Kesehatan Sadewa yang terdiri dari 50 peserta diperoleh data sebagai berikut: 30 orang peserta mendapat skor terbaik pada tes Bahasa Inggris, 20 peserta mendapat skor terbaik pada tes Matematika, dan 10 orang mendapat skor buruk pada kedua tes tersebut. Berapa banyak peserta tes yang mendapat skor terbaik untuk kedua tes tersebut?",
+      "q": "Dari 50 peserta, 30 memenuhi kriteria skor terbaik pada tes Bahasa Inggris dan 20 pada tes Matematika. Sebanyak 10 peserta tidak memenuhi kriteria pada tes mana pun. Berapa peserta memenuhi kriteria skor terbaik pada kedua tes?",
       "options": [
         "10",
         "15",
@@ -10946,23 +11388,24 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Banyaknya peserta tes yang mendapat skor terbaik untuk kedua tes tersebut adalah 10. Jawaban B 121"
+      "trick": "Jumlah yang memenuhi pada minimal satu tes adalah total dikurangi yang tidak memenuhi keduanya.",
+      "explanation": "Gabungan berisi 50 − 10 = 40 peserta. Irisan berisi 30 + 20 − 40 = 10.",
+      "revision": 124
     },
     {
       "id": "SKD-TIU-EB-427",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika tak seorangpun memilih program studi Pendidikan Biologi dan Pendidikan Matematika, maka pernyataan yang benar adalah ...",
+      "q": "Tiga dari enam calon (Citra, Sari, Oki, Zaki, Fina, Vera) akan masuk program pertukaran. Jika Oki terpilih, Sari juga harus terpilih. Vera dan Sari tidak boleh bersama. Tepat satu dari Zaki dan Citra harus terpilih. Jika Oki dipastikan masuk dan Citra berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Tidak ada pernyataan yang tepat",
-        "Sela memilih program studi Teknik Informatika",
-        "Dani memilih program studi Pendidikan Kimia",
-        "Dani memilih program studi Pendidikan Fisika",
-        "Reo memilih program studi Teknik Industri"
+        "Sari dan Fina",
+        "Sari dan Zaki",
+        "Vera dan Zaki",
+        "Zaki dan Fina",
+        "Sari dan Citra"
       ],
       "ans": 1,
       "scores": [
@@ -10972,23 +11415,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Lihat tabel kemugkinan program studi yang mungkin diambil sebagai berikut. Sela Dani Reo Pendidkan Pendidkan Pendidkan Kimia Kimia Kimia Pendidikan Pendidikan Pendidikan Fisika Fisika Fisika Teknik Teknik Teknik Indistri Indistri Indistri Teknik Informatika Pendidikan Fisika dan Teknik Industri tidak dapat diambil bersamaan sehingga Teknik Informatika dan Pendidikan Kimia akan selalu diambil. Sementara yang boleh mengambil Teknik Infoematika hanya Sela. Jadi kesimpulan yang tepat adalah Sela memilih program studi Teknik Informatika. Jawaban A"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Oki mewajibkan Sari sekaligus menyingkirkan Vera. Karena Citra berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Zaki masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-428",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Sela, Dani maupun Reo dapat memilih program studi ...",
+      "q": "Tiga dari enam calon (Elin, Umar, Raka, Bima, Hana, Yuni) akan masuk kelas pelatihan. Jika Raka terpilih, Umar juga harus terpilih. Yuni dan Umar tidak boleh bersama. Tepat satu dari Bima dan Elin harus terpilih. Jika Raka dipastikan masuk dan Elin berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Teknik Industri, Pendidikan Kimia, Teknik Informatika",
-        "Pendidikan kimia, Pendidikan Fisika, Teknik Industri",
-        "Pendidikan Kimia, Pendiidkan Fisika, Pendidikan Matematika",
-        "Pendidikan Biologi, Pendidkan Kimia, Pendidikan Matematika",
-        "Teknik Industri, Teknik Informatika, pendidikan Kimia"
+        "Umar dan Hana",
+        "Yuni dan Bima",
+        "Umar dan Bima",
+        "Bima dan Hana",
+        "Umar dan Elin"
       ],
       "ans": 2,
       "scores": [
@@ -10998,23 +11443,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Sela, Dani maupun Reo dapat memilih program studi Pendidikan Kimia, Pendiidkan Fisika, Pendidikan Matematika. Jawaban B"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Raka mewajibkan Umar sekaligus menyingkirkan Yuni. Karena Elin berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Bima masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-429",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Berhitung",
-      "fam": "ebook-berhitung",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Pernyataan di bawah ini yang paling benar adalah ...",
+      "q": "Tiga dari enam calon (Galih, Wira, Tia, Damar, Joko, Asri) akan masuk tim evaluasi. Jika Tia terpilih, Wira juga harus terpilih. Asri dan Wira tidak boleh bersama. Tepat satu dari Damar dan Galih harus terpilih. Jika Tia dipastikan masuk dan Galih berhalangan, siapa dua anggota lainnya?",
       "options": [
-        "Kursus salon khusus rambut diberikan tiap hari Rabu dan Minggu",
-        "Kursus rias pengantin dan potong rambut diberikan pada hari Selasa",
-        "Kursus memasak diberikan setiap hari Minggu",
-        "Hanya kursus salon khusus perawatan badan yang diajarkan pada hari Kamis",
-        "Pada hari Kamis hanya ada kursus sanggul modern"
+        "Wira dan Joko",
+        "Asri dan Damar",
+        "Damar dan Joko",
+        "Wira dan Damar",
+        "Wira dan Galih"
       ],
       "ans": 3,
       "scores": [
@@ -11024,8 +11471,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "Kemungkinan Jadwal pelatihan sebagai berikut: Hari Senin: memasak dan potong rambut Hari Selasa: Salon khusus rambut Hari Rabu: Senam dan potong rambut Hari Kamis: Salon khusus perawatan badan Hari Jumat: Sanggul modern dan potong rambut Hari Sabtu: Rias pengantin Hari Minggu: Senam dan potong rambut Jadi pernyataan yang benar adalah Hanya kursus salon khusus perawatan badan yang diajarkan pada hari Kamis. Jawaban: A"
+      "trick": "Tarik semua konsekuensi anggota wajib terlebih dahulu. Periksa lagi larangan pasangan dan kuota.",
+      "explanation": "Masuknya Tia mewajibkan Wira sekaligus menyingkirkan Asri. Karena Galih berhalangan, kewajiban memilih tepat satu dari pasangan itu memaksa Damar masuk. Ketiga tempat sudah terisi.",
+      "hintKind": "team",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-430",
@@ -11034,13 +11483,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Pelatihan yang mungkin diselenggarakan pada hari Sabtu adalah ...",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Damar, Sari, Intan, Mira, Yuni, masing-masing satu hari dan satu orang per hari. Yuni mendapat Rabu. Damar tepat sehari sebelum Intan. Mira lebih awal dari Sari, yang harus hadir sebelum Yuni. Siapa yang dijadwalkan pada hari Rabu?",
       "options": [
-        "Salon perawatan khusus badan",
-        "Memasak",
-        "Sanggul modern",
-        "Senam",
-        "Rias Pengantin"
+        "Intan",
+        "Mira",
+        "Damar",
+        "Sari",
+        "Yuni"
       ],
       "ans": 4,
       "scores": [
@@ -11050,8 +11499,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Kemungkinan pelatihan yang diselenggarakan hari Sabtu adalah Rias Pengantin. Jawaban : C"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Mira dan Sari harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Damar kemudian Intan. Urutan Senin–Jumat ialah Mira, Sari, Yuni, Damar, Intan.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-431",
@@ -11060,13 +11511,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Urutan pelatihan utama dari hari Senin – Jumat adalah ...",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Galih, Vera, Luki, Puri, Bima, masing-masing satu hari dan satu orang per hari. Bima mendapat Rabu. Galih tepat sehari sebelum Luki. Puri lebih awal dari Vera, yang harus hadir sebelum Bima. Siapa yang dijadwalkan pada hari Senin?",
       "options": [
-        "Memasak, salon khusus rambut, senam, salon khusus perawatan badan, sanggul modern",
-        "Memasak, salon khusus rambut, senam, sanggul modern, salon khusus perawatan badan",
-        "Memasak, rias pengantin, senam, salon khusus perawatan badan, sanggul modern",
-        "Memasak, sanggul modern, senam, salon khusus perawatan badan, sanggul modern",
-        "Memasak, senam, salon khusus perawatan badan, sanggul modern, dan salon khusus rambut."
+        "Puri",
+        "Luki",
+        "Bima",
+        "Galih",
+        "Vera"
       ],
       "ans": 0,
       "scores": [
@@ -11076,23 +11527,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Urutan yang mungkin jadwal pelatihan dari Senin – Jumat yaitu: Memasak, salon khusus rambut, senam, salon khusus perawatan badan, sanggul modern. Jawaban: E 122"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Puri dan Vera harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Galih kemudian Luki. Urutan Senin–Jumat ialah Puri, Vera, Bima, Galih, Luki.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-432",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Verbal - Silogisme",
-      "fam": "ebook-silogisme",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Dara datang pada hari Jumat, maka pelatihan yang diadakan adalah ...",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Joko, Zaki, Oki, Tia, Elin, masing-masing satu hari dan satu orang per hari. Elin mendapat Rabu. Joko tepat sehari sebelum Oki. Tia lebih awal dari Zaki, yang harus hadir sebelum Elin. Siapa yang dijadwalkan pada hari Jumat?",
       "options": [
-        "Salon khusus rambut dan potong rambut",
-        "Sanggul modern dan potong rambut",
-        "Senam dan potong rambut",
-        "Rias pengantin dan potong rambut",
-        "Salon perawatan khusus badan dan potong rambut"
+        "Elin",
+        "Oki",
+        "Tia",
+        "Joko",
+        "Zaki"
       ],
       "ans": 1,
       "scores": [
@@ -11102,23 +11555,25 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Pelatihan yang diselenggarakan hari Jumat adalah Sanggul modern dan potong rambut. Jawaban: B"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Tia dan Zaki harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Joko kemudian Oki. Urutan Senin–Jumat ialah Tia, Zaki, Elin, Joko, Oki.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-433",
       "examType": "SKD_TIU",
       "category": "TIU",
-      "sub": "Numerik - Soal Cerita",
-      "fam": "ebook-cerita",
+      "sub": "Verbal - Penalaran Analitis",
+      "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Reni selalu hadir mengikuti kursus salon khusus rambut pada hari ...",
+      "q": "Jadwal pelatihan Senin sampai Jumat diisi oleh Mira, Citra, Sari, Wira, Hana, masing-masing satu hari dan satu orang per hari. Hana mendapat Rabu. Mira tepat sehari sebelum Sari. Wira lebih awal dari Citra, yang harus hadir sebelum Hana. Siapa yang dijadwalkan pada hari Selasa?",
       "options": [
-        "Sabtu",
-        "Kamis",
-        "Selasa",
-        "Senin",
-        "Rabu"
+        "Sari",
+        "Hana",
+        "Citra",
+        "Wira",
+        "Mira"
       ],
       "ans": 2,
       "scores": [
@@ -11128,8 +11583,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Kursus salon khusus rambut dijadwalkan pada hari selasa sehingga reni selalu hadir untuk mengikuti pada hari selasa. Jawaban: A"
+      "trick": "Isi hari yang sudah pasti lalu hitung ruang di kiri dan kanan hari itu.",
+      "explanation": "Wira dan Citra harus mengisi dua hari sebelum Rabu sesuai urutannya. Dua hari sesudahnya hanya bisa diisi Mira kemudian Sari. Urutan Senin–Jumat ialah Wira, Citra, Hana, Mira, Sari.",
+      "hintKind": "schedule",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-434",
@@ -11138,13 +11595,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Dona lebih muda daripada Wawan, pernyataan berikut benar, kecuali ...",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Wira, Luki, Raka, Galih, dan Citra. Citra tepat setelah Luki. Wira sesudah Galih tetapi sebelum Raka. Citra lebih dahulu daripada Galih. Siapa yang menempati urutan kedua?",
       "options": [
-        "Dona lebih muda daripada Doni",
-        "Doni lebih muda daripada Angga",
-        "Wawan lebih muda daripada Doni",
-        "Angga lebih muda daripada Dona",
-        "Doni lebih mudah daripada Wawan"
+        "Wira",
+        "Luki",
+        "Raka",
+        "Citra",
+        "Galih"
       ],
       "ans": 3,
       "scores": [
@@ -11154,8 +11611,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Jika Dona lebih muda daripada Wawan, pernyataan berikut tidak benar adalah Angga lebih muda daripada Dona. Jawaban: C"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Tempatkan pasangan pertama sebagai satu blok dan sambungkan dengan tiga posisi berikutnya. Urutan menurut usia yang memenuhi semua syarat ialah Luki → Citra → Galih → Wira → Raka. Posisi kedua ditempati Citra.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-435",
@@ -11164,13 +11623,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Penalaran Analitis",
       "fam": "ebook-analitis",
       "level": "HOTS",
-      "q": "Jika Ridho lebih tua daripada Doni, maka ...",
+      "q": "Lima saudara diurutkan dari yang tertua ke yang termuda. Usia mereka berbeda: Asri, Oki, Umar, Joko, dan Fina. Umar paling akhir. Fina tepat sebelum Joko. Oki sebelum Fina. Asri sesudah Joko. Siapa yang menempati urutan ketiga?",
       "options": [
-        "Angga lebih tua daripada Ridho",
-        "Ridho lebih tua daripada Angga",
-        "Ridho paling tua diantara mereka",
-        "Wawan lebih tua daripada Ridho",
-        "Ridho lebih tua daripada Dona"
+        "Asri",
+        "Oki",
+        "Umar",
+        "Fina",
+        "Joko"
       ],
       "ans": 4,
       "scores": [
@@ -11180,8 +11639,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Buat sketsa urutan/matriks posisi dan kunci syarat terketat lebih dulu (\"tepat di tengah\", \"bersebelahan\", \"sebelum\").",
-      "explanation": "Ridho lebih tua daripada Doni dan Doni lebih tua daripada Dona maka berlaku Ridho lebih tua daripada Dona. Jika Ridho lebih tua daripada Doni, maka Ridho lebih tua daripada Dona. Jawaban B B. Tes Penalaran Logika Formal Pengantar"
+      "trick": "Gambar lima kotak. Satukan pasangan yang harus berurutan, kemudian tempatkan batas sebelum dan sesudahnya.",
+      "explanation": "Isi tempat terakhir, lalu tempatkan pasangan yang berurutan di antara dua posisi tersisa. Urutan menurut usia yang memenuhi semua syarat ialah Oki → Fina → Joko → Asri → Umar. Posisi ketiga ditempati Joko.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-436",
@@ -11216,13 +11677,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Tidak semua anak-anak senang susu kedelai. Semua bayi senang ASI.",
+      "q": "Semua relawan mengenakan rompi. Sebagian relawan bertugas di posko. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua anak-anak dan bayi senang ASI",
-        "Sebagian anak-anak dan bayi senang susu kedelai",
-        "Semua anak-anak senang susu kedelai, sementara semua bayi senang ASI",
-        "Anak-anak dan bayi senang susu kedelai",
-        "Sebagian anak-anak senang susu kedelai, sementara semua bayi senang ASI"
+        "Semua relawan bertugas di posko.",
+        "Ada relawan yang bertugas di posko dan mengenakan rompi.",
+        "Ada relawan yang bertugas di posko dan tidak mengenakan rompi.",
+        "Tidak ada relawan yang bertugas di posko.",
+        "Ada relawan yang tidak mengenakan rompi."
       ],
       "ans": 1,
       "scores": [
@@ -11232,8 +11693,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Tidak semua anak-anak senang susu kedelai. Semua bayi senang ASI. Kesimpulan yang tepat yaitu sebagian anak-anak dan bayi senang susu kedelai. Jawaban D"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu relawan yang bertugas di posko dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti mengenakan rompi. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-438",
@@ -11580,13 +12043,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika pe nya aan ― em a perawat adalah perempuan‖ alah, maka :",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua laporan yang lolos verifikasi memiliki tanda tangan digital” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Sementara perawat adalah bukan perempuan",
-        "Tidak ada perawat yang bukan perempuan",
-        "Sementara perempuan adalah bukan perawat",
-        "Sementara perawat adalah perempuan",
-        "Sementara perawat adalah laki-laki"
+        "Ada laporan yang lolos verifikasi yang tidak memiliki tanda tangan digital.",
+        "Tidak satu pun laporan yang lolos verifikasi memiliki tanda tangan digital.",
+        "Sebagian besar laporan yang lolos verifikasi tidak memiliki tanda tangan digital.",
+        "Ada laporan yang lolos verifikasi yang memiliki tanda tangan digital.",
+        "Tepat satu laporan yang lolos verifikasi tidak memiliki tanda tangan digital."
       ],
       "ans": 0,
       "scores": [
@@ -11596,8 +12059,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Semua perawat adalah perempuan. Ingkaran atau negasi dari pernyataan tersebut yaitu sementara perawat adalah bukan perempuan. Jawaban E"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu laporan yang lolos verifikasi yang tidak memiliki tanda tangan digital. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-452",
@@ -11814,13 +12279,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika pe nya aan ― em a pelawak selalu lucu‖ alah, maka :",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua pelatih di pusat itu bersertifikat” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Tidak ada kesimpulan yang tepat",
-        "Tidak ada pelawak yang tidak lucu",
-        "Sementara yang lucu tidak selalu pelawak",
-        "Sementara pelawak yang lucu",
-        "Sementara pelawak tidak selalu lucu"
+        "Tidak satu pun pelatih di pusat itu bersertifikat.",
+        "Sebagian besar pelatih di pusat itu tidak bersertifikat.",
+        "Ada pelatih di pusat itu yang bersertifikat.",
+        "Tepat satu pelatih di pusat itu tidak bersertifikat.",
+        "Ada pelatih di pusat itu yang tidak bersertifikat."
       ],
       "ans": 4,
       "scores": [
@@ -11830,8 +12295,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika pe nya aan ― em a pelawak selalu lucu‖ alah, maka ingka an da i pernyataan tersebut adalah sementara pelawak tidak selalu lucu. Jawaban: D"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu pelatih di pusat itu yang tidak bersertifikat. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-461",
@@ -12048,13 +12515,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Jika Ika suka semangka maka Fina sika Melon. Mereka adalah saudara dan Ika tidak suka melon tetapi suka semangka.",
+      "q": "Semua pegawai melalui verifikasi. Sebagian pegawai mengelola arsip. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Tidak ada kesimpulan yang tepat",
-        "Ika suka melon",
-        "Fina suka yang Ika juga suka",
-        "Ika tidak suka semangka",
-        "Fina dan Ika suka semangka"
+        "Semua pegawai mengelola arsip.",
+        "Ada pegawai yang mengelola arsip dan tidak melalui verifikasi.",
+        "Tidak ada pegawai yang mengelola arsip.",
+        "Ada pegawai yang mengelola arsip dan melalui verifikasi.",
+        "Ada pegawai yang tidak melalui verifikasi."
       ],
       "ans": 3,
       "scores": [
@@ -12064,8 +12531,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Jika Ika suka semangka maka Fina sika Melon. Mereka adalah saudara dan Ika tidak suka melon tetapi suka semangka. Kesimpulan yang tepat adalah Ika tidak suka semangka. Jawaban C"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu pegawai yang mengelola arsip dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti melalui verifikasi. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-470",
@@ -12126,13 +12595,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua peserta didik mengikuti senam pagi pada ha i J m’a . Beberapa peserta didik memakai baju olahraga.",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua peserta senam mengenakan seragam” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Semua peserta didik memakai baju olahraga",
-        "Beberapa peserta didik yang ikut enam pagi pada ha i J m’a berbaju olahraga",
-        "Ada peserta didik berbaju olahraga tidak mengikuti senam pagi pada ha i J m’a",
-        "Semua peserta didik yang ikut enam pagi pada ha i J m’a berbaju olahraga",
-        "Ada peserta didik yang tidak mengikuti senam pagi pada hari J m’a"
+        "Tidak satu pun peserta senam mengenakan seragam.",
+        "Ada peserta senam yang tidak mengenakan seragam.",
+        "Sebagian besar peserta senam tidak mengenakan seragam.",
+        "Ada peserta senam yang mengenakan seragam.",
+        "Tepat satu peserta senam tidak mengenakan seragam."
       ],
       "ans": 1,
       "scores": [
@@ -12142,8 +12611,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Semua peserta didik mengikuti senam pagi pada ha i J m’a . Beberapa peserta didik memakai baju olahraga. Kesimpulan yang tepat adalah beberapa peserta didik yang ikut senam pagi pada hari Jum’at berbaju olahraga. Jawaban C"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu peserta senam yang tidak mengenakan seragam. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-473",
@@ -12178,7 +12649,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ABADI >< . . . . . 140",
+      "q": "Lawan kata “ABADI” yang paling dekat adalah …",
       "options": [
         "Kecewa",
         "Kehancuran",
@@ -12194,8 +12665,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Fana” merupakan lawan kata yang paling dekat dengan “ABADI”.",
+      "hintKind": "antonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-475",
@@ -12204,13 +12677,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "LEGISLATIF >< . . . . . 148",
+      "q": "Lawan kata yang paling dekat untuk “permanen” adalah …",
       "options": [
-        "Eksekusi",
-        "Permusyawaratan",
-        "Implementatif",
-        "Yudikatif",
-        "Eksekutif"
+        "tetap",
+        "langgeng",
+        "kekal",
+        "lestari",
+        "sementara"
       ],
       "ans": 4,
       "scores": [
@@ -12220,8 +12693,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah pertentangan makna. Pasangan yang sesuai ialah “permanen” dan “sementara”.",
+      "hintKind": "antonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-476",
@@ -12230,7 +12705,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "JENGGALA = . . . . . . . .",
+      "q": "Padanan kata “JENGGALA” yang paling dekat adalah …",
       "options": [
         "Hutan",
         "Lebat",
@@ -12246,8 +12721,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Hutan” merupakan padanan kata yang paling dekat dengan “JENGGALA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-477",
@@ -12256,7 +12733,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "SABAN = . . . . . . . .",
+      "q": "Padanan kata “SABAN” yang paling dekat adalah …",
       "options": [
         "Jarang",
         "Tiap-tiap",
@@ -12272,8 +12749,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Tiap-tiap” merupakan padanan kata yang paling dekat dengan “SABAN”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-478",
@@ -12282,7 +12761,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "GANCU = . . . . . . . .",
+      "q": "Padanan kata “GANCU” yang paling dekat adalah …",
       "options": [
         "Karung",
         "Serokan",
@@ -12298,8 +12777,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pengait” merupakan padanan kata yang paling dekat dengan “GANCU”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-479",
@@ -12308,7 +12789,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "RELATIF = . . . . . . . .",
+      "q": "Padanan kata “RELATIF” yang paling dekat adalah …",
       "options": [
         "Biasa",
         "Statis",
@@ -12324,8 +12805,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Nisbi” merupakan padanan kata yang paling dekat dengan “RELATIF”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-480",
@@ -12334,7 +12817,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "TASIK = . . . . . . . .",
+      "q": "Padanan kata “TASIK” yang paling dekat adalah …",
       "options": [
         "Rawa",
         "Selat",
@@ -12350,8 +12833,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Danau” merupakan padanan kata yang paling dekat dengan “TASIK”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-481",
@@ -12360,7 +12845,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "RANAH = . . . . . . . .",
+      "q": "Padanan kata “RANAH” yang paling dekat adalah …",
       "options": [
         "Domain",
         "Asal",
@@ -12376,8 +12861,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Domain” merupakan padanan kata yang paling dekat dengan “RANAH”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-482",
@@ -12386,7 +12873,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "NANAR = . . . . . . . .",
+      "q": "Padanan kata “NANAR” yang paling dekat adalah …",
       "options": [
         "Kosong",
         "Bingung",
@@ -12402,8 +12889,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Bingung” merupakan padanan kata yang paling dekat dengan “NANAR”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-483",
@@ -12412,7 +12901,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "AGITATOR = . . . . . . . .",
+      "q": "Padanan kata “AGITATOR” yang paling dekat adalah …",
       "options": [
         "Agli Pidato",
         "Orator",
@@ -12428,8 +12917,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penghasut” merupakan padanan kata yang paling dekat dengan “AGITATOR”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-484",
@@ -12438,7 +12929,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ENTITAS = . . . . . . . . .",
+      "q": "Padanan kata “ENTITAS” yang paling dekat adalah …",
       "options": [
         "Tak terbatas",
         "Kualitas",
@@ -12454,8 +12945,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Wujud” merupakan padanan kata yang paling dekat dengan “ENTITAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-485",
@@ -12464,7 +12957,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ANGOT = . . . . . . . .",
+      "q": "Padanan kata “ANGOT” yang paling dekat adalah …",
       "options": [
         "Seperti",
         "Kacau",
@@ -12480,8 +12973,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kumat” merupakan padanan kata yang paling dekat dengan “ANGOT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-486",
@@ -12490,7 +12985,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BABUT = . . . . . . . .",
+      "q": "Padanan kata “BABUT” yang paling dekat adalah …",
       "options": [
         "Permadani",
         "Sprei",
@@ -12506,8 +13001,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Permadani” merupakan padanan kata yang paling dekat dengan “BABUT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-487",
@@ -12516,7 +13013,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "HIBRIDASI = . . . . . . . .",
+      "q": "Padanan kata “HIBRIDASI” yang paling dekat adalah …",
       "options": [
         "Penyuburan",
         "Penyilangan",
@@ -12532,8 +13029,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penyilangan” merupakan padanan kata yang paling dekat dengan “HIBRIDASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-488",
@@ -12542,7 +13041,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DEPENDENSI = . . . . . . . .",
+      "q": "Padanan kata “DEPENDENSI” yang paling dekat adalah …",
       "options": [
         "Mengharapkan",
         "Subsidi",
@@ -12558,8 +13057,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Tergantung” merupakan padanan kata yang paling dekat dengan “DEPENDENSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-489",
@@ -12568,7 +13069,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "AMBIGUITAS = . . . . . . . .",
+      "q": "Padanan kata “AMBIGUITAS” yang paling dekat adalah …",
       "options": [
         "Denotasi",
         "Gamblang",
@@ -12584,8 +13085,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Makna ganda” merupakan padanan kata yang paling dekat dengan “AMBIGUITAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-490",
@@ -12594,13 +13097,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "INSINUASI = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “insinuasi” adalah …",
       "options": [
-        "Halusinasi",
-        "Sindiran",
-        "Memaki",
-        "Sinis",
-        "Intuisi"
+        "intuisi",
+        "pujian",
+        "permintaan",
+        "uraian",
+        "sindiran"
       ],
       "ans": 4,
       "scores": [
@@ -12610,8 +13113,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “insinuasi” dan “sindiran”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-491",
@@ -12620,7 +13125,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "TUNA GRAHITA = . . . . . . . .",
+      "q": "Padanan kata “TUNA GRAHITA” yang paling dekat adalah …",
       "options": [
         "Cacat mental",
         "Tidak mengetahui",
@@ -12636,8 +13141,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Cacat mental” merupakan padanan kata yang paling dekat dengan “TUNA GRAHITA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-492",
@@ -12646,7 +13153,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "NEGOSIASI = . . . . . . . .",
+      "q": "Padanan kata “NEGOSIASI” yang paling dekat adalah …",
       "options": [
         "Damai",
         "Musyawarah",
@@ -12662,8 +13169,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Musyawarah” merupakan padanan kata yang paling dekat dengan “NEGOSIASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-493",
@@ -12672,7 +13181,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "EVOKASI = . . . . . . . .",
+      "q": "Padanan kata “EVOKASI” yang paling dekat adalah …",
       "options": [
         "Penyelamatan",
         "Evakuasi",
@@ -12688,8 +13197,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Menggugah Rasa” merupakan padanan kata yang paling dekat dengan “EVOKASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-494",
@@ -12698,7 +13209,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BUBUT = . . . . . . . .",
+      "q": "Padanan kata “BUBUT” yang paling dekat adalah …",
       "options": [
         "Poles",
         "Urut",
@@ -12714,8 +13225,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Cabut” merupakan padanan kata yang paling dekat dengan “BUBUT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-495",
@@ -12724,7 +13237,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ALGORITMA = . . . . . . . .",
+      "q": "Padanan kata “ALGORITMA” yang paling dekat adalah …",
       "options": [
         "Aritmatika",
         "Irama Nada",
@@ -12740,8 +13253,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Prosedur Pemecahan” merupakan padanan kata yang paling dekat dengan “ALGORITMA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-496",
@@ -12750,7 +13265,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "INSOMNIA = . . . . . . . .",
+      "q": "Padanan kata “INSOMNIA” yang paling dekat adalah …",
       "options": [
         "Tak bisa tidur",
         "Tidur",
@@ -12766,8 +13281,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Tak bisa tidur” merupakan padanan kata yang paling dekat dengan “INSOMNIA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-497",
@@ -12776,7 +13293,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROMOVENDUS = . . . . . . . .",
+      "q": "Padanan kata “PROMOVENDUS” yang paling dekat adalah …",
       "options": [
         "Calon Magister",
         "Calon Doktor",
@@ -12792,8 +13309,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Calon Doktor” merupakan padanan kata yang paling dekat dengan “PROMOVENDUS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-498",
@@ -12802,7 +13321,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DELIK = . . . . . . . .",
+      "q": "Padanan kata “DELIK” yang paling dekat adalah …",
       "options": [
         "Sembunyi",
         "Duplik",
@@ -12818,8 +13337,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pelanggaran hukum” merupakan padanan kata yang paling dekat dengan “DELIK”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-499",
@@ -12828,7 +13349,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DISTORSI = . . . . . . . .",
+      "q": "Padanan kata “DISTORSI” yang paling dekat adalah …",
       "options": [
         "Penyalahgunaan",
         "Kesalahpahaman",
@@ -12844,8 +13365,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E 154"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penyimpangan” merupakan padanan kata yang paling dekat dengan “DISTORSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-500",
@@ -12854,7 +13377,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROMOSI = . . . . . . . .",
+      "q": "Padanan kata “PROMOSI” yang paling dekat adalah …",
       "options": [
         "Iklan",
         "Propaganda",
@@ -12870,8 +13393,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kenaikan pangkat” merupakan padanan kata yang paling dekat dengan “PROMOSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-501",
@@ -12880,7 +13405,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "INTERPELASI = . . . . . . . .",
+      "q": "Padanan kata “INTERPELASI” yang paling dekat adalah …",
       "options": [
         "Hak bertanya",
         "Hak anggaran",
@@ -12896,8 +13421,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Hak bertanya” merupakan padanan kata yang paling dekat dengan “INTERPELASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-502",
@@ -12906,7 +13433,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "GALAT = . . . . . . . .",
+      "q": "Padanan kata “GALAT” yang paling dekat adalah …",
       "options": [
         "Batas hitungan",
         "Keliru",
@@ -12922,8 +13449,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Keliru” merupakan padanan kata yang paling dekat dengan “GALAT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-503",
@@ -12932,7 +13461,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "GENJAH = . . . . . . . .",
+      "q": "Padanan kata “GENJAH” yang paling dekat adalah …",
       "options": [
         "Kesamaan gen",
         "Cepat ditanam",
@@ -12948,8 +13477,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Cepat berbuah” merupakan padanan kata yang paling dekat dengan “GENJAH”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-504",
@@ -12958,7 +13489,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "HAYATI = . . . . . . . .",
+      "q": "Padanan kata “HAYATI” yang paling dekat adalah …",
       "options": [
         "Meresapi",
         "Biologi",
@@ -12974,8 +13505,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E 155"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Hidup” merupakan padanan kata yang paling dekat dengan “HAYATI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-505",
@@ -12984,7 +13517,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DONASI = . . . . . . . .",
+      "q": "Padanan kata “DONASI” yang paling dekat adalah …",
       "options": [
         "Dana",
         "Peranan",
@@ -13000,8 +13533,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kontribusi” merupakan padanan kata yang paling dekat dengan “DONASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-506",
@@ -13010,7 +13545,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KAMPIUN = . . . . . . . .",
+      "q": "Padanan kata “KAMPIUN” yang paling dekat adalah …",
       "options": [
         "Juara",
         "Bintang",
@@ -13026,8 +13561,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Juara” merupakan padanan kata yang paling dekat dengan “KAMPIUN”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-507",
@@ -13036,13 +13573,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BONUS = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “bonus” adalah …",
       "options": [
-        "Tunjangan",
-        "Diskon",
-        "Bantuan",
-        "Premi",
-        "Hadiah"
+        "potongan harga",
+        "imbalan tambahan",
+        "modal awal",
+        "kewajiban pokok",
+        "biaya layanan"
       ],
       "ans": 1,
       "scores": [
@@ -13052,8 +13589,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “bonus” dan “imbalan tambahan”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-508",
@@ -13062,13 +13601,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "IZIN = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “izin” adalah …",
       "options": [
-        "Mesti",
-        "Hak",
-        "Biar",
-        "Wenang",
-        "Niscaya"
+        "larangan",
+        "keberatan",
+        "persetujuan",
+        "imbauan",
+        "teguran"
       ],
       "ans": 2,
       "scores": [
@@ -13078,8 +13617,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “izin” dan “persetujuan”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-509",
@@ -13088,7 +13629,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "IDENTITAS = . . . . . . . .",
+      "q": "Padanan kata “IDENTITAS” yang paling dekat adalah …",
       "options": [
         "Sidik jari",
         "Gambar",
@@ -13104,8 +13645,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Ciri-ciri” merupakan padanan kata yang paling dekat dengan “IDENTITAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-510",
@@ -13114,7 +13657,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "RELUNG = . . . . . . . . 156",
+      "q": "Padanan kata “RELUNG” yang paling dekat adalah …",
       "options": [
         "Dalam",
         "Dangkal",
@@ -13130,8 +13673,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Ruang” merupakan padanan kata yang paling dekat dengan “RELUNG”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-511",
@@ -13140,7 +13685,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "SPIRAL = . . . . . . . .",
+      "q": "Padanan kata “SPIRAL” yang paling dekat adalah …",
       "options": [
         "Sulur Batang",
         "Bulatan",
@@ -13156,8 +13701,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Sulur Batang” merupakan padanan kata yang paling dekat dengan “SPIRAL”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-512",
@@ -13166,7 +13713,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DIKTE = . . . . . . . .",
+      "q": "Padanan kata “DIKTE” yang paling dekat adalah …",
       "options": [
         "Perintah",
         "Imla",
@@ -13182,8 +13729,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Imla” merupakan padanan kata yang paling dekat dengan “DIKTE”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-513",
@@ -13192,7 +13741,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "STAGNAN = . . . . . . . .",
+      "q": "Padanan kata “STAGNAN” yang paling dekat adalah …",
       "options": [
         "Mulus",
         "Lancar",
@@ -13208,8 +13757,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Tersendat” merupakan padanan kata yang paling dekat dengan “STAGNAN”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-514",
@@ -13218,7 +13769,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "INSTRUKSI = . . . . . . . .",
+      "q": "Padanan kata “INSTRUKSI” yang paling dekat adalah …",
       "options": [
         "Pembelajaran",
         "Tuntunan",
@@ -13234,8 +13785,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Arahan” merupakan padanan kata yang paling dekat dengan “INSTRUKSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-515",
@@ -13244,7 +13797,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "LUGAS = . . . . . . . .",
+      "q": "Padanan kata “LUGAS” yang paling dekat adalah …",
       "options": [
         "Benar",
         "Lincah",
@@ -13260,8 +13813,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Sederhana” merupakan padanan kata yang paling dekat dengan “LUGAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-516",
@@ -13270,7 +13825,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROGRESIF = . . . . . . . .",
+      "q": "Padanan kata “PROGRESIF” yang paling dekat adalah …",
       "options": [
         "Maju",
         "Terdepan",
@@ -13286,8 +13841,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Maju” merupakan padanan kata yang paling dekat dengan “PROGRESIF”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-517",
@@ -13296,7 +13853,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "REKANAN = . . . . . . . .",
+      "q": "Padanan kata “REKANAN” yang paling dekat adalah …",
       "options": [
         "Bisnis",
         "Relasi",
@@ -13312,8 +13869,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Relasi” merupakan padanan kata yang paling dekat dengan “REKANAN”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-518",
@@ -13322,7 +13881,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PEDAR = . . . . . . . .",
+      "q": "Padanan kata “PEDAR” yang paling dekat adalah …",
       "options": [
         "Getah",
         "Tajam",
@@ -13338,8 +13897,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Getir” merupakan padanan kata yang paling dekat dengan “PEDAR”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-519",
@@ -13348,7 +13909,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "INTERPRETASI = . . . . . . . .",
+      "q": "Padanan kata “INTERPRETASI” yang paling dekat adalah …",
       "options": [
         "Rekaan",
         "Perkiraan",
@@ -13364,8 +13925,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Tafsir” merupakan padanan kata yang paling dekat dengan “INTERPRETASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-520",
@@ -13374,7 +13937,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "MOTIF = . . . . . . . .",
+      "q": "Padanan kata “MOTIF” yang paling dekat adalah …",
       "options": [
         "Motivasi",
         "Semangat",
@@ -13390,8 +13953,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pola” merupakan padanan kata yang paling dekat dengan “MOTIF”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-521",
@@ -13400,7 +13965,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "MAYA = . . . . . . . .",
+      "q": "Padanan kata “MAYA” yang paling dekat adalah …",
       "options": [
         "Khayalan",
         "Alam",
@@ -13416,8 +13981,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Khayalan” merupakan padanan kata yang paling dekat dengan “MAYA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-522",
@@ -13426,7 +13993,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "MUFAKAT = . . . . . . . .",
+      "q": "Padanan kata “MUFAKAT” yang paling dekat adalah …",
       "options": [
         "Demokratis",
         "Setuju",
@@ -13442,8 +14009,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Setuju” merupakan padanan kata yang paling dekat dengan “MUFAKAT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-523",
@@ -13452,7 +14021,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BAHTERA = . . . . . . . .",
+      "q": "Padanan kata “BAHTERA” yang paling dekat adalah …",
       "options": [
         "Bahagia",
         "Rumah",
@@ -13468,8 +14037,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Perahu” merupakan padanan kata yang paling dekat dengan “BAHTERA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-524",
@@ -13478,7 +14049,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ELABORASI = . . . . . . . .",
+      "q": "Padanan kata “ELABORASI” yang paling dekat adalah …",
       "options": [
         "Penugasan untuk kerja",
         "Penyusunan dalil",
@@ -13494,8 +14065,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penjelasan terperinci” merupakan padanan kata yang paling dekat dengan “ELABORASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-525",
@@ -13504,7 +14077,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KONVENSI = . . . . . . . .",
+      "q": "Padanan kata “KONVENSI” yang paling dekat adalah …",
       "options": [
         "Keputusan",
         "Kebijakan",
@@ -13520,8 +14093,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kesepakatan” merupakan padanan kata yang paling dekat dengan “KONVENSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-526",
@@ -13530,7 +14105,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "APORISMA = . . . . . . . .",
+      "q": "Padanan kata “APORISMA” yang paling dekat adalah …",
       "options": [
         "Maksimal",
         "Bentuk",
@@ -13546,8 +14121,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Maksimal” merupakan padanan kata yang paling dekat dengan “APORISMA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-527",
@@ -13556,7 +14133,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DEHIDRASI = . . . . . . . .",
+      "q": "Padanan kata “DEHIDRASI” yang paling dekat adalah …",
       "options": [
         "Proses penyusutan air",
         "Kehilangan cairan tubuh",
@@ -13572,8 +14149,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kehilangan cairan tubuh” merupakan padanan kata yang paling dekat dengan “DEHIDRASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-528",
@@ -13582,7 +14161,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PORTO = . . . . . . . .",
+      "q": "Padanan kata “PORTO” yang paling dekat adalah …",
       "options": [
         "Materai",
         "Perangko",
@@ -13598,8 +14177,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Biaya” merupakan padanan kata yang paling dekat dengan “PORTO”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-529",
@@ -13608,7 +14189,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "SEREBRUM = . . . . . . . .",
+      "q": "Padanan kata “SEREBRUM” yang paling dekat adalah …",
       "options": [
         "Selebritis",
         "Balneum",
@@ -13624,8 +14205,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Otak besar” merupakan padanan kata yang paling dekat dengan “SEREBRUM”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-530",
@@ -13634,7 +14217,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "MOBILITAS = . . . . . . . .",
+      "q": "Padanan kata “MOBILITAS” yang paling dekat adalah …",
       "options": [
         "Dorongan",
         "Motivasi",
@@ -13650,8 +14233,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Gerak” merupakan padanan kata yang paling dekat dengan “MOBILITAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-531",
@@ -13660,7 +14245,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BONAFIDE = . . . . . . . .",
+      "q": "Padanan kata “BONAFIDE” yang paling dekat adalah …",
       "options": [
         "Dapat dipercaya",
         "Tegar",
@@ -13676,8 +14261,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Dapat dipercaya” merupakan padanan kata yang paling dekat dengan “BONAFIDE”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-532",
@@ -13686,7 +14273,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "SINE QUA NON = . . . . . . . .",
+      "q": "Padanan kata “SINE QUA NON” yang paling dekat adalah …",
       "options": [
         "Air mineral",
         "Harus ada",
@@ -13702,8 +14289,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Harus ada” merupakan padanan kata yang paling dekat dengan “SINE QUA NON”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-533",
@@ -13712,7 +14301,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KLEPTOFOBIA = . . . . . . . .",
+      "q": "Padanan kata “KLEPTOFOBIA” yang paling dekat adalah …",
       "options": [
         "Terbayang",
         "Berlebih-lebihan",
@@ -13728,8 +14317,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Takut kecurian” merupakan padanan kata yang paling dekat dengan “KLEPTOFOBIA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-534",
@@ -13738,7 +14329,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KOLUSI = . . . . . . . .",
+      "q": "Padanan kata “KOLUSI” yang paling dekat adalah …",
       "options": [
         "Sembunyi",
         "Suap",
@@ -13754,8 +14345,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Kongkalikong” merupakan padanan kata yang paling dekat dengan “KOLUSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-535",
@@ -13764,13 +14357,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "EKAMATRA = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “ekamatra” adalah …",
       "options": [
-        "Metafisika",
-        "Gradien",
-        "Estimasi ukuran",
-        "Suku tunggal",
-        "Fisika"
+        "berdimensi dua",
+        "tanpa ukuran",
+        "berupa benda padat",
+        "berdimensi tiga",
+        "berdimensi satu"
       ],
       "ans": 4,
       "scores": [
@@ -13780,8 +14373,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “ekamatra” dan “berdimensi satu”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-536",
@@ -13790,7 +14385,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROTEKSI = . . . . . . . .",
+      "q": "Padanan kata “PROTEKSI” yang paling dekat adalah …",
       "options": [
         "Perlindungan",
         "Pengawasan",
@@ -13806,8 +14401,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Perlindungan” merupakan padanan kata yang paling dekat dengan “PROTEKSI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-537",
@@ -13816,7 +14413,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BAGAK = . . . . . . . .",
+      "q": "Padanan kata “BAGAK” yang paling dekat adalah …",
       "options": [
         "Seperti",
         "Pemberani",
@@ -13832,8 +14429,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pemberani” merupakan padanan kata yang paling dekat dengan “BAGAK”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-538",
@@ -13842,7 +14441,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "TANGKAL = . . . . . . . .",
+      "q": "Padanan kata “TANGKAL” yang paling dekat adalah …",
       "options": [
         "Rangkul",
         "Mempan",
@@ -13858,8 +14457,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Cegah” merupakan padanan kata yang paling dekat dengan “TANGKAL”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-539",
@@ -13868,13 +14469,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "VIRTUAL = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “virtual” adalah …",
       "options": [
-        "Maya",
-        "Nyata",
-        "Virgin",
-        "Impian",
-        "Hiponema"
+        "fisik",
+        "nyata",
+        "alami",
+        "maya",
+        "tetap"
       ],
       "ans": 3,
       "scores": [
@@ -13884,8 +14485,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “virtual” dan “maya”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-540",
@@ -13894,13 +14497,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "FRIKSI = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “friksi” adalah …",
       "options": [
-        "Sedih",
-        "Tidak berdaya",
-        "Kasar",
-        "Licin",
-        "Desakan"
+        "kesepakatan",
+        "desakan",
+        "perpaduan",
+        "keheningan",
+        "gesekan"
       ],
       "ans": 4,
       "scores": [
@@ -13910,8 +14513,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C 162"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “friksi” dan “gesekan”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-541",
@@ -13920,13 +14525,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "HUKUMAN = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “hukuman” adalah …",
       "options": [
-        "Denda",
-        "Delik aduan",
-        "Larangan",
-        "Aturan",
-        "Penjara"
+        "sanksi",
+        "ganjaran prestasi",
+        "pembebasan",
+        "putusan bebas",
+        "anjuran"
       ],
       "ans": 0,
       "scores": [
@@ -13936,8 +14541,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “hukuman” dan “sanksi”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-542",
@@ -13946,13 +14553,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "HIBRIDA = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “hibrida” adalah …",
       "options": [
-        "Antar tanaman",
-        "Bibit unggul",
-        "Cepat berbuah",
-        "Tanaman rendah",
-        "Cangkokan"
+        "jenis murni",
+        "hasil persilangan",
+        "benih kering",
+        "tanaman liar",
+        "akar tunggang"
       ],
       "ans": 1,
       "scores": [
@@ -13962,8 +14569,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “hibrida” dan “hasil persilangan”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-543",
@@ -13972,7 +14581,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "RESIDU = . . . . . . . .",
+      "q": "Padanan kata “RESIDU” yang paling dekat adalah …",
       "options": [
         "Reduksi",
         "Remisi",
@@ -13988,8 +14597,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Sisa” merupakan padanan kata yang paling dekat dengan “RESIDU”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-544",
@@ -13998,7 +14609,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "AKURAT = . . . . . . . .",
+      "q": "Padanan kata “AKURAT” yang paling dekat adalah …",
       "options": [
         "Limit",
         "Aproksimasi",
@@ -14014,8 +14625,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Saksama” merupakan padanan kata yang paling dekat dengan “AKURAT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-545",
@@ -14024,7 +14637,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "CLASS = . . . . . . . .",
+      "q": "Padanan kata “CLASS” yang paling dekat adalah …",
       "options": [
         "State",
         "Kamar",
@@ -14040,8 +14653,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Group” merupakan padanan kata yang paling dekat dengan “CLASS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-546",
@@ -14050,7 +14665,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "CANGGIH = . . . . . . . . 163",
+      "q": "Padanan kata “CANGGIH” yang paling dekat adalah …",
       "options": [
         "Sophisticated",
         "Sulit",
@@ -14066,8 +14681,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Sophisticated” merupakan padanan kata yang paling dekat dengan “CANGGIH”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-547",
@@ -14076,7 +14693,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "OTODIDAK = . . . . . . . .",
+      "q": "Padanan kata “OTODIDAK” yang paling dekat adalah …",
       "options": [
         "Cara mengajar anak tuna grahita",
         "Maju dengan belajar sendiri",
@@ -14092,8 +14709,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Maju dengan belajar sendiri” merupakan padanan kata yang paling dekat dengan “OTODIDAK”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-548",
@@ -14102,7 +14721,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "LATIF = . . . . . . . .",
+      "q": "Padanan kata “LATIF” yang paling dekat adalah …",
       "options": [
         "Aktif",
         "Natural",
@@ -14118,8 +14737,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Indah” merupakan padanan kata yang paling dekat dengan “LATIF”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-549",
@@ -14128,7 +14749,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "GAJI = . . . . . . . .",
+      "q": "Padanan kata “GAJI” yang paling dekat adalah …",
       "options": [
         "Tunjangan",
         "Pekerjaan",
@@ -14144,8 +14765,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Honor” merupakan padanan kata yang paling dekat dengan “GAJI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-550",
@@ -14154,7 +14777,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "REGISTRASI = . . . . . . . .",
+      "q": "Padanan kata “REGISTRASI” yang paling dekat adalah …",
       "options": [
         "Jadwal ulang",
         "Pengaturan",
@@ -14170,8 +14793,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pendaftaran” merupakan padanan kata yang paling dekat dengan “REGISTRASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-551",
@@ -14180,7 +14805,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BOGA = . . . . . . . .",
+      "q": "Padanan kata “BOGA” yang paling dekat adalah …",
       "options": [
         "Makanan nikmat",
         "Resep",
@@ -14196,8 +14821,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Makanan nikmat” merupakan padanan kata yang paling dekat dengan “BOGA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-552",
@@ -14206,7 +14833,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "EKLIPS = . . . . . . . .",
+      "q": "Padanan kata “EKLIPS” yang paling dekat adalah …",
       "options": [
         "Lonjong",
         "Gerhana",
@@ -14222,8 +14849,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Gerhana” merupakan padanan kata yang paling dekat dengan “EKLIPS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-553",
@@ -14232,7 +14861,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "MUKJIZAT = . . . . . . . .",
+      "q": "Padanan kata “MUKJIZAT” yang paling dekat adalah …",
       "options": [
         "Takjub",
         "Barakah",
@@ -14248,8 +14877,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Karamah” merupakan padanan kata yang paling dekat dengan “MUKJIZAT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-554",
@@ -14258,7 +14889,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "DEDIKASI = . . . . . . . .",
+      "q": "Padanan kata “DEDIKASI” yang paling dekat adalah …",
       "options": [
         "Karier",
         "Pekerjaan",
@@ -14274,8 +14905,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pengabdian” merupakan padanan kata yang paling dekat dengan “DEDIKASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-555",
@@ -14284,7 +14917,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "PROVOKASI = . . . . . . . .",
+      "q": "Padanan kata “PROVOKASI” yang paling dekat adalah …",
       "options": [
         "Mengundang musuh",
         "Promotor",
@@ -14300,8 +14933,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pancingan” merupakan padanan kata yang paling dekat dengan “PROVOKASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-556",
@@ -14310,13 +14945,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ANULIR = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “anulir” adalah …",
       "options": [
-        "Regresi",
-        "Penambahan",
-        "Analisa",
-        "Pemberatan",
-        "Abolisi"
+        "batalkan",
+        "umumkan",
+        "kukuhkan",
+        "tetapkan",
+        "daftarkan"
       ],
       "ans": 0,
       "scores": [
@@ -14326,8 +14961,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “anulir” dan “batalkan”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-557",
@@ -14336,7 +14973,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "GASAL = . . . . . . . .",
+      "q": "Padanan kata “GASAL” yang paling dekat adalah …",
       "options": [
         "Genap",
         "Ganjil",
@@ -14352,8 +14989,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Ganjil” merupakan padanan kata yang paling dekat dengan “GASAL”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-558",
@@ -14362,7 +15001,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BULAT = . . . . . . . .",
+      "q": "Padanan kata “BULAT” yang paling dekat adalah …",
       "options": [
         "Bola",
         "Lingkaran",
@@ -14378,8 +15017,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Bundar” merupakan padanan kata yang paling dekat dengan “BULAT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-559",
@@ -14388,7 +15029,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ALTERNATIF = . . . . . . . .",
+      "q": "Padanan kata “ALTERNATIF” yang paling dekat adalah …",
       "options": [
         "Prinsip dasar",
         "Main stream",
@@ -14404,8 +15045,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Cara lain” merupakan padanan kata yang paling dekat dengan “ALTERNATIF”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-560",
@@ -14414,7 +15057,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "BONANZA = . . . . . . . .",
+      "q": "Padanan kata “BONANZA” yang paling dekat adalah …",
       "options": [
         "Peternakan",
         "Perayaan",
@@ -14430,8 +15073,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Sumber kesenangan” merupakan padanan kata yang paling dekat dengan “BONANZA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-561",
@@ -14440,7 +15085,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ZENIT = . . . . . . . .",
+      "q": "Padanan kata “ZENIT” yang paling dekat adalah …",
       "options": [
         "Puncak",
         "Jenis batu",
@@ -14456,8 +15101,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Puncak” merupakan padanan kata yang paling dekat dengan “ZENIT”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-562",
@@ -14466,7 +15113,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KOORDINATOR = . . . . . . . .",
+      "q": "Padanan kata “KOORDINATOR” yang paling dekat adalah …",
       "options": [
         "Ayah",
         "Ketua",
@@ -14482,8 +15129,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Ketua” merupakan padanan kata yang paling dekat dengan “KOORDINATOR”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-563",
@@ -14492,7 +15141,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "EKSKAVASI = . . . . . . . .",
+      "q": "Padanan kata “EKSKAVASI” yang paling dekat adalah …",
       "options": [
         "Panggilan",
         "Pertolongan",
@@ -14508,8 +15157,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penggalian” merupakan padanan kata yang paling dekat dengan “EKSKAVASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-564",
@@ -14518,7 +15169,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KONTRAS = . . . . . . . .",
+      "q": "Padanan kata “KONTRAS” yang paling dekat adalah …",
       "options": [
         "Tidak suram",
         "Jelas",
@@ -14534,8 +15185,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Perbedaan nyata” merupakan padanan kata yang paling dekat dengan “KONTRAS”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-565",
@@ -14544,7 +15197,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "NUANSA = . . . . . . . .",
+      "q": "Padanan kata “NUANSA” yang paling dekat adalah …",
       "options": [
         "Aspek",
         "Wawasan",
@@ -14560,8 +15213,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Perbedaan makna” merupakan padanan kata yang paling dekat dengan “NUANSA”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-566",
@@ -14570,13 +15225,13 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "EKSODUS = . . . . . . . .",
+      "q": "Padanan kata yang paling dekat untuk “eksodus” adalah …",
       "options": [
-        "Pengusiran",
-        "Penguatan",
-        "Sisi miring",
-        "Perampingan",
-        "Penampungan"
+        "perpindahan besar-besaran",
+        "pengusiran perorangan",
+        "pemekaran wilayah",
+        "pencatatan warga",
+        "pengumpulan dana"
       ],
       "ans": 0,
       "scores": [
@@ -14586,8 +15241,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Uji setiap pasangan dalam konteks kalimat yang sama.",
+      "explanation": "Hubungan yang dicari adalah kesamaan makna. Pasangan yang sesuai ialah “eksodus” dan “perpindahan besar-besaran”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-567",
@@ -14596,7 +15253,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "ITERASI = . . . . . . . .",
+      "q": "Padanan kata “ITERASI” yang paling dekat adalah …",
       "options": [
         "Identifikasi",
         "Perulangan",
@@ -14612,8 +15269,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Perulangan” merupakan padanan kata yang paling dekat dengan “ITERASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-568",
@@ -14622,7 +15281,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "LEGITIMASI = . . . . . . . .",
+      "q": "Padanan kata “LEGITIMASI” yang paling dekat adalah …",
       "options": [
         "Pengaturan",
         "Pengikat",
@@ -14638,8 +15297,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "D"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pengesahan” merupakan padanan kata yang paling dekat dengan “LEGITIMASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-569",
@@ -14648,7 +15309,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "CERUK = . . . . . . . .",
+      "q": "Padanan kata “CERUK” yang paling dekat adalah …",
       "options": [
         "Pusat",
         "Tanda",
@@ -14664,8 +15325,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Lekuk” merupakan padanan kata yang paling dekat dengan “CERUK”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-570",
@@ -14674,7 +15337,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "AFIRMASI = . . . . . . . .",
+      "q": "Padanan kata “AFIRMASI” yang paling dekat adalah …",
       "options": [
         "Penentuan",
         "Penekanan",
@@ -14690,8 +15353,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "C"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penegasan” merupakan padanan kata yang paling dekat dengan “AFIRMASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-571",
@@ -14700,7 +15365,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "REKOGNISI = . . . . . . . .",
+      "q": "Padanan kata “REKOGNISI” yang paling dekat adalah …",
       "options": [
         "Pengakuan",
         "Pengembalian",
@@ -14716,8 +15381,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "A"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pengakuan” merupakan padanan kata yang paling dekat dengan “REKOGNISI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-572",
@@ -14726,7 +15393,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "HOSTES = . . . . . . . .",
+      "q": "Padanan kata “HOSTES” yang paling dekat adalah …",
       "options": [
         "Pramusyahwat",
         "Pramuria",
@@ -14742,8 +15409,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "B"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Pramuria” merupakan padanan kata yang paling dekat dengan “HOSTES”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-573",
@@ -14752,7 +15421,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Berhitung",
       "fam": "ebook-berhitung",
       "level": "HOTS",
-      "q": "KLARIFIKASI = . . . . . . . .",
+      "q": "Padanan kata “KLARIFIKASI” yang paling dekat adalah …",
       "options": [
         "Klasifikasi",
         "Penentuan",
@@ -14768,8 +15437,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Ubah desimal ke pecahan sederhana, manfaatkan sifat distributif/faktor persekutuan atau perkalian/pembagian setara!",
-      "explanation": "E"
+      "trick": "Ganti kata di dalam kalimat pendek dan periksa perubahan maknanya.",
+      "explanation": "Dalam pilihan yang tersedia, “Penjelasan” merupakan padanan kata yang paling dekat dengan “KLARIFIKASI”.",
+      "hintKind": "synonym",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-574",
@@ -14778,13 +15449,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua Y adalah P. Sebagian Y adalah R. Jadi..",
+      "q": "Semua peserta ujian tidak membawa kartu. Sebagian peserta ujian berasal dari luar kota. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Sebagian Y adalah R, tetapi bukan P",
-        "Semua R yang bukan Y adalah P",
-        "Sebagian Y yang bukan R adalah P",
-        "Semua Y yang bukan R adalah P",
-        "Semua Y yang bukan P adalah R"
+        "Semua peserta ujian berasal dari luar kota.",
+        "Ada peserta ujian yang berasal dari luar kota dan membawa kartu.",
+        "Tidak ada peserta ujian yang berasal dari luar kota.",
+        "Ada peserta ujian yang berasal dari luar kota dan tidak membawa kartu.",
+        "Ada peserta ujian yang membawa kartu."
       ],
       "ans": 3,
       "scores": [
@@ -14794,8 +15465,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "E"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu peserta ujian yang berasal dari luar kota dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak membawa kartu. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-575",
@@ -14804,13 +15477,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua kertas gambar sangat berguna. Sebagian kertas gambar yang sangat berguna harganya murah. Jadi...",
+      "q": "Semua arsip memiliki kode. Sebagian arsip disimpan di ruang B. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Kertas yang murah sangat berguna",
-        "Semua kertas gambar yang harganya murah sangat berguna",
-        "Semua kertas gambar harganya murah",
-        "Semua kertas yang harganya murah adalah kertas gambar",
-        "Sebagian kertas gambar harganya murah"
+        "Semua arsip disimpan di ruang B.",
+        "Ada arsip yang disimpan di ruang B dan tidak memiliki kode.",
+        "Tidak ada arsip yang disimpan di ruang B.",
+        "Ada arsip yang tidak memiliki kode.",
+        "Ada arsip yang disimpan di ruang B dan memiliki kode."
       ],
       "ans": 4,
       "scores": [
@@ -14820,8 +15493,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "C"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu arsip yang disimpan di ruang B dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki kode. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-576",
@@ -14830,13 +15505,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua dosen adalah pegawai negeri. Sebagian dosen adalah seniman. Yang tidak cocok dengan pernyataan tersebut adalah.....",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua dosen tamu menulis laporan” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Semua seniman adalah pegawai negeri",
-        "Sebagian dosen adalah pegawai negeri dan seniman",
-        "Sebagian seniman adalah pegawai negeri.",
-        "Sebagian pegawai negeri adalah dosen",
-        "Sebagian seniman adalah dosen"
+        "Ada dosen tamu yang tidak menulis laporan.",
+        "Tidak satu pun dosen tamu menulis laporan.",
+        "Sebagian besar dosen tamu tidak menulis laporan.",
+        "Ada dosen tamu yang menulis laporan.",
+        "Tepat satu dosen tamu tidak menulis laporan."
       ],
       "ans": 0,
       "scores": [
@@ -14846,8 +15521,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "D"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu dosen tamu yang tidak menulis laporan. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-577",
@@ -14856,13 +15533,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Bila semua X adalah A. Sebagian X adalah B. Jadi.....",
+      "q": "Semua karyawan memiliki akses. Sebagian karyawan bertugas malam. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua X yang bukan A adalah B",
-        "Semua X yang bukan B adalah A",
-        "Semua B yang bukan X adalah A",
-        "Semua A yang bukan X adalah B",
-        "Semua X adalah A dan B"
+        "Semua karyawan bertugas malam.",
+        "Ada karyawan yang bertugas malam dan memiliki akses.",
+        "Ada karyawan yang bertugas malam dan tidak memiliki akses.",
+        "Tidak ada karyawan yang bertugas malam.",
+        "Ada karyawan yang tidak memiliki akses."
       ],
       "ans": 1,
       "scores": [
@@ -14872,8 +15549,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "B"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu karyawan yang bertugas malam dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki akses. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-578",
@@ -14882,13 +15561,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua X bukan P. Sebagian X adalah Q. Jadi.....",
+      "q": "Semua jurnalis tidak mengikuti pengarahan. Sebagian jurnalis meliput ekonomi. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua X adalah Q",
-        "Semua X adalah P dan Q",
-        "Sebagian X adalah Q bukan P",
-        "Semua X bukan P dan Q",
-        "Sebagian X bukan Q dan P"
+        "Semua jurnalis meliput ekonomi.",
+        "Ada jurnalis yang meliput ekonomi dan mengikuti pengarahan.",
+        "Ada jurnalis yang meliput ekonomi dan tidak mengikuti pengarahan.",
+        "Tidak ada jurnalis yang meliput ekonomi.",
+        "Ada jurnalis yang mengikuti pengarahan."
       ],
       "ans": 2,
       "scores": [
@@ -14898,8 +15577,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "A 213"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu jurnalis yang meliput ekonomi dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak mengikuti pengarahan. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-579",
@@ -14908,13 +15589,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Bila semua pelajar bercelana panjang. Sebagian pelajar memakai lengan panjang. Jadi...",
+      "q": "Semua pelajar memakai kartu identitas. Sebagian pelajar mengikuti klub sains. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua pelajar memakai celana pendek dan berlengan panjang",
-        "Semua pelajar memakai celana panjang dan berlengan panjang",
-        "Sebagian pelajar bercelana pendek tapi tidak memakai celana panjang",
-        "Sebagian pelajar memakai celanan panjang dan berlengan panjang",
-        "Sebagian pelajar bercelana pendek"
+        "Semua pelajar mengikuti klub sains.",
+        "Ada pelajar yang mengikuti klub sains dan tidak memakai kartu identitas.",
+        "Tidak ada pelajar yang mengikuti klub sains.",
+        "Ada pelajar yang mengikuti klub sains dan memakai kartu identitas.",
+        "Ada pelajar yang tidak memakai kartu identitas."
       ],
       "ans": 3,
       "scores": [
@@ -14924,8 +15605,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "E"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu pelajar yang mengikuti klub sains dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memakai kartu identitas. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-580",
@@ -14934,13 +15617,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua penyanyi dangdut pandai bergoyang. Penyanyi yang bernama santi tidak pandai bergoyang di panggung. Jadi...",
+      "q": "Semua penyanyi mengikuti audisi. Sebagian penyanyi menulis lagu. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Santi adalah penyanyi santosa",
-        "Santi adalah penyanyi amatir",
-        "Santi penyanyi panggung",
-        "Santi adalah penari",
-        "Santi bukan penyanyi dangdut"
+        "Semua penyanyi menulis lagu.",
+        "Ada penyanyi yang menulis lagu dan tidak mengikuti audisi.",
+        "Tidak ada penyanyi yang menulis lagu.",
+        "Ada penyanyi yang tidak mengikuti audisi.",
+        "Ada penyanyi yang menulis lagu dan mengikuti audisi."
       ],
       "ans": 4,
       "scores": [
@@ -14950,8 +15633,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "A"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu penyanyi yang menulis lagu dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti mengikuti audisi. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-581",
@@ -14960,13 +15645,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua orang yang bermental interpreneur hidup dengan makmur. Sebagian orang yang bermental interpreneur melakukan usaha wirasawasta. Jadi....",
+      "q": "Semua pengusaha tidak melaporkan omzet. Sebagian pengusaha mengekspor barang. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua wiraswasta yang hidupnya makmur bermental interpreneur",
-        "Semua yang bermental interpreneur dan hidupnya makmur adalah wiraswastawan",
-        "Semua orang yang bermental interpreneur hidup dengan makmur melakukan usaha wiraswasta",
-        "Semua wiraswasta bermental interpreneur",
-        "Semua wiraswasta hidup makmur"
+        "Ada pengusaha yang mengekspor barang dan tidak melaporkan omzet.",
+        "Semua pengusaha mengekspor barang.",
+        "Ada pengusaha yang mengekspor barang dan melaporkan omzet.",
+        "Tidak ada pengusaha yang mengekspor barang.",
+        "Ada pengusaha yang melaporkan omzet."
       ],
       "ans": 0,
       "scores": [
@@ -14976,8 +15661,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "C"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu pengusaha yang mengekspor barang dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak melaporkan omzet. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-582",
@@ -14986,13 +15673,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua rumah sakit memiliki bagian gawat darurat. Sebagian rumah sakit adalah rumah sakit bersalin. Jadi....",
+      "q": "Semua klinik memiliki izin. Sebagian klinik membuka layanan malam. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Ada rumah sakit bersalin yang tidak memiliki bagian gawat darurat",
-        "Rumah sakit bersalin pasti memiliki bagian gawat darurat",
-        "Sebagian rumah sakit tidak memiliki bagian gawat darurat",
-        "Semua rumah sakit yang tidak memiliki bagian gawat darurat adalah rumah sakit bersalin",
-        "Semua rumah sakit memiliki bagian gawat darurat dan merupakan rumah sakit bersalin"
+        "Semua klinik membuka layanan malam.",
+        "Ada klinik yang membuka layanan malam dan memiliki izin.",
+        "Ada klinik yang membuka layanan malam dan tidak memiliki izin.",
+        "Tidak ada klinik yang membuka layanan malam.",
+        "Ada klinik yang tidak memiliki izin."
       ],
       "ans": 1,
       "scores": [
@@ -15002,8 +15689,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "B"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu klinik yang membuka layanan malam dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki izin. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-583",
@@ -15012,13 +15701,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Sebagian P adalah B. B bukan T. Sebagian P bukan M adalah T. Semua B, M, dan T adalah P. Jadi....",
+      "q": "Pemeriksa menyimpulkan bahwa pernyataan “Semua anggota tim inti menguasai dua bahasa” salah. Tidak ada informasi lain tentang jumlah atau identitas anggota kelompok itu. Pernyataan manakah yang pasti benar?",
       "options": [
-        "Semua P bukan B bukan M",
-        "Semua B yang bukan T adalah M",
-        "Sebagian P bukan T, bukan M, bukan B",
-        "Semua T adalah T bukan M",
-        "Semua P adalah B bukan T"
+        "Tidak satu pun anggota tim inti menguasai dua bahasa.",
+        "Sebagian besar anggota tim inti tidak menguasai dua bahasa.",
+        "Ada anggota tim inti yang tidak menguasai dua bahasa.",
+        "Ada anggota tim inti yang menguasai dua bahasa.",
+        "Tepat satu anggota tim inti tidak menguasai dua bahasa."
       ],
       "ans": 2,
       "scores": [
@@ -15028,8 +15717,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "E"
+      "trick": "Cari contoh penyangkal paling kecil yang membuat klaim umum gugur.",
+      "explanation": "Satu contoh yang tidak memenuhi sifatnya sudah menggugurkan klaim universal. Yang pasti hanya ada setidaknya satu anggota tim inti yang tidak menguasai dua bahasa. Jumlah pelanggaran maupun keberadaan anggota yang memenuhi sifat itu belum diketahui.",
+      "hintKind": "not-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-584",
@@ -15038,13 +15729,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua ikan hidup di air. Beberapa ikan hidup di air tawar. Jadi...",
+      "q": "Semua ikan di kolam memiliki tanda. Sebagian ikan di kolam berwarna hitam. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua ikan hidup di air laut.",
-        "Semua ikan hidup di air tawar dan laut",
-        "Beberapa ikan yang hidup di air tawar tidak dapat hidup di air laut",
-        "Sebagian ikan tidak hidup di air tawar",
-        "Tidak ada ikan yang hidup di air laut"
+        "Semua ikan di kolam berwarna hitam.",
+        "Ada ikan di kolam yang berwarna hitam dan tidak memiliki tanda.",
+        "Tidak ada ikan di kolam yang berwarna hitam.",
+        "Ada ikan di kolam yang berwarna hitam dan memiliki tanda.",
+        "Ada ikan di kolam yang tidak memiliki tanda."
       ],
       "ans": 3,
       "scores": [
@@ -15054,8 +15745,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "C"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu ikan di kolam yang berwarna hitam dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki tanda. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-585",
@@ -15064,13 +15757,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua donor harus berbadan sehat. Sebagian donor darah memiliki golongan darah O. Jadi......",
+      "q": "Semua donor tidak lolos pemeriksaan. Sebagian donor bergolongan darah O. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Yang berbadan sehat adalah yang memiliki golongan darah O dan menjadi donor darah",
-        "Semua donor tidak harus memiliki golongan darah O dan tidak harus berbadan sehat",
-        "Sebagian orang yang bergolongan darah O dan menjadi donor darah berbadan sehat",
-        "Semua donor harus memiliki golongan darah O dan berbadan sehat",
-        "Semua donor darah yang memiliki golongan darah O harus berbadan sehat"
+        "Semua donor bergolongan darah O.",
+        "Ada donor yang bergolongan darah O dan lolos pemeriksaan.",
+        "Tidak ada donor yang bergolongan darah O.",
+        "Ada donor yang lolos pemeriksaan.",
+        "Ada donor yang bergolongan darah O dan tidak lolos pemeriksaan."
       ],
       "ans": 4,
       "scores": [
@@ -15080,8 +15773,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "C"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu donor yang bergolongan darah O dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti tidak lolos pemeriksaan. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-586",
@@ -15090,13 +15785,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Bila kendaraan lewat jalan tol harus membayar. Sebagian kendaraan tak punya uang. Jadi.....",
+      "q": "Semua kendaraan peserta memiliki stiker. Sebagian kendaraan peserta membawa perlengkapan. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Sebagian kendaraan tidak lewat jalan tol",
-        "Sebagian kendaraan lewat jalan tol tanpa membayar",
-        "Semua kendaraan tidak lewat jalan tol",
-        "Semau kendaraan lewat jalan tol",
-        "Sebagian kendaraan tak punya uang"
+        "Ada kendaraan peserta yang membawa perlengkapan dan memiliki stiker.",
+        "Semua kendaraan peserta membawa perlengkapan.",
+        "Ada kendaraan peserta yang membawa perlengkapan dan tidak memiliki stiker.",
+        "Tidak ada kendaraan peserta yang membawa perlengkapan.",
+        "Ada kendaraan peserta yang tidak memiliki stiker."
       ],
       "ans": 0,
       "scores": [
@@ -15106,8 +15801,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "D"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu kendaraan peserta yang membawa perlengkapan dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti memiliki stiker. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     },
     {
       "id": "SKD-TIU-EB-587",
@@ -15116,13 +15813,13 @@ window.registerCPNSQuestions({
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": ". Semua murid yang mengikuti ujian tidak menggunakan kalkulator. Sebagian murid yang ujian mengenakan jam tangan. Jadi...",
+      "q": "Semua murid menyerahkan tugas. Sebagian murid mengikuti remedial. Jika hanya dua premis tersebut yang diketahui, simpulan manakah yang pasti benar?",
       "options": [
-        "Semua murid yang ujian tidak menggunakan kalkulator dan tidak menenakan jam tangan",
-        "Sebagian murid yang ujian mengenakan jam tangan dan tidak menggunakan kalkulator",
-        "Sebagian murid yang ujian mengenakan jam tangan dan menggunakan kalkulator",
-        "Semua murid yang ujian mengenakan jam tangan",
-        "Sementara murid yang ujian tidak mengenakan jam tangan"
+        "Semua murid mengikuti remedial.",
+        "Ada murid yang mengikuti remedial dan menyerahkan tugas.",
+        "Ada murid yang mengikuti remedial dan tidak menyerahkan tugas.",
+        "Tidak ada murid yang mengikuti remedial.",
+        "Ada murid yang tidak menyerahkan tugas."
       ],
       "ans": 1,
       "scores": [
@@ -15132,8 +15829,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "D"
+      "trick": "Gunakan satu anggota yang keberadaannya dijamin, lalu terapkan aturan yang meliputi seluruh kelompoknya.",
+      "explanation": "Ambil satu murid yang mengikuti remedial dari premis kedua. Karena anggota ini juga tercakup dalam premis pertama, ia pasti menyerahkan tugas. Premis kedua tidak memastikan sifat itu berlaku untuk seluruh kelompok.",
+      "hintKind": "some-all",
+      "revision": 123
     }
   ]
 });

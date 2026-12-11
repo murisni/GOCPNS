@@ -3172,7 +3172,7 @@
           "id": "EBOOK-POLA-EBOOK-2026-TIU-FIGURAL-2-QZ",
           "category": "TIU",
           "sub": "Mengurai Analogi Transformasi Refleksi & Swap Lapisan",
-          "q": "Apabila pola analogi memutar bangun searah jarum jam 90° dan menggandakan jumlah titik sudut dari n menjadi n+1 titik di dalamnya, maka persegi (4 sisi) berisi 4 titik akan sepadan dengan bangun ....",
+          "q": "Pada sebuah analogi gambar, perubahan menambah satu sisi dan satu titik di dalam bangun, kemudian memutar hasilnya 90° searah jarum jam. Apa hasil jika gambar awal adalah persegi berisi empat titik?",
           "options": [
             "Segilima (5 sisi) berisi 5 titik setelah diputar 90° searah jarum jam",
             "Segitiga berisi 3 titik diputar 180°",

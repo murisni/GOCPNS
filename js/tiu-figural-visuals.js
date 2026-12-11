@@ -78,6 +78,24 @@
   const circle = 'circle', triangle = 'triangle', square = 'square', star = 'star';
   const firstRow = [[circle, triangle], [triangle, square], [circle, square]];
   const secondRow = [[circle, star], [star, square], [circle, square]];
+  const types = ['Lingkaran', 'Segitiga', 'Persegi'];
+  const grid = (title, rows) => diagram(334, 10 + 48 * rows.length, title, rows.flatMap((row, r) =>
+    row.map((item, c) => {
+      const x = 6 + 110 * c, y = 5 + 48 * r;
+      return box(x, y, 102, 42, r === rows.length - 1 && c === 2) + label(x + 51, y + 21, item);
+    })).join(''));
+  const latinRows = [types, [types[1], types[2], types[0]], [types[2], types[0], types[1]]];
+  const colorRows = [
+    ['▲ merah', '● biru', '■ hijau'],
+    ['● hijau', '■ merah', '▲ biru'],
+    ['■ biru', '▲ hijau', '● merah']
+  ];
+  const quadrant = diagram(240, 64, 'Titik bergerak dari kiri atas, kanan atas, kanan bawah, lalu kiri bawah.',
+    [[16, 18], [40, 18], [40, 42], [16, 42]].map(([u,v], i) => {
+      const x = 4 + i * 59;
+      return box(x, 6, 56, 50, i === 3) +
+        `<path d="M${x + 28} 7v48 M${x + 1} 31h54" stroke="${line}"/>` + dot(x + u, v, i % 2 === 0);
+    }).join(''));
 
   const lessons = {
     serial: {
@@ -118,6 +136,70 @@
       prompt: netPrompt,
       hint: 'Tiga muka yang bertemu di satu sudut harus saling bertetangga. Jika dua muka berhadapan, ketiganya tidak bisa bertemu pada sudut yang sama.'
     },
+    'two-tracks': {
+      example: serial('Tiga panel: panah kiri bertitik penuh, panah atas bertitik kosong, panah kanan bertitik penuh. Panel keempat berpanah bawah dengan titik kosong.', [[270,true],[0,false],[90,true],[180,false]]),
+      hint: 'Buat satu baris catatan tiap unsur. Pada contoh ini panah berputar 90° per panel, sementara isi titik berganti penuh dan kosong. Panel keempat menggabungkan panah bawah dan titik kosong.'
+    },
+    quadrant: {
+      example: quadrant,
+      hint: 'Beri nomor empat kotak searah jarum jam. Pada contoh ini posisi maju satu kotak sementara isi berganti penuh dan kosong. Panel keempat jatuh di kiri bawah dengan isi kosong. Lacak tiap penanda pada soal dengan daftar terpisah.'
+    },
+    latin: {
+      example: grid('Setiap baris dan kolom menggunakan lingkaran, segitiga, dan persegi sekali. Sel terakhir berisi segitiga.', latinRows),
+      hint: 'Periksa baris dan kolom yang melewati kotak kosong. Pada contoh, baris bawah sudah memuat persegi dan lingkaran. Kolom terakhir juga kehilangan segitiga. Jadi keduanya mengarah pada segitiga.'
+    },
+    'latin-color': {
+      example: grid('Cari bentuk dan warna yang melengkapi baris dan kolom secara terpisah.', colorRows),
+      hint: 'Baris bawah dan kolom kanan masing-masing masih memerlukan lingkaran dan merah. Kedua atribut diperiksa sendiri, sehingga sel terakhir berisi lingkaran merah.'
+    },
+    'rotate-count': {
+      example: grid('Arah panah berputar dan jumlah titik bertambah.', [['← ●','↑ ●●','→ ●●●'],['270°, 1','0°, 2','90°, 3']]),
+      hint: 'Dalam deret contoh, rotasi tiap tahap 90° searah jarum jam dan titik bertambah satu. Panel berikutnya panah bawah dan empat titik. Catat perubahan arah dan jumlah di dua baris.'
+    },
+    'inner-outer': {
+      example: diagram(186, 65, 'Persegi luar dan lingkaran dalam bertukar menjadi lingkaran luar dan persegi dalam.',
+        '<rect x="10" y="10" width="42" height="42" fill="#d9e8db"/><circle cx="31" cy="31" r="7" fill="white"/>' +
+        '<path d="M66 31h40m-6-5 6 5-6 5"/><circle cx="145" cy="31" r="22" fill="white"/>' +
+        '<rect x="139" y="25" width="12" height="12" fill="#d9e8db"/>'),
+      hint: 'Persegi tetap berwarna hijau muda meski pindah ke dalam. Lingkaran tetap putih meski menjadi bangun luar. Tukar posisi sesuai demonstrasi dan lacak warna pada objek masing-masing.'
+    },
+    'add-sides': {
+      example: grid('Jumlah sisi bertambah satu dari panel ke panel.', [['4 sisi','5 sisi','6 sisi'],['Persegi','Segilima','Segienam']]),
+      hint: 'Hitung sisi pada tiap gambar. Bila urutannya 4, 5, 6, aturan tambah satu memberi 7 sisi pada panel berikutnya.'
+    },
+    'split-shape': {
+      example: diagram(178, 65, 'Belah persegi tegak lurus menjadi dua persegi panjang.',
+        '<rect x="12" y="11" width="40" height="40"/><path d="M32 11v40" stroke-dasharray="3 4"/>' +
+        '<path d="M63 31h42m-6-5 6 5-6 5"/><rect x="121" y="11" width="20" height="40"/><rect x="146" y="11" width="20" height="40"/>'),
+      hint: 'Tandai arah belahan vertikal, bentuk dua potongan, dan cara keduanya digeser. Pindahkan aturan belah yang sama pada bentuk baru.'
+    },
+    'separate-sides': {
+      example: grid('Tiga sisi segitiga menjadi tiga ruas sejajar.', [['Segitiga','→','3 ruas'],['△','→','═ —']]),
+      hint: 'Bangun hanya diuraikan menjadi sisinya. Segitiga memberi tiga ruas. Angka di hasil mengikuti jumlah sisi, sedangkan orientasi ruas mengikuti contoh.'
+    },
+    'remove-cover': {
+      example: grid('Hapus bingkai, lalu gandakan isi.', [['[●]','→','● ●'],['[◇]','→','◇ ◇']]),
+      hint: 'Pada setiap pasangan, bingkai hilang dan isi muncul dua kali. Pertahankan bentuk, warna dan arah isi sebelum menggandakannya.'
+    },
+    count: {
+      example: grid('Contoh jumlah titik tiap sel: baris satu 1, 2, 3, baris kedua 2, 3, 5, baris tiga 3, 1, 4.', [['●','●●','●●●'],['●●','●●●','●●●●●'],['●●●','●','●●●●']]),
+      hint: 'Tulis jumlah titik tiap sel. Pada dua baris penuh, jumlah sel ketiga adalah penjumlahan dua sel awal. Maka pada baris bawah 3 + 1 = 4 titik. Periksa bentuk dan warna secara terpisah.'
+    },
+    'polygon-dot': {
+      example: grid('Contoh: segitiga berubah menjadi 3 titik. Persegi berubah menjadi 4 titik.', [['Segitiga','→','●●●'],['Persegi','→','●●●●']]),
+      hint: 'Hitung banyak sisi dan titik pada pasangan lengkap. Jika poligon berubah menjadi titik sebanyak sisinya, terapkan hitungan yang sama pada poligon berikutnya. Catat perubahan warna atau posisi secara terpisah.'
+    },
+    'polygon-step': {
+      example: diagram(183, 70, 'Segitiga dengan dua titik dan panah ke atas menjadi persegi dengan tiga titik dan panah ke kanan.',
+        '<path d="M30 22 51 60H9Z M131 23h40v40h-40Z"/>' +
+        dot(25, 50, true) + dot(35, 50, true) + dot(141, 52, true) + dot(150, 43, true) + dot(159, 34, true) +
+        arrow(30, 12, 0) + arrow(151, 12, 90) + '<path d="M69 42h42m-6-5 6 5-6 5"/>'),
+      hint: 'Contohnya segitiga berisi dua titik. Tambah satu sisi menjadi segi empat dan tambah satu titik menjadi tiga. Setelah seperempat putaran searah jarum jam, penanda yang semula ke atas menghadap ke kanan. Kerjakan hitungan sisi, titik, lalu arah satu per satu.'
+    },
+    'mirror-y': {
+      example: analogy('Bayangan terhadap sumbu mendatar. Arah kanan atas menjadi kanan bawah.', [[[45,null],[135,null]]]),
+      hint: 'Pada pencerminan terhadap sumbu mendatar, atas–bawah bertukar dan kiri–kanan tetap. Lihat posisi titik dan arah panah, kemudian uji apakah isian warnanya ikut berganti.'
+    },
     rotate: {
       example: analogy('Pada muka persegi, panah kiri menjadi panah atas saat diputar seperempat putaran searah jarum jam.', [[[270, null], [0, null]]]),
       prompt: diagram(100, 96, 'Muka persegi dengan panah mengarah ke atas.', box(9, 7, 82, 82) + arrow(50, 48, 0)),
@@ -129,9 +211,11 @@
   function hintFor(q) {
     const tags = [q.fam, q.sub].filter(Boolean).join(' ');
     const prompt = q.q || '';
-    const visualTopic = /figural|serial gambar|matriks gambar|rotasi|refleksi|bayangan cermin|jaring.?jaring kubus/i.test(tags);
-    const visualPrompt = /pola gambar|putar gambar|bayangan cermin|jaring.?jaring kubus|matriks gambar/i.test(prompt);
+    const visualTopic = /figural|serial gambar|matriks gambar|rotasi|refleksi|bayangan cermin|jaring.?jaring kubus/i.test(tags) ||
+      Boolean((q.img || q.svg) && /panel|matriks|gambar|panah/i.test(prompt));
+    const visualPrompt = /analogi gambar|pola gambar|putar gambar|bayangan cermin|jaring.?jaring kubus|matriks gambar|matriks latin square|matriks 3[×x]3.*(?:xor|bentuk|isian)|kisi 2[×x]2/i.test(prompt);
     if (!visualTopic && !visualPrompt) return null;
+    const explanation = q.explanation || '';
     const match = text => {
       if (/jaring|kubus|dadu/i.test(text)) return ['Lipat dari satu muka jangkar', lessons.net];
       if (/matriks|xor|tumpang.tindih/i.test(text)) return ['Uji aturan dari baris yang sudah lengkap', lessons.matrix];
@@ -140,8 +224,32 @@
       if (/rotasi|putar/i.test(text)) return ['Lacak satu penanda saat diputar', lessons.rotate];
       return null;
     };
-    const [rule, visual] = match(prompt) || match(tags) || ['Lacak satu fitur pada tiap panel', lessons.serial];
-    return { rule, example: visual.hint, figure: visual.example, steps: [] };
+    const supported = [
+      [/tiap baris dan kolom memuat tiga bentuk berbeda dan tiga warna berbeda/i, 'Cari bentuk dan warna yang belum muncul', lessons['latin-color']],
+      [/pertukaran posisi.{0,42}luar.dalam|bangun luar dan dalam|luar.{0,30}dalam.{0,40}(?:bertukar|menjadi)/i, 'Tukar posisi bentuk luar dan dalam', lessons['inner-outer']],
+      [/jumlah sisi bertambah 1 pada tiap langkah/i, 'Hitung sisi pada setiap panel', lessons['add-sides']],
+      [/jumlah (?:bola|titik).{0,90}(?:bertambah|meningkat)/i, 'Lacak putaran dan pertambahan jumlah secara terpisah', lessons['rotate-count']],
+      [/dibelah vertikal.{0,50}(?:potongan|setengah|bagian)/i, 'Uji arah belah dan posisi potongan', lessons['split-shape']],
+      [/berubah menjadi lingkaran berisi [34567] titik/i, 'Ubah jumlah sisi menjadi jumlah titik', lessons['polygon-dot']],
+      [/diurai menjadi.{0,35}ruas garis/i, 'Cocokkan jumlah ruas dengan sisi bangun', lessons['separate-sides']],
+      [/pembungkus dihilangkan|bingkai.{0,30}dihilangkan.{0,40}digandakan/i, 'Pisahkan aturan bingkai dan isi', lessons['remove-cover']]
+    ].find(([re]) => re.test(explanation));
+    const moreExact = [
+      [/konversi bangun.*titik/i, 'Cari hubungan jumlah sisi dan titik', lessons['polygon-dot']],
+      [/menambah satu sisi dan satu titik/i, 'Lacak sisi, titik, dan arah secara terpisah', lessons['polygon-step']],
+      [/pencerminan mendatar|sumbu mendatar|sumbu horizontal/i, 'Tukar atas dan bawah terhadap sumbu mendatar', lessons['mirror-y']],
+      [/jumlah titik.{0,56}(?:setiap baris|matriks)|matriks.{0,100}jumlah titik/i, 'Hitung titik dan uji aturan pada dua baris', lessons.count],
+      [/latin square|setiap baris memuat 3 bentuk|setiap baris dan kolom.*(?:sekali|berbeda)/i, 'Cari unsur yang hilang di baris dan kolom', lessons.latin],
+      [/kisi 2[×x]2|perpindahan lingkaran|posisi penanda/i, 'Beri nomor posisi untuk tiap penanda', lessons.quadrant],
+      [/operasi elemen kolom|xor|simetris berbeda/i, 'Uji aturan tumpang tindih pada baris lengkap', lessons.matrix],
+      [/warna isi persis|pertukaran posisi bangun|pasangan pertama.*perubahan warna/i, 'Lacak perubahan bentuk dan isi sebagai dua aturan', lessons.analogy],
+      [/deret gambar.*(?:warna|poligon)|rotasi panah pusat|rotasi bingkai|serial tiga atribut|serial gerak/i, 'Catat arah, jumlah dan warna pada baris terpisah', lessons['two-tracks']]
+    ].find(([re]) => re.test(prompt)) || (!match(prompt) && [
+      [/serial tiga atribut|serial gerak/i, 'Catat arah, jumlah dan warna pada baris terpisah', lessons['two-tracks']]
+    ].find(([re]) => re.test(tags)));
+    const exact = moreExact || supported;
+    const [rule, visual] = exact ? exact.slice(1) : match(prompt) || match(tags) || ['Lacak satu fitur pada tiap panel', lessons.serial];
+    return { rule, example: visual.hint, figure: visual.example, steps: [], kind: 'figural-' + Object.keys(lessons).find(key => lessons[key] === visual) };
   }
   function referenceFor(title) {
     if (/jaring|kubus|dadu|spasial/i.test(title)) return lessons.net.example;

@@ -1076,7 +1076,7 @@ window.registerCPNSQuestions({
       "sub": "TWK - Nasionalisme",
       "fam": "ebook-nasionalisme",
       "level": "HOTS",
-      "q": "24. Fenomena generasi muda yang mengalami kepudaran terhadap jiwa nasionalisme disebabkan karena ....",
+      "q": "Fenomena generasi muda yang mengalami kepudaran terhadap jiwa nasionalisme disebabkan karena ....",
       "options": [
         "Orientasi nasionalisme adalah sikap dan perbuatan",
         "Labeling yang menjadi stigma bagi generasi muda",
@@ -1093,7 +1093,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "Sikap dan perilaku nasionalisme masih banyak dipahami oleh gererasi muda sebatas perjuangan fisik saja. Sehingga upaya untuk membangun sikap dan perilaku nasionalisme tidak diupayakan secara baik dan maksimal. Jawaban:C"
+      "explanation": "Sikap dan perilaku nasionalisme masih banyak dipahami oleh gererasi muda sebatas perjuangan fisik saja. Sehingga upaya untuk membangun sikap dan perilaku nasionalisme tidak diupayakan secara baik dan maksimal. Jawaban:C",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-44",
@@ -1102,7 +1103,7 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": ". Isu pemecah belahan negara yang dilakukan oleh pihak-pihak tidak bertanggung jawab agar membuat negara menjadi kacau marak terjadi. sikap kita sebagai warga negara yang baik yaitu ....",
+      "q": "Isu pemecah belahan negara yang dilakukan oleh pihak-pihak tidak bertanggung jawab agar membuat negara menjadi kacau marak terjadi. sikap kita sebagai warga negara yang baik yaitu ....",
       "options": [
         "waspada dan ikut curiga.",
         "menindaklanjuti kekacauan yang terjadi.",
@@ -1119,7 +1120,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Isu pemecah belah sangat sensitif dalam kehidupan bermasyarakat, sehingga kita harus waspada terhadap isu yang beredar. Intinya kita harus hati-hati dan tidak mudah terimbas isu hoax atau belum tentu kebenarannya. Jawaban:B"
+      "explanation": "Isu pemecah belah sangat sensitif dalam kehidupan bermasyarakat, sehingga kita harus waspada terhadap isu yang beredar. Intinya kita harus hati-hati dan tidak mudah terimbas isu hoax atau belum tentu kebenarannya. Jawaban:B",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-45",
@@ -1154,13 +1156,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Dodi akan membuat kotak berbentuk balok dengan perbandingan panjang : lebar : tinggi — 4: 2 : 3. Jika panjang kotak 12 cm, luas seluruh permukaan kotak adalah ....",
+      "q": "Sebuah forum hanya mengundang kelompok mayoritas untuk merumuskan aturan penggunaan balai warga. Apa perbaikan yang paling langsung mencerminkan sila keempat?",
       "options": [
-        "468 cm",
-        "516cm",
-        "576cm",
-        "624cm",
-        "688 cm"
+        "Mengundang wakil setiap kelompok untuk bermusyawarah sebelum keputusan diambil",
+        "Memberi diskon sewa yang sama setelah keputusan dibuat",
+        "Menetapkan aturan secara sepihak lalu membuka pengaduan",
+        "Membagi waktu pemakaian menurut besarnya iuran",
+        "Menyerahkan keputusan seluruhnya kepada pemilik dana"
       ],
       "ans": 0,
       "scores": [
@@ -1170,8 +1172,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Perbandingan panjang sisi balok Panjang : lebar : tinggi -4:2:3 Diketahui Panjang kotak — p- 12 cm, maka : 2x12/4-6cm tinggi -t-3x12/4-9cm Luas seluruh permukaan kotak adalah : L -2p.Itp.t#/.t) 5212.6412.946.9) 5 2724108454) 5468 maka, luas seluruh permukaan kotak adalah 468 cm. Jawaban: A"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Pokok masalahnya adalah tidak adanya kesempatan ikut mengambil keputusan. Musyawarah yang melibatkan wakil kelompok menjawab persoalan itu.",
+      "hintKind": "pancasila",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-47",
@@ -1388,13 +1392,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Perhatikan pernyataan berikut ini! 1) Modal pembangunan 2) Satu-satunya asas bagi kehidupan bangsa Indonesia 3) Pendorong terciptanya pembangunan di segala sektor 4) Berasal dari rakyat Indonesia dan negara serumpun yang lain 5) Pandangan hidup bangsa sebelum bangsa Indonesia 6) Cita-cita dan tujuan seluruh bangsa Indonesia Dari pernyataan di atas yang merupakan fungsi dan peranan Pancasila dalam kehidupan berbangsa dan bernegara Indonesia adalah nomor…",
+      "q": "Dalam rapat anggaran, pengurus (1) memberi semua wakil kesempatan berpendapat, (2) menentukan alokasi bantuan menurut kebutuhan, (3) membahas keberatan sebelum mengambil keputusan, dan (4) membagi manfaat program secara adil. Pasangan tindakan yang paling langsung menunjukkan proses permusyawaratan ialah …",
       "options": [
-        "1,2,3",
-        "2,3,4",
-        "3,4,5",
-        "4,5,6",
-        "1 dan"
+        "1 dan 2",
+        "2 dan 3",
+        "2 dan 4",
+        "3 dan 4",
+        "1 dan 3"
       ],
       "ans": 4,
       "scores": [
@@ -1404,8 +1408,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "E. 1 dan 6 Fungsi dan peranan Pancasila dalam kehidupan berbangsa dan bernegara Indonesia adalah: a. Jiwa bangsa Indonesia b. Jiwa kepribadian bangsa Indonesia c. Sumber dari segala sumber hukum d. Perjanjian luhur bangsa e. Pandangan hidup yang mempersatukan bangsa Indonesia f. Cita-cita dan tujuan seluruh bangsa Indonesia g. Satu-satunya asas dalam kehidupan bangsa Indonesia h. Modal pembangunan 21"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Tindakan 1 dan 3 menyangkut proses keputusan bersama. Tindakan 2 dan 4 menyangkut pemerataan hasil.",
+      "hintKind": "pancasila",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-56",
@@ -1830,13 +1836,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "hukum Tata Negara Dari jenis-jenis hukum di atas, yang termasuk hukum perdata adalah nomor....",
+      "q": "Seorang calon anggota koperasi berselisih tentang pembayaran dalam perjanjian jual beli. Peristiwa lain meliputi (1) pembagian warisan keluarga, (2) gugatan atas wanprestasi sewa, (3) penuntutan pidana pencurian, dan (4) perselisihan hasil pemilu. Pasangan mana yang sama-sama berada di ranah perdata?",
       "options": [
-        "1, 4 dan",
-        "2, 4 dan 5 Bidang Tata Negara",
-        "2, 3 dan",
-        "3, 5 dan",
-        "1, 3 dan"
+        "1 dan 3",
+        "1 dan 2",
+        "1 dan 4",
+        "2 dan 3",
+        "3 dan 4"
       ],
       "ans": 1,
       "scores": [
@@ -1846,8 +1852,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "C. 2 (hukum perorangan), 4 (hukum keluarga ) dan 5 (hukum waris) Hukum perdata meliputi : - hukum perorangan - hukum waris - hukum keluarga - hukum kekayaan"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Warisan dan kewajiban dalam perjanjian menyangkut hubungan keperdataan. Dua kasus lainnya mengenai penuntutan pidana serta hasil pemilu.",
+      "hintKind": "legal",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-73",
@@ -2142,13 +2150,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Ratification Berdasarkan urutan di atas, tahapan yang benar dalam membuat perjanjian internasional adalah nomor ...",
+      "q": "Dalam simulasi hubungan antarnegara, para pihak menetapkan bahwa teks harus disepakati sebelum ditandatangani dan baru boleh diratifikasi sesudah penandatanganan. Tahap yang dicatat ialah (1) ratifikasi, (2) perundingan dan persetujuan teks, (3) penandatanganan. Bagaimana urutan yang memenuhi ketentuan simulasi?",
       "options": [
-        "2, 4 dan",
-        "3, 4 dan",
-        "1, 2 dan",
-        "1, 3 dan",
-        "2, 3 dan"
+        "1, 2, 3",
+        "1, 3, 2",
+        "2, 1, 3",
+        "2, 3, 1",
+        "3, 2, 1"
       ],
       "ans": 3,
       "scores": [
@@ -2158,8 +2166,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "B. 1, 3 dan 5 Ada 3 prosedur dalam membuat perjanjian Internasional yaitu : - Perundingan (negotiation) Bidang Tata Negara - Penandatanganan (signature) - Pengesahan (ratification)"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Teks terlebih dahulu disepakati dalam perundingan. Setelah penandatanganan barulah ratifikasi dilakukan sesuai ketentuan kasus.",
+      "hintKind": "order",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-85",
@@ -3369,7 +3379,7 @@ window.registerCPNSQuestions({
         "Nomor: 212/Dikbud/TU/Kp.01.02/VI/2015",
         "Nomor: 156/Kanwil/VII/2015",
         "Nomor: 2.71/SMK 1/ TU/ VII/ 2015",
-        "Nomor: 13.5/Dephut/TU/Kp.01.02/2015 (Soal nomor 14 dan 15 berdasarkan informasi berikut ini) Duniaku Berjalan di antara ilalang yang bergoyang Menapaki terjalnya gunung yang menghadang Terdiam mematung dalam dentuman Menahan tangis di antara senyuman Aku sendiri di tengah hujan Bersemi di dalam kebimbangan Kala petir menyampaikan kerlingan Aku pun terjatuh di antara karang-karang setan …",
+        "Nomor: 13.5/Dephut/TU/Kp.01.02/2015",
         "Nomor: 161/Diknas/TU/01/VII/2015"
       ],
       "ans": 0,
@@ -3381,7 +3391,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Penulisan nomor surat yang tepat adalah Nomor: 212/Dikbud/TU/Kp.01.02/VI/2015 Jawaban: B. Nomor: 212/Dikbud/TU/Kp.01.02/VI/2015"
+      "explanation": "Penulisan nomor surat yang tepat adalah Nomor: 212/Dikbud/TU/Kp.01.02/VI/2015 Jawaban: B. Nomor: 212/Dikbud/TU/Kp.01.02/VI/2015",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-132",
@@ -3416,13 +3427,13 @@ window.registerCPNSQuestions({
       "sub": "TWK - Bahasa Indonesia",
       "fam": "ebook-bahasa",
       "level": "HOTS",
-      "q": "Tema puisi tersebut adalah ...",
+      "q": "Baca penggalan puisi berikut.\n“Di tanah retak kusimpan benih,\nsetiap pagi kuangkut air dari bukit.\nMeski kemarau belum beranjak,\naku menunggu hijau dengan tangan yang bekerja.”\nTema yang paling kuat dalam penggalan itu adalah …",
       "options": [
-        "Seseorang yang mengharapkan kehidupan lebih baik",
-        "Seseorang yang menyesali keadaannya",
-        "Seseorang yang berada dalam kesendirian",
-        "Seseorang yang merindukan kedamaian",
-        "Seseorang yang menyesali masa lalunya"
+        "Penyesalan karena meninggalkan kampung",
+        "Kepasrahan tanpa usaha di tengah kesulitan",
+        "Harapan yang dipelihara melalui ketekunan",
+        "Kegembiraan merayakan hasil panen",
+        "Kemarahan kepada pemilik lahan"
       ],
       "ans": 2,
       "scores": [
@@ -3432,8 +3443,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Tema pada puisi tersebut adalah Seseorang yang berada dalam kesendirian. Jawaban: E. Seseorang yang berada dalam kesendirian"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Kegiatan membawa air berulang kali menunjukkan ketekunan. Menunggu hijau mengungkapkan harapan meski kemarau belum berakhir.",
+      "hintKind": "reading",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-134",
@@ -3941,7 +3954,7 @@ window.registerCPNSQuestions({
         "Asal Mula Bahan",
         "Asal Mula Bentuk",
         "Asal Mula Tidak Langsung",
-        "Asal Mula Karya 7 1 khas paham integralistik Indonesia Ciri dapat dilihat dalam kehidupan …",
+        "Asal Mula Karya",
         "Asal Mula Tujuan Pancasila"
       ],
       "ans": 2,
@@ -3953,7 +3966,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "1 Asal mula yang terdapat dalam kepri badian dan pandangan sehari-hari bangsa Indonesia disebut sebagai asal mula tidak langsung yang dapat dirinci sebagai berikut: 965 1. Unsur-unsur dalam Pancasila be lum secara langsung dirumuskan menjadi dasar filsafat negara 2. Nilai-nilai tersebut terkandung dalam pandangan hidup masya rakat Indonesia sebelum mem bentuk negara 3. Asal mula tidak langsung Panca sila hakikatnya berasal dari bang sa Indonesia itu sendiri JAWABAN: D"
+      "explanation": "1 Asal mula yang terdapat dalam kepri badian dan pandangan sehari-hari bangsa Indonesia disebut sebagai asal mula tidak langsung yang dapat dirinci sebagai berikut: 965 1. Unsur-unsur dalam Pancasila be lum secara langsung dirumuskan menjadi dasar filsafat negara 2. Nilai-nilai tersebut terkandung dalam pandangan hidup masya rakat Indonesia sebelum mem bentuk negara 3. Asal mula tidak langsung Panca sila hakikatnya berasal dari bang sa Indonesia itu sendiri JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-154",
@@ -4014,7 +4028,7 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Dasar 1945 pasal 27 ayat 1 berisi tentang …",
+      "q": "Undang-Undang Dasar 1945 Pasal 27 ayat 1 berisi tentang …",
       "options": [
         "Majelis Permusyawaratan Rakyat memiliki wewenang untuk mene tapkan Undang-Undang Dasar.",
         "Kemerdekaan berserikat dan ber kumpul, mengeluarkan pikiran dengan lisan dan tulisan, dan sebagainya ditetapkan dengan undang-undang.",
@@ -4031,7 +4045,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "1 Pancasila sudah ada sejak adanya bangsa Indonesia (sejak zaman Sriwijaya dan Majapahit) merupakan penger tian Pancasila sebagai jiwa bangsa Indonesia. JAWABAN: D"
+      "explanation": "1 Pancasila sudah ada sejak adanya bangsa Indonesia (sejak zaman Sriwijaya dan Majapahit) merupakan penger tian Pancasila sebagai jiwa bangsa Indonesia. JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-157",
@@ -4040,13 +4055,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Perhatikan 1 pernyataan berikut ini! 1. Berkenaan dengan hal-hal dalam bidang sosial, budaya, dan keta tanegaraan 2. Tumbuh dan dapat pula berlaku bagi negara lainnya 3. Merupakan bagian dari konstitu si, apabila ada pelanggaran terh adapnya tidak dapat diadili oleh badan pengadilan 4. Tumbuh, berlaku, diikuti dan dihormati dalam praktik penye lenggaraan Negara 5. Berasal dari keputusan-keputu san hakim dan ketentuan-keten tuan dari kebiasaan serta adat temurun Pernyataan di atas yang merupakan ciri-ciri dari konvensi ketatanegaraan adalah nomor …",
+      "q": "Suatu praktik ketatanegaraan dijalankan berulang kali, diterima sebagai kebiasaan oleh pelaku, dan tidak bertentangan dengan konstitusi. Praktik itu tidak tertulis dalam pasal konstitusi. Ciri apa yang paling mendukung penggolongannya sebagai konvensi ketatanegaraan?",
       "options": [
-        "2 dan",
-        "3 dan",
-        "4 dan",
-        "Hanya nomor",
-        "1 dan"
+        "Perubahan teks konstitusi melalui pemungutan suara",
+        "Kebiasaan tidak tertulis yang diterima dan terus dipraktikkan",
+        "Perintah lisan untuk satu peristiwa saja",
+        "Aturan tertulis yang membatalkan konstitusi",
+        "Putusan pengadilan yang menjatuhkan sanksi"
       ],
       "ans": 1,
       "scores": [
@@ -4056,8 +4071,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "1 Konvensi ketatanegaraan memiliki ci ri-ciri sebagai berikut : 1. Konvensi itu berkenaan dengan hal-hal dalam bidang ketataneg araan 2. Konvensi tumbuh, berlaku, diiku ti, dan dihormati dalam praktik penyelenggaraan Negara 3. Konvensi sebagai bagian dari konstitusi, apabila ada pelangga ran terhadapnya tidak dapat dia dili oleh badan pengadilan JAWABAN: C"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Pengulangan dan penerimaan praktik membedakannya dari instruksi sesaat. Konvensi tersebut tidak mengubah teks konstitusi.",
+      "hintKind": "legal",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-158",
@@ -4534,7 +4551,7 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Pedoman Penghayatan dan Pengamal- 6. an Pancasila ditetapkan pada tanggal…",
+      "q": "Pedoman Penghayatan dan Pengamalan Pancasila ditetapkan pada tanggal…",
       "options": [
         "22 Maret 1978",
         "12 Maret 1978",
@@ -4551,7 +4568,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: B Pedoman Penghayatan dan Pengamalan Pancasila ditetapkan pada tanggal 22 Maret 1978 dan terkandung dalam TAP MPR No. II/MPR/1978. Nilai dan norma-norma yang terkandung dalam Pedoman Penghayatan dan Pengamalan Pancasila (Ekaprasetya Pancakarsa) berdasarkan ketetapan tersebut berjumlah 36 butir dan pada tahun 1994 diuraikan kembali oleh BP-7 Pusat menjadi 45 butir. 136"
+      "explanation": "JAWABAN: B Pedoman Penghayatan dan Pengamalan Pancasila ditetapkan pada tanggal 22 Maret 1978 dan terkandung dalam TAP MPR No. II/MPR/1978. Nilai dan norma-norma yang terkandung dalam Pedoman Penghayatan dan Pengamalan Pancasila (Ekaprasetya Pancakarsa) berdasarkan ketetapan tersebut berjumlah 36 butir dan pada tahun 1994 diuraikan kembali oleh BP-7 Pusat menjadi 45 butir. 136",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-177",
@@ -5548,13 +5566,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Pancasila sebagai paradigma pembangunan ekonomi mengacu pada…",
+      "q": "Sebuah koperasi menyusun rencana yang melibatkan para anggota sebagai pemilik sekaligus pengguna manfaat. Landasan konstitusional yang paling langsung menghubungkan perekonomian dengan usaha bersama dan asas kekeluargaan adalah …",
       "options": [
-        "Sila ke-4 Pancasila",
-        "Pembukaan UUD 1945 alinea ke-4",
-        "Pasal 28I ayat",
-        "TAP MPR No. XX/MPR/2000",
-        "Dekrit Presiden 5 Juli 1959"
+        "Pasal 33 ayat (1)",
+        "Pasal 27 ayat (1)",
+        "Pasal 29 ayat (2)",
+        "Pasal 31 ayat (1)",
+        "Pasal 34 ayat (1)"
       ],
       "ans": 0,
       "scores": [
@@ -5564,8 +5582,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: A Pancasila sebagai paradigma pembangunan ekonomi mengacu pada sila keempat Pancasila yaitu Kerakyatan yang Dipimpin oleh Kebijaksanaan dalam Permusyawaratan Perwakilan. Sedangkan untuk pengembangan ekonominya mengacu pada Pembangunan ekonomi kerakyatan sehingga kemajuan ekonomi digunakan sebesar-besarnya untuk kemakmuran rakyat."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 33 ayat (1) UUD 1945 memuat gagasan usaha bersama berdasarkan asas kekeluargaan.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-217",
@@ -5656,7 +5676,7 @@ window.registerCPNSQuestions({
       "options": [
         "Bangunan masjid yang selalu menghadap ke timur",
         "Bentuk masjid yang bujur sangkar",
-        "Bentuk atap masjid yang seperti 6. kubah",
+        "Bentuk atap masjid yang seperti kubah",
         "Arah kiblat bangunan masjid",
         "Atap masjid yang berbentuk meru"
       ],
@@ -5669,7 +5689,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: E Bangunan masjid di Indonesia pada zaman Madya mempunyai ciri khusus pada atapnya. Atap masjid pada zaman Madya umumnya bertingkat dengan jumlah gasal, tiga, atau lima. Atap ber-"
+      "explanation": "JAWABAN: E Bangunan masjid di Indonesia pada zaman Madya mempunyai ciri khusus pada atapnya. Atap masjid pada zaman Madya umumnya bertingkat dengan jumlah gasal, tiga, atau lima. Atap ber-",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-221",
@@ -6695,7 +6716,7 @@ window.registerCPNSQuestions({
       "q": "Rangkaian peristiwa dan keadaan yang mendahului terbentuknya negara, yang merupakan rumusan dasar-dasar pemikiran yang menjadi latar belakang pendorong bagi kemerdekaan kebangsaan Indonesia dalam wujud terbentuknya negara Indonesia terdapat da- 6. lam pembukaan UUD 1945 alinea … (SOAL HOTS)",
       "options": [
         "I, II, III, dan IV",
-        "II, III, dan IV Akibat banyaknya penyimpangan terhadap UUD 1945 pada masa Orde Baru, pada awal era Reformasi dalam masyarakat Indonesia berkembang tuntutan Reformasi yang didesakkan oleh berbagai komponen bangsa. Tuntutan tersebut antara lain berikut ini, kecuali…",
+        "II, III, dan IV",
         "I dan II",
         "II dan III",
         "I, II, dan III"
@@ -6709,7 +6730,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: C Adapun rangkaian makna yang terkandung dalam Pembukaan UUD 1945 adalah sebagaian berikut: a. Rangkaian peristiwa dan keadaan yang mendahului terbentuknya negara, yang merupakan rumusan dasar-dasar pemikiran yang menjadi latar belakang pendorong bagi kemerdekaan kebangsaan Indonesia dalam wujud terbentuknya Negara Indonesia (alinea I, II, dan III Pembukaan). b. Merupakan ekspresi dari peristiwa dan keadaan setelah negara Indonesia terwujud (alinea IV Pembukaan)."
+      "explanation": "JAWABAN: C Adapun rangkaian makna yang terkandung dalam Pembukaan UUD 1945 adalah sebagaian berikut: a. Rangkaian peristiwa dan keadaan yang mendahului terbentuknya negara, yang merupakan rumusan dasar-dasar pemikiran yang menjadi latar belakang pendorong bagi kemerdekaan kebangsaan Indonesia dalam wujud terbentuknya Negara Indonesia (alinea I, II, dan III Pembukaan). b. Merupakan ekspresi dari peristiwa dan keadaan setelah negara Indonesia terwujud (alinea IV Pembukaan).",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-261",
@@ -7550,13 +7572,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Undang-Undang Dasar 1945 pasal 27 ayat 1 berisi tentang…",
+      "q": "Seorang pejabat meminta kerabatnya dibebaskan dari kewajiban yang berlaku bagi warga lain hanya karena hubungan keluarga. Prinsip dalam Pasal 27 ayat (1) UUD 1945 yang dilanggar adalah …",
       "options": [
-        "Dewan Perwakilan Rakyat berhak 4. untuk menetapkan Anggaran Pendapatan dan Belanja Negara",
-        "Hak asasi persamaan hukum sebagai hak mendapat pengayoman dan perlakuan dalam keadilan hukum dan pemerintahan",
-        "Hak asasi kesejahteraan dan kemakmuran bagi seluruh rakyat Indonesia",
-        "Majelis Permusyawaratan Rakyat memiliki wewenang untuk menetapkan Undang-Undang Dasar",
-        "Kemerdekaan berserikat dan berkumpul, mengeluarkan pikiran dengan lisan dan tulisan, dan sebagainya ditetapkan dengan undang-undang Hasil perubahan UUD 1945 yang ketiga dilaksanakan pada tanggal 9 November 2001, menambah jumlah pasal dalam pasal 24 tentang kekuasaan kehakiman, yaitu pasal…(SOAL HOTS)"
+        "Hak untuk memperoleh pendidikan",
+        "Kesamaan kedudukan warga dalam hukum dan pemerintahan",
+        "Kebebasan memilih pekerjaan",
+        "Kewajiban ikut serta dalam pertahanan",
+        "Kebebasan memeluk agama"
       ],
       "ans": 1,
       "scores": [
@@ -7566,8 +7588,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: B AUndang-Undang Dasar 1945 pasal 27 ayat 1 berisi tentang Hak asasi persamaan hukum sebagai hak mendapat"
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 27 ayat (1) menempatkan warga secara setara dalam hukum dan pemerintahan. Hubungan keluarga tidak menjadi alasan untuk memberi pengecualian.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-298",
@@ -7732,13 +7756,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Berikut ini merupakan perubahan yang penting hasil amandemen pertama UUD 1945, kecuali…",
+      "q": "Seorang presiden sudah dua kali dipilih dan menyelesaikan dua masa jabatan penuh. Menurut Pasal 7 UUD 1945, apakah ia dapat dipilih lagi sebagai presiden untuk periode ketiga?",
       "options": [
-        "Pasal 14 berbunyi : Presiden memberi grasi dan rehabilitasi. Diubah menjadi Presiden memberi grasi dan rehabilitasi dengan memperhatikan pertimbangan Mahkamah Agung",
-        "Pasal 5 ayat (1) berbunyi : Presiden memegang kekuasaan membentuk undang-undang dengan persetujuan DPR. Diubah menjadi: Presiden berhak mengajukan rancang-",
-        "Pasal 20 ayat 1 : Tiap-tiap Undangudang menhendaki persetujuan DPR. Diubah menjadi : DPR memegang kekuasaan membentuk Undang-undang.",
-        "Pasal 26 ayat (2) berbunyi : Syaratsyarat yang mengenai kewarganegaraan Negara ditetapkan dengan Undang-undang. Diubah menjadi : Penduduk ialah warga Negara Indonesia dan orang asing yang bertempat tinggal di Indonesia",
-        "Pasal 7 berbunyi : Presiden dan wakil presiden memegang jabatannya selama masa lima tahun, dan sesudahnya dapat dipilih kembali. Diubah menjadi :Presiden dan wakil presiden memegang jabatan selama lima tahun dan sesudahnya dapat dipilih kembali dalam jabatan yang sama hanya untuk satu kali masa jabatan."
+        "Ya, bila didukung semua partai.",
+        "Ya, asalkan disetujui oleh MPR.",
+        "Ya, sesudah jeda satu periode.",
+        "Tidak, pemilihan kembali untuk jabatan yang sama dibatasi satu kali.",
+        "Ya, bila tidak ada calon lain."
       ],
       "ans": 3,
       "scores": [
@@ -7748,8 +7772,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: C Berikut ini merupakan perubahan yang penting hasil amandemen pertama UUD 1945: a. Pasal 5 ayat (1) berbunyi : Presiden memegang kekuasaan membentuk undang-undang dengan persetujuan DPR. Diubah menjadi : Presiden berhak mengajukan rancangan b. Pasal 7 berbunyi : Presiden dan wakil presiden memegang jabatannya selama masa lima tahun, dan sesudahnya dapat dipilih kembali. Diubah menjadi :Preseiden dan wakil presiden memegang jabatan selama lima tahun dan sesudahnya dapat dipilih kembali dalam jabat an yang sama hanya untuk satu kali masa jabatan. c. Pasal 14 berbunyi : Presiden memberi grasi, amnesti, abolisi dan rehabilitasi. Diubah menjadi : ⇒ Presiden memberi grasi dan re habilitasi dengan memperhati 164 kan pertimbangan Mahkamah Agung ⇒ Presiden memberi Amnesti dan Abolisi dengan memperhatikan pertimbangan DPR. d. Pasal 20 ayat 1 : Tiap-tiap Undangudang menhendaki persetujuan DPR. Diubah menjadi : DPR memegang kekuasaan membentuk Undang-undang."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 7 menetapkan masa jabatan lima tahun dan hanya satu kali pemilihan kembali untuk jabatan yang sama.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-305",
@@ -7888,13 +7914,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Lagu Kebangsaan Indonesia “Indonesia Raya” yang diciptakan oleh W.R Supratman termuat dalam UUD 1945 Pasal …",
+      "q": "Panitia menyusun materi tentang simbol negara. Pasal UUD 1945 mana yang secara khusus menyebut Indonesia Raya sebagai lagu kebangsaan?",
       "options": [
-        "37",
-        "35",
-        "35A",
-        "36",
-        "36A"
+        "Pasal 35",
+        "Pasal 36",
+        "Pasal 36A",
+        "Pasal 36C",
+        "Pasal 36B"
       ],
       "ans": 4,
       "scores": [
@@ -7904,8 +7930,10 @@ window.registerCPNSQuestions({
         0,
         5
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: D Lagu Kebangsaan Indonesia “Indonesia Raya” yang diciptakan oleh W.R Supratman termuat dalam UUD 1945 Pasal 36A."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 35 mengatur bendera, Pasal 36 bahasa, Pasal 36A lambang, dan Pasal 36B lagu kebangsaan.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-311",
@@ -7966,13 +7994,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Berdasarkan UU Pemilu No. 10 tahun 2008, Pemilu Legislatif diselenggarakan setiap tanggal … setiap tahunnya.",
+      "q": "Panitia simulasi pemilu mengusulkan pemilihan umum nasional diadakan setiap tahun. Menurut Pasal 22E ayat (1) UUD 1945, berapa jarak antarpemilu yang ditetapkan?",
       "options": [
-        "17 Agustus",
-        "25 September",
-        "9 April",
-        "1 Mei",
-        "6 Februari"
+        "Satu tahun",
+        "Dua tahun",
+        "Lima tahun",
+        "Tiga tahun",
+        "Empat tahun"
       ],
       "ans": 2,
       "scores": [
@@ -7982,8 +8010,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: C Berdasarkan UU Pemilu No 10 tahun 2008, Pemilu Legislatif diselenggarakan setiap tanggal 9 April setiap tahunnya."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 22E ayat (1) mengatur siklus pemilihan umum setiap lima tahun.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-314",
@@ -8460,13 +8490,13 @@ window.registerCPNSQuestions({
       "sub": "TWK - Nasionalisme",
       "fam": "ebook-nasionalisme",
       "level": "HOTS",
-      "q": "Pemerintah memajukan ilmu pengetahuan dan teknologi dengan menjunjung tinggi nilai-nilai agama dan persatuan bangsa untuk kemajuan peradaban serta kesejahteraan umat manusia, merupakan bunyi UUD 1945 pasal…(SOAL HOTS)",
+      "q": "Kebijakan pengembangan ilmu pengetahuan dan teknologi perlu memperhatikan nilai agama dan persatuan bangsa. Di bagian mana UUD 1945 memuat amanat tersebut kepada pemerintah?",
       "options": [
-        "Pasal 21 ayat",
-        "Pasal 30 ayat",
-        "Pasal 31 ayat",
-        "Pasal 24B ayat",
-        "Pasal 28I ayat"
+        "Pasal 28C ayat (1)",
+        "Pasal 31 ayat (2)",
+        "Pasal 31 ayat (5)",
+        "Pasal 32 ayat (1)",
+        "Pasal 33 ayat (4)"
       ],
       "ans": 2,
       "scores": [
@@ -8476,8 +8506,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "JAWABAN: D Pemerintah memajukan ilmu pengetahuan dan teknologi dengan menjunjung tinggi nilai-nilai agama dan persatuan bangsa untuk kemajuan peradaban serta kesejahteraan umat manusia, merupakan bunyi UUD 1945 pasal 31 ayat 5."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 31 ayat (5) membahas tugas pemerintah memajukan ilmu pengetahuan dan teknologi dengan memperhatikan nilai agama serta persatuan.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-334",
@@ -8538,13 +8570,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Dapat mengajukan rancangan undangundang kepada DPR yang berkaitan dengan otonomi daerah, hubungan pusat dengan daerah, pembentukan dan pemekaran, serta penggabungan daerah, pengelolaan sumber daya alam dan sumber daya ekonomi lainnya, perimbangan keuangan pusat dan daerah, merupakan kewenangan DPD yang tercantum dalam… UUD 1945. (SOAL HOTS)",
+      "q": "DPD hendak mengajukan rancangan undang-undang mengenai otonomi daerah kepada DPR. Pasal UUD 1945 mana yang secara khusus mengatur kewenangan pengajuan tersebut?",
       "options": [
-        "Pasal 22D ayat",
-        "Pasal 23 ayat 2 Sebagai seorang kepala negara, menurut Undang-Undang Dasar Negara Republik Indonesia Tahun 1945, Presiden mempunyai wewenang sebagai berikut, kecuali…",
-        "Pasal 19B ayat2",
-        "Pasal 20 ayat",
-        "Pasal 21A ayat"
+        "Pasal 22D ayat (1)",
+        "Pasal 22C ayat (1)",
+        "Pasal 22D ayat (2)",
+        "Pasal 22D ayat (3)",
+        "Pasal 22E ayat (2)"
       ],
       "ans": 0,
       "scores": [
@@ -8554,8 +8586,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: D Dapat mengajukan rancangan undangundang kepada DPR yang berkaitan dengan otonomi daerah, hubungan pusat dengan daerah, pembentukan dan pemekaran, serta penggabungan daerah, pengelolaan sumber daya alam dan sumber daya ekonomi lainnya, perimbangan keuangan pusat dan daerah, merupakan kewenangan DPD yang tercantum dalam pasal 22D ayat 2 UUD 1945."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 22D ayat (1) menyangkut pengajuan RUU tertentu oleh DPD. Ayat (2) dan (3) memuat fungsi berbeda, termasuk pembahasan dan pengawasan.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-337",
@@ -8564,13 +8598,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "dari kebiasaan serta adat temurun Pernyataan di atas yang merupakan ciri-ciri dari konvensi ketatanegaraan adalah nomor…",
+      "q": "Dalam tata negara, manakah contoh yang paling sesuai dengan pengertian konvensi ketatanegaraan sebagai praktik berulang dan diterima, meskipun tidak dirumuskan dalam pasal tertulis?",
       "options": [
-        "1 dan",
-        "2 dan",
-        "3 dan",
-        "4 dan",
-        "Hanya nomor"
+        "Ketentuan yang baru disahkan sebagai pasal undang-undang",
+        "Tradisi penyampaian laporan oleh pimpinan lembaga yang dijalankan dan dihormati dari tahun ke tahun tanpa kewajiban tertulis",
+        "Kesalahan prosedur yang hanya terjadi sekali",
+        "Usulan pribadi yang belum pernah dilaksanakan",
+        "Larangan yang dicantumkan dalam peraturan tertulis"
       ],
       "ans": 1,
       "scores": [
@@ -8580,8 +8614,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: B Hakim konstitusi akan diberhentikan dari jabatannya secara hormat jika: a. Sudah berusia 67 tahun b. Meninggal dunia c. Telah berakhir masa jabatannya d. Mengajukan pengunduran diri pada Mahkamah Konstitusi e. Sakit jasmani atau rohani secara terus menerus yang dibuktikan oleh surat keterangan dari dokter"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Tradisi pelaporan itu memenuhi unsur kebiasaan, penerimaan dan keberlanjutan. Suatu usulan atau kekeliruan sesaat tidak memenuhi unsur itu.",
+      "hintKind": "legal",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-338",
@@ -8590,13 +8626,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Suatu pernyataan terhadap orang banyak yang terlibat dalam suatu tindak pidana untuk meniadakan suatu akibat hukum pidana yang timbul dari tindak 8. pidana tersebut merupakan pengertian dari…(SOAL HOTS)",
+      "q": "Menurut UUD 1945, Presiden harus memperhatikan pertimbangan lembaga mana saat memberikan amnesti dan abolisi?",
       "options": [
-        "Grasi",
-        "Abolisi",
-        "Amnesti",
-        "Rehabilitasi",
-        "Investigasi 36 Perhatikan pernyataan berikut ini! 1) Sudah berusia 60 tahum 2) Sudah berusia 67 tahun 3) Telah berakhir masa jabatannya 4) Melakukan tindak pidana dengan hukuman fakultatif 5) Tidak menghadiri persidangan 5 kali berturut-turut Pemberhentian hakim konstitusi dari jabatannya secara hormat ditunjukkan oleh nomor…"
+        "Mahkamah Agung",
+        "Mahkamah Konstitusi",
+        "DPR",
+        "Komisi Yudisial",
+        "BPK"
       ],
       "ans": 2,
       "scores": [
@@ -8606,8 +8642,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: C Konvensi ketatanegaraan memiliki ciriciri sebagai berikut : a. Konvensi itu berkenaan dengan hal-hal dalam bidang ketatanegaraan b. Konvensi tumbuh, berlaku, diikuti dan dihormati dalam praktik penyelenggaraan Negara c. Konvensi sebagai bagian dari konstitusi, apabila ada pelanggaran terhadapnya tidak dapat diadili oleh badan pengadilan"
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 14 ayat (2) menempatkan pertimbangan DPR pada amnesti dan abolisi. Pertimbangan Mahkamah Agung berlaku untuk grasi dan rehabilitasi.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-339",
@@ -8668,13 +8706,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Tugas dan wewenang MPR diatur dalam UUD 1945 pasal…",
+      "q": "MPR mengadakan sidang untuk mengubah dan menetapkan UUD. Pasal mana yang secara langsung menyebut kewenangan tersebut?",
       "options": [
-        "6 ayat",
-        "7 ayat",
-        "3 ayat",
-        "4 ayat",
-        "5 ayat"
+        "Pasal 2 ayat (1)",
+        "Pasal 3 ayat (1)",
+        "Pasal 3 ayat (2)",
+        "Pasal 3 ayat (3)",
+        "Pasal 5 ayat (1)"
       ],
       "ans": 1,
       "scores": [
@@ -8684,8 +8722,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: E Sebagai hukum dasar tertulis, konstitusi mengatur tiga masalah pokok yaitu: a. Jaminan terhadap hak asasi manusia b. Ditetapkan susunan ketatanegaraan yang bersifat mendasar c. Adanya pembagian atau pembatasan tugas-tugas kenegaraan yang juga bersifat mendasar"
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 3 ayat (1) memuat kewenangan MPR mengubah dan menetapkan UUD. Ayat berikutnya membahas pelantikan serta pemberhentian Presiden atau Wakil Presiden.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-343",
@@ -9058,13 +9098,13 @@ window.registerCPNSQuestions({
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Komisi yudisial bersifat mandiri yang berwenang mengusulkan pengangkatan Hakim Agung dan mempunyai wewenang lain dalam rangka menjaga dan menegakkan kehormatan, keluhuran martabat, serta perilaku hukum merupakan bunyi UUD 1945 pasal…",
+      "q": "Pasal UUD 1945 mana yang menjadi rujukan langsung untuk kewenangan Komisi Yudisial mengusulkan pengangkatan hakim agung?",
       "options": [
-        "Pasal 24D ayat",
-        "Pasal 24E",
-        "Pasal 24A ayat",
-        "Pasal 24B ayat",
-        "Pasal 24C ayat"
+        "Pasal 24 ayat (2)",
+        "Pasal 24A ayat (1)",
+        "Pasal 24C ayat (1)",
+        "Pasal 24B ayat (1)",
+        "Pasal 25A"
       ],
       "ans": 3,
       "scores": [
@@ -9074,8 +9114,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: B Komisi yudisial bersifat mandiri yang berwenang mengusulkan pengangkatan Hakim Agung dan mempunyai wewenang lain dalam rangka menjaga dan menegakkan kehormatan, keluhuran martabat, serta perilaku hukum merupakan bunyi UUD 1945 pasal 24B ayat 1."
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 24B ayat (1) memuat kedudukan Komisi Yudisial dan tugas pengusulan pengangkatan hakim agung.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-360",
@@ -9604,13 +9646,13 @@ window.registerCPNSQuestions({
       "sub": "TWK - Nasionalisme",
       "fam": "ebook-nasionalisme",
       "level": "HOTS",
-      "q": "Berikut ini yang bukan merupakan latar belakang adanya wawasan nusantara dilihat dari falsafah Pancasila adalah …",
+      "q": "Pembangunan wilayah perbatasan terkendala jarak dari pusat pemerintahan. Kebijakan yang paling mencerminkan Wawasan Nusantara sebagai kesatuan wilayah dan pelayanan ialah …",
       "options": [
-        "Kemerdekaan sebagai hasil perjuangan seluruh rakyat Indonesia.",
-        "Mengutamakan kepentingan umum daripada individu atau golongan.",
-        "Penerapan hak asasi manusia.",
-        "Pengambilan keputusan dengan musyawarah.",
-        "Memberi kesempatan setiap pemeluk agama untuk beribadah. Semboyan Bhineka Tunggal Ika yang menjadi semboyan nasional bangsa Indonesia, diambil dari Kitab …"
+        "Menghubungkan daerah perbatasan dengan pusat layanan sambil menyesuaikan akses dengan kebutuhan lokal",
+        "Menyeragamkan semua moda transportasi tanpa melihat medan",
+        "Mengutamakan wilayah yang sudah mudah dijangkau agar target cepat tercapai",
+        "Membatasi kerja sama antardaerah pada urusan upacara",
+        "Menyerahkan penyediaan seluruh layanan dasar pada inisiatif warga"
       ],
       "ans": 0,
       "scores": [
@@ -9620,8 +9662,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "JAWABAN: A Adanya kesadaran untuk menjaga keharmonisan keluarga bukan merupakan contoh sikap menghormari dan keberagaman bangsa."
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Kesatuan wilayah diwujudkan melalui keterhubungan dan kesempatan memperoleh pelayanan, termasuk di daerah yang secara geografis sulit dijangkau.",
+      "hintKind": "unity",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-382",
@@ -9946,7 +9990,7 @@ window.registerCPNSQuestions({
       "options": [
         "Bangsa Indonesia dalam semua aspek kehidupan Internasional harus berusaha untuk mengamankan kepentingan nasional dalam semua aspek kehidupan baik politik, ekonomi, sosial budaya serta pertahanan dan keamanan demi tercapainya tujuan nasional",
         "Bangsa Indonesia harus peka dan berusaha mencegah dan mengatasi sedini mungkin faktor-faktor pnyebab timbulnya persatuan bangsa dan mengupayakan tetap terbina dan terpeliharanya keanekaragaman bangsa Indonesia",
-        "Ajaran yang diyakini kebenarannya oleh seluruh rakyat dengan tujuan agar tidak terjadi penyesatan dan penyimpangan dalam rangka 49 mencapai dan mewujudkan tujuan nasional",
+        "Ajaran yang diyakini kebenarannya oleh seluruh rakyat dengan tujuan agar tidak terjadi penyesatan dan penyimpangan dalam rangka mencapai dan mewujudkan tujuan nasional",
         "Bangsa Indonesia dalam semua aspek kehidupan Internasional harus berusaha untuk mengamankan kepentingan nasional dalam semua aspek kehidupan baik politik, ekonomi, sosial demi tercapainya tujuan nasional",
         "Bangsa Indonesia harus peka dan berusaha mencegah dan mengatasi sedini mungkin faktor-faktor penyebab timbulnya disintegrasi bangsa dan mengupayakan tetap terbinanya dan terpeliharanya persatuan dan kesatuan"
       ],
@@ -9959,7 +10003,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "JAWABAN: B Wawasan ke dalam bertujuan menjamin perwujudan persatuan kesatuan segenap aspek kehidupan nasional, baik aspek alamiah maupun bangsa aspek sosial. Wawasan ke dalam mengandung arti bahwa bangsa Indonesia harus peka dan berusaha untuk men- 181 cegah dan mengatasi sedini mungkin faktor-faktor penyebab timbulnya disintegrasinya bangsa dan harus mengupayakan tetap terbina dan terpilihnya persatuan dan kesatuan dalam kebinekaan."
+      "explanation": "JAWABAN: B Wawasan ke dalam bertujuan menjamin perwujudan persatuan kesatuan segenap aspek kehidupan nasional, baik aspek alamiah maupun bangsa aspek sosial. Wawasan ke dalam mengandung arti bahwa bangsa Indonesia harus peka dan berusaha untuk men- 181 cegah dan mengatasi sedini mungkin faktor-faktor penyebab timbulnya disintegrasinya bangsa dan harus mengupayakan tetap terbina dan terpilihnya persatuan dan kesatuan dalam kebinekaan.",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-397",
@@ -10020,13 +10065,13 @@ window.registerCPNSQuestions({
       "sub": "TWK - Nasionalisme",
       "fam": "ebook-nasionalisme",
       "level": "HOTS",
-      "q": "Perhatikan pernyataan berikut ini! 1) Mengembangkan sikap toleransi terhadap nilai-nilai dan norma sosial yang berbeda-beda dari setiap anggota kelompok masyarakat yang ada 2) Menegakkan supremasi hukum 3) Mengembangkan sikap chauvimisme melalui penghayatan wawasan berbangsa dan bernegara 4) Menyelesaikan semua konflik yang ada dengan cara kekerasan dan voting 5) Meninggalkan sikap primordialisme yang berlebihan Yang merupakan sikap kritis yang harus dikembangkan untuk menjaga persatuan dan kesatuan dalam masyarakat multikultural ada pada nomor…",
+      "q": "Perhatikan tindakan warga berikut. (1) Menyediakan ruang dialog antarumat. (2) Membatasi bantuan menurut asal suku. (3) Bekerja bakti lintas kelompok. (4) Mengharuskan pendatang meninggalkan adatnya. Pasangan yang memperkuat persatuan dalam keberagaman ialah …",
       "options": [
-        "1, 3,",
-        "2, 4,",
-        "3, 4,",
-        "1 dan",
-        "1, 2,"
+        "1 dan 2",
+        "1 dan 4",
+        "2 dan 3",
+        "1 dan 3",
+        "3 dan 4"
       ],
       "ans": 3,
       "scores": [
@@ -10036,8 +10081,10 @@ window.registerCPNSQuestions({
         5,
         0
       ],
-      "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "JAWABAN: E Beberapa sikap kritis yang harus kita kembangkan dalam menghadapi bentuk-bentuk konsekuensi sosial dari masyarakat multikultural di antaranya adalah sebagai berikut. a. Mengembangkan Sikap Toleran b. Meninggalkan Sikap Primordialisme c. Mengembangkan Sikap Nasionalisme d. Menyelesaikan Konflik secara Akomodatif e. Menegakkan Fungsi Hukum f. Mengembangkan Kesadaran Peranan"
+      "trick": "Periksa tindakan yang relevan dengan tujuan dalam pertanyaan.",
+      "explanation": "Dialog dan kerja bersama menghubungkan kelompok secara setara. Diskriminasi dan pemaksaan meninggalkan adat menghambat persatuan.",
+      "hintKind": "unity",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-400",
@@ -11424,13 +11471,13 @@ window.registerCPNSQuestions({
       "sub": "TWK - Bela Negara",
       "fam": "ebook-bela-negara",
       "level": "HOTS",
-      "q": "Menjaga keamana negara bukan hanya merupakan tugas TNI dan POLRI, setiap warga negara juga berkewajiban untuk menjaganya. Kewajiban mempertahankan keamanan negara diatur dalam...",
+      "q": "Seorang peserta diskusi mencari dasar bahwa setiap warga ikut memikul hak sekaligus kewajiban dalam usaha pertahanan dan keamanan negara. Ketentuan UUD 1945 yang secara langsung menyebut kedua bidang itu adalah …",
       "options": [
-        "UUD 1945 pasal 33 ayat",
-        "UUD 1945 pasal 34 ayat",
-        "UUD 1945 pasal 30 ayat",
-        "UUD 1945 pasal 28E ayat 1",
-        "UUD 1945 pasal 31 ayat"
+        "Pasal 27 ayat (2)",
+        "Pasal 28E ayat (1)",
+        "Pasal 30 ayat (1)",
+        "Pasal 30 ayat (3)",
+        "Pasal 31 ayat (1)"
       ],
       "ans": 2,
       "scores": [
@@ -11440,8 +11487,10 @@ window.registerCPNSQuestions({
         0,
         0
       ],
-      "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "A. UUD 1945 pasal 30 ayat 1"
+      "trick": "Bedakan pelaku, kewenangan, dan objek yang disebut dalam ketentuan.",
+      "explanation": "Pasal 30 ayat (1) menyangkut peran setiap warga dalam pertahanan dan keamanan. Ayat (3) membahas peran TNI secara khusus.",
+      "hintKind": "constitution",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-454",
@@ -11814,7 +11863,7 @@ window.registerCPNSQuestions({
       "sub": "TWK - Nasionalisme",
       "fam": "ebook-nasionalisme",
       "level": "HOTS",
-      "q": "Presden Soekarno mengeluarkan dekrit presiden untuk menjaga persatuan dan kesatuan tanggal...",
+      "q": "Presiden Soekarno mengeluarkan dekrit presiden untuk menjaga persatuan dan kesatuan tanggal...",
       "options": [
         "15 Desember 1955",
         "27 Juni 1960",
@@ -11831,7 +11880,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "B. 5 Juli 1959"
+      "explanation": "B. 5 Juli 1959",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-470",
@@ -13452,7 +13502,7 @@ window.registerCPNSQuestions({
       "sub": "TWK - Bahasa Indonesia",
       "fam": "ebook-bahasa",
       "level": "HOTS",
-      "q": "“Anak itu menderita sakit akibat kehujanan sepanjang perjalanan menuju ke rumahnya”. Kata berimbuhan ke-an pada kata bercetak miring dalam kalimat di atas semakna dengan kata berimbuhan ke-an dalam kalimat: 114",
+      "q": "“Anak itu menderita sakit akibat kehujanan sepanjang perjalanan menuju ke rumahnya”. Kata berimbuhan ke-an pada kata bercetak miring dalam kalimat di atas semakna dengan kata berimbuhan ke-an dalam kalimat:",
       "options": [
         "Masalah kemiskinan di Indonesia harus ditangani secara serius.",
         "Kemacetan lalu lintas setiap hari terjadi di Jakarta.",
@@ -13469,7 +13519,8 @@ window.registerCPNSQuestions({
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "E. Petani itu keracunan setelah makan sayuran mentah."
+      "explanation": "E. Petani itu keracunan setelah makan sayuran mentah.",
+      "revision": 123
     },
     {
       "id": "SKD-TWK-EB-534",

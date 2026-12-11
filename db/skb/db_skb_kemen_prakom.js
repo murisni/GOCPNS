@@ -648,7 +648,7 @@
     ],
     [
       'Reading: Kebijakan Digital & Siber', 'eng-read-1b',
-      'Pada kutipan sebelumnya ("merely digitize paper bottlenecks instead of redesigning underlying workflows"), arti terdekat kata "underlying" dalam konteks tersebut adalah…',
+      'Bacalah kalimat "Teams should not merely digitize paper bottlenecks instead of redesigning underlying workflows." Dalam konteks ini, arti terdekat kata "underlying" dalam konteks tersebut adalah…',
       ['tersembunyi secara ilegal', 'mendasar / yang melandasi di balik proses', 'sudah kedaluwarsa sepenuhnya', 'berbiaya paling mahal', 'bersifat sementara'], 1,
       'Underlying = fundamental / mendasar yang menopang suatu proses atau sistem.',
       '"Underlying workflows" bermakna alur kerja mendasar yang menjadi akar jalannya layanan di balik formulir tampak luar.'
@@ -668,7 +668,7 @@
     ],
     [
       'Reading: Kebijakan Digital & Siber', 'eng-read-2b',
-      'Berdasarkan kutipan tentang multi-cloud di atas, kata "escalate" paling tepat diartikan sebagai…',
+      'Dalam kalimat "Duplicating services across cloud providers may escalate operational costs", kata "escalate" paling tepat diartikan sebagai…',
       ['menekan turun', 'meningkat tajam / memperbesar', 'menghapus', 'membagi merata', 'membekukan'], 1,
       'Escalate = increase rapidly / naik atau membengkak tajam.',
       '"Escalate operational costs" berarti membuat biaya operasional naik atau membengkak lebih tinggi dari perkiraan.'
@@ -688,7 +688,7 @@
     ],
     [
       'Reading: Kebijakan Digital & Siber', 'eng-read-3b',
-      'Dari teks migrasi basis data di atas, arti kata "authoritative" dalam frasa "authoritative write operations" adalah…',
+      'Dalam konteks migrasi basis data, "Only the primary server handles authoritative write operations." Pada kalimat ini, arti kata "authoritative" dalam frasa "authoritative write operations" adalah…',
       ['bersifat diktator dan tertutup', 'resmi / menjadi sumber rujukan kebenaran utama', 'tidak memiliki izin akses', 'hanya berjalan sebulan sekali', 'bersifat percobaan tidak penting'], 1,
       'Authoritative (dalam data engineering) = menjadi sumber kebenaran resmi (source of truth).',
       'Saat switchover, sistem baru menjadi "authoritative source" — artinya setiap perubahan data resmi dicatat dan disahkan dari basis data tersebut.'
@@ -763,7 +763,7 @@
     ],
     [
       'Reading: Kebijakan Digital & Siber', 'eng-read-4b',
-      'Dalam kutipan di atas, lawan kata (antonim) terdekat dari "diverse" adalah…',
+      'Pada kalimat "The portal serves users with diverse literacy levels", lawan kata (antonim) terdekat dari "diverse" adalah…',
       ['varied', 'uniform / homogeneous', 'widespread', 'independent', 'inclusive'], 1,
       'Diverse = beragam -> antonimnya uniform / homogeneous (seragam).',
       '"Diverse literacy levels" bermakna tingkat literasi yang beragam; lawan katanya adalah seragam (uniform/homogeneous).'

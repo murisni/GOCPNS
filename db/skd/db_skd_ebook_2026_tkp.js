@@ -3650,13 +3650,13 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Sssc ASN Z SELEKSI PENERIMAAN CPNS TES KEMAMPUAN PRIBADI (TKP) 4 Ss ASN Z Panitia Seleksi Nasional | Badan Kepegawaian Negara 1. Saat melayani pelanggan, seorang ibu-ibu menyerobot antrian dan meminta pelayanan dengan segera karena dia Lelah sudah antri terlalu lama. Sikap Anda ....",
+      "q": "Saat antrean panjang, seorang pengunjung menyerobot karena sudah lama menunggu. Tidak tampak kebutuhan darurat. Anda bertugas mengatur loket. Apa respons terbaik?",
       "options": [
-        "Meminta teman untuk melayaninya.",
-        "Memintanya untuk kembali ke antrian.",
-        "Memintanya untuk kembali ke antrian dan tetap melayani sesuai antrian.",
-        "Meminta ijin pada antrian yang dia lewati untuk melayaninya terlebih dahulu dari pada membuat ribut.",
-        "Mendiamkan dan tidak mempedulikannya."
+        "Membiarkan pengunjung di barisan memutuskan siapa yang dilayani.",
+        "Mendahulukannya agar protes segera berhenti.",
+        "Meminta rekan menjelaskan aturan sementara saya meneruskan pelayanan.",
+        "Memeriksa nomor dan kebutuhan prioritasnya, menjelaskan urutan serta memberi perkiraan waktu tanpa menggeser hak warga lain.",
+        "Mengecek nomor antreannya dan memintanya menunggu sesuai urutan."
       ],
       "ans": 3,
       "scores": [
@@ -3666,8 +3666,9 @@ window.registerCPNSQuestions({
         5,
         4
       ],
-      "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "Memperhatikan lingkungan sekitar, dan mengupuayakan agar tidak terjadi keributan"
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Periksa kebutuhan khusus tanpa berasumsi, jaga urutan yang adil dan berikan kepastian waktu.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-145",
@@ -4118,7 +4119,7 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Cc 4 D 3 E 2 2. Suatu hari ada seorang klien berkebangsaan asing menemui Anda untuk berkonsultasi. Anda tidak mengerti bahasa yang ia gunakan. Sikap Anda ....",
+      "q": "Suatu hari ada seorang klien berkebangsaan asing menemui Anda untuk berkonsultasi. Anda tidak mengerti bahasa yang ia gunakan. Sikap Anda ....",
       "options": [
         "Menyuruh rekan Anda yang memahami bahasa orang asing tersebut untuk menemuinya.",
         "Meminta bantuan rekan Anda yang memahami bahasa orang asing tersebut untuk menerjemahkan ketika Anda sedang berbicara dengannya",
@@ -4135,7 +4136,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kepedulian Anda terhadap klien yang mengalami kesulitan."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kepedulian Anda terhadap klien yang mengalami kesulitan.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-163",
@@ -4144,7 +4146,7 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Cc 5 D 1 E 3 N PERILAKU BERORIENTASI KEP, PELAYANAN “NN 1. Cobalah menempatkan diri Anda sebagai orang yang membutuhkan pelayanan, dengan begitu Anda akan memahami sikap seperti apa yang diinginkan oleh pelanggan 2. Pahamilah bahwa pelayanan yang baik akan membentuk citra diri yang baik pula sehingga akan dipercaya oleh pelanggan. E. ORIENTASI KEPADA ORANG LAIN Tes orientasi pada orang lain bertujuan untuk mengukur kepedulian Anda pada kepentingan orang lain. Perilaku berorientasi pada orang lain berarti memahami bahwa setiap orang memiliki kepentingan masing-masing yang harus dihargai. Aparatur sipil negara dituntut untuk tidak egois dan acuh terhadap kepentingan orang lain dalam hal ini masyarakat, atasan, rekan kerja, dan seterusnya. 1. Buah mangga milik tetangga Anda berjatuhan dan mengenai genting rumah Anda hingga berlubang. Sikap Anda adalah ....",
+      "q": "Buah mangga milik tetangga Anda berjatuhan dan mengenai genting rumah Anda hingga berlubang. Sikap Anda adalah ....",
       "options": [
         "Mendatangi tetangga Anda dan marah-marah.",
         "Menyuruh tetangga Anda untuk menebang pohon mangganya.",
@@ -4161,7 +4163,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana pemahaman Anda terhadap keadaan orang lain dan kemampuan Anda dalam menyikapinya."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana pemahaman Anda terhadap keadaan orang lain dan kemampuan Anda dalam menyikapinya.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-164",
@@ -4196,7 +4199,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Cc 5 D 2 E 4 2. Prediksi pengamat ekonomi bahwa bulan depan akan terjadi inflasi besar di Indonesia membuat Anda ....",
+      "q": "Prediksi pengamat ekonomi bahwa bulan depan akan terjadi inflasi besar di Indonesia membuat Anda ....",
       "options": [
         "Yang akan terjadi, biarlah terjadi",
         "Prediksi yang menyusahkan seperti itu tak perlu Anda percayai.",
@@ -4213,7 +4216,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana Anda mampu mengatasi perubahan situsai dan kondisi di masa yang akan datang."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana Anda mampu mengatasi perubahan situsai dan kondisi di masa yang akan datang.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-166",
@@ -4222,7 +4226,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Cc 5 D 4 E 3 MENINGKATKAN KE MPI N BERADAPTASI NN 1. Pahamilah bahwa segala sesuatu pasti akan berubah. 2. Berkompromilah dengan perubahan yang ada selama itu memberikan kebaikan. 3. Biasakanlah untuk selalu dapat menyesuaikan diri dengan lingkungan yang baru. G. KEMAMPUAN MENGENDALIKAN DIRI Tes kemampuan mengendalikan diri bertujuan mengukur tingkat kedewasaan seseorang dalam mengontrol emosinya ketika menghadapi situasi tertentu yang tidak disukainya. Kemampuan mengendalikan diri ini merupakan salah satu inti kedewasaan seseorang. Setiap orang pasti bertambah tua. Namun tidak setiap orang mampu bertambah dewasa. 1. Bila ada rekan kerja yang salah memanggil nama Anda, maka.",
+      "q": "Bila ada rekan kerja yang salah memanggil nama Anda, maka.",
       "options": [
         "Anda mengingatkan kekeliruannya dengan baik-baik.",
         "Anda mengingatkannya dengan tegas agar dia jera.",
@@ -4239,7 +4243,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana Anda mampu mengendalikan emosi dalam menjalin relasi dengan orang lain."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana Anda mampu mengendalikan emosi dalam menjalin relasi dengan orang lain.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-167",
@@ -4274,12 +4279,12 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Soal ini bertujuan untuk mengetahui sejauh mana semangat Anda untuk terus belajar dan mengembangkan diri. ro Pilihan Jawaban Poin Nilai A 51 B 1 C 2 D 5 E 4 2. Seluruh pekerjaan telah selesai Anda kerjakan, namun jam kerja hari ini masih tersisa 2 jam lebih",
+      "q": "Seluruh pekerjaan telah selesai Anda kerjakan, namun jam kerja hari ini masih tersisa 2 jam lebih",
       "options": [
         "Anda lebih suka membaca tabloid infotainment.",
         "Anda pergunakan untuk chatting dengan kawan lama.",
         "Anda pergunakan untuk membaca buku-buku pengembangan diri.",
-        "Mumpungmasihdikantordanadafasilitasinternet,Andamempergunakannya untuk mengakses situs jejaring sosial facebook.",
+        "Mumpung masihdikantordanadafasilitasinternet,Andamempergunakannya untuk mengakses situs jejaring sosial facebook.",
         "Setelah lelah bekerja hari ini, Anda rasa tak ada salahnya Anda mengobrol dengan rekan-rekan kerja lain untuk sekadar mengisi waktu."
       ],
       "ans": 2,
@@ -4291,7 +4296,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana semangat Anda untuk terus belajar dan mengembangkan diri."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana semangat Anda untuk terus belajar dan mengembangkan diri.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-169",
@@ -4300,12 +4306,12 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Cc 3 D 2 E 4 Anak Anda satu-satunya ingin melanjutkan pendidikan yang lebih baik ke luar kota dan harus hidup terpisah dengan Anda. Sikap Anda ...",
+      "q": "Anak Anda satu-satunya ingin melanjutkan pendidikan yang lebih baik ke luar kota dan harus hidup terpisah dengan Anda. Sikap Anda ...",
       "options": [
         "Tidak mengijinkan karena khawatir ia harus hidup sendirian.",
-        ". Memberinya pengertian dan menawarkan sekolah di dekat rumah.",
+        "Memberinya pengertian dan menawarkan sekolah di dekat rumah.",
         "Membebaskannya melakukan apa yang ia mau.",
-        "Mengijikan dengan syarat-syarat tertentu.",
+        "Mengizinkan dengan syarat-syarat tertentu.",
         "Tidak peduli pada keinginannya."
       ],
       "ans": 3,
@@ -4317,7 +4323,8 @@ window.registerCPNSQuestions({
         1
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana pemahaman Anda mengenai pentingnya pendidikan dalam kehidupan seorang individu. MOP"
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana pemahaman Anda mengenai pentingnya pendidikan dalam kehidupan seorang individu. MOP",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-170",
@@ -4352,7 +4359,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Cc 1 D 5 E 4 2. Ketika muncul suatu masalah dalam pekerjaan yang kebetulan ada kaitannya dengan hal-hal yang menjadi kewajiban Anda, maka Anda ....",
+      "q": "Ketika muncul suatu masalah dalam pekerjaan yang kebetulan ada kaitannya dengan hal-hal yang menjadi kewajiban Anda, maka Anda ....",
       "options": [
         "Akan tetap bertanggung jawab dan mencari solusinya.",
         "Membiarkan masalah terus berlangsung.",
@@ -4369,7 +4376,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kemampuan Anda mengatasi kesalahan yang terjadi dalam kelompok dengan bijaksana."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kemampuan Anda mengatasi kesalahan yang terjadi dalam kelompok dengan bijaksana.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-172",
@@ -4378,7 +4386,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "TIP MENIN TKAN KEMAMPUAN BEKERJA SAMA LAI ELOMPOI 6@5.—— 1. Tanamkan visi misi pada anggota tim. Sebuah kapal dengan banyaknya penumpang di dalamnya akan sampai ke sebuah dermaga tertentu jika memiliki tujuan dan arahan yang sama. Demikian halnya juga dengan sebuah tim. Setiap anggota tim perlu memiliki visi dan misi yang sama untuk mencapai tujuan yang telah ditetapkan dalam tim tersebut. 2. Lakukan komunikasi yang intensif dengan setiap anggota tim dengan mengadakan meeting atau setidaknya pertemuan untuk melakukan koordinasi tugas harian, briefing tugas secara singkat dan juga evaluasi kinerja harian atau mingguan. K. KEMAMPUAN MENGGERAKKAN DAN MENGOORDINASI ORANG LAIN Tes kemampuan menggerakkan dan mengoordinasi orang lain bertujuan untuk mengukur seberapa kuatkah pendirian Anda dalam membuat keputusan-keputusan yang sangat sulit dan dilematis. Seorang yang tegas tak akan ragu-ragu membuat keputusan yang benar meskipun hal itu menimbulkan efek-efek tertentu bagi orang di sekitarnya. Namun, orang yang kurang tegas cenderung ragu-ragu dalam mengambil keputusan yang benar terhadap suatu perkara yang sulit hanya karena takut akan sesuatu atau seseorang. Karakter ketegasan ini sangat penting dimiliki oleh pegawai, terutama untuk yang menduduki posisi pengambil keputusan. 1. Anda ditugaskan untuk memimpin tim kerja dengan batas waktu yang sangat ketat. Anggota tim kerja memperlihatkan sikap tidak peduli dengan tugas yang diemban. Sikap Anda adalah ....",
+      "q": "Anda ditugaskan untuk memimpin tim kerja dengan batas waktu yang sangat ketat. Anggota tim kerja memperlihatkan sikap tidak peduli dengan tugas yang diemban. Sikap Anda adalah ....",
       "options": [
         "Melaporkan pada atasan saya agar diberi sanksi.",
         "Membagi tugas secara adil dan memotivasi serta menegur anggota untuk menyelesaikannya.",
@@ -4395,7 +4403,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kemampuan Anda sebagai pimpinan untuk mengoordinasi anggota tim Anda."
+      "explanation": "Soal ini bertujuan untuk mengetahui sejauh mana kemampuan Anda sebagai pimpinan untuk mengoordinasi anggota tim Anda.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-173",
@@ -5314,13 +5323,13 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Sebagai sebuah wedding organizer, | saya mendapatkan klien yang meminta 1 pernikahan dalam budaya asal mereka 1 yang sepertinya susah untuk didapatkan ! baju dan alat-alat lainnya karena sangat ' jauh dari tempat saya tinggal. Saya akan : 1",
+      "q": "Klien meminta unsur budaya daerahnya digunakan dalam sebuah acara. Perlengkapan sulit didapat di kota Anda dan batas anggaran sudah disepakati. Apa langkah yang paling tepat?",
       "options": [
-        "Memenuhi semua permintaan mereka ! untuk menggunakan budaya asal 1 mereka dalam pernikahan. h",
-        "Memenuhi semua permintaan ! mereka untuk menggunakan budaya 1 asal mereka dalam pernikahan ! dengan syarat semua baju dan alat 1 dipersiapkan oleh mereka. '",
-        "Menghubungi rekan wedding organizer 1 dari daerah asal mereka untuk mem- 1 bantu saya. h 1",
-        "Menyarankan mereka untuk i menggunakan baju adat tempat ! tinggal saat ini saja yang lebih mudah ! didapatkan. h",
-        "Menyarankan mereka untuk | menggunakan pakaian nasional saat ! resepsi pernikahan. 1"
+        "Meminta daftar unsur prioritas dan menghubungi pemasok sebelum memberi kepastian.",
+        "Meminta klien mencari perlengkapan sendiri sementara tim mengurus bagian lain.",
+        "Mengonfirmasi unsur yang wajib, mencari pemasok bersama perwakilan budaya, lalu menyepakati pilihan dan biayanya dengan klien.",
+        "Langsung mengganti perlengkapan dengan versi lokal yang tampak serupa.",
+        "Menyetujui seluruh permintaan tanpa memeriksa ketersediaan dan biaya."
       ],
       "ans": 2,
       "scores": [
@@ -5330,8 +5339,9 @@ window.registerCPNSQuestions({
         2,
         1
       ],
-      "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "Urutan poin (5→1): E(5), C(4), D(3), A(2), B(1)."
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Menghormati kebutuhan budaya perlu disertai verifikasi, persetujuan klien serta kendali biaya.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-209",
@@ -5340,13 +5350,13 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Dalam sebuah rapat RT diusulkan supaya ! seluruh warga kerja bakti membantu dalam 1 pembangunan gedung pertemuan RT ! yang sedang dikerjakan oleh kontraktor 1 berpengalaman. Menurut saya .... 1",
+      "q": "Warga mengusulkan kerja bakti di lokasi pembangunan balai pertemuan yang sudah ditangani kontraktor. Anda diminta mengoordinasikan partisipasi warga. Apa tindakan terbaik?",
       "options": [
-        "Penting untuk mempererat ! kebersamaan antarwarga RT. '",
-        "Penting untuk menumbuhkan rasa h memiliki warga RT terhadap fasilitas 1 gedung pertemuan tersebut. 8 41 0 Ta Tes CPNS - Calon Pegawai Negeri Sipil Di perusahaan Anda baru saja memperbarui salah satu perangkat IT guna mempermudah karyawan menyelesaikan tugasnya. Sikap Anda adalah .... A. Mengajak rekan-rekan Anda untuk mencari informasi bagaimana mengoperasikan perangkat tersebut di waktu kosong. B. Mencari informasi mengenai pengoperasian perangkat tersebut bersama rekan-rekan Anda. C. Meminta orang lain untuk mengajar Anda dan rekan-rekan Anda cara mengoperasikan perangkat tersebut. D. Mencari informasi di internet dan mempelajarinya bersama rekan-rekan Anda. E. Mengajak rekan-rekan Anda mencari informasi terkait pengoperasian perangkat tersebut sepulang jam kantor. Anda melakukan kesalahan fatal dalam tugas karna kurangnya pemahaman tentang teknologi informasi. Yang Anda lakukan A. Mencarijalan keluar dari permasalahan yang saya hadapi. B. Mengundang ahli IT untuk memberikan pengetahuan kepada saya tentang cara penggunaan teknologi informasi. C. Mengundang ahli IT untuk memberikan pengetahuan informasi kepada saya tentang pentingnya teknologi informasi. D. Membahas permasalahan yang saya hadapi dengan rekan kerja. E. Melapor pada atasan dan mengikuti petunjuknya. Kantor tempat saya bekerja meminta laporan harian secara online, sementara saya adalah bekerja di lapangan yang kadang terkendala sinyal untuk melaporkan kegiatan. Saya akan .... A. Meminta kelonggaran pada atasan untuk melaporkan secara manual. B. Meminta kelonggaran pada atasan untuk melaporkan saat sinyal sedang bagus.",
-        "Hal itu kurang diperlukan karena ! pembangunan gedung pertemuan 1 sudah dikerjakan oleh ahlinya. 1",
-        "Lebih baik kerja bakti dilakukan untuk ! kebersihan lingkungan saja. 1",
-        "Sangat tidak diperlukan karena RT h telah keluar uang banyak untuk 1 membayar kontraktor tersebut. '"
+        "Mengumpulkan warga di lokasi dan membiarkan mereka memilih tugas masing-masing.",
+        "Meminta warga menunggu sampai pekerjaan kontraktor selesai.",
+        "Mengadakan kerja bakti di lingkungan sekitar setelah mendapat persetujuan pengurus.",
+        "Berkoordinasi dengan penanggung jawab, lalu menyepakati kegiatan pendukung yang aman di luar area pekerjaan kontraktor.",
+        "Mengarahkan warga mengganti sebagian pekerjaan kontraktor tanpa pemberitahuan."
       ],
       "ans": 3,
       "scores": [
@@ -5356,8 +5366,9 @@ window.registerCPNSQuestions({
         5,
         1
       ],
-      "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "Urutan poin (5→1): B(5), A(4), E(3), D(2), C(1)."
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Menjaga partisipasi warga sekaligus memeriksa batas tugas dan keselamatan memberi manfaat tanpa mengganggu tanggung jawab kontraktor.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-210",
@@ -5392,13 +5403,13 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "14. kambuh karena tidak menaati saran-saran yang saya berikan padanya. Yang saya lakukan ....",
+      "q": "Seorang pengguna kembali mengadukan kendala yang sama. Pada kunjungan pertama Anda sudah memberikan panduan tertulis. Antrean mulai panjang dan ia terlihat malu. Bagaimana Anda menanganinya?",
       "options": [
-        "Menanganinya sesuai prosedur yang berlaku dan menanyakan kenapa tidak menjalankan saran saya sebelumnya.",
-        "Menyarankannya untuk memeriksakan diri ke dokter lain.",
-        "Menanganinya dengan rasa sebal karena dia tidak memperhatikan saran saya. Saya mendapatkan tawaran untuk mengembangkan usaha dengan membuka cabang restoran milik saya di kota lain. Saya akan .... A. Meminta pertimbangan kepada keluarga apa yang sebaiknya saya lakukan. B. Menolaknya karena masih belum yakin untuk membuka cabang. C. Menolaknya karena kota tersebut sangat jauh dari kota saya. D. Menerima dan menganggapnya sebagai peluang untuk meningkatkan brand restoran saya. E. Menerimanya dengan senang hati karena sudah dipercaya untuk membuka cabang di kota tersebut. Menurut saya kunci utama keberhasilan sebuah tim dalam dunia kerja adalah .... A. Pimpinan yang tegas. B. Koneksi dan komunikasi yang baik antaranggota tim. C. Kemauan seluruh anggota tim untuk bekerja keras. D. Semangat bersama untuk meraih keberhasilan. E. Kesamaanvisi dan misi antaranggota tim. . .",
-        "Menanganinya sesuai prosedur yang berlaku.",
-        "Menanganinya sesuai prosedur yang berlaku dan lebih menekankan lagi tentang saran saya yang harus dilakukannya."
+        "Menanyakan langkah yang sulit secara pribadi, membantu sesuai prosedur, lalu memintanya mencoba kembali untuk memastikan kendala teratasi.",
+        "Mendemonstrasikan langkah yang benar dan memberikan ringkasan tertulis.",
+        "Memberikan ulang petunjuk dengan menandai bagian yang penting.",
+        "Menyarankannya kembali ketika antrean lebih sepi tanpa memeriksa kendalanya.",
+        "Menyatakan di depan antrean bahwa ia tidak mematuhi panduan."
       ],
       "ans": 0,
       "scores": [
@@ -5408,8 +5419,9 @@ window.registerCPNSQuestions({
         2,
         1
       ],
-      "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Urutan poin (5→1): C(5), D(4), E(3), A(2), B(1)."
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Tindakan terkuat mendiagnosis hambatan, menjaga martabat pengguna, dan memastikan masalah benar-benar teratasi.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-212",
@@ -6146,7 +6158,7 @@ window.registerCPNSQuestions({
       "sub": "Sosial Budaya",
       "fam": "ebook-sosial-budaya",
       "level": "HOTS",
-      "q": "Dalam 1 rangka meningkatkan kualitas sumber daya manusia, Saya ditunjuk oleh atasan untuk mengikuti pen didikan dan latihan. Panitia penye lenggara mengatur kelompok kerja diantara para peserta dan Saya dike lompokkan dengan orang yang tidak Saya kenal dan berbeda budaya de ngan Saya, sikap Saya adalah …",
+      "q": "Dalam rangka meningkatkan kualitas sumber daya manusia, Saya ditunjuk oleh atasan untuk mengikuti pen didikan dan latihan. Panitia penye lenggara mengatur kelompok kerja diantara para peserta dan Saya dike lompokkan dengan orang yang tidak Saya kenal dan berbeda budaya de ngan Saya, sikap Saya adalah …",
       "options": [
         "Mengusulkan pada panitia kerja agar Saya dikelompokkan de ngan orang yang Saya kenal saja.",
         "Mengusulkan pada panitia agar Saya dikelompokkan dengan orang yang sama budayanya saja dengan Saya.",
@@ -6163,7 +6175,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Utamakan empati, hormati adat & kelompok rentan, tetap profesional memberikan akses layanan setara tanpa diskriminasi.",
-      "explanation": "1 Dalam rangka meningkatkan kualitas sumber daya manusia, Saya ditunjuk oleh atasan untuk mengikuti pen didikan dan latihan. Panitia penye lenggara mengatur kelompok kerja diantara para peserta dan Saya dike lompokkan dengan orang yang ti dak Saya kenal dan berbeda budaya dengan Saya. Sikap terbaik mengenai masalah di atas adalah Menerima ketentuan yang dibuat panitia dan mulai berkenalan dengan rekan sekelompok. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: 977 Pilihan Jawaban Nilai A Mengusulkan pada 2 panitia kerja agar Saya dikelompokkan dengan orang yang Saya kenal saja. B Mengusulkan pada 3 panitia agar Saya dikelompokkan dengan orang yang sama budayanya saja dengan Saya. C Menerima ketentuan 4 yang telah dibuat meskipun Saya merasa berat hati. D Memprotes ketentuan 1 yang dibuat oleh panitia dengan terus terang.. E Menerima ketentuan 5 yang dibuat panitia dan mulai berkenalan dengan rekan sekelompok. JAWABAN: E"
+      "explanation": "1 Dalam rangka meningkatkan kualitas sumber daya manusia, Saya ditunjuk oleh atasan untuk mengikuti pen didikan dan latihan. Panitia penye lenggara mengatur kelompok kerja diantara para peserta dan Saya dike lompokkan dengan orang yang ti dak Saya kenal dan berbeda budaya dengan Saya. Sikap terbaik mengenai masalah di atas adalah Menerima ketentuan yang dibuat panitia dan mulai berkenalan dengan rekan sekelompok. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: 977 Pilihan Jawaban Nilai A Mengusulkan pada 2 panitia kerja agar Saya dikelompokkan dengan orang yang Saya kenal saja. B Mengusulkan pada 3 panitia agar Saya dikelompokkan dengan orang yang sama budayanya saja dengan Saya. C Menerima ketentuan 4 yang telah dibuat meskipun Saya merasa berat hati. D Memprotes ketentuan 1 yang dibuat oleh panitia dengan terus terang.. E Menerima ketentuan 5 yang dibuat panitia dan mulai berkenalan dengan rekan sekelompok. JAWABAN: E",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-242",
@@ -6172,7 +6185,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Akibat 1 meningkatnya nilai dollar di pasaran perusahan tempat Saya bekerja berencana melakukan peru bahan yang mendasar dalam struktur organisasi yang menyebabkan pengu rangan jabatan pada beberapa divisi, termasuk divisi tempat Saya bekerja. Sikap Saya …",
+      "q": "Akibat meningkatnya nilai dollar di pasaran perusahan tempat Saya bekerja berencana melakukan peru bahan yang mendasar dalam struktur organisasi yang menyebabkan pengu rangan jabatan pada beberapa divisi, termasuk divisi tempat Saya bekerja. Sikap Saya …",
       "options": [
         "Segera mengajukan pengundur an diri sebelum Saya kehilangan jabatan Saya.",
         "Mengedepankan kepentingan peru sahaan dan tetap bekerja se baik-baiknya.",
@@ -6189,7 +6202,8 @@ window.registerCPNSQuestions({
         1
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Akibat meningkatnya nilai dollar di pasaran perusahan tempat Saya bekerja berencana melakukan peru bahan yang mendasar dalam struk tur organisasi yang menyebabkan pengurangan jabatan pada beberapa divisi, termasuk divisi tempat Saya bekerja. Sikap terbaik mengenai ma salah di atas adalah Mengedepankan perusahaan dan tetap bekerja sebaik-baiknya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Tidak menerima 2 perubahan tersebut karena Saya mungkin akan kehilangan jabatan Saya. B Sebaiknya perubahan 3 tersebut ditunda sampai Saya pensiun. C Mengajak rekan 1 kerja yang lain untuk memprotes rencana kebijakan tersebut. D Segera mengajukan 4 pengunduran diri sebelum Saya kehilangan jabatan Saya. E Mengedepankan 5 perusahaan dan tetap bekerja sebaik-baiknya. JAWABAN: E"
+      "explanation": "1 Akibat meningkatnya nilai dollar di pasaran perusahan tempat Saya bekerja berencana melakukan peru bahan yang mendasar dalam struk tur organisasi yang menyebabkan pengurangan jabatan pada beberapa divisi, termasuk divisi tempat Saya bekerja. Sikap terbaik mengenai ma salah di atas adalah Mengedepankan perusahaan dan tetap bekerja sebaik-baiknya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Tidak menerima 2 perubahan tersebut karena Saya mungkin akan kehilangan jabatan Saya. B Sebaiknya perubahan 3 tersebut ditunda sampai Saya pensiun. C Mengajak rekan 1 kerja yang lain untuk memprotes rencana kebijakan tersebut. D Segera mengajukan 4 pengunduran diri sebelum Saya kehilangan jabatan Saya. E Mengedepankan 5 perusahaan dan tetap bekerja sebaik-baiknya. JAWABAN: E",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-243",
@@ -6198,7 +6212,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Suatu 1 waktu Saya menggunakan kamera kantor untuk berfoto bersa ma keluarga saat liburan. Namun, se cara tidak sengaja Saya menjatuhkan kamera tersebut sehingga kamera tersebut rusak. Tindakan Saya adalah …",
+      "q": "Suatu waktu Saya menggunakan kamera kantor untuk berfoto bersa ma keluarga saat liburan. Namun, se cara tidak sengaja Saya menjatuhkan kamera tersebut sehingga kamera tersebut rusak. Tindakan Saya adalah …",
       "options": [
         "Memberitahu peristiwa yang se benarnya pada pihak kantor dan bertanggung jawab sesuai ke mampuan.",
         "Membeli kamera yang baru dan tidak memberitahu pihak kantor mengenai hal tersebut.",
@@ -6215,7 +6229,8 @@ window.registerCPNSQuestions({
         3
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Suatu waktu Saya menggunakan kamera kantor untuk berfoto bersa ma keluarga saat liburan. Namun, se cara tidak sengaja Saya menjatuhkan kamera tersebut sehingga kamera tersebut rusak. Sikap terbaik mengenai masalah di atas adalah Memperbaiki kamera tersebut dan melaporkan kejadian tersebut pada pengelola dan menerima apapun keputusan dari pengelola. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengembalikan 1 kamera tersebut tanpa memberitahu pihak kantor. B Meminta pengelola 3 agar masalah ini tidak diperpanjang. C Memberitahu peristiwa 4 yang sebenarnya pada pihak kantor dan bertanggung jawab sesuai kemampuan. D Membeli kamera 2 yang baru dan tidak memberitahu pihak kantor mengenai hal tersebut. E Memperbaiki 5 kamera tersebut dan melaporkan kejadian tersebut pada pengelola dan menerima apapun keputusan dari pengelola. JAWABAN: E"
+      "explanation": "1 Suatu waktu Saya menggunakan kamera kantor untuk berfoto bersa ma keluarga saat liburan. Namun, se cara tidak sengaja Saya menjatuhkan kamera tersebut sehingga kamera tersebut rusak. Sikap terbaik mengenai masalah di atas adalah Memperbaiki kamera tersebut dan melaporkan kejadian tersebut pada pengelola dan menerima apapun keputusan dari pengelola. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengembalikan 1 kamera tersebut tanpa memberitahu pihak kantor. B Meminta pengelola 3 agar masalah ini tidak diperpanjang. C Memberitahu peristiwa 4 yang sebenarnya pada pihak kantor dan bertanggung jawab sesuai kemampuan. D Membeli kamera 2 yang baru dan tidak memberitahu pihak kantor mengenai hal tersebut. E Memperbaiki 5 kamera tersebut dan melaporkan kejadian tersebut pada pengelola dan menerima apapun keputusan dari pengelola. JAWABAN: E",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-244",
@@ -6224,7 +6239,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Suatu 1 hari atasan Saya meminta Saya untuk pulang terlambat karena ada beberapa dokumen yang harus sele sai pada hari itu, padahal Saya sudah berjanji kepada istri Saya akan meng 957 antarnya ke dokter untuk kontrol ke hamilan. Sikap Saya adalah …",
+      "q": "Suatu hari atasan Saya meminta Saya untuk pulang terlambat karena ada beberapa dokumen yang harus sele sai pada hari itu, padahal Saya sudah berjanji kepada istri Saya akan meng 957 antarnya ke dokter untuk kontrol ke hamilan. Sikap Saya adalah …",
       "options": [
         "Mengajukan keberatan pada atasan Saya dan memaksa tetap pulang tepat waktu.",
         "Meminta teman yang lain yang tidak sibuk untuk menggantikan Saya.",
@@ -6241,7 +6256,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Suatu hari atasan Saya meminta Saya untuk pulang terlambat karena ada beberapa dokumen yang harus sele sai pada hari itu, padahal Saya sudah berjanji kepada istri Saya akan men gantarnya ke dokter untuk kontrol kehamilan. Sikap terbaik mengenai masalah di atas adalah Menerima tugas tersebut dan memberikan penjelasan kepada istri Saya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: 979 Pilihan Jawaban Nilai A Mengajukan keberatan 1 pada atasan Saya dan memaksa tetap pulang tepat waktu. B Meminta teman yang 3 lain yang tidak sibuk untuk menggantikan Saya. C Memberitahu atasan 2 bahwa Saya harus pulang duluan karena sakit. D Menerima tugas terse 5 but dan memberikan penjelasan kepada istri Saya. E Tetap mengerjakan 4 lembur meskipun de ngan perasaan kesal. JAWABAN: D"
+      "explanation": "1 Suatu hari atasan Saya meminta Saya untuk pulang terlambat karena ada beberapa dokumen yang harus sele sai pada hari itu, padahal Saya sudah berjanji kepada istri Saya akan men gantarnya ke dokter untuk kontrol kehamilan. Sikap terbaik mengenai masalah di atas adalah Menerima tugas tersebut dan memberikan penjelasan kepada istri Saya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: 979 Pilihan Jawaban Nilai A Mengajukan keberatan 1 pada atasan Saya dan memaksa tetap pulang tepat waktu. B Meminta teman yang 3 lain yang tidak sibuk untuk menggantikan Saya. C Memberitahu atasan 2 bahwa Saya harus pulang duluan karena sakit. D Menerima tugas terse 5 but dan memberikan penjelasan kepada istri Saya. E Tetap mengerjakan 4 lembur meskipun de ngan perasaan kesal. JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-245",
@@ -6250,7 +6266,7 @@ window.registerCPNSQuestions({
       "sub": "Sosial Budaya",
       "fam": "ebook-sosial-budaya",
       "level": "HOTS",
-      "q": "Dalam 1 suatu organisasi kemungkinan terjadinya konflik antar unit kerja ada lah hal sangat wajar. Suatu hari, dua unit kerja yang ada di bawah Anda mengalami konflik akibat adanya kesalahpahaman mengenai jobdesk masing-masing unit kerja. Jika Anda ditunjuk sebagai ketua yang memiliki kewenangan dalam mengatai situasi konflik tersebut, sikap Anda adalah …",
+      "q": "Dalam suatu organisasi kemungkinan terjadinya konflik antar unit kerja ada lah hal sangat wajar. Suatu hari, dua unit kerja yang ada di bawah Anda mengalami konflik akibat adanya kesalahpahaman mengenai jobdesk masing-masing unit kerja. Jika Anda ditunjuk sebagai ketua yang memiliki kewenangan dalam mengatai situasi konflik tersebut, sikap Anda adalah …",
       "options": [
         "Menanyakan pendapat anggota yang lainnya dan menyarankan untuk mencapai kata sepakat.",
         "Setuju dengan pendapat anggo ta yang lain, memberikan dukung an semaksimal mungkin.",
@@ -6267,7 +6283,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Utamakan empati, hormati adat & kelompok rentan, tetap profesional memberikan akses layanan setara tanpa diskriminasi.",
-      "explanation": "1 Dalam suatu organisasi kemungkinan terjadinya konflik antar unit kerja ada lah hal sangat wajar. Suatu hari, dua unit kerja yang ada di bawah Anda mengalami konflik akibat adanya ke salahpahaman mengenai jobdesk masing-masing unit kerja. Jika Anda ditunjuk sebagai ketua yang memiliki kewenangan dalam mengatai situasi konflik tersebut, sikap terbaik menge nai masalah di atas adalah Mencoba berunding dengan kedua unit untuk mencapai pemecahan yang terbaik. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Langsung 2 menggunakannya dan menjelaskan pendapat Saya pada kedua unit yang bermasalah tersebut. B Mencoba berunding 5 dengan kedua unit untuk mencapai pemecahan yang terbaik. C Menanyakan pendapat 3 anggota yang lainnya dan menyarankan untuk mencapai kata sepakat. D Setuju dengan 1 pendapat anggota yang lain, memberikan dukungan semaksimal mungkin. E Menjaga pertemuan 4 agar tidak bersifat pri badi, menggunakan per aturan jika diperlukan. JAWABAN: B"
+      "explanation": "1 Dalam suatu organisasi kemungkinan terjadinya konflik antar unit kerja ada lah hal sangat wajar. Suatu hari, dua unit kerja yang ada di bawah Anda mengalami konflik akibat adanya ke salahpahaman mengenai jobdesk masing-masing unit kerja. Jika Anda ditunjuk sebagai ketua yang memiliki kewenangan dalam mengatai situasi konflik tersebut, sikap terbaik menge nai masalah di atas adalah Mencoba berunding dengan kedua unit untuk mencapai pemecahan yang terbaik. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Langsung 2 menggunakannya dan menjelaskan pendapat Saya pada kedua unit yang bermasalah tersebut. B Mencoba berunding 5 dengan kedua unit untuk mencapai pemecahan yang terbaik. C Menanyakan pendapat 3 anggota yang lainnya dan menyarankan untuk mencapai kata sepakat. D Setuju dengan 1 pendapat anggota yang lain, memberikan dukungan semaksimal mungkin. E Menjaga pertemuan 4 agar tidak bersifat pri badi, menggunakan per aturan jika diperlukan. JAWABAN: B",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-246",
@@ -6276,7 +6293,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Karena 1 suatu alasan, atasan Anda ti ba-tiba meminta Anda untuk menger jakan tugas yang baru dan tidak sesuai dengan kompetensi yang Anda miliki, sikap Anda adalah …",
+      "q": "Karena suatu alasan, atasan Anda tiba-tiba meminta Anda untuk menger jakan tugas yang baru dan tidak sesuai dengan kompetensi yang Anda miliki, sikap Anda adalah …",
       "options": [
         "Mengutarakan pada atasan bah wa, Saya lebih suka mengerjakan tugas lain yang sesuai dengan ke mampuan Saya.",
         "Merasa menyesal karena telah bersedia mengerjakan tugas tersebut.",
@@ -6293,7 +6310,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Karena suatu alasan, atasan Anda ti ba-tiba meminta Anda untuk menger jakan tugas yang baru dan tidak se suai dengan kompetensi yang Anda miliki. Sikap terbaik mengenai masalah di atas adalah Mengutarakan pada atasan bahwa, Saya lebih suka 982 mengerjakan tugas lain yang sesuai dengan kemampuan Saya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengerjakan saja 2 karena tergiur dengan imbalan yang akan diberikan. B Belajar secara mandiri 4 untuk menyelesaikan tugas tersebut. C Mengutarakan 5 pada atasan bahwa, Saya lebih suka mengerjakan tugas lain yang sesuai dengan kemampuan Saya. D Merasa menyesal 1 karena telah bersedia mengerjakan tugas tersebut. E Menolak tawaran 3 pekerjaan tersebut meski dengan berat hati. JAWABAN: C"
+      "explanation": "1 Karena suatu alasan, atasan Anda ti ba-tiba meminta Anda untuk menger jakan tugas yang baru dan tidak se suai dengan kompetensi yang Anda miliki. Sikap terbaik mengenai masalah di atas adalah Mengutarakan pada atasan bahwa, Saya lebih suka 982 mengerjakan tugas lain yang sesuai dengan kemampuan Saya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengerjakan saja 2 karena tergiur dengan imbalan yang akan diberikan. B Belajar secara mandiri 4 untuk menyelesaikan tugas tersebut. C Mengutarakan 5 pada atasan bahwa, Saya lebih suka mengerjakan tugas lain yang sesuai dengan kemampuan Saya. D Merasa menyesal 1 karena telah bersedia mengerjakan tugas tersebut. E Menolak tawaran 3 pekerjaan tersebut meski dengan berat hati. JAWABAN: C",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-247",
@@ -6302,7 +6320,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Ketika 1 harus memecahkan suatu per soalan secara berkelompok, Saya se ring kali mendapatkan kritikan dan berbeda pendapat dengan rekan kerja yang lain secara tajam. Sikap Saya ada lah …",
+      "q": "Ketika harus memecahkan suatu persoalan secara berkelompok, Saya sering kali mendapatkan kritikan dan berbeda pendapat dengan rekan kerja yang lain secara tajam. Sikap Saya ada lah …",
       "options": [
         "Menghindari perdebatan semam pu Saya.",
         "Memahami perbedaan tersebut sebagai dinamika dan meneri manya sebagai kritikan.",
@@ -6319,7 +6337,8 @@ window.registerCPNSQuestions({
         1
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Ketika harus memecahkan suatu per soalan secara berkelompok, Saya sering kali mendapatkan kritikan dan berbeda pendapat dengan rekan ker ja yang lain secara tajam. Sikap ter baik mengenai masalah di atas adalah Memahami perbedaan tersebut sebagai dinamika menerimanya sebagai kritikan. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengusulkan pada 4 rekan yang lain untuk menyelesaikan masalah tersebut secara pribadi. B Membenci rekan kerja 1 Saya karena selalu berbeda pendapat dengan Saya. C Menghindari 3 perdebatan semampu Saya. D Memahami perbedaan 5 tersebut sebagai dinamika menerimanya sebagai kritikan. E Mengusulkan pada 2 pimpinan agar Saya tidak lagi ikut dalam diskusi. JAWABAN: D"
+      "explanation": "1 Ketika harus memecahkan suatu per soalan secara berkelompok, Saya sering kali mendapatkan kritikan dan berbeda pendapat dengan rekan ker ja yang lain secara tajam. Sikap ter baik mengenai masalah di atas adalah Memahami perbedaan tersebut sebagai dinamika menerimanya sebagai kritikan. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mengusulkan pada 4 rekan yang lain untuk menyelesaikan masalah tersebut secara pribadi. B Membenci rekan kerja 1 Saya karena selalu berbeda pendapat dengan Saya. C Menghindari 3 perdebatan semampu Saya. D Memahami perbedaan 5 tersebut sebagai dinamika menerimanya sebagai kritikan. E Mengusulkan pada 2 pimpinan agar Saya tidak lagi ikut dalam diskusi. JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-248",
@@ -6328,7 +6347,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Jika 1 dalam suatu kompetisi Anda me nemukan ada rekan kerja Anda yang berlaku curang untuk mendapatkan proyek yang ditawarkan oleh perusa haan, maka Saya …",
+      "q": "Jika dalam suatu kompetisi Anda menemukan ada rekan kerja Anda yang berlaku curang untuk mendapatkan proyek yang ditawarkan oleh perusa haan, maka Saya …",
       "options": [
         "Tidak menegurnya karena kha watir akan terjadi salah paham.",
         "Diam-diam melaporkan pada atas an sehingga Saya berpeluang untuk menang.",
@@ -6345,7 +6364,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Jika dalam suatu kompetisi Anda me nemukan ada rekan kerja Anda yang berlaku curang untuk mendapatkan proyek yang ditawarkan oleh peru sahaan, maka sikap terbaik ketika menghadapi masalah di atas adalah Menegurnya, dan jika orang tersebut tidak bersedia memperbaiki maka, Saya akan melaporkan pada pimpinan. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menegurnya dengan 4 keras di depan rekan kerja yang lain. B Tidak menegurnya 3 karena khawatir akan terjadi salah paham. C Diam-diam melaporkan 1 pada atasan sehingga Saya berpeluang untuk menang. D Menegurnya, dan jika 5 orang tersebut tidak bersedia memperbaiki maka, Saya akan melaporkan pada pimpinan. E Mendiamkannya. 2 JAWABAN: D"
+      "explanation": "1 Jika dalam suatu kompetisi Anda me nemukan ada rekan kerja Anda yang berlaku curang untuk mendapatkan proyek yang ditawarkan oleh peru sahaan, maka sikap terbaik ketika menghadapi masalah di atas adalah Menegurnya, dan jika orang tersebut tidak bersedia memperbaiki maka, Saya akan melaporkan pada pimpinan. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menegurnya dengan 4 keras di depan rekan kerja yang lain. B Tidak menegurnya 3 karena khawatir akan terjadi salah paham. C Diam-diam melaporkan 1 pada atasan sehingga Saya berpeluang untuk menang. D Menegurnya, dan jika 5 orang tersebut tidak bersedia memperbaiki maka, Saya akan melaporkan pada pimpinan. E Mendiamkannya. 2 JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-249",
@@ -6354,7 +6374,7 @@ window.registerCPNSQuestions({
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
       "level": "HOTS",
-      "q": "Sebagai 1 seorang warga Negara Indonesia yang baik Saya akan mem berikan kontribusi untuk Indonesia jika Saya berperan sebagai …",
+      "q": "Sebagai seorang warga Negara Indonesia yang baik Saya akan mem berikan kontribusi untuk Indonesia jika Saya berperan sebagai …",
       "options": [
         "Ketika Saya menjabat menjadi ang gota Dewan Perwakilan Rakyat, baik tingkat pusat maupun daerah.",
         "Dimanapun Saya berkarya, Saya akan turut memberikan kontribu si terhadap pembangunan bang sa dengan syarat didukung oleh pemerintah.",
@@ -6371,7 +6391,8 @@ window.registerCPNSQuestions({
         1
       ],
       "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "1 Sebagai seorang warga Negara Indonesia yang baik Saya akan mem berikan kontribusi untuk Indonesia jika Saya dimanapun saya saya ber ada dan berkarya, saya akan turut memberikan kontribusi untuk kemajuan bangsa. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Berkarya sebagai 3 pegawai negeri sipil. B Dimanapun Saya Saya 5 berada dan berkarya, Saya akan turut memberikan kontribusi untuk kemajuan bangsa. 986 C Ketika Saya menjadi 1 seorang pejabat di tingkat atas. D Ketika Saya menjabat 2 menjadi anggota Dewan Perwakilan Rakyat, baik tingkat pusat maupun daerah. E Dimanapun Saya 4 berkarya, Saya akan turut memberikan kontribusi terhadap pembangunan bangsa dengan syarat didukung oleh pemerintah. JAWABAN: B"
+      "explanation": "1 Sebagai seorang warga Negara Indonesia yang baik Saya akan mem berikan kontribusi untuk Indonesia jika Saya dimanapun saya saya ber ada dan berkarya, saya akan turut memberikan kontribusi untuk kemajuan bangsa. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Berkarya sebagai 3 pegawai negeri sipil. B Dimanapun Saya Saya 5 berada dan berkarya, Saya akan turut memberikan kontribusi untuk kemajuan bangsa. 986 C Ketika Saya menjadi 1 seorang pejabat di tingkat atas. D Ketika Saya menjabat 2 menjadi anggota Dewan Perwakilan Rakyat, baik tingkat pusat maupun daerah. E Dimanapun Saya 4 berkarya, Saya akan turut memberikan kontribusi terhadap pembangunan bangsa dengan syarat didukung oleh pemerintah. JAWABAN: B",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-250",
@@ -6380,7 +6401,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Menurut 1 rekan-rekan kerja Saya yang lain, gaya kepemimpinan yang Saya miliki adalah …",
+      "q": "Menurut rekan-rekan kerja Saya yang lain, gaya kepemimpinan yang Saya miliki adalah …",
       "options": [
         "Saya sering meniru gaya kepemim pinan orang-orang yang Saya kagumi.",
         "Saya tidak pernah berani mejadi seorang pemimpin.",
@@ -6397,7 +6418,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Menurut rekan-rekan kerja Saya yang lain, gaya kepemimpinan yang Saya miliki adalah Saya memimpin de ngan ketegasan dan kedisiplinan. Urutan berdasarkan skala kematan gan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Saya memimpin 5 dengan ketegasan dan kedisiplinan. B Saya sering meniru 4 gaya kepemimpinan orang-orang yang Saya kagumi. C Saya tidak pernah 1 berani mejadi seorang pemimpin. D Saya merasa selalu ada 2 orang yang lebih baik menurut Saya untuk menjadi pemimpin. E Saya cenderung 3 mendorong anggota Saya agar lebih leluasa dan santai dengan kepemimpinan Saya. JAWABAN: A"
+      "explanation": "1 Menurut rekan-rekan kerja Saya yang lain, gaya kepemimpinan yang Saya miliki adalah Saya memimpin de ngan ketegasan dan kedisiplinan. Urutan berdasarkan skala kematan gan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Saya memimpin 5 dengan ketegasan dan kedisiplinan. B Saya sering meniru 4 gaya kepemimpinan orang-orang yang Saya kagumi. C Saya tidak pernah 1 berani mejadi seorang pemimpin. D Saya merasa selalu ada 2 orang yang lebih baik menurut Saya untuk menjadi pemimpin. E Saya cenderung 3 mendorong anggota Saya agar lebih leluasa dan santai dengan kepemimpinan Saya. JAWABAN: A",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-251",
@@ -6406,7 +6428,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Sebagai 1 anggota dari divisi kepega waian, Saya harus menyusun suatu laporan peningkatan kerja karyawan di kantor tempat Saya bekerja setiap bulannya, Saya akan …",
+      "q": "Sebagai anggota dari divisi kepegawaian, Saya harus menyusun suatu laporan peningkatan kerja karyawan di kantor tempat Saya bekerja setiap bulannya, Saya akan …",
       "options": [
         "Mencari informasi kinerja setiap pegawai dengan menyebarkan angket prestasi kerja setiap bu lannya.",
         "Menggunakan bahan yang dimi liki sebagai informasi utama.",
@@ -6423,7 +6445,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Sebagai anggota dari divisi kepega waian, Saya harus menyusun suatu laporan peningkatan kerja karyawan di kantor tempat Saya bekerja, saya akan Mencari informasi kinerja setiap pegawai dengan menyebarkan angket prestasi kerja setiap bulannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menggunakan penge 2 tahuan yang saya miliki saja. B Mencari informasi 5 kinerja setiap pegawai dengan menyebarkan angket prestasi kerja setiap bulannya. C Menggunakan bahan 4 yang dimiliki sebagai informasi utama. D Berusaha mencari 3 informasi dari rekan kerja dan atasan yang terpercaya di kantor. E Memperkirakan kinerja 1 setiap pegawai dengan melihat data terdahulu. JAWABAN: B"
+      "explanation": "1 Sebagai anggota dari divisi kepega waian, Saya harus menyusun suatu laporan peningkatan kerja karyawan di kantor tempat Saya bekerja, saya akan Mencari informasi kinerja setiap pegawai dengan menyebarkan angket prestasi kerja setiap bulannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menggunakan penge 2 tahuan yang saya miliki saja. B Mencari informasi 5 kinerja setiap pegawai dengan menyebarkan angket prestasi kerja setiap bulannya. C Menggunakan bahan 4 yang dimiliki sebagai informasi utama. D Berusaha mencari 3 informasi dari rekan kerja dan atasan yang terpercaya di kantor. E Memperkirakan kinerja 1 setiap pegawai dengan melihat data terdahulu. JAWABAN: B",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-252",
@@ -6432,7 +6455,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Dalam 1 suatu acara kepanitian di kam pus, teman Anda yang saat itu seha rusnya bertugas menjadi MC menda dak sakit dan tidak bisa datang. Ketua panitia meminta Anda yang kebetulan sudah selesai bertugas dan sedang ti dak sibuk untuk menggantikan teman Anda menjadi MC di panggung, sikap Saya …",
+      "q": "Dalam suatu acara kepanitian di kampus, teman Anda yang saat itu seha rusnya bertugas menjadi MC menda dak sakit dan tidak bisa datang. Ketua panitia meminta Anda yang kebetulan sudah selesai bertugas dan sedang ti dak sibuk untuk menggantikan teman Anda menjadi MC di panggung, sikap Saya …",
       "options": [
         "Mencoba mencari alasan agar ti dak menjadi MC di acara tersebut.",
         "Dengan segera menyanggupi un tuk menggantikannya.",
@@ -6449,7 +6472,8 @@ window.registerCPNSQuestions({
         1
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Dalam suatu acara kepanitian di kam pus, teman Anda yang saat itu seha rusnya bertugas menjadi MC menda dak sakit dan tidak bisa datang. Ketua panitia meminta Anda yang kebetulan sudah selesai bertugas dan sedang ti dak sibuk untuk menggantikan teman Anda menjadi MC di panggung. Sikap terbaik mengenai masalah di atas ada lah Dengan segera menyanggupi untuk menggantikannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mencoba mencari alas 2 an agar tidak menjadi MC di acara tersebut. B Dengan segera 5 menyanggupi untuk menggantikannya. C Meminta dia mencari 3 teman lain yang dapat mengganti. D Mempertimbangkan 4 lebih dahulu sebelum menerima tugas tersebut. E Mencarikan teman lain 1 untuk menggantikannya. JAWABAN: B 989"
+      "explanation": "1 Dalam suatu acara kepanitian di kam pus, teman Anda yang saat itu seha rusnya bertugas menjadi MC menda dak sakit dan tidak bisa datang. Ketua panitia meminta Anda yang kebetulan sudah selesai bertugas dan sedang ti dak sibuk untuk menggantikan teman Anda menjadi MC di panggung. Sikap terbaik mengenai masalah di atas ada lah Dengan segera menyanggupi untuk menggantikannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mencoba mencari alas 2 an agar tidak menjadi MC di acara tersebut. B Dengan segera 5 menyanggupi untuk menggantikannya. C Meminta dia mencari 3 teman lain yang dapat mengganti. D Mempertimbangkan 4 lebih dahulu sebelum menerima tugas tersebut. E Mencarikan teman lain 1 untuk menggantikannya. JAWABAN: B 989",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-253",
@@ -6458,7 +6482,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Teman 1 kantor Saya adalah orangtua salah seorang siswa yang lulus ujian masuk universitas dan diminta untuk melakukan registrasi ulang pada hari itu juga, namun mereka tidak dapat melakukannya karena mereka harus keluar kota, Saya akan …",
+      "q": "Teman kantor Saya adalah orangtua salah seorang siswa yang lulus ujian masuk universitas dan diminta untuk melakukan registrasi ulang pada hari itu juga, namun mereka tidak dapat melakukannya karena mereka harus keluar kota, Saya akan …",
       "options": [
         "Anaknya disuruh tinggal dan melakukan registrasi ulang sendi rian.",
         "Memahami bahwa seringkali ter jadi acara yang bersamaan wak tu.",
@@ -6475,7 +6499,8 @@ window.registerCPNSQuestions({
         3
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Teman kantor Saya adalah orangtua salah seorang siswa yang lulus ujian masuk universitas dan diminta untuk melakukan registrasi ulang pada hari itu juga, namun mereka tidak dapat melakukannya karena mereka harus keluar kota, Sikap terbaik me ngenai masalah di atas adalah M enawarkan bantuan untuk membantu melakukan registrasi ulang jika diperboleh kan. Urutan berdasarkan skala ke matangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menawarkan 5 bantuan untuk membantu melakukan registrasi ulang jika diperbolehkan. B Meminta teman Saya 4 untuk mempertim bangkan kembali keberangkatannya ke luar kota. C Meminta teman Saya 3 untuk membatalkan rencananya ke luar kota. D Anaknya disuruh tinggal 2 dan melakukan registra si ulang sendirian. E Memahami bahwa 1 seringkali terjadi acara yang bersamaan waktu. JAWABAN: A"
+      "explanation": "1 Teman kantor Saya adalah orangtua salah seorang siswa yang lulus ujian masuk universitas dan diminta untuk melakukan registrasi ulang pada hari itu juga, namun mereka tidak dapat melakukannya karena mereka harus keluar kota, Sikap terbaik me ngenai masalah di atas adalah M enawarkan bantuan untuk membantu melakukan registrasi ulang jika diperboleh kan. Urutan berdasarkan skala ke matangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menawarkan 5 bantuan untuk membantu melakukan registrasi ulang jika diperbolehkan. B Meminta teman Saya 4 untuk mempertim bangkan kembali keberangkatannya ke luar kota. C Meminta teman Saya 3 untuk membatalkan rencananya ke luar kota. D Anaknya disuruh tinggal 2 dan melakukan registra si ulang sendirian. E Memahami bahwa 1 seringkali terjadi acara yang bersamaan waktu. JAWABAN: A",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-254",
@@ -6484,7 +6509,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Dalam 1 tim kepanitiaan suatu acara yang Saya pimpin, ada salah satu ang gota Saya yang tidak aktif karena dila rang oleh orangtuanya bekerja lembur sehingga kerja tim menjadi tidak lan car padahal acara tersebut akan ber langsung sebentar lagi sehingga ha rus bekerja sampai lembur. Sikap Saya …",
+      "q": "Dalam tim kepanitiaan suatu acara yang Saya pimpin, ada salah satu ang gota Saya yang tidak aktif karena dila rang oleh orangtuanya bekerja lembur sehingga kerja tim menjadi tidak lan car padahal acara tersebut akan ber langsung sebentar lagi sehingga ha rus bekerja sampai lembur. Sikap Saya …",
       "options": [
         "Mempertanyakan kesanggupan yang telah dijanjikan dulu.",
         "Memintanya segera mengundur kan diri dari kepanitiaan.",
@@ -6501,7 +6526,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Dalam tim kepanitiaan suatu acara yang Saya pimpin, ada salah satu ang gota Saya yang tidak aktif karena dila 990 rang oleh orangtuanya bekerja lembur sehingga kerja tim menjadi tidak lan car padahal acara tersebut akan ber langsung sebentar lagi sehingga ha rus bekerja sampai lembur. Sikap Saya Mencoba mengerti kondisinya dan mencoba mencarikan tugas yang dapat dikerjakan di rumah. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mempertanyakan 3 kesanggupan yang telah dijanjikan dulu. B Memintanya segera 1 mengundurkan diri dari kepanitiaan. C Berpikir bahwa 4 anggota tersebut menjengkelkan. D Mencoba mengerti 5 kondisinya dan mencoba mencarikan tugas yang dapat dikerjakan di rumah. E Menyesal telah 2 memilihnya sebagai anggota kepanitiaan tersebut. JAWABAN: D"
+      "explanation": "1 Dalam tim kepanitiaan suatu acara yang Saya pimpin, ada salah satu ang gota Saya yang tidak aktif karena dila 990 rang oleh orangtuanya bekerja lembur sehingga kerja tim menjadi tidak lan car padahal acara tersebut akan ber langsung sebentar lagi sehingga ha rus bekerja sampai lembur. Sikap Saya Mencoba mengerti kondisinya dan mencoba mencarikan tugas yang dapat dikerjakan di rumah. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Mempertanyakan 3 kesanggupan yang telah dijanjikan dulu. B Memintanya segera 1 mengundurkan diri dari kepanitiaan. C Berpikir bahwa 4 anggota tersebut menjengkelkan. D Mencoba mengerti 5 kondisinya dan mencoba mencarikan tugas yang dapat dikerjakan di rumah. E Menyesal telah 2 memilihnya sebagai anggota kepanitiaan tersebut. JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-255",
@@ -6510,7 +6536,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Seorang 1 teman kelompok Saya se ring tidak dapat mengikuti kegiatan kelompok secara aktif karena harus bekerja paruh waktu setiap hari. Sikap Saya …",
+      "q": "Seorang teman kelompok Saya sering tidak dapat mengikuti kegiatan kelompok secara aktif karena harus bekerja paruh waktu setiap hari. Sikap Saya …",
       "options": [
         "Meminta ia mengundurkan diri dari kelompok.",
         "Menerima keadaan tersebut se lama tidak mengganggu tugas kelompok secara keseluruhan.",
@@ -6527,7 +6553,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Seorang teman kelompok Saya sering tidak dapat mengikuti kegiat an kelompok secara aktif karena ha rus bekerja paruh waktu setiap hari. Sikap terbaik mengenai masalah di atas adalah Membicarakannya dengan rekan kelompok yang lain dan mencari solusi yang terbaik. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Meminta ia 3 mengundurkan diri dari kelompok. B Menerima keadaan 1 tersebut selama tidak mengganggu tugas kelompok secara keseluruhan. C Tetap memberinya 4 tugas sebagaimana yang lain. D Berusaha untuk 2 membantu menyelesaikan tugastugasnya. E Membicarakannya 5 dengan rekan kelompok yang lain dan mencari solusi yang terbaik. JAWABAN: E"
+      "explanation": "1 Seorang teman kelompok Saya sering tidak dapat mengikuti kegiat an kelompok secara aktif karena ha rus bekerja paruh waktu setiap hari. Sikap terbaik mengenai masalah di atas adalah Membicarakannya dengan rekan kelompok yang lain dan mencari solusi yang terbaik. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Meminta ia 3 mengundurkan diri dari kelompok. B Menerima keadaan 1 tersebut selama tidak mengganggu tugas kelompok secara keseluruhan. C Tetap memberinya 4 tugas sebagaimana yang lain. D Berusaha untuk 2 membantu menyelesaikan tugastugasnya. E Membicarakannya 5 dengan rekan kelompok yang lain dan mencari solusi yang terbaik. JAWABAN: E",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-256",
@@ -7186,13 +7213,13 @@ window.registerCPNSQuestions({
       "sub": "Adaptasi Teknologi Informasi dan Komunikasi",
       "fam": "ebook-adaptasi-tik",
       "level": "HOTS",
-      "q": "Di tempat anda bekerja, bagian HRD kesulitan ketik menyeleksi pegawai baru karena sistem lama yang masih manual. Jika Anda seorang praktisi IT,Apa yg anda lakukan untuk mengatasi hal tsb...",
+      "q": "Tim SDM kesulitan menyeleksi pelamar karena pencatatan masih manual. Sebagai petugas TI, bagaimana Anda merancang solusi yang sesuai dengan kebutuhan tim?",
       "options": [
         "Mempelajari permasalahannya lalu membuat sistem mandiri",
         "Membuat sistem mandiri seadanya sesuai kemampuan",
         "Meminta teman anda yang ahli IT untik membuat sistem mandiri",
         "Membeli sistem dari perusahaan lain yang sudah jadi",
-        "Menyewa konsultan IT dan mebangun sistem untuk 59. mempermudah proses seleksi."
+        "Menyewa konsultan IT dan mebangun sistem untuk mempermudah proses seleksi."
       ],
       "ans": 0,
       "scores": [
@@ -7203,7 +7230,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Pilih kemauan belajar teknologi, inovasi SPBE efisien, pendampingan tim, serta kehati-hatian keamanan data (UU PDP).",
-      "explanation": "B. Karena disini kita dianggap sebagi praktisi / pelaksana sesuai dalam bidang keahlian"
+      "explanation": "B. Karena disini kita dianggap sebagi praktisi / pelaksana sesuai dalam bidang keahlian",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-282",
@@ -7212,7 +7240,7 @@ window.registerCPNSQuestions({
       "sub": "Adaptasi Teknologi Informasi dan Komunikasi",
       "fam": "ebook-adaptasi-tik",
       "level": "HOTS",
-      "q": "pimpinan di perusahaan anda adalah orang yang sudah cukup berumur dan sudah sering mejadi ketua di perusahaan tersebut dengan kinerja yang sangat baik, akan tetapi menurut rekan kerja anda, pimpinan tersebut tidak memiliki pengetahuan IT yang baik padahal sekarang ini disetiap pekerjaan kita tidak bisa terlepas dari teknologi, menanggapi hal ini apa yang anda lakukan?",
+      "q": "Pimpinan Anda mengalami kesulitan menggunakan aplikasi kerja yang baru. Anda sudah terbiasa menggunakannya. Bagaimana Anda menanggapi situasi ini?",
       "options": [
         "mengajak rekan-rekan yang lain untuk turut membantu beliau memahami IT",
         "menawarkan secara pribadi kepada pimpinan tersebut untuk membantu mengetahui IT",
@@ -7229,7 +7257,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Pilih kemauan belajar teknologi, inovasi SPBE efisien, pendampingan tim, serta kehati-hatian keamanan data (UU PDP).",
-      "explanation": "A . Pengendalian Diri dan aktif"
+      "explanation": "A . Pengendalian Diri dan aktif",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-283",
@@ -7264,13 +7293,13 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Saya diutus untuk menghadiri seminar menggantikan atasan saya. Pada saat yang bersamaan saya sedang mengerjakan laporan yang tidak terlalu mendesak.",
+      "q": "Anda diminta mewakili atasan dalam seminar hari ini. Laporan yang sedang Anda kerjakan baru jatuh tempo dua hari lagi dan masih dapat diselesaikan tepat waktu. Bagaimana Anda mengatur kedua tugas?",
       "options": [
-        "Saya bisa menghadiri seminar dan mengerjakan laporannya nanti saja. Jawab A : Profesional bekerja tuntas Anda sedang mengerjakan tugas di perpustakaan dan 1 jam lagi harus selesai. Tiba2 ada teman anda yang menanyakan letak suatu buku. Anda tahu dimana letak buku tersebut. Apa yang anda lakukan?",
-        "Saya akan selesaikan terlebih dahulu laporan tersebut, sebab bisa saja diminta oleh atasan sewaktu-waktu.",
-        "Laporan tersebut akan menjadi merepotkan kalau tertunda.",
-        "Saya akan menghadiri seminar tersebut agar dapat menghindar dari tugas laporan.",
-        "Saya akan menghadiri seminar tersebut karena laporan belum harus segera diserahkan kepada atasan."
+        "Menghadiri seminar dan melanjutkan laporan setelah kembali sesuai tenggat.",
+        "Menanyakan apakah rekan lain bisa hadir sebelum menerima penugasan.",
+        "Menolak tugas seminar tanpa menjelaskan kapasitas dan tenggat.",
+        "Mengonfirmasi tugas perwakilan, menyimpan progres laporan, menjadwalkan penyelesaiannya, lalu menyampaikan hasil seminar.",
+        "Menunda laporan tanpa mengatur waktu penyelesaian baru."
       ],
       "ans": 3,
       "scores": [
@@ -7280,8 +7309,9 @@ window.registerCPNSQuestions({
         5,
         2
       ],
-      "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "C, fokus menyelesaikan tugas (Integritas) Anda mendapatkan promosi jabatan yang sangat anda idam-idamkan. Sikap anda... a. Berusahamengendalikan kebanggaan dan kebahagiaan diri serta keluarga b. Sulit menahandiri untuk tidak bangga dan bahagia hingga semua orang harus tau mengenai promosi saya c. Merasa banggadan bahagia serta mengadakan syukuran dengan keluarga d. Bangga danbahagia atas diri sendiri e. Merasa banggadan bahagia dan menyuruh keluarga mengadakan syukuran"
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Kedua tugas dapat selesai. Jadwal yang jelas dan penyampaian hasil seminar memenuhi tanggung jawab atas keduanya.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-285",
@@ -8512,13 +8542,13 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Saya sedang mengerjakan laporan tugas semester yang akan dikumpulkan besok pagi. Tiba-tiba sahabat saya datang dengan wajah sedih dan ingin curhat pada saya. Sikap saya adalah … (SOAL HOTS)",
+      "q": "Laporan kelompok Anda harus dikumpulkan besok pagi. Sahabat datang dalam keadaan sedih dan meminta waktu untuk berbicara. Apa yang Anda lakukan?",
       "options": [
-        "Pura-pura mendengarkan ceritanya dan fokus pada pekerjaan saya",
-        "Memberikan tanggapan yang wajar sambil tetap mengerjakan laporan saya",
-        "Meneruskan mengerjakan laporan tanpa mempedulikan teman saya",
-        "Menanggapi dan memberi berbagai alternatif solusi",
-        "Dengan menyesal menolak mendengarkan keluhannya Dalam suatu tugas kelompok, Anda merasa sudah mengerjakan tugas Anda dengan baik, namun teman-teman Anda merasa Anda belum optimal dalam bekerja. Sikap Anda kemudian …"
+        "Langsung menghentikan seluruh pekerjaan kelompok tanpa memberi kabar kepada tim.",
+        "Menanyakan apakah ia memerlukan bantuan segera, menyepakati waktu berbicara dan mengatur sisa pekerjaan agar laporan selesai.",
+        "Mendengarkan sambil terus mengetik tanpa menjelaskan tenggat.",
+        "Berpura-pura tidak mendengar permintaannya.",
+        "Mendengarkan sebentar dan menyepakati untuk melanjutkan setelah laporan selesai."
       ],
       "ans": 1,
       "scores": [
@@ -8528,8 +8558,9 @@ window.registerCPNSQuestions({
         1,
         4
       ],
-      "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Opsi 'B' memperoleh skor tertinggi (5) sesuai prinsip BerAKHLAK."
+      "trick": "Bandingkan dua respons yang sama-sama membantu. Periksa tanggung jawab yang masih terabaikan.",
+      "explanation": "Nilai kebutuhan mendesak terlebih dahulu. Komunikasi tentang batas waktu membantu menjaga kepedulian sekaligus tanggung jawab terhadap tim.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-333",
@@ -9192,7 +9223,7 @@ window.registerCPNSQuestions({
       "options": [
         "Membawa kendaraan tersebut ke bengkel diam-diam dan memperbaiknya dengan biaya pribadi",
         "Melaporkan kejadian tersebut kepada pimpinan dan siap menerima hukuman/petunjuk dari pimpinan",
-        "Membawa kendaraan tersebut ke bengkel, melaporkan kejadian tersebut pada pimpinan dan 130 menyerahkan segala keputusan pada pimpinan",
+        "Membawa kendaraan tersebut ke bengkel, melaporkan kejadian tersebut pada pimpinan dan menyerahkan segala keputusan pada pimpinan",
         "Mencari kambing hitam agar tidak disalahkan",
         "Diam-diam menyimpan kendaraan tersebut agar tidak ketahuan"
       ],
@@ -9205,7 +9236,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "Opsi 'C' memperoleh skor tertinggi (5) sesuai prinsip BerAKHLAK."
+      "explanation": "Opsi 'C' memperoleh skor tertinggi (5) sesuai prinsip BerAKHLAK.",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-359",
@@ -10904,7 +10936,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Dalam 1 suatu rapat pimpinan di kan tor, ada rekan sekerja Anda mengaju kan usul yang berbeda dengan yang Anda sampaikan karena menganggap usulan Anda kurang tepat. Sikap Anda adalah …",
+      "q": "Dalam suatu rapat pimpinan di kantor, ada rekan sekerja Anda mengaju kan usul yang berbeda dengan yang Anda sampaikan karena menganggap usulan Anda kurang tepat. Sikap Anda adalah …",
       "options": [
         "Meninggalkan ruang rapat karena merasa bahwa usulan saya lebih baik.",
         "Mempertimbangkan pendapat rekan Saya.",
@@ -10921,7 +10953,8 @@ window.registerCPNSQuestions({
         3
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Dalam suatu rapat pimpinan di kan tor, ada rekan sekerja Anda mengaju kan usul yang berbeda dengan yang Anda sampaikan karena menganggap usulan Anda kurang tepat. Sikap ter baik mengenai masalah di atas ada lah Mempertimbangkan pendapat rekan Saya. Urutan berdasarkan skala 976 72xy 2 = 23.32. x .y 2 48yx 2 = 24 .3.x 2 .y KPK = 24 .32.x 2 .y 2 = 144 x 2 y 2 FPB = 23.3. x .y = 24 xy JAWABAN: D"
+      "explanation": "1 Dalam suatu rapat pimpinan di kan tor, ada rekan sekerja Anda mengaju kan usul yang berbeda dengan yang Anda sampaikan karena menganggap usulan Anda kurang tepat. Sikap ter baik mengenai masalah di atas ada lah Mempertimbangkan pendapat rekan Saya. Urutan berdasarkan skala 976 72xy 2 = 23.32. x .y 2 48yx 2 = 24 .3.x 2 .y KPK = 24 .32.x 2 .y 2 = 144 x 2 y 2 FPB = 23.3. x .y = 24 xy JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-425",
@@ -10930,7 +10963,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Di 1 lingkungan kerja Saya, ada larang an untuk tidak menggunakan gadget selama bekerja, namun hal tersebut sering saya ketahui dilakukan oleh atasan dan rekan kerja Saya yang lain sehingga bertentangan denggan hati nurani Saya. Sikap Saya adalah …",
+      "q": "Di lingkungan kerja Saya, ada larangan untuk tidak menggunakan gadget selama bekerja, namun hal tersebut sering saya ketahui dilakukan oleh atasan dan rekan kerja Saya yang lain sehingga bertentangan dengan hati nurani Saya. Sikap Saya adalah …",
       "options": [
         "Ikut-ikutan demi menjaga tole ransi antar sesama pegawai.",
         "Melakukan mogok kerja untuk menunjukkan protes Saya.",
@@ -10947,7 +10980,8 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Di lingkungan kerja Saya, ada larang an untuk tidak menggunakan gadget selama bekerja, namun hal tersebut sering saya ketahui dilakukan oleh atasan dan rekan kerja Saya yang lain sehingga bertentangan denggan hati nurani Saya. Sikap terbaik mengenai masalah di atas adalah Menegur dan mengingatkan atasan dan rekan kerja tersebut. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Melakukan mogok kerja 3 untuk menunjukkan protes Saya. 980 BMembiarkan 2 pelanggaran tersebut terjadi demi menjaga hubungan dengan rekan lainnya. C Menyampaikan 4 pelanggaran tersebut pada rekan lainnya. D Menegur dan 5 mengingatkan atasan dan rekan kerja tersebut. E Ikut-ikutan demi 1 menjaga toleransi antar sesama pegawai. JAWABAN: D"
+      "explanation": "1 Di lingkungan kerja Saya, ada larang an untuk tidak menggunakan gadget selama bekerja, namun hal tersebut sering saya ketahui dilakukan oleh atasan dan rekan kerja Saya yang lain sehingga bertentangan denggan hati nurani Saya. Sikap terbaik mengenai masalah di atas adalah Menegur dan mengingatkan atasan dan rekan kerja tersebut. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Melakukan mogok kerja 3 untuk menunjukkan protes Saya. 980 BMembiarkan 2 pelanggaran tersebut terjadi demi menjaga hubungan dengan rekan lainnya. C Menyampaikan 4 pelanggaran tersebut pada rekan lainnya. D Menegur dan 5 mengingatkan atasan dan rekan kerja tersebut. E Ikut-ikutan demi 1 menjaga toleransi antar sesama pegawai. JAWABAN: D",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-426",
@@ -10956,7 +10990,7 @@ window.registerCPNSQuestions({
       "sub": "Jejaring Kerja",
       "fam": "ebook-jejaring",
       "level": "HOTS",
-      "q": "Sebagai 1 ketua kelompok kepanitiaan acara tahunan di sekolah, ada seo rang anggota Saya yang tidak pernah sependapat dengan anggota lain nya sehingga seringkali menimbulkan konflik dengan anggota panitia lain nya, sikap Saya adalah …",
+      "q": "Sebagai ketua kelompok kepanitiaan acara tahunan di sekolah, ada seo rang anggota Saya yang tidak pernah sependapat dengan anggota lain nya sehingga seringkali menimbulkan konflik dengan anggota panitia lain nya, sikap Saya adalah …",
       "options": [
         "Memastikan anggota yang sering berbeda pendapat tersebut da pat menjelaskan pendapat nya hingga tercapai kesepakatan de ngan seluruh anggota kelompok.",
         "Mencoba menjelaskan alasan an ggota tersebut sering berbeda pendapat karena memiliki sudut pandang yang berbeda agar ang gota yang lainnya dapat menin jau kembali pendapat ma singmasing.",
@@ -10973,7 +11007,8 @@ window.registerCPNSQuestions({
         3
       ],
       "trick": "Prioritaskan komunikasi terbuka, kolaborasi lintas unit/tim, koordinasi efektif, dan tanggung jawab bersama.",
-      "explanation": "1 Sebagai ketua kelompok kepanitiaan acara tahunan di sekolah, ada s eorang anggota Saya yang tidak pernah sependapat dengan anggota lain nya sehingga seringkali menimbulkan konflik dengan anggota panitia lain nya. Sikap terbaik ketika m enghadapi masalah di atas adalah Memastikan anggota yang sering berbeda pendapat tersebut dapat menjelaskan pendapatnya hingga tercapai kompromi. Urutan berdasarkan skala kematangan: Pilihan Jawaban Nilai A Menyarankan pada ang 1 gota panitia lainnya un tuk mengacuhkan anggota tersebut karena dapat menghambat kerja dan demi kelancaran kerja kelompok. 981 B Memastikan anggota 5 yang sering berbeda pendapat tersebut dapat menjelaskan pendapatnya hingga tercapai kesepakatan dengan seluruh anggota kelompok. C Mencoba menjelaskan 4 alasan anggota tersebut sering berbeda pendapat karena memiliki sudut pandang yang berbeda agar anggota yang lainnya dapat meninjau kembali pendapat masing-masing. D Mendiamkan saja 4 karena itu adalah cara terbaik untuk menghindari konflik kelompok berkepanjangan. E Mendorong anggota 3 yang lain untuk mengesampingkan konflik dan membahas hal lain yang lebih ringan dan menyenangkan dalam agenda. JAWABAN: B"
+      "explanation": "1 Sebagai ketua kelompok kepanitiaan acara tahunan di sekolah, ada s eorang anggota Saya yang tidak pernah sependapat dengan anggota lain nya sehingga seringkali menimbulkan konflik dengan anggota panitia lain nya. Sikap terbaik ketika m enghadapi masalah di atas adalah Memastikan anggota yang sering berbeda pendapat tersebut dapat menjelaskan pendapatnya hingga tercapai kompromi. Urutan berdasarkan skala kematangan: Pilihan Jawaban Nilai A Menyarankan pada ang 1 gota panitia lainnya un tuk mengacuhkan anggota tersebut karena dapat menghambat kerja dan demi kelancaran kerja kelompok. 981 B Memastikan anggota 5 yang sering berbeda pendapat tersebut dapat menjelaskan pendapatnya hingga tercapai kesepakatan dengan seluruh anggota kelompok. C Mencoba menjelaskan 4 alasan anggota tersebut sering berbeda pendapat karena memiliki sudut pandang yang berbeda agar anggota yang lainnya dapat meninjau kembali pendapat masing-masing. D Mendiamkan saja 4 karena itu adalah cara terbaik untuk menghindari konflik kelompok berkepanjangan. E Mendorong anggota 3 yang lain untuk mengesampingkan konflik dan membahas hal lain yang lebih ringan dan menyenangkan dalam agenda. JAWABAN: B",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-427",
@@ -10982,7 +11017,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Setelah 1 menyelesaikan semua peker jaan kantor yang menjadi tanggung jawab Saya di hari itu, biasanya Saya akan …",
+      "q": "Setelah menyelesaikan semua pekerjaan kantor yang menjadi tanggung jawab Saya di hari itu, biasanya Saya akan …",
       "options": [
         "Mengakses situs jejaring sosial yang Saya miliki untuk sekedar menyapa teman lama.",
         "Meneliti kembali pekerjaan terse but agar tidak terjadi kekeliruan baru melanjutkan aktivitas yang lain.",
@@ -10999,7 +11034,8 @@ window.registerCPNSQuestions({
         2
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Setelah menyelesaikan semua peker jaan kantor yang menjadi tanggung jawab Saya di hari itu, biasanya Saya Meneliti kembali pekerjaan tersebut agar tidak terjadi kekeliruan baru melanjutkan aktivitas yang lain. Urutan berdasarkan skala ke matangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Bergegas pulang. 4 B Beristirahat sejenak 2 sambil minum kopi bersama teman-teman. C Membaca koran dan 3 majalah yang Saya sukai. D Mengakses situs 1 jejaring sosial yang Saya miliki untuk sekedar menyapa teman lama. E Meneliti kembali 5 pekerjaan tersebut agar tidak terjadi kekeliruan baru melanjutkan aktivitas yang lain. JAWABAN: E"
+      "explanation": "1 Setelah menyelesaikan semua peker jaan kantor yang menjadi tanggung jawab Saya di hari itu, biasanya Saya Meneliti kembali pekerjaan tersebut agar tidak terjadi kekeliruan baru melanjutkan aktivitas yang lain. Urutan berdasarkan skala ke matangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Bergegas pulang. 4 B Beristirahat sejenak 2 sambil minum kopi bersama teman-teman. C Membaca koran dan 3 majalah yang Saya sukai. D Mengakses situs 1 jejaring sosial yang Saya miliki untuk sekedar menyapa teman lama. E Meneliti kembali 5 pekerjaan tersebut agar tidak terjadi kekeliruan baru melanjutkan aktivitas yang lain. JAWABAN: E",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-428",
@@ -11008,7 +11044,7 @@ window.registerCPNSQuestions({
       "sub": "Profesionalisme",
       "fam": "ebook-profesionalisme",
       "level": "HOTS",
-      "q": "Suatu 1 hari sahabat Anda yang berbe da kelas Anda meminta kunci jawaban soal ulangan yang telah diberikan di kelas Anda karena kelasnya baru akan mengadakan ulangan dengan soal yang sama keesokan harinya, sikap Anda …",
+      "q": "Suatu hari sahabat Anda yang berbeda kelas Anda meminta kunci jawaban soal ulangan yang telah diberikan di kelas Anda karena kelasnya baru akan mengadakan ulangan dengan soal yang sama keesokan harinya, sikap Anda …",
       "options": [
         "Mempertimbangkan resikonya da hulu, Saya akan melakukannya jika memungkinkan.",
         "Menolak dengan keras dan tegas.",
@@ -11025,7 +11061,8 @@ window.registerCPNSQuestions({
         4
       ],
       "trick": "Fokus pada ketuntasan target kerja berintegritas di tengah tekanan waktu/gangguan tanpa menunda tanggung jawab.",
-      "explanation": "1 Suatu hari sahabat Anda yang berbe da kelas Anda meminta kunci jawaban soal ulangan yang telah diberikan di kelas Anda karena kelasnya baru akan mengadakan ulangan dengan soal yang sama keesokan harinya. Sikap terbaik mengenai masalah di atas ada lah Menolak sambil menjelaskan alasannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menolak dengan keras. 4 B Menolak sambil 5 menjelaskan alasannya. C Melakukannya untuk 1 yang pertama dan terakhir kalinya. D Karena dia sahabat baik 2 Saya, maka Saya akan melakukannya satu kali ini saja karena kasihan. E Mempertimbangkan 3 resikonya dahulu, Saya akan melakukannya jika memungkinkan. JAWABAN: B"
+      "explanation": "1 Suatu hari sahabat Anda yang berbe da kelas Anda meminta kunci jawaban soal ulangan yang telah diberikan di kelas Anda karena kelasnya baru akan mengadakan ulangan dengan soal yang sama keesokan harinya. Sikap terbaik mengenai masalah di atas ada lah Menolak sambil menjelaskan alasannya. Urutan berdasarkan skala kematangan dari yang tertinggi (5) ke yang terendah (1) dapat dilihat pada tabel berikut: Pilihan Jawaban Nilai A Menolak dengan keras. 4 B Menolak sambil 5 menjelaskan alasannya. C Melakukannya untuk 1 yang pertama dan terakhir kalinya. D Karena dia sahabat baik 2 Saya, maka Saya akan melakukannya satu kali ini saja karena kasihan. E Mempertimbangkan 3 resikonya dahulu, Saya akan melakukannya jika memungkinkan. JAWABAN: B",
+      "revision": 123
     },
     {
       "id": "SKD-TKP-EB-429",

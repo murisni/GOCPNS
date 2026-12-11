@@ -3771,13 +3771,11 @@ function lessonPaint(react = false) {
         <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} ${core ? 'Latihan · 5 pilihan' : `Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}`}</span>${!L.checked && !core ? `<button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button>` : ''}</div>
         <div class="mt-3 mb-4 whitespace-pre-line text-[1.02rem] font-bold leading-relaxed text-slate-900">${escQ(q)}</div>
         ${q.svg ? `<div class="q-svg mb-4 overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
-        ${L.checked ? '' : L.t.patterns
-          ? `<details class="ui-hint"><summary>Petunjuk pola</summary><p class="ui-hint-panel">${quantitativeText(st.cue, group)}</p></details>`
-          : questionHint(q, L.t.group, false, core ? st.cue : '')}
+        ${L.checked ? '' : questionHint(q, group, false, '', false, L.t.patterns ? st : null)}
         <div role="group" aria-label="Pilihan jawaban">${opts}</div>
         ${L.showHelp ? `<section class="lx-reteach" id="lx-reteach" tabindex="-1"><h3>Belum paham? Uji pola pada kasus lain</h3>
-          ${L.t.patterns ? '' : questionHint(q, L.t.group, false, '', true)}
-          ${core ? `<details class="ui-hint"><summary>Lihat lagi contoh yang dibahas</summary>${lessonWorkedExample(st, L.t)}</details>` : ''}</section>` : ''}</div>`;
+          ${questionHint(q, group, false, '', true, L.t.patterns ? st : null)}
+          ${core && !L.t.patterns ? `<details class="ui-hint"><summary>Lihat lagi contoh yang dibahas</summary>${lessonWorkedExample(st, L.t)}</details>` : ''}</section>` : ''}</div>`;
     if (!L.checked) {
       foot = `<div class="lx-foot"><div class="lx-foot-in"><button class="lx-btn lx-green" ${L.picked === null ? 'disabled' : ''} onclick="App.lessonCheck()">Periksa</button></div></div>`;
     } else {
@@ -4099,7 +4097,7 @@ function lessonWorkedExample(st, topic) {
   return `<div class="lx-patterns"><h3>${group === 'TIU' ? 'Logika dulu' : 'Cara mengenali pola'}</h3>
     <p>${quantitativeText(st.cue, group)}</p></div>
     ${rkQuestion(st.example, '', group === 'TIU', Boolean(topic.patterns && group === 'TKP'))}
-    ${topic.patterns ? '' : questionHint(st.example, group)}`;
+    ${questionHint(st.example, group)}`;
 }
 function rkBody(t, reserved = new Set(reservedFinalKeys())) {
   const steps = referenceLessonSteps(t), core = !!coreLesson(t);
@@ -5973,6 +5971,9 @@ function restoreQuestionOptions(base, saved) {
     _letterMap: lm || base._letterMap
   };
 }
+function questionRevisionChanged(base, saved) {
+  return !!base.revision && base.revision !== (saved.rev ?? saved.raw?.revision);
+}
 function serializeExamDraft() {
   if (!exam || exam.finished || !exam.pack || !Array.isArray(exam.qs) || !exam.qs.length) return null;
   const idxMap = planQIndex();
@@ -5982,9 +5983,10 @@ function serializeExamDraft() {
     const rid = questions.resolve(q.id);
     const base = idxMap.get(rid) || idxMap.get(q.id);
     if (!base) return { raw: q };
+    const ref = q.revision ? { id: q.id, rev: q.revision } : { id: q.id };
     return exam.strict
-      ? { id: q.id, opts: q.options, sc: q.scores, ans: q.ans, lm: q._letterMap || null }
-      : { id: q.id };
+      ? { ...ref, opts: q.options, sc: q.scores, ans: q.ans, lm: q._letterMap || null }
+      : ref;
   });
   return {
     v: 1,
@@ -6123,13 +6125,19 @@ function restoreExamFromDraft(opts = {}) {
   const d = loadExamDraft(opts.packKey || null);
   if (!d) return false;
   const idxMap = planQIndex();
-  const rebuilt = [], keepIndices = [];
+  const rebuilt = [], keepIndices = [], replaced = new Set();
   d.qs.forEach((item, i) => {
     let q = null;
-    if (item && item.raw) q = Object.assign({}, item.raw);
-    else if (item && item.id) {
-      const base = idxMap.get(questions.resolve(item.id)) || idxMap.get(item.id);
-      if (base) q = restoreQuestionOptions(base, item);
+    const id = item?.id || item?.raw?.id;
+    const base = id && (idxMap.get(questions.resolve(id)) || idxMap.get(id));
+    if (base && questionRevisionChanged(base, item)) {
+      // Reset hanya jawaban untuk soal yang naskahnya diganti.
+      q = d.strict ? shuffleQuestionOptions(base) : { ...base };
+      replaced.add(i);
+    } else if (item?.raw) {
+      q = { ...item.raw };
+    } else if (base) {
+      q = restoreQuestionOptions(base, item);
     }
     if (q && !(d.pack.skbBucket === 'SKB_AUDITOR' && !d.pack.psiAuditor &&
       /^Psikotes|^Wawancara/.test(q.sub) && d.pack.mode === 'SKB')) {
@@ -6138,7 +6146,7 @@ function restoreExamFromDraft(opts = {}) {
     }
   });
   if (!rebuilt.length) { clearExamDraft(); return false; }
-  const pickIdx = (arr, defVal) => keepIndices.map(k => (Array.isArray(arr) && k < arr.length ? arr[k] : defVal));
+  const pickIdx = (arr, defVal) => keepIndices.map(k => (!replaced.has(k) && Array.isArray(arr) && k < arr.length ? arr[k] : defVal));
   const paused = opts.unpause ? false : (opts.pauseIfTimed && d.remaining != null ? true : !!d.paused);
   const restoredPack = Object.assign({}, d.pack, { questions: rebuilt });
   exam = {
@@ -6298,7 +6306,7 @@ function paintScores() {
   html += chip('Terjawab', ans, exam.qs.length, false);
   if (isDiag) html += chip('Tidak Tau', dkCount, exam.qs.length, false);
   box.innerHTML = html;
-  $('#x-sub').textContent = (exam.finished ? 'Mode tinjau pembahasan' : exam.pack.assessment ? 'Tes tanpa petunjuk · Opsi diacak' : exam.strict ? 'Mode CAT Ketat • Opsi diacak' : exam.remaining == null ? 'Tanpa batas waktu' : exam.pack.compose);
+  $('#x-sub').textContent = (exam.finished ? 'Mode tinjau pembahasan' : exam.pack.assessment ? 'Tes akhir · Opsi diacak' : exam.strict ? 'Mode CAT Ketat • Opsi diacak' : exam.remaining == null ? 'Tanpa batas waktu' : exam.pack.compose);
   const fin = $('#x-finish');
   if (fin) { fin.textContent = exam.finished ? 'Lihat hasil' : 'Selesai'; fin.onclick = exam.finished ? () => openResult() : () => App.finish(); }
 }
@@ -6313,10 +6321,17 @@ function formatOptionReferences(q, text) {
     return (prefix || '') + (LETTERS[q._letterMap[LETTERS.indexOf(letter)]] || letter);
   });
 }
-function questionHint(q, group, inExam = false, cue = '', reveal = false) {
-  const { rule, example, steps, formula, figure } = window.studyHintFor(q, group);
+function questionHint(q, group, inExam = false, cue = '', reveal = false, pattern = null) {
+  const h = window.studyHintFor(q, group);
+  const { rule, example, steps = [], formula, figure } = h;
   const category = q.category || group;
   const isTiu = category === 'TIU';
+  const other = pattern?.example;
+  const otherHint = other ? window.studyHintFor(other, group) : null;
+  const sameMethod = h.kind ? h.kind === otherHint?.kind
+    : rule === otherHint?.rule && example === otherHint?.example;
+  const paired = other && sameMethod && questions.key(other) !== questions.key(q) ? other : null;
+  const lead = paired ? pattern.cue : cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule;
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : ''}${reveal ? ' open' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
@@ -6324,16 +6339,17 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false) {
         <img src="img/pendamping-hint.webp" width="64" height="64" alt="" loading="lazy">
         <div>
           <span class="ui-hint-label">${isTiu ? 'Logika dulu' : 'Pegangan'}</span>
-          <strong>${quantitativeText(cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule, category)}</strong>
+          <strong>${quantitativeText(lead || rule, category)}</strong>
         </div>
       </div>
-      <div class="ui-hint-example">
-        <span class="ui-hint-label">Contoh lain</span>
-        ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
-        <p>${quantitativeText(example, category)}</p>
-        ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
-      </div>
-      ${formula ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
+      ${paired ? `<div class="ui-hint-example"><span class="ui-hint-label">Contoh lain dengan pola yang sama</span>${rkQuestion(paired, '', isTiu, category === 'TKP')}</div>`
+        : (example || figure) ? `<div class="ui-hint-example">
+          <span class="ui-hint-label">Contoh lain</span>
+          ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
+          <p>${quantitativeText(example, category)}</p>
+          ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
+        </div>` : ''}
+      ${formula && !paired ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
       ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
     </div>
   </details>`;
@@ -6447,7 +6463,7 @@ function paintQuestion(react = false) {
       ${isDiag && !exam.finished ? planDiagRuleHTML('exam', isDk) : ''}
       <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
-      ${!exam.finished && !exam.paused && chosen === null && !isDk && !exam.pack.assessment && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
+      ${!exam.finished && !exam.paused && chosen === null && !isDk && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk, react) : ''}
     </div>

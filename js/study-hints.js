@@ -352,23 +352,6 @@
     ]
   };
 
-  const fallback = {
-    TIU: ['Tulis hubungan yang diketahui, lalu isi dengan angka kecil',
-      'Empat kotak menampung 28 buku yang dibagi rata.', 'Nilai satu kotak = 28 ÷ 4 = 7 buku.',
-      'Untuk tiga kotak, gunakan satuan tadi: 3 × 7 = 21 buku.'],
-    TWK: ['Lingkari frasa inti dan kata seperti “kecuali”',
-      'Soal meminta tindakan menjaga persatuan, kecuali …', 'Tandai opsi yang menguatkan kerja sama.',
-      'Karena ada kata “kecuali”, pilih satu tindakan yang tidak mendukung tujuan tersebut.'],
-    TKP: ['Bandingkan dua opsi terkuat: tindakan, wewenang, tindak lanjut',
-      'Berkas warga belum lengkap. Kedua petugas sama-sama menjelaskan syarat.',
-      'Petugas pertama hanya menyebut nama berkas yang kurang.',
-      'Petugas kedua juga menjelaskan cara melengkapi dan waktu kembali. Itu memberi kepastian lebih.'],
-    SKB: ['Tentukan dulu apakah soal meminta definisi, tindakan, atau hitungan',
-      'Suatu kasus meminta tindakan pertama saat berkas wajib belum lengkap.',
-      'Kata “pertama” menanyakan urutan, sehingga syarat minimal perlu diperiksa terlebih dahulu.',
-      'Pisahkan opsi pemeriksaan kelengkapan dari opsi persetujuan akhir.']
-  };
-
   const intuition = {
     'Jika semua dasar positif, a/b ≤ c/d setara dengan a × d ≤ c × b.': 'Samakan satuan dan dasar. Bandingkan dua hasil dulu, lalu letakkan hasil ketiga lebih rendah, lebih tinggi, atau seri.',
     'Waktu berpapasan setelah keduanya bergerak = sisa jarak ÷ (laju A + laju B)': 'Bagi perjalanan menurut siapa yang bergerak. Saat satu berhenti, hanya yang lain menutup jarak. Saat keduanya berjalan, gabungkan jarak yang ditutup per jam.',
@@ -395,10 +378,16 @@
   };
 
   window.studyHintFor = (q, group) => {
-    if (q.studyHint) return { ...q.studyHint, figure: window.TiuFigural.trustedHintFigure(q.studyHint.figure) };
+    if (q.studyHint?.rule && q.studyHint.example) {
+      return { steps: [], ...q.studyHint, figure: window.TiuFigural.trustedHintFigure(q.studyHint.figure) };
+    }
+    const workedExample = window.CPNSHintCases?.forQuestion(q);
+    if (workedExample) return workedExample;
     const category = Object.hasOwn(hints, q.category) ? q.category : Object.hasOwn(hints, group) ? group : 'SKB';
     const visual = category === 'TIU' ? window.TiuFigural.hintFor(q) : null;
     if (visual) return visual;
+    const specific = window.CPNSHintPatterns?.forQuestion(q, category);
+    if (specific) return specific;
     const topic = [q.fam, q.sub].filter(Boolean).join(' ');
     const stem = q.q || '';
     const rules = hints[category];
@@ -406,8 +395,18 @@
     const preferStem =
       (category === 'TIU' && /berpapasan|saling mendekat|arah berlawanan|menyusul|kecepatan rata|keran|kran|debit|diskon|dipotong.{0,6}%|median|konsentrasi|peluang|dadu|koin|irisan|logaritma|√|volume|sisi miring|[0-9]+\s*\/\s*[0-9]+\s*[+−-]\s*[0-9]+\s*\/\s*[0-9]+/i.test(stem)) ||
       (category === 'TWK' && /ide pokok|gagasan utama|simpulan paragraf|kalimat efektif/i.test(stem));
-    const chosen = (/^(?:latihan-|perbandingan-tiga-data$)/.test(q.fam || '') && match(topic)) || (preferStem && match(stem)) || match(topic) || match(stem);
-    const [rule, example, ...steps] = chosen ? chosen.slice(1) : fallback[category];
+    const chosen = (/^latihan-/.test(q.fam || '') && match(topic)) || (preferStem && match(stem)) || match(topic) || match(stem);
+    if (!chosen) {
+      const instruction = category === 'TIU'
+        ? 'Tulis nilai yang ditanya dan satuannya, lalu pisahkan data yang langsung berkaitan. Uji langkah pertama dengan angka yang lebih kecil.'
+        : category === 'TWK'
+          ? 'Tandai prinsip atau fakta yang diminta. Coret pilihan yang membahas pelaku, peristiwa, atau tujuan yang berbeda.'
+          : category === 'TKP'
+            ? 'Kenali tanggung jawab Anda di kasus ini. Bandingkan dua opsi terkuat dari sisi dampak, wewenang, dan tindak lanjut.'
+            : 'Kenali istilah teknis, pihak yang bertanggung jawab, dan tahap yang ditanya. Coret pilihan yang menjawab tahap atau tujuan lain.';
+      return { rule: instruction, example: '', steps: [], formula: '' };
+    }
+    const [rule, example, ...steps] = chosen.slice(1);
     const movement = category === 'TIU' ? intuition[rule] : '';
     return { rule: movement || rule, example, steps, formula: movement ? rule : '' };
   };
