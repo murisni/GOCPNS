@@ -492,6 +492,29 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 .ui-result-progress::-webkit-progress-value { background: var(--ui-focus); }
 .ui-result-progress::-moz-progress-bar { background: var(--ui-focus); }
 .study-result-body { background: var(--ui-panel); }
+.study-result-body.has-practice-actions { padding-bottom: 0; }
+.study-practice-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  padding-block: .75rem calc(.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+}
+.study-practice-actions .btn { min-height: 44px; padding-inline: .5rem; }
+.study-practice-actions .btn-primary { grid-area: 1 / 1 / 2 / -1; }
+.study-practice-exit {
+  background: var(--ui-soft);
+  color: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+@media (min-width: 640px) {
+  .study-practice-actions { grid-template-columns: 1fr 1fr 1.6fr; }
+  .study-practice-actions .btn-primary { grid-area: auto; }
+}
 .study-result-head.is-new .study-result-points { animation: ui-appear 400ms 45ms ease-out both; }
 .ui-result-details { border-block-start: 1px solid var(--ui-line); }
 .ui-result-details[open] { padding-bottom: .6rem; }
@@ -704,14 +727,22 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 }
 .lx-feedback-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   gap: .5rem;
   margin-top: .75rem;
 }
 .lx-feedback-actions .lx-btn {
-  flex: 1 1 9.5rem;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 44px;
+  margin: 0;
+  padding: .65rem .4rem;
+  gap: .3rem;
+  font-size: .9rem;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: center;
 }
 .lx-feedback-actions .lx-ghost {
   border: 1px solid var(--ui-line);
@@ -719,8 +750,16 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
   color: var(--ui-ink);
 }
 #lesson .lx-sheet-in {
-  max-height: 44dvh;
+  display: flex;
+  flex-direction: column;
+  max-height: max(44dvh, 11rem);
+}
+#lesson .ui-feedback-heading { flex: none; }
+#lesson .lx-why {
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .lx-reteach:focus {
   outline: 2px solid var(--ui-ink);

@@ -3786,7 +3786,7 @@ function lessonPaint(react = false) {
           <div class="lx-why">${!L.ok ? `<div><b>${group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans], q)}</div>` : ''}${q.explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${questionText(q, q.explanation)}</div>` : ''}${!L.ok ? `<div class="mt-1.5">${core ? 'Disimpan di Bank Salah untuk diulang nanti.' : L.pending ? 'Soal ini diganti soal baru dengan konsep yang sama.' : 'Baca pembahasannya, lalu lanjut.'}</div>` : ''}${q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="mt-1.5"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : ''}</div>
           <div class="lx-feedback-actions">
             ${!L.ok ? `<button type="button" class="lx-btn lx-ghost" aria-expanded="${Boolean(L.showHelp)}" onclick="App.lessonExplainAgain()">${L.showHelp ? 'Tutup bantuan' : 'Belum paham'}</button>` : ''}
-            <button type="button" class="lx-btn lx-green" onclick="App.lessonNext()">${L.ok ? 'Lanjut' : 'Sudah paham, lanjut'}</button>
+            <button type="button" class="lx-btn lx-green" onclick="App.lessonNext()" ${L.ok ? '' : 'aria-label="Sudah paham, lanjut"'}>${L.ok ? 'Lanjut' : `Sudah paham ${icon('arrowR', 'h-4 w-4')}`}</button>
           </div>
         </div></div>`;
     }
@@ -7074,6 +7074,7 @@ function openResult({ animate = false } = {}) {
         ${m ? `<a class="btn btn-accent btn-sm shrink-0" href="${materiLink(m, o.q)}" onclick="App.leaveToMateri()">Pelajari</a>` : ''}</li>`;
     }).join('')}</ul></div>` : '';
 
+  const isMateri = exam.pack.group === 'MATERI';
   const d = $('#dlg-result');
   d.innerHTML = `
   <div class="modal-box study-result-box max-w-2xl p-0">
@@ -7089,7 +7090,7 @@ function openResult({ animate = false } = {}) {
       ${reactionMark(mood, animate)}
       <progress class="ui-result-progress" value="${pct}" max="100" aria-label="Persentase skor"></progress>
     </header>
-    <div class="safe-pad study-result-body space-y-4">
+    <div class="safe-pad study-result-body space-y-4${isMateri ? ' has-practice-actions' : ''}">
       ${jalurPills}
       ${verdict}
       ${psiReportHtml}
@@ -7162,8 +7163,10 @@ function openResult({ animate = false } = {}) {
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openReport()">🖨️ Cetak PDF</button>
         </div>
       </details>
-      <div class="modal-action act-stack mt-2">
-        <button class="btn btn-ghost max-sm:h-12" onclick="App.exitToList()">Paket</button>
+      <div class="${isMateri ? 'study-practice-actions' : 'modal-action act-stack mt-2'}">
+        ${isMateri
+          ? `<button type="button" class="btn study-practice-exit" aria-label="Keluar ke materi" onclick="App.exitToList()">${icon('back', 'h-4 w-4')} Keluar</button>`
+          : '<button class="btn btn-ghost max-sm:h-12" onclick="App.exitToList()">Paket</button>'}
         <button class="btn btn-outline max-sm:h-12" onclick="App.restartExam(true)">${icon('refresh', 'h-4 w-4')} Ulangi</button>
         <button class="btn btn-primary max-sm:h-12" onclick="$('#dlg-result').close()">Tinjau pembahasan</button>
       </div>
