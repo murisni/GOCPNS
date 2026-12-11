@@ -1,7 +1,7 @@
 /* Service worker GOCPNS — agar bisa dipasang & dibuka offline.
    Strategi: jaringan dulu (selalu dapat versi terbaru), cadangan dari cache saat offline.
    Naikkan VERSI jika menambah/mengganti file agar cache lama dibersihkan. */
-const VERSI = 'cat-cpns-v116';
+const VERSI = 'cat-cpns-v120';
 const INTI = [
   './', './index.html', './manifest.webmanifest',
   './js/tiu-figural-visuals.js', './js/tiu-fractions.js', './js/skd-challenges.js', './js/materi-inti-skd.js', './js/materi-inti-twk.js', './js/materi-inti-tiu.js', './js/materi-inti-tkp.js',
@@ -11,7 +11,7 @@ const INTI = [
   './db/skd/db_skd_latihan_2026.js', './db/skb/db_skb_psikotes_bpkp_2026.js',
   './js/question-curation.js', './js/kisi-kisi-2026.js', './js/materi-kisi-2026.js',
   './db/skd/db_skd_kisi_2026.js', './js/materi-akurat-2026.js', './db/skd/db_skd_akurat_2026.js', './db/skd/db_skd_pola_akurat_2026.js',
-  './db/skd/db_skd_ebook_2026_twk.js', './db/skd/db_skd_ebook_2026_tiu.js', './db/skd/db_skd_ebook_figural_2026.js', './db/skd/db_skd_ebook_2026_tkp.js', './db/skd/db_skd_pola_ebook_2026.js', './js/materi-ebook-2026.js',
+  './db/skd/db_skd_ebook_2026_twk.js', './db/skd/db_skd_ebook_2026_tiu.js', './db/skd/db_skd_ebook_figural_2026.js', './db/skd/db_skd_ebook_2026_tkp.js', './db/skd/db_skd_pola_ebook_2026.js', './js/materi-ebook-2026.js', './db/skd/db_skd_kisi2026_v120.js',
   './db/skb/db_skb_buku_audit_2026.js',
   './db/skd/db_skd_twk_v2.js', './db/skd/db_skd_twk_v3.js', './db/skd/db_skd_tiu_v2.js', './db/skd/db_skd_tiu_v3.js', './db/skb/db_skb_prakom_v2.js',
   './db/skb/db_skb_prakom.js', './db/skb/db_skb_kesehatan.js', './db/skb/db_skb_hukum.js',

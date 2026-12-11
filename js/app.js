@@ -275,9 +275,22 @@ function ordered(bucket) {
 // Prioritaskan HOTS dan gambar, lalu sebarkan antar paket berturut-turut.
 function interleaveTryoutPool(bucket) {
   const pool = advancedSkdPool(bucket).filter(q => q.hotsBatch !== SKD_2026_BATCH);
-  const priority = q => q.level === 'HOTS' || isV60Question(q) || hasQuestionVisual(q);
-  const main = shuffle(pool.filter(priority), 'tryout-hots:' + bucket);
-  const rest = shuffle(pool.filter(q => !priority(q)), 'tryout-advanced:' + bucket);
+  const isLongVisual = q => isV60Question(q) || hasQuestionVisual(q) || q.hotsBatch === 'kisi2026-v120' || String(q.q || '').length >= 280;
+  const isPriority = q => q.level === 'HOTS' || isLongVisual(q);
+  const longMain = shuffle(pool.filter(isLongVisual), 'tryout-longhots:' + bucket);
+  const medMain = shuffle(pool.filter(q => isPriority(q) && !isLongVisual(q)), 'tryout-hots:' + bucket);
+  // Sebar proporsional agar soal HOTS wacana panjang & visual terdistribusi merata dari Tryout 1 s.d. terakhir.
+  const main = [];
+  const totalMain = longMain.length + medMain.length;
+  let li = 0, mi = 0;
+  for (let k = 0; k < totalMain; k++) {
+    if (li < longMain.length && (mi >= medMain.length || li * totalMain <= k * longMain.length)) {
+      main.push(longMain[li++]);
+    } else {
+      main.push(medMain[mi++]);
+    }
+  }
+  const rest = shuffle(pool.filter(q => !isPriority(q)), 'tryout-advanced:' + bucket);
   const out = [];
   for (let i = 0; i < Math.max(Math.ceil(main.length / 3), rest.length); i++) {
     out.push(...main.slice(i * 3, i * 3 + 3), ...rest.slice(i, i + 1));
@@ -510,6 +523,7 @@ function rankSkdPool(bucket, rankFn) {
 function selectBySkill(pool, bucket, count, targets, blocked = new Set()) {
   const picked = [], keys = new Set();
   const add = (candidates, size) => {
+    if (size <= 0) return;
     const fresh = selectQuestions(candidates, size, new Set([...blocked, ...keys]));
     for (const q of fresh) keys.add(questions.key(q));
     const repeats = selectQuestions(candidates, size - fresh.length, keys);
@@ -518,8 +532,12 @@ function selectBySkill(pool, bucket, count, targets, blocked = new Set()) {
   };
   for (const [skill, minimum] of targets) {
     const candidates = pool.filter(q => kisi2026.skill(q, bucket) === skill);
-    if (skill === 'perbandingan') add(candidates.filter(q => q.fam === 'perbandingan-tiga-data'), 1);
-    add(candidates, Math.min(minimum, count - picked.length));
+    if (skill === 'perbandingan') {
+      add(candidates.filter(q => q.fam === 'perbandingan-tiga-data'), Math.min(1, count - picked.length));
+      add(candidates.filter(q => q.fam === 'kecukupan-data'), Math.min(2, Math.max(0, minimum - 1), count - picked.length));
+    }
+    const alreadyForSkill = picked.filter(q => kisi2026.skill(q, bucket) === skill).length;
+    add(candidates, Math.min(Math.max(0, minimum - alreadyForSkill), count - picked.length));
     if (picked.length === count) break;
   }
   add(pool, count - picked.length);
@@ -530,9 +548,15 @@ function selectTiuByMix(pool, total, seed, blocked = new Set()) {
   const mix = Object.entries(TIU_MIX);
   const quotas = mix.map(([, count]) => Math.round(count * total / FULL_MIX.TIU));
   quotas[1] += total - quotas.reduce((sum, count) => sum + count, 0);
+  const tiuTargetsFor = (type, qCount) => {
+    if (type === 'Verbal' && qCount >= 10) return [['silogisme', 3], ['induktif', 3], ['analitis', 3]];
+    if (type === 'Numerik' && qCount >= 17) return [['berhitung', 5], ['deret', 4], ['perbandingan', 3], ['cerita', 4]];
+    if (type === 'Figural' && qCount >= 8) return [['matriks', 2], ['serial', 2], ['analogi-gambar', 2]];
+    return kisi2026.tiuTypes[type].map(skill => [skill, qCount >= 8 && skill !== 'perbandingan' ? 2 : 1]);
+  };
   const picked = mix.flatMap(([type], i) => {
     if (quotas[i] <= 0) return [];
-    const targets = kisi2026.tiuTypes[type].map(skill => [skill, quotas[i] >= 8 && skill !== 'perbandingan' ? 2 : 1]);
+    const targets = tiuTargetsFor(type, quotas[i]);
     return selectBySkill(pool.filter(q => tiuType(q) === type), 'SKD_TIU', quotas[i], targets, blocked);
   });
   const fill = selectQuestions(pool, total - picked.length, new Set(picked.map(questions.key)));
@@ -541,9 +565,12 @@ function selectTiuByMix(pool, total, seed, blocked = new Set()) {
 
 function selectSkdBySkill(pool, bucket, count, blocked = new Set()) {
   const skills = bucket === 'SKD_TWK'
-    ? ['nasionalisme', 'integritas', 'bela-negara', 'konsensus', 'bahasa']
-    : ['pelayanan', 'jejaring', 'sosial-budaya', 'adaptasi-tik', 'profesionalisme', 'antiradikalisme'];
-  return selectBySkill(pool, bucket, count, skills.map(skill => [skill, count >= 30 ? 2 : 1]), blocked);
+    ? ['konsensus', 'nasionalisme', 'bela-negara', 'integritas', 'bahasa']
+    : ['antiradikalisme', 'sosial-budaya', 'adaptasi-tik', 'pelayanan', 'jejaring', 'profesionalisme'];
+  const minPerSkill = bucket === 'SKD_TWK'
+    ? (count >= 30 ? 5 : count >= 15 ? 3 : 1)
+    : (count >= 45 ? 6 : count >= 18 ? 3 : 1);
+  return selectBySkill(pool, bucket, count, skills.map(skill => [skill, minPerSkill]), blocked);
 }
 
 function hotsPool(bucket, n) {
@@ -656,15 +683,15 @@ function packsFor(group) {
     const twk = interleaveTryoutPool('SKD_TWK'), tiu = interleaveTryoutPool('SKD_TIU'), tkp = interleaveTryoutPool('SKD_TKP');
     const n = Math.min(Math.floor(twk.length / FULL_MIX.TWK), Math.floor(tiu.length / FULL_MIX.TIU), Math.floor(tkp.length / FULL_MIX.TKP));
     const out = [];
-    const usedTiu = new Set();
+    const usedTwk = new Set(), usedTiu = new Set(), usedTkp = new Set();
     for (let i = 0; i < n; i++) {
+      const twkPart = shuffle(selectSkdBySkill(twk, 'SKD_TWK', FULL_MIX.TWK, usedTwk), 'skd-full-twk-' + i);
+      twkPart.forEach(q => usedTwk.add(questions.key(q)));
       const tiuPart = selectTiuByMix(tiu, FULL_MIX.TIU, 'skd-full-' + i, usedTiu);
       tiuPart.forEach(q => usedTiu.add(questions.key(q)));
-      const qs = [
-        ...twk.slice(i * FULL_MIX.TWK, (i + 1) * FULL_MIX.TWK),
-        ...tiuPart,
-        ...tkp.slice(i * FULL_MIX.TKP, (i + 1) * FULL_MIX.TKP)
-      ];
+      const tkpPart = shuffle(selectSkdBySkill(tkp, 'SKD_TKP', FULL_MIX.TKP, usedTkp), 'skd-full-tkp-' + i);
+      tkpPart.forEach(q => usedTkp.add(questions.key(q)));
+      const qs = [...twkPart, ...tiuPart, ...tkpPart];
       out.push({
         key: `SKD_FULL-${i + 1}`, group, no: i + 1, kind: 'FULL', mode: 'SKD', title: `Tryout Paket ${i + 1}`,
         compose: `TWK ${FULL_MIX.TWK} · TIU ${FULL_MIX.TIU} · TKP ${FULL_MIX.TKP} · Tingkat lanjut`, questions: qs, minutes: 100
