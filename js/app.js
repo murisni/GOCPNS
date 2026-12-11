@@ -511,6 +511,10 @@ function hasQuestionVisual(q) {
 function isV60Question(q) {
   return Boolean(q && /-X6[069]\d\d$/.test(q.id || ''));
 }
+function isEbookQuestion(q) {
+  return Boolean(q && (/^SKD-(?:TWK|TIU|TKP)-EB-|^EBOOK-/.test(q.id || '') || q.hotsBatch === 'kisi2026-v120' ||
+    (q.materiId && q.materiId.startsWith('ebook-'))));
+}
 function isHotsQuestion(q) {
   if (!q) return false;
   if (q.level === 'HOTS' || hasQuestionVisual(q)) return true;
@@ -1609,6 +1613,56 @@ function materiForQuestionBest(q, bucketHint = '') {
     if (sc > bestScore) { bestScore = sc; best = m; }
   });
   return best;
+}
+const EBOOK_BY_SKILL = {
+  TWK: {
+    konsensus: 'ebook-2026-twk-konsensus',
+    nasionalisme: 'ebook-2026-twk-nasionalisme',
+    'bela-negara': 'ebook-2026-twk-bela-negara',
+    integritas: 'ebook-2026-twk-integritas',
+    bahasa: 'ebook-2026-twk-bahasa'
+  },
+  TIU: {
+    Verbal: 'ebook-2026-tiu-verbal',
+    Numerik: 'ebook-2026-tiu-numerik',
+    Figural: 'ebook-2026-tiu-figural'
+  },
+  TKP: {
+    pelayanan: 'ebook-2026-tkp-pelayanan',
+    jejaring: 'ebook-2026-tkp-jejaring',
+    'sosial-budaya': 'ebook-2026-tkp-sosbud',
+    'adaptasi-tik': 'ebook-2026-tkp-tik',
+    profesionalisme: 'ebook-2026-tkp-profesional',
+    antiradikalisme: 'ebook-2026-tkp-antiradikalisme'
+  }
+};
+function ebookTopicForQuestion(q, bucketHint = '') {
+  if (!q) return null;
+  if (q.materiId && q.materiId.startsWith('ebook-')) return MATERI.find(m => m.id === q.materiId) || null;
+  const cat = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : (bucketHint?.startsWith('SKD_') ? bucketHint.slice(4) : '');
+  if (!cat || !EBOOK_BY_SKILL[cat]) return null;
+  const key = cat === 'TIU' ? tiuType(q) : kisi2026.skill(q, 'SKD_' + cat);
+  const id = key ? EBOOK_BY_SKILL[cat][key] : '';
+  return id ? (MATERI.find(m => m.id === id) || null) : null;
+}
+function ebookCompanionForTopic(t) {
+  if (!t) return null;
+  if (t.theme === 'E-BOOK') return t;
+  const hint = `${t.id} ${t.title} ${(t.subs || []).join(' ')}`;
+  if (t.group === 'TWK') {
+    const sk = kisi2026.skill({ category: 'TWK', sub: hint, q: hint }, 'SKD_TWK');
+    return MATERI.find(m => m.id === EBOOK_BY_SKILL.TWK[sk || 'konsensus']) || null;
+  }
+  if (t.group === 'TIU') {
+    const type = /figural|matriks|serial|analogi gambar/i.test(hint) ? 'Figural'
+      : /verbal|silogisme|analitis|induktif|logika/i.test(hint) ? 'Verbal' : 'Numerik';
+    return MATERI.find(m => m.id === EBOOK_BY_SKILL.TIU[type]) || null;
+  }
+  if (t.group === 'TKP') {
+    const sk = kisi2026.skill({ category: 'TKP', sub: hint, q: hint }, 'SKD_TKP');
+    return MATERI.find(m => m.id === EBOOK_BY_SKILL.TKP[sk || 'profesionalisme']) || null;
+  }
+  return null;
 }
 function syncWeakMateriFromExam(r, curExam = exam) {
   if (!curExam || !curExam.qs || !curExam.qs.length) return [];
@@ -3027,10 +3081,18 @@ const editionKey = (key, edition) => edition ? key + '@' + edition : key;
 const lessonKey = t => coreLesson(t) ? 'pendalaman:' + t.id : editionKey(t.id, t.lessonEdition || t.edition);
 const lessonEntry = t => lessonStore[lessonKey(t)];
 const lessonDone = t => lessonEntry(t)?.done || {};
-function lessonMarkDone(t, i) {
+function lessonMarkDone(t, i, state = null) {
   const key = lessonKey(t);
   const e = lessonStore[key] || (lessonStore[key] = { done: {} });
   e.done[i] = 1; e.at = Date.now();
+  if (state && state.answered > 0) {
+    (e.scores || (e.scores = {}))[i] = {
+      correct: state.correct || 0,
+      answered: state.answered,
+      pct: Math.round(((state.correct || 0) / state.answered) * 100),
+      at: e.at
+    };
+  }
   if (e.part) delete e.part[i];
   delete e.hiddenHome;
   const totalSteps = lessonSteps(t).length;
@@ -3038,6 +3100,40 @@ function lessonMarkDone(t, i) {
   if (nextIdx >= 0 && Object.keys(e.done).length < totalSteps) e.lastStep = nextIdx;
   else delete e.lastStep;
   store.set(LESSON_KEY, lessonStore);
+}
+
+function recordLessonOutcome(t, q, pickedIdx, state) {
+  if (!t || !q) return;
+  const group = t.patterns ? (q.category || t.group) : t.group;
+  const bucket = ['TWK', 'TIU', 'TKP'].includes(group)
+    ? 'SKD_' + group
+    : (bucketOfId[q.id]?.startsWith('SKB_') ? bucketOfId[q.id] : (t.group === 'SKB' && t.skbCategory ? 'SKB_' + t.skbCategory : ''));
+  const score = (pickedIdx !== null && Array.isArray(q.scores)) ? Number(q.scores[pickedIdx] || 0) : 0;
+  const sub = (q.sub && q.sub !== 'Umum') ? q.sub : t.title;
+  const fam = q.fam || '';
+  if (bucket) {
+    const issue = score < 5 ? [{ id: q.id, bucket, no: 1, sub, fam, score, empty: false, dontKnow: false, doubt: false, slow: false, time: 0 }] : [];
+    const clean = score === 5 ? [reviewConcept({ sub, fam })] : [];
+    mergeBucketReview(bucket, issue, clean, Date.now());
+    store.set(REVIEW_KEY, reviews);
+  }
+  const answered = state?.answered || 0;
+  const correct = state?.correct || 0;
+  const pct = answered ? Math.round((correct / answered) * 100) : 100;
+  if (score < 5 || (answered > 0 && pct < 80)) {
+    const prev = weakMateri[t.id];
+    const subs = [...new Set([sub, ...((prev && prev.subs) || [])])].slice(0, 6);
+    weakMateri[t.id] = {
+      id: t.id, title: t.title, group: t.group, skbCategory: t.skbCategory || '',
+      pct, wrongCount: Math.max(1, answered - correct), dkCount: 0, subs, at: Date.now(),
+      source: 'Kuis Materi' + (t.theme ? ' · ' + t.theme : '')
+    };
+    store.set(WEAK_MATERI_KEY, weakMateri);
+  } else if (answered >= 2 && correct === answered && weakMateri[t.id]) {
+    delete weakMateri[t.id];
+    window.Auth?.tombstone?.('weak', t.id);
+    store.set(WEAK_MATERI_KEY, weakMateri);
+  }
 }
 /* v26: kemajuan SEBAGIAN satu langkah = materi sudah dibaca, soal baru terjawab benar `solved` dari `total` (mis. 2/3).
    Langkah baru dianggap selesai (centang) hanya setelah semua soalnya benar. */
@@ -3292,12 +3388,35 @@ function lxFamOwners() {
 }
 const lxPlans = new Map();
 const lxChoices = new Map();
+const EBOOK_STEP_PREFIX = {
+  'ebook-2026-twk-konsensus': () => 'Pilar Negara - ',
+  'ebook-2026-twk-nasionalisme': () => 'Nasionalisme - ',
+  'ebook-2026-twk-bela-negara': () => 'Bela Negara - ',
+  'ebook-2026-twk-integritas': () => 'Integritas - ',
+  'ebook-2026-twk-bahasa': () => 'Bahasa Indonesia - EYD · ',
+  'ebook-2026-tiu-verbal': s => /induktif|argumen/i.test(s) ? 'Verbal - Penalaran Induktif · ' : /analitis|slot|rute/i.test(s) ? 'Verbal - Analitis · ' : 'Verbal - Silogisme · ',
+  'ebook-2026-tiu-numerik': s => /deret|tabel pola|pola bilangan/i.test(s) ? 'Numerik - Deret Angka · ' : /berhitung|setara|perbandingan 3/i.test(s) ? 'Numerik - Berhitung · ' : 'Kuantitatif - Kecukupan Data · ',
+  'ebook-2026-tiu-figural': s => /matriks/i.test(s) ? 'Figural - Penalaran Matriks · ' : /analogi/i.test(s) ? 'Figural - Analogi · ' : 'Figural - Serial · ',
+  'ebook-2026-tkp-pelayanan': () => 'Pelayanan Publik - ',
+  'ebook-2026-tkp-jejaring': () => 'Jejaring Kerja - ',
+  'ebook-2026-tkp-sosbud': () => 'Sosial Budaya - ',
+  'ebook-2026-tkp-tik': () => 'Adaptasi TIK - ',
+  'ebook-2026-tkp-profesional': () => 'Profesionalisme - ',
+  'ebook-2026-tkp-antiradikalisme': () => 'Anti Radikalisme - '
+};
 function inlineLessonQuestions(t, st, i) {
   return (st.quiz || []).map((q, n) => {
     const ans = q.ans ?? 0;
-    return { ...q, id: q.id || `LQ-${t.id}-${i}-${n + 1}`, ans,
+    const category = q.category || t.group;
+    let sub = q.sub || t.title;
+    const item = { ...q, id: q.id || `LQ-${t.id}-${i}-${n + 1}`, ans,
       scores: q.scores || (q.options || []).map((_, k) => k === ans ? 5 : 0),
-      category: q.category || t.group, sub: q.sub || t.title };
+      category, sub, ...(t.theme ? { materiId: t.id } : {}) };
+    const bucket = ['TWK', 'TIU', 'TKP'].includes(category) ? 'SKD_' + category : '';
+    if (bucket && !kisi2026.inScope(item, bucket) && EBOOK_STEP_PREFIX[t.id]) {
+      item.sub = EBOOK_STEP_PREFIX[t.id](sub) + sub;
+    }
+    return item;
   }).filter(questions.valid);
 }
 function lessonChoices(t) {
@@ -3724,12 +3843,13 @@ const lessonApi = {
       if (lessonBookPage(lesson) !== lessonBookPages(lesson).length - 1) return;
       if (lesson.steps.length > 1) {
         lessonMarkDone(lesson.t, lesson.i);
+        if (lesson.planning) lessonRecordPlanning(lesson);
         const next = lesson.steps.findIndex((_, i) => !lessonDone(lesson.t)[i]);
         this.lessonAdvance(next < 0 ? 1 : next);
         return;
       }
     }
-    if (!lesson.total) { lessonMarkDone(lesson.t, lesson.i); lesson.phase = 'result'; clearLessonDraft(); }
+    if (!lesson.total) { lessonMarkDone(lesson.t, lesson.i); if (lesson.planning) lessonRecordPlanning(lesson); lesson.phase = 'result'; clearLessonDraft(); }
     else { lesson.phase = 'quiz'; lessonSetPart(lesson); saveLessonDraft(true); }   // materi selesai dibaca = tersimpan
     lessonPaint();
   },
@@ -3763,6 +3883,7 @@ const lessonApi = {
     lesson.checked = true;
     lesson.answered++;
     if (ok) lesson.correct++;
+    recordLessonOutcome(lesson.t, q, lesson.picked, lesson);
     lessonSetPart(lesson);
     saveLessonDraft(true);
     lessonPaint(true);
@@ -3787,8 +3908,13 @@ const lessonApi = {
     lesson.picked = null; lesson.checked = false; lesson.ok = false;
     if (lesson.queue.length) { lessonSetPart(lesson); saveLessonDraft(true); }
     else {
-      lessonMarkDone(lesson.t, lesson.i);
-      if (coreLesson(lesson.t) && lesson.steps[lesson.i].kind === 'core') lessonRecordPlanning(lesson);
+      lessonMarkDone(lesson.t, lesson.i, lesson);
+      if (lesson.answered >= 2 && lesson.correct === lesson.answered && weakMateri[lesson.t.id]) {
+        delete weakMateri[lesson.t.id];
+        window.Auth?.tombstone?.('weak', lesson.t.id);
+        store.set(WEAK_MATERI_KEY, weakMateri);
+      }
+      if (lesson.planning) lessonRecordPlanning(lesson);
       lesson.phase = 'result';
       clearLessonDraft();
     }
@@ -4797,7 +4923,7 @@ function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = ne
     });
     const subKeys = shuffle([...bySub.keys()], seed + 'sub').sort((a, b) => (prefSet.has(a.toLowerCase()) ? 0 : 1) - (prefSet.has(b.toLowerCase()) ? 0 : 1));
     subKeys.forEach(k => {
-      bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
+      bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isEbookQuestion(b) ? 1 : 0) - (isEbookQuestion(a) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
     });
     const added = [];
     let guard = 0;
@@ -4844,14 +4970,17 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
     if (!isActiveQuestion(q) || !questions.valid(q)) return;
     const b = bucket || (q.category ? 'SKD_' + q.category : 'SKB_' + (planCfg?.cat || ''));
     const t = materiForQuestionBest(q, b);
-    if (!t || !want.has(t.id)) return;
-    if (!byTopic.has(t.id)) byTopic.set(t.id, []);
-    byTopic.get(t.id).push(q);
+    const eb = q.category ? ebookTopicForQuestion(q, b) : null;
+    [t, eb].forEach(topic => {
+      if (!topic || !want.has(topic.id)) return;
+      if (!byTopic.has(topic.id)) byTopic.set(topic.id, []);
+      byTopic.get(topic.id).push(q);
+    });
   });
   const must = [];
   const perTopic = byTopic.size > 4 ? 1 : 2;
   preferTopicIds.forEach(id => {
-    const sorted = (byTopic.get(id) || []).slice().sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed));
+    const sorted = (byTopic.get(id) || []).slice().sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isEbookQuestion(b) ? 1 : 0) - (isEbookQuestion(a) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed));
     const takeFrom = (excl) => {
       let n = 0;
       for (const q of sorted) {
@@ -4871,8 +5000,10 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
 function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], fallbackExclKeys = new Set()) {
   const candidates = (bucket, count) => {
     const pool = advancedSkdPool(bucket);
+    const ebPool = shuffle(pool.filter(isEbookQuestion), seed + ':eb:' + bucket);
+    const stdPool = shuffle(pool.filter(q => !isEbookQuestion(q)), seed + ':pool:' + bucket);
     return planPickWithTopics(pool, count, seed + bucket, preferSubs, blockedKeys, preferTopicIds, bucket, fallbackExclKeys)
-      .concat(shuffle(pool, seed + ':pool:' + bucket));
+      .concat(ebPool, stdPool);
   };
   return [
     ...selectSkdBySkill(candidates('SKD_TWK', nTwk), 'SKD_TWK', nTwk, blockedKeys),
@@ -4936,7 +5067,10 @@ function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
 
 function planLessonPool(t) {
   if (!coreLesson(t)) return materiPool(t);
-  return materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || []));
+  const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || []));
+  const eb = ebookCompanionForTopic(t);
+  const ebExtra = eb ? materiPool(eb).filter(q => questions.valid(q) && isAdvancedSkdQuestion(q)) : [];
+  return ebExtra.length ? base.concat(ebExtra) : base;
 }
 
 function planBuildWeightedDrill(cfg, day) {
@@ -4990,7 +5124,8 @@ function planPackByKey(key) {
   const useWorkshop = (cfg.test === 'SKD' || cfg.test === 'GABUNG') && /-(SKD|DRILL|(?:CHK|DR)-\d+)$/.test(key);
   const pickPlanQuestions = (slot, builder, topics = []) => {
     const topicKey = topics.map(t => t.id).join(',');
-    return planEnsureSlotQs(cfg, slot, builder, 'kisi-2026:' + (useWorkshop ? topicKey : ''));
+    const keepCompleted = Boolean(results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
+    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || ('kisi-2026-eb:' + (useWorkshop ? topicKey : '')));
   };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
@@ -5611,16 +5746,20 @@ function planDayOpen(no) {
           : isW
             ? '<span class="materi-weak-badge">⚠ Kelemahan</span>'
             : '';
+      const ebComp = ebookCompanionForTopic(t);
+      const ebDone = ebComp && lessonProgress(ebComp).pct === 100;
       return `
       <div class="pl-row ${rev ? 'ok' : (isDk || isW) ? 'materi-card-weak' : ''}">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${catStyle(t.group).badge}">${t.group === 'SKB' ? esc('SKB ' + (t.skbCategory || '')) : t.group}</span>
+            ${t.theme ? `<span class="inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[0.65rem] font-extrabold text-indigo-900">${esc(t.theme)}</span>` : ''}
             ${tagHtml}
           </div>
           <div class="pl-row-t mt-1">${esc(t.title)}</div>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" class="btn btn-outline btn-sm" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">${planLessonLabel(t, rev)}</button>
+            ${ebComp ? `<button type="button" class="btn btn-outline btn-sm border-indigo-300 text-indigo-900" onclick="$('#dlg-plan-day')?.close(); App.lessonOpen('${esc(ebComp.id)}', 0)">${ebDone ? '✓ E-Book dibaca' : '📘 Materi E-Book'}</button>` : ''}
             ${coreLesson(t) ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
           </div>
         </div>
@@ -6413,28 +6552,37 @@ function reviewConcept(i) { return JSON.stringify([i.sub, i.fam || '']); }
 
 function issueWeight(i) { return 5 - i.score + (i.dontKnow ? 3 : 0) + Number(i.doubt) + 2 * Number(i.slow); }
 
+function mergeBucketReview(bucket, weakIssues, cleanConcepts = [], at = Date.now()) {
+  if (!bucket) return;
+  const previous = reviews[bucket] || {};
+  const nextAt = Math.max(at, (previous.at || 0) + 1);
+  const cleared = { ...previous.cleared };
+  const weakConcepts = new Set(weakIssues.map(reviewConcept));
+  cleanConcepts.forEach(key => {
+    const hasHistory = previous.issues?.some(item => reviewConcept(item) === key);
+    if (hasHistory && !weakConcepts.has(key)) cleared[key] = nextAt;
+  });
+  const saved = ((previous.issues || []).filter(i => !weakConcepts.has(reviewConcept(i)) && (cleared[reviewConcept(i)] || 0) < (i.at || previous.at || 1)))
+    .concat(weakIssues.map(i => ({ ...i, at: nextAt })))
+    .sort((a, b) => b.at - a.at || issueWeight(b) - issueWeight(a)).slice(0, 120);
+  reviews[bucket] = { at: nextAt, issues: saved, cleared };
+}
+
 function saveReview() {
   const diag = isPlanDiagnosticPack(exam.pack);
   const buckets = new Set(exam.qs.filter((_, i) => diag || exam.visible.has(i) || exam.answers[i] !== null)
     .map(q => reviewBucket(q, exam.pack)).filter(Boolean));
   if (!buckets.size || (!diag && exam.answers.every(a => a === null))) return;
   const issues = examIssues();
+  const baseAt = Date.now();
   buckets.forEach(bucket => {
-    const previous = reviews[bucket] || {};
-    const at = Math.max(Date.now(), (previous.at || 0) + 1);
-    const cleared = { ...previous.cleared };
     const weak = issues.filter(i => i.bucket === bucket && (!exam.pack.adaptive || !i.empty));
-    const weakConcepts = new Set(weak.map(reviewConcept));
+    const cleanConcepts = [];
     exam.qs.forEach((q, i) => {
       if (reviewBucket(q, exam.pack) !== bucket || exam.answers[i] === null || (exam.dontKnow && exam.dontKnow[i])) return;
-      const key = reviewConcept(q);
-      const hasHistory = previous.issues?.some(item => reviewConcept(item) === key);
-      if (hasHistory && q.scores[exam.answers[i]] === 5 && !weakConcepts.has(key)) cleared[key] = at;
+      if (q.scores[exam.answers[i]] === 5) cleanConcepts.push(reviewConcept(q));
     });
-    const saved = ((previous.issues || []).filter(i => !weakConcepts.has(reviewConcept(i)) && (cleared[reviewConcept(i)] || 0) < (i.at || previous.at || 1)))
-      .concat(weak.map(i => ({ ...i, at })))
-      .sort((a, b) => b.at - a.at || issueWeight(b) - issueWeight(a)).slice(0, 120);
-    reviews[bucket] = { at, issues: saved, cleared };
+    mergeBucketReview(bucket, weak, cleanConcepts, baseAt);
   });
   store.set(REVIEW_KEY, reviews);
 }
@@ -6568,6 +6716,82 @@ function profileSectionCard(key, attempts, priority) {
 
 function signedScore(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n)); }
 
+function profileMateriRecapHTML() {
+  const sumTheme = (label, accent, href, filterFn) => {
+    const list = MATERI.filter(t => ['TWK', 'TIU', 'TKP', 'SKD'].includes(t.group) && filterFn(t));
+    if (!list.length) return '';
+    let stepsDone = 0, stepsTotal = 0, stepCor = 0, stepAns = 0, pracDone = 0, pracPctSum = 0;
+    list.forEach(t => {
+      const p = lessonProgress(t);
+      stepsDone += p.done; stepsTotal += p.total;
+      Object.values(lessonEntry(t)?.scores || {}).forEach(sc => {
+        stepCor += sc.correct || 0; stepAns += sc.answered || 0;
+      });
+      const rec = results[editionKey('MATERI-' + t.id, t.edition)]?.last;
+      if (rec && rec.max > 0) {
+        pracDone++;
+        pracPctSum += Math.round((rec.score / rec.max) * 100);
+      }
+    });
+    const avgStep = stepAns ? Math.round((stepCor / stepAns) * 100) : null;
+    const avgPrac = pracDone ? Math.round(pracPctSum / pracDone) : null;
+    const progPct = stepsTotal ? Math.round((stepsDone / stepsTotal) * 100) : 0;
+    const headline = avgPrac != null ? `${avgPrac}%` : (avgStep != null ? `${avgStep}%` : `${progPct}%`);
+    const subMetric = avgPrac != null ? 'rata-rata tes/latihan' : (avgStep != null ? 'skor kuis step materi' : 'progres belajar');
+    return `<article class="pf-skill pf-tone-${accent}">
+      <div class="pf-card-top">
+        <div><h4>${esc(label)}</h4><p>${list.length} topik · ${stepsDone}/${stepsTotal} langkah</p></div>
+      </div>
+      <div class="pf-skill-score">${headline} <span>${subMetric}</span></div>
+      <p class="pf-caption">${pracDone ? `${pracDone}/${list.length} tes/latihan topik selesai` : (stepAns ? `${stepCor}/${stepAns} jawaban kuis tepat` : 'Mulai baca & kerjakan kuis step')}</p>
+      <a class="pf-text-btn" href="${href}" onclick="$('#dlg-profile')?.close()">Buka ${esc(label)} ${icon('arrowR', 'h-4 w-4')}</a>
+    </article>`;
+  };
+
+  const themesHtml = [
+    sumTheme('Materi Standar', 'twk', '#/materi/skd', t => !t.theme),
+    sumTheme('Buku AKURAT!', 'tiu', '#/materi/akurat', t => t.theme === 'AKURAT!'),
+    sumTheme('Kurasi E-BOOK', 'tkp', '#/materi/ebook', t => t.theme === 'E-BOOK')
+  ].filter(Boolean).join('');
+
+  const subStats = ['TWK', 'TIU', 'TKP'].map(cat => {
+    const prefix = `SKD_${cat}-`;
+    const recs = Object.entries(results).filter(([k, r]) => k.startsWith(prefix) && r?.last?.max > 0).map(([, r]) => r);
+    const bestPct = recs.length ? Math.max(...recs.map(r => Math.round((r.best.score / r.best.max) * 100))) : null;
+    return { cat, count: recs.length, bestPct };
+  });
+  const hots = hotsOverallStats();
+  const weakList = weakMateriList('SKD').slice(0, 5);
+
+  return `
+    <section class="pf-breakdown" aria-labelledby="profile-materi-title">
+      <div class="pf-section-head">
+        <div><h3 id="profile-materi-title">Nilai Materi, Latihan Subtes &amp; HOTS!</h3>
+          <p>Ringkasan hasil belajar per tema materi (Standar, AKURAT!, E-BOOK), latihan satuan, dan Mode HOTS!.</p></div>
+      </div>
+      <div class="pf-skills">${themesHtml}</div>
+      <div class="pf-overview" style="margin-top:.75rem">
+        <div class="pf-kpis" style="grid-template-columns:repeat(auto-fit,minmax(7.2rem,1fr))">
+          ${subStats.map(s => `<div><span>Latihan ${s.cat}</span><strong>${s.bestPct != null ? s.bestPct + '%' : '—'}<small> · ${s.count} paket</small></strong></div>`).join('')}
+          <div><span>Mode HOTS!</span><strong>${hots.avgPct != null ? hots.avgPct + '%' : '—'}<small> · ${hots.doneSteps}/${hots.totalSteps} step</small></strong></div>
+        </div>
+      </div>
+      ${weakList.length ? `<div class="pf-skill" style="margin-top:.75rem">
+        <h4>Topik Materi yang Perlu Diperkuat (Termasuk Kuis Materi &amp; Tes Akhir)</h4>
+        <ul class="pf-skb-topics">
+          ${weakList.map(w => `<li>
+            <span class="min-w-0 flex-1" style="color:var(--pf-ink);white-space:normal">${esc(w.title)} <small style="color:var(--pf-muted)">(${esc(w.source)}${w.pct != null ? ' · ' + w.pct + '%' : ''})</small></span>
+            <span class="shrink-0">
+              <button type="button" class="link link-primary text-xs font-bold" onclick="$('#dlg-profile')?.close(); App.rangkuman('${esc(w.id)}')">Rangkuman</button> ·
+              <button type="button" class="link link-primary text-xs font-bold" onclick="$('#dlg-profile')?.close(); App.startMateriPractice('${esc(w.id)}')">Latih</button>
+            </span>
+          </li>`).join('')}
+        </ul>
+        ${reviewIssues('SKD').length ? `<button type="button" class="pf-text-btn" onclick="$('#dlg-profile')?.close(); App.startWeakness('SKD')">⚡ Latih semua kelemahan SKD ${icon('arrowR', 'h-4 w-4')}</button>` : ''}
+      </div>` : ''}
+    </section>`;
+}
+
 function profileProgressHTML(scope = 'SKD_FULL') {
   const actB = activeSkbBucket();
   const extraHistBuckets = actB ? [] : targetSkbKeys();
@@ -6640,8 +6864,9 @@ function profileProgressHTML(scope = 'SKD_FULL') {
     <summary>Latihan dengan jeda atau pembahasan instan</summary>
     <ol>${assisted.slice().reverse().map(record => `<li><div>${esc(profileStamp.format(record.date))}</div><b>${record.score}/${record.max}</b></li>`).join('')}</ol>
   </details>` : '';
+  const recap = isSkd ? profileMateriRecapHTML() : '';
   return `<section class="pf-tryout" aria-labelledby="profile-tryout-title">${summary}${primary}</section>
-    ${skills}${weaknesses}${history}${assistedList}`;
+    ${skills}${recap}${weaknesses}${history}${assistedList}`;
 }
 
 function openReview(scope = 'ALL') {
@@ -6841,7 +7066,7 @@ function openResult({ animate = false } = {}) {
 
   const weak = Object.values(r.bySub).filter(o => o.score / o.max < 0.8)
     .sort((a, b) => a.score / a.max - b.score / b.max).slice(0, 5);
-  const weakHtml = !exam.pack.assessment && weak.length ? `
+  const weakHtml = weak.length ? `
     <div><h4 class="mb-2 font-bold text-neutral">Topik yang perlu diperkuat</h4>
     <ul class="space-y-1.5">${weak.map(o => {
       const m = materiForQuestionBest(o.q, field);
@@ -6986,10 +7211,8 @@ function finishExam() {
   exam.finished = true; exam.paused = false;
   clearExamDraft();
   const r = computeResult();
-  if (!exam.pack.assessment) {
-    saveReview();
-    recordWrongQuestions();
-  }
+  saveReview();
+  recordWrongQuestions();
   if (!exam.pack.noSave) {
     saveExamHistory(r);
     const key = editionKey(exam.pack.key, exam.pack.edition);
@@ -7002,7 +7225,7 @@ function finishExam() {
     results[key] = rec;
     store.set('cpns_results_v3', results);
   }
-  const curWeakFromExam = exam.pack.assessment ? [] : syncWeakMateriFromExam(r, exam);
+  const curWeakFromExam = syncWeakMateriFromExam(r, exam);
   if (exam.pack.hotsStep) recordHotsFinish(exam, r);
   if (exam.pack.plan) planOnCheckpointFinish(exam, r, curWeakFromExam);
   if (exam.pack.plan && exam.pack.planDay) planTouchDay(exam.pack.planDay);
@@ -7457,7 +7680,7 @@ const App = {
     }
     const qs = assessment ? shuffle(pool) : selectQuestions(shuffle(pool), core ? 6 : 10);
     startExam({
-      key: 'MATERI-' + id, group: 'MATERI', kind: 'LATIHAN', mode: 'LATIHAN', preserveMix: true, returnHash: '#/materi/' + id, noSave: !assessment, minutes: 0,
+      key: 'MATERI-' + id, group: 'MATERI', kind: 'LATIHAN', mode: 'LATIHAN', preserveMix: true, returnHash: '#/materi/' + id, noSave: false, minutes: 0,
       assessment, edition: t.edition,
       title: (assessment ? 'Tes Akhir · ' : 'Latihan: ') + t.title,
       compose: `${qs.length} soal latihan topik`, questions: qs
@@ -7842,7 +8065,7 @@ window.registerCPNSQuestions({
     seen.clear(); seenKeys.clear(); seenPatterns.clear(); results = {};
     exam = null; lesson = null; rk = null;
     clearExamDraft('__ALL__'); clearLessonDraft(); clearRkDraft();
-    Object.values(lessonStore || {}).forEach(e => { if (e) { delete e.lastStep; delete e.hiddenHome; } });
+    Object.values(lessonStore || {}).forEach(e => { if (e) { delete e.lastStep; delete e.hiddenHome; delete e.scores; } });
     store.set(LESSON_KEY, lessonStore);
     examHistory = []; store.set(HISTORY_KEY, examHistory);
     store.del('cpns_seen_qids_v2'); store.del('cpns_results_v3');
