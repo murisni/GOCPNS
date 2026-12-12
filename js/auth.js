@@ -8,7 +8,8 @@
   const EXTRA_KEYS = [
     'cpns_rk_read_v1', 'cpns_weak_materi_v1', 'cpns_plan_ended_v1', 'cpns_bookmarks_v1',
     'cpns_wrong_qids_v1', 'cpns_jalur_v1', 'cpns_interview_notes_v1', 'cpns_pauli_best_v1',
-    'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1'
+    'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1',
+    window.CPNSProgress.logKey, 'cpns_daily_log_reset_at'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
   const records = value => Object.entries(value || {}).filter(([key]) => !['__proto__', 'constructor', 'prototype'].includes(key));
@@ -97,7 +98,9 @@
           && Number.isFinite(value.score) && Number.isFinite(value.max)));
         sessions.set(item.id, { id: item.id, date: item.date, group: item.group, score: item.score,
           max: item.max, parts, fresh: Number.isFinite(item.fresh) ? item.fresh : 0,
-          lessons: Number.isFinite(item.lessons) ? item.lessons : 0, assisted: !!item.assisted });
+          lessons: Number.isFinite(item.lessons) ? item.lessons : 0, assisted: !!item.assisted,
+          strict: !!item.strict, policy: item.policy === 'no-live-score-v125' ? item.policy : '',
+          novel: Number.isFinite(item.novel) ? item.novel : 0 });
       }
     }
 
@@ -128,6 +131,12 @@
       cpns_target_v1: target, cpns_plan_v1: plan, cpns_plan_q_v1: sets.length ? { at: plan.at, sets: Object.assign({}, ...sets.map(p => p.sets)) } : null,
       cpns_tombstones_v1: tombstones
     };
+    const logKey = window.CPNSProgress.logKey;
+    const resetLogAt = Math.max(Number(a.cpns_daily_log_reset_at) || 0, Number(b.cpns_daily_log_reset_at) || 0);
+    if (resetLogAt || Array.isArray(a[logKey]) || Array.isArray(b[logKey])) {
+      out.cpns_daily_log_reset_at = resetLogAt;
+      out[logKey] = window.CPNSProgress.mergeDaily(a[logKey], b[logKey]).filter(event => event.at > resetLogAt);
+    }
     if (jalur) out.cpns_jalur_v1 = jalur;
 
     if (dict(a.cpns_rk_read_v1) || dict(b.cpns_rk_read_v1)) {
@@ -690,6 +699,7 @@
           <button type="button" id="pf-edit" class="btn btn-sm pf-edit">Edit profil</button>
         </header>
         ${notice ? `<p class="pf-notice" role="status">${esc(notice)}</p>` : ''}
+        <div class="study-progress-profile">${window.App?.dailyReportButton() || ''}</div>
         <section id="profile-progress" class="pf-content" aria-label="Grafik dan kelemahan">${window.App?.profileProgressHTML(scope) || ''}</section>
         <footer class="pf-footer">
           <div id="pf-sync-box" class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-200/60 px-3 py-2 text-xs">

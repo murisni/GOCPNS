@@ -147,7 +147,7 @@ vm.runInContext(`
     assert.ok(ordered(bucket).every(isActiveQuestion), bucket);
     assert.equal(ordered(bucket).length, bankLen(bucket), bucket);
   }
-  assert.equal(bankTotal(), Object.values(BANK).flat().length - archivedQuestions.size);
+  assert.equal(bankTotal(), Object.values(BANK).flat().filter(q => !archivedQuestions.has(q.id) && !q.measureOnly && !q.reviewOnly).length);
 
   const latestIds = new Set();
   for (const group of ['TWK', 'TIU', 'TKP']) {
@@ -854,3 +854,100 @@ vm.runInContext(`
   console.log('E-BOOK: 15 topik, 45 pasang contoh & latihan, 75 soal test, ' + packsFor('SKD_FULL').length + ' tryout SKD lengkap, dan navigasi tema E-BOOK lolos.');
 })()
 `, context, { filename: 'test-materi-akurat' });
+
+vm.runInContext(String.raw`
+(() => {
+  clearExamDraft('__ALL__');
+  planCfg = null;
+  planQ = null;
+  lesson = null;
+  seen.clear(); seenKeys.clear(); seenPatterns.clear();
+  storeMeasure(null);
+  const oldNow = Date.now, dayOne = new Date(2026, 11, 12, 12).getTime();
+  let now = dayOne;
+  Date.now = () => now;
+  try {
+    for (const pack of packsFor('SKD_FULL').slice(0, 4)) preparePack(pack).questions.forEach(markSeen);
+    const cycle = prepareMeasureCycle(dayOne);
+    assert.ok(cycle.state, JSON.stringify(cycle.missing));
+    const m = cycle.state, index = planQIndex();
+    assert.deepEqual(Object.keys(m.forms), ['1', '15', '30']);
+    const all = Object.values(m.forms).flat().map(id => index.get(id));
+    assert.equal(new Set(all.map(questions.pattern)).size, 330);
+    assert.ok(all.every(q => !seenBefore(q) && !seenPatterns.has(questions.pattern(q))));
+    for (const ids of Object.values(m.forms)) {
+      const pack = ids.map(id => index.get(id));
+      const counts = {};
+      for (const q of pack) {
+        const category = counts[q.category] ||= {};
+        const key = kisi2026.skill(q, 'SKD_' + q.category);
+        category[key] = (category[key] || 0) + 1;
+      }
+      assert.deepEqual(counts, progressTools.blueprint);
+      const tkp = pack.filter(q => q.category === 'TKP');
+      const sizeScore = tkp.reduce((sum, q) => sum + progressTools.optionShape(q).long, 0);
+      assert.ok(sizeScore > 112 && sizeScore < 155, 'uji petunjuk panjang pilihan TKP: ' + sizeScore);
+    }
+    m.attempts[1] = { at: now, deadline: now + 6000000 };
+    storeMeasure(m);
+    for (const q of all) assert.ok(inMeasureBank(q) && !isActiveQuestion(q), q.id);
+    const qs = m.forms[1].map(id => index.get(id));
+    const key = measurePackKey(m, 1);
+    location.hash = '#/planning';
+    startExam({ key, group: 'UKUR_SKD', kind: 'FULL', mode: 'SKD', title: 'Pengukuran SKD Hari 1', questions: qs,
+      measureDay: 1, measureAt: m.at, deadlineAt: m.attempts[1].deadline, minutes: 100 }, { strict: true });
+    assert.equal(exam.remaining, 6000);
+    assert.doesNotMatch(sideHtml(), /Kurang tepat|Skor 5:/);
+    assert.ok(exam.novel.every(Boolean));
+    exam.answers[0] = exam.qs[0].ans;
+    paintQuestion();
+    assert.doesNotMatch($('#x-q').innerHTML, /class="ui-hint"|Jawaban benar/);
+    saveExamDraft();
+    exam = null;
+    now += 60000;
+    assert.ok(restoreExamFromDraft({ silentHash: true, pauseIfTimed: true }));
+    assert.equal(exam.remaining, 5940);
+    assert.equal(exam.elapsed, 60);
+    assert.equal(exam.paused, false);
+    assert.equal(exam.answers[0], exam.qs[0].ans);
+    now = m.attempts[1].deadline + 1000;
+    assert.ok(refreshMeasureClock());
+    assert.equal(exam.remaining, 0);
+    const summary = computeResult();
+    recordMeasuredResult(exam, summary);
+    recordMeasuredResult(exam, { ...summary, total: 550 });
+    assert.equal(measureState().results[1].score, 5);
+    assert.equal(measureState().results[1].empty, 109);
+    assert.match(measureCardHTML(), /Hari 15|5\/550/);
+    assert.equal(progressTools.calendarDay(dayOne, progressTools.dateOffset(dayOne, 14)), 15);
+    const log = progressTools.mergeDaily([{ id: 'one', at: now, title: 'Kuis', kind: 'kuis', score: 4, max: 5 }], [
+      { id: 'one', at: now, title: 'Kuis', kind: 'kuis', score: 4, max: 5 }
+    ]);
+    assert.equal(log.length, 1);
+    assert.equal(log[0].score, 4);
+    store.set(progressTools.logKey, log);
+    recordDailyExam(exam, summary);
+    assert.equal(store.get(progressTools.logKey, []).find(e => e.kind === 'ukur').score, 5);
+    const source = index.get('SKD-TIU-EB-417');
+    const review = scheduleSkillReview(source, 'baca', 0, now);
+    assert.equal(dueForReview(review, now), false);
+    now = review.due;
+    assert.ok(dueForReview(review, now));
+    const other = reviewAlternate(review);
+    assert.ok(other && other.id !== source.id && !inMeasureBank(other));
+    assert.equal(studyHintFor(other, 'TIU').kind, 'order-gap');
+    recordSkillReviewResult({ pack: { skillReview: review.id, reviewDue: review.due }, novel: [true] }, { answered: 1, total: 5, max: 5 }, now);
+    const stageTwo = skillReviews()[review.id];
+    assert.equal(stageTwo.stage, 1);
+    assert.equal(progressTools.calendarDay(now, stageTwo.due), 8);
+    recordSkillReviewResult({ pack: { skillReview: review.id, reviewDue: review.due }, novel: [true] }, { answered: 1, total: 5, max: 5 }, now);
+    assert.equal(skillReviews()[review.id].stage, 1);
+  } finally {
+    Date.now = oldNow;
+    clearExamDraft('__ALL__');
+    exam = null;
+    storeMeasure(null);
+  }
+})()
+`, context, { filename: 'test-progress-30-days' });
+console.log('Tes pengukuran, batas waktu, laporan harian, dan uji ulang lolos pemeriksaan.');

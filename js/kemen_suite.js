@@ -937,7 +937,7 @@
         <div class="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-slate-800">
           <b>Analisis Posisi vs Pesaing (SKD Pesaing = ${c.rivalSkd}):</b>
           <ul class="mt-1 list-disc space-y-1 pl-4">
-            <li>Setiap <b>10 poin keunggulan SKD</b> bernilai <b>0,73 poin akhir</b> (setara <b>1,21 poin</b> di nilai SKB), namun skor SKD <b>500++</b> memastikan lolos perangkingan 3× formasi SKD sekaligus memimpin tabungan awal!</li>
+            <li>Pada simulasi ini, tambahan <b>10 poin SKD</b> bernilai sekitar <b>0,73 poin akhir</b>. Peringkat resmi mengikuti hasil peserta lain dan kuota jabatan.</li>
             ${diffSkd > 0
               ? `<li>Saat ini Anda tertinggal <b>${diffSkd} poin SKD</b>, artinya Anda butuh unggul minimal <b>+${needExtraSkbPts.toFixed(1)} poin di SKB</b> untuk menyalip total nilainya.</li>`
               : `<li>Anda unggul <b>+${Math.abs(diffSkd)} poin SKD</b> atas pesaing tersebut — jaga stabilitas SKB >= 90 untuk mengunci peringkat 1!</li>`}
@@ -1062,7 +1062,7 @@
     const pref = activeTargetBucket();
     const isSkd = anaScope === 'SKD_FULL';
     const pool = isSkd
-      ? hist.filter(h => h.group === 'SKD_FULL')
+      ? hist.filter(h => h.group === 'SKD_FULL' && h.max === 550 && independentTryout(h))
       : hist.filter(h => anaScope === 'ALL_SKB' ? String(h.group || '').startsWith('SKB_') : h.group === anaScope);
     const maxScale = isSkd ? 550 : 100;
     const normPts = pool.slice(-12).map((h, i) => ({
@@ -1077,8 +1077,8 @@
     const statusBadge = !normPts.length
       ? 'Belum ada data tryout di kategori ini'
       : isSkd
-        ? (latest >= 500 ? '🏆 Kandidat Elit Kementerian & Pemda (500++)' : latest >= 430 ? '⚡ Kompetitif Pemda (Kejar 500++ untuk Kemen Pusat)' : latest >= 311 ? '⚠ Lolos PG Dasar — Perlu Kebut +80 Poin' : '🚨 Belum Aman PG — Fokus Materi Kelemahan')
-        : (latest >= 90 ? '🏆 Dominan 60% Bobot SKB (>= 90%)' : latest >= 75 ? '⚡ Cukup Baik — Tingkatkan ke >= 90%' : '🚨 Masih di bawah target SKB 90%');
+        ? 'Catatan CAT Ketat dengan pola baru. Buka Planning untuk hasil paket pengukuran 30 hari.'
+        : (latest >= 90 ? 'Target latihan SKB tercapai.' : 'Gunakan hasil SKB untuk meninjau topik latihan.');
 
     // Agregasi subtes SKD terbaru & kelemahan topik
     const latestRaw = normPts.at(-1)?.raw;
@@ -1101,7 +1101,7 @@
 
     const hasOtherSkb = hist.some(h => String(h.group || '').startsWith('SKB_') && h.group !== pref);
     const tabs = [
-      ['SKD_FULL', '📊 Tren SKD (Target 500++)'],
+      ['SKD_FULL', 'Tren SKD'],
       [pref || 'ALL_SKB', pref ? `🎯 Tren SKB ${roleShortLabel(pref)}` : '🏛️ Tren Semua SKB']
     ];
     if ((!pref || hasOtherSkb) && (!pref || pref !== 'ALL_SKB')) tabs.push(['ALL_SKB', '📚 Semua SKB']);
@@ -1109,7 +1109,7 @@
     d.innerHTML = `
       <div class="modal-box max-w-2xl">
         <div class="flex items-start justify-between gap-3">
-          <div><h3 class="text-lg font-extrabold text-neutral">Analitik Tren &amp; Proyeksi Peluang 500++</h3>
+          <div><h3 class="text-lg font-extrabold text-neutral">Tren nilai latihan</h3>
           <p class="text-xs text-base-content/70">Pantau konsistensi skor tryout, kecepatan, dan topik terlemah lintas sesi.</p></div>
           <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="KemenSuite.closeAll()" aria-label="Tutup">✕</button>
         </div>

@@ -383,6 +383,12 @@
   add('seq-four-cycle', 'Susun empat langkah per putaran dan uji tiap operasi pada dua kemunculan, lalu lanjutkan tahap yang sama.',
     'Lengkapi 60, 30, 34, 68, 62, 31, 35, 70, …',
     'Satu siklus operasinya ÷2, +4, ×2, −6. Sesudah 70, tahap berikutnya −6, sehingga jawabannya 64.');
+  add('seq-geometric', 'Bagi suku baru dengan suku lama. Gunakan rasio yang sama pada suku terakhir.',
+    'Catatan cairan 48, 24, 12, 6 liter. Berapa catatan sesudahnya?',
+    'Rasio setiap langkah 1/2. Suku berikutnya 6 × 1/2 = 3 liter.');
+  add('seq-two-ratios', 'Pisahkan posisi ganjil dan genap. Cari rasio tetap pada masing-masing kelompok.',
+    'Lengkapi 5, 2, 10, 8, 20, 32, 40, ….',
+    'Posisi ganjil dikali 2. Posisi genap dikali 4 dari 2 ke 8 lalu ke 32. Posisi berikutnya genap, sehingga hasilnya 128.');
   add('percent-change', 'Gunakan nilai periode awal sebagai pembagi. Tentukan arah dan besar perubahan.',
     'Jumlah permohonan naik dari 120 menjadi 150. Berapa persentase kenaikannya?',
     'Perubahan 30 dibagi dasar 120, yaitu 25%. Membagi dengan 150 akan menjawab proporsi selisih terhadap nilai baru.');

@@ -143,6 +143,58 @@
 #dlg-profile .pf-footer p { margin-left: auto; color: var(--pf-muted); font-size: .75rem; }
 #dlg-profile .pf-edit-modal { max-width: 29rem; }
 #dlg-profile .pf-edit-modal h2 { margin: 0 0 .8rem; font-size: 1.2rem; font-weight: 900; }
+.study-progress-profile { display: flex; justify-content: flex-start; margin: .75rem 0; }
+#dlg-profile .study-progress-profile { padding-inline: 1rem; }
+.study-progress-modal {
+  max-width: 37rem;
+  max-height: min(86dvh, 44rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+}
+.study-progress-title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .55rem .9rem; }
+.study-progress-title > div { min-width: 0; flex: 1 1 14rem; }
+.study-progress-title > :is(button, form) { flex: 0 0 auto; }
+.study-progress-title h2 { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.study-progress-title p { margin: .18rem 0 0; font-size: .82rem; opacity: .78; }
+.study-progress-dates {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: .9rem 0 .65rem;
+}
+.study-progress-date input {
+  min-height: 2.5rem;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: .55rem;
+  background: transparent;
+  color: inherit;
+  padding: .25rem .6rem;
+}
+.study-progress-list { padding: 0; margin: .55rem 0 0; list-style: none; }
+.study-progress-list > :is(li, div) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .65rem;
+  min-width: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  padding: .6rem 0;
+}
+.study-progress-list li div { min-width: 0; }
+.study-progress-list :is(strong, small, span) { display: block; overflow-wrap: anywhere; }
+.study-progress-list :is(small, span) { font-size: .78rem; opacity: .8; }
+.study-progress-list :is(li, dd) { font-size: .9rem; }
+.study-progress-list li button { flex-shrink: 0; }
+.study-progress-points { text-align: right; flex: 0 0 auto; }
+.study-progress-list dt { flex-shrink: 0; }
+.study-progress-list dd { margin: 0; flex: 1; }
+.study-progress-empty { font-size: .88rem; opacity: .8; padding: .8rem 0; }
+@media (max-width: 480px) {
+  .study-progress-modal { width: 100%; padding: .85rem; }
+  .study-progress-card .study-progress-title > div { flex-basis: 100%; }
+}
 :is(#dlg-profile, #pf-page) .pf-editor-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 @media (max-width: 639px) {
   #dlg-profile .pf-modal { width: 100%; max-height: 92dvh; }
