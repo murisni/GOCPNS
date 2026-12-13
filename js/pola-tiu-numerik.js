@@ -10,19 +10,19 @@
         `Akar bagian dalam √${b*b} = ${b}, sehingga akar luar adalah √(${a} + ${b}) = √${r*r} = ${r}.`, `Pengurangannya di luar akar. Hasilnya ${r} − 2 = ${r-2}.`);
     }],
     ['bentuk-dua-akar', 'Sederhanakan √(a + 2√b)', 'Cari dua bilangan yang jumlahnya sama dengan bagian rasional dan hasil kalinya sama dengan isi akar bagian dalam.', '(√m + √n)² = m + n + 2√(mn).', i => {
-      const m=2, n=[3,5,7,11,13,17,19][i];
+      const m=2, n=[3,5,7,11,13,17,19,23,29][i];
       return answers(`Bentuk setara dari √(${m+n} + 2√${m*n}) adalah …`, `√${m} + √${n}`,
         [`√${n} − √${m}`, `√${m+n}`, `${m} + √${n}`, `√${m*n}`],
         `${m} + ${n} = ${m+n} dan ${m} × ${n} = ${m*n}.`, `Kuadrat dari √${m} + √${n} menghasilkan bentuk di dalam akar luar. Jumlahnya positif, maka itulah nilai akar utama.`);
     }],
     ['selisih-dua-akar', 'Sederhanakan √(a − 2√b)', 'Cari dua bilangan yang cocok dengan jumlah dan hasil kali. Urutkan akar yang lebih besar dahulu agar selisihnya tidak negatif.', '√(m + n − 2√(mn)) = |√m − √n|.', i => {
-      const m=[5,7,11,13,17,19,23][i], n=3;
+      const m=[5,7,11,13,17,19,23,29,31][i], n=3;
       return answers(`Bentuk setara dari √(${m+n} − 2√${m*n}) adalah …`, `√${m} − √${n}`,
         [`√${n} − √${m}`,`√${m} + √${n}`,`√${m-n}`,`√${m*n}`],
         `${m} + ${n} = ${m+n} dan ${m} × ${n} = ${m*n}.`, `Bentuk dalam akar sama dengan (√${m} − √${n})². Karena ${m} > ${n}, hasil akar utamanya √${m} − √${n}.`);
     }],
     ['radikal-sejenis', 'Gabungkan akar sejenis', 'Keluarkan faktor kuadrat sempurna dari setiap akar. Jumlahkan koefisien hanya setelah bentuk akarnya sama.', '√(k²d) = k√d untuk k ≥ 0.', i => {
-      const d=[2,3,5,6,7,10,11][i], a=4+i, b=2;
+      const d=[2,3,5,6,7,10,11,13,14][i], a=4+i, b=2;
       return answers(`Sederhanakan √${a*a*d} + √${b*b*d} − √${d}.`, `${a+b-1}√${d}`,
         [`${a}√${d}`,`${a+b}√${d}`,`${a+b+1}√${d}`,`√${(a*a+b*b-1)*d}`],
         `Pecah √${a*a*d} menjadi ${a}√${d}, dan √${b*b*d} menjadi ${b}√${d}.`, `Koefisiennya ${a} + ${b} − 1 = ${a+b-1}, jadi hasilnya ${a+b-1}√${d}.`);
@@ -33,7 +33,7 @@
         `√(x²) = |x| = ${x}.`, `Mengurangkan x yang negatif berarti menambah ${x}. Hasilnya ${2*x}.`);
     }],
     ['rasionalisasi', 'Rasionalisasi dengan sekawan', 'Ubah tanda di antara dua suku penyebut. Kalikan pembilang dan penyebut dengan bentuk sekawan yang sama.', '(a − b)(a + b) = a² − b².', i => {
-      const d=[2,3,5,6,7,10,11][i], k=3+i, top=k*k-d;
+      const d=[2,3,5,6,7,10,11,13,14][i], k=3+i, top=k*k-d;
       return answers(`Sederhanakan ${frac(top,`${k} − √${d}`)}.`, `${k} + √${d}`,
         [`${k} − √${d}`, `${top} + √${d}`, `${k} + ${d}`, `√${top}`],
         `Kalikan pecahan dengan (${k} + √${d})/(${k} + √${d}).`, `Penyebut menjadi ${k}² − ${d} = ${top}. Faktor ${top} habis dicoret, menyisakan ${k} + √${d}.`);
@@ -65,10 +65,15 @@
         [i+1,i+2,i+4,i+5], `Bagian pembagian menjadi ${frac(2*a,b)} × ${frac(b,a)} = 2.`, `Tambahkan ${i+1} untuk memperoleh ${i+3}.`);
     }],
     ['desimal-berulang', 'Ubah desimal berulang ke pecahan', 'Geser koma sebanyak panjang blok berulang. Kurangkan dua bilangan yang ekor desimalnya sejajar.', 'Jika x = 0,abab…, maka 99x = ab.', i => {
-      const k=[2,3,4,5,6,7,8][i], block=11*k;
-      return answers(`Pecahan paling sederhana untuk desimal 0,${block}${block}${block}… adalah …`, frac(k,9),
-        [frac(k,11),frac(k,10),frac(k+1,9),frac(k-1,9)], `Misalkan x = 0,${block}${block}…. Maka 100x = ${block},${block}${block}….`,
-        `Kurangkan sehingga 99x = ${block}. Pecahan ${frac(block,99)} disederhanakan menjadi ${frac(k,9)}.`);
+      const block=[22,33,44,55,66,77,88,11,29][i];
+      const divisor = [99,33,11,9,3,1].find(factor => block % factor === 0);
+      const reduced = frac(block/divisor,99/divisor);
+      const k = block/11;
+      const distractors = i < 7 ? [frac(k,11),frac(k,10),frac(k+1,9),frac(k-1,9)]
+        : [frac(block,100),frac(block,90),frac(block+1,99),frac(block-1,99)];
+      return answers(`Pecahan paling sederhana untuk desimal 0,${block}${block}${block}… adalah …`, reduced,
+        distractors, `Misalkan x = 0,${block}${block}…. Maka 100x = ${block},${block}${block}….`,
+        `Kurangkan sehingga 99x = ${block}. Bentuk paling sederhana dari ${frac(block,99)} adalah ${reduced}.`);
     }],
     ['kpk', 'KPK untuk hitungan berimpit', 'Uraikan setiap bilangan ke faktor prima. Ambil pangkat tertinggi dari tiap prima yang muncul.', '', i => {
       const m=i+1, a=6*m, b=10*m;

@@ -63,6 +63,7 @@ function prepareMeasureCycle(at = Date.now()) {
   for (const id of loadLessonDraft()?.queue || []) block(index.get(questions.resolve(id)));
   for (const t of MATERI) {
     for (const q of customQuestions(t)) block(q);
+    for (const q of t.planningQuestions || []) block(q);
     for (const step of t.patterns || []) {
       block(step.example);
       for (const q of step.quiz || []) block(q);
@@ -71,7 +72,8 @@ function prepareMeasureCycle(at = Date.now()) {
   const pools = Object.fromEntries(Object.keys(progressTools.blueprint).map(c => {
     const bucket = 'SKD_' + c;
     const dedicated = (BANK[bucket] || []).filter(q => q.measureOnly && questions.valid(q) && !inMeasureBank(q) && kisi2026.inScope(q, bucket));
-    return [c, dedicated.concat(advancedSkdPool(bucket)).filter(isPlanningSkdQuestion)];
+    const general = advancedSkdPool(bucket).filter(q => !q.tiuPatternTryout);
+    return [c, dedicated.concat(general).filter(isPlanningSkdQuestion)];
   }));
   const built = progressTools.measuredForms({
     pools, excluded, pattern: questions.pattern,

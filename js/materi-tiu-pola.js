@@ -34,7 +34,8 @@
       };
       const worked = variant(0);
       return { kind: 'core', title, cue: rule, formula, example: make(0, worked), steps: worked.steps, quiz: [make(1), make(2)],
-        final: make(4), retests: [5, 6].map(i => ({ ...make(i), reviewOnly: true })) };
+        final: make(4), retests: [5, 6].map(i => ({ ...make(i), reviewOnly: true })),
+        planning: { ...make(7), tiuPatternPlanning: true }, tryout: { ...make(8), tiuPatternTryout: true } };
     });
     const test = Array.from({ length: 5 }, (_, i) => patterns[Math.round(i * (patterns.length - 1) / 4)].final);
     const sections = patterns.map(pattern => ({
@@ -51,8 +52,10 @@
       edition, lessonEdition: edition, buckets: [], sections,
       patterns: patterns.map(({ title, cue, kind, example, quiz }) => ({ title, cue, kind, example, quiz, independentHint: true })),
       reviewQuestions: patterns.flatMap(pattern => pattern.retests),
+      planningQuestions: patterns.map(pattern => pattern.planning),
       questions: test
     });
+    window.registerCPNSQuestions({ packId: topicId + '-tryout', bucket: 'SKD_TIU', questions: patterns.map(pattern => pattern.tryout) });
   }
 
   window.CPNSTiuPola = { add, answers, number };

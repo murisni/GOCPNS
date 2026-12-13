@@ -650,7 +650,7 @@ vm.runInContext(`
     App.setMateriGroup(filter);
     assert.ok(topics.every(t => !displayed(t)), filter);
   }
-  assert.ok(planPoolTopics({ test: 'SKD' }).every(t => !t.theme));
+  assert.ok(planPoolTopics({ test: 'SKD' }).every(t => !t.theme || t.theme === 'Pola TIU'));
   assert.ok(rkGlobalTopics('TWK').every(t => !t.theme));
 
   const ids = new Set();
@@ -867,6 +867,8 @@ vm.runInContext(String.raw`
   const skillCounts = {};
   const ids = new Set();
   const content = new Set();
+  const authored = activeBank('SKD_TIU').filter(q => q.tiuPatternTryout);
+  assert.equal(authored.length, 87);
   try {
     location.hash = '#/materi/pola-tiu'; route();
     assert.match(html, /Materi Pola TIU/);
@@ -878,7 +880,13 @@ vm.runInContext(String.raw`
       const steps = lessonSteps(topic);
       assert.equal(steps.length, topic.patterns.length + 1);
       assert.equal(topic.reviewQuestions.length, 2 * topic.patterns.length);
-      const pool = [...topic.questions, ...topic.reviewQuestions];
+      assert.equal(topic.planningQuestions.length, topic.patterns.length);
+      assert.ok(planPoolTopics({ test: 'SKD' }).includes(topic));
+      const forTryout = authored.filter(q => q.materiId === topic.id);
+      const pool = [...topic.questions, ...topic.reviewQuestions, ...topic.planningQuestions, ...forTryout];
+      assert.equal(forTryout.length, topic.patterns.length);
+      assert.deepEqual(planLessonPool(topic), topic.planningQuestions);
+      assert.deepEqual(new Set(topic.planningQuestions.map(q => q.fam)), new Set(forTryout.map(q => q.fam)));
       for (const [i, step] of topic.patterns.entries()) {
         assert.equal(lessonPlan(topic)[i + 1].length, 2);
         assert.equal(step.quiz.length, 2);
@@ -906,6 +914,18 @@ vm.runInContext(String.raw`
       }
     }
     assert.equal(Object.keys(skillCounts).length, 10);
+    const prepared = packsFor('SKD_FULL').map(preparePack);
+    const inTryouts = new Set(prepared.flatMap(p => p.questions.filter(q => q.tiuPatternTryout).map(q => q.id)));
+    assert.ok(authored.every(q => inTryouts.has(q.id)), 'seluruh varian pola TIU masuk ke tryout lengkap');
+    for (const pack of prepared) {
+      assert.equal(pack.questions.length, 110, pack.key);
+      for (const [category, count] of Object.entries(FULL_MIX)) {
+        assert.equal(pack.questions.filter(q => q.category === category).length, count, pack.key);
+      }
+    }
+    location.hash = '#/materi/ebook'; route();
+    for (const topic of topics) assert.ok(html.includes('#/materi/' + topic.id));
+    assert.match(html, /id="akurat-TIU"[\s\S]+Pola TIU · Verbal[\s\S]+Pola TIU · Numerik[\s\S]+Pola TIU · Figural/);
     const ceritaLanjutan = topics.find(t => t.id === 'pola-tiu-cerita-lanjutan');
     const logikaLanjutan = topics.find(t => t.id === 'pola-tiu-logika-lanjutan');
     assert.equal(ceritaLanjutan.patterns.length, 8);
@@ -987,6 +1007,8 @@ vm.runInContext(String.raw`
 
     const diagnostic = planPackByKey(planChkKey(planCfg, 1));
     assert.equal(new Set(diagnostic.questions.map(q => q.category)).size, 3);
+    const newTiu = diagnostic.questions.filter(q => q.tiuPatternTryout);
+    assert.deepEqual(new Set(newTiu.map(tiuType)), new Set(Object.keys(TIU_MIX)));
     exam = { pack: diagnostic, qs: diagnostic.questions, spent: diagnostic.questions.map(() => 0),
       answers: diagnostic.questions.map(q => q.category === 'TIU' ? null : q.ans) };
     const result = computeResult();
@@ -994,6 +1016,7 @@ vm.runInContext(String.raw`
     assert.equal(planCfg.phases[1].sectionScores.TIU.score, 0);
     const day = planBuild(planCfg)[1];
     assert.equal(day.focusGroup, 'TIU');
+    assert.ok(day.topics.some(t => newTiu.some(q => q.materiId === t.id)));
     const dialog = planDlg('dlg-plan-day');
     dialog.showModal = () => { dialog.open = true; };
     App.planDay(day.no);
@@ -1004,6 +1027,7 @@ vm.runInContext(String.raw`
     const topicKeys = new Set(day.topics.flatMap(planLessonPool).map(questions.key));
     assert.ok(drill.questions.length && drill.questions.length <= 15);
     assert.ok(drill.questions.every(q => q.category === 'TIU' && topicKeys.has(questions.key(q)) && isPlanningSkdQuestion(q)));
+    assert.ok(drill.questions.some(q => q.tiuPatternPlanning && day.topics.some(t => t.id === q.materiId)));
     planTouchDay(day.no, { lockFocus: true });
     const savedTopics = day.topics.map(t => t.id);
 
@@ -1070,7 +1094,7 @@ vm.runInContext(String.raw`
     assert.deepEqual(Object.keys(m.forms), ['1', '15', '30']);
     const all = Object.values(m.forms).flat().map(id => index.get(id));
     assert.equal(new Set(all.map(questions.pattern)).size, 330);
-    assert.ok(all.every(q => !seenBefore(q) && !seenPatterns.has(questions.pattern(q)) && isPlanningSkdQuestion(q)));
+    assert.ok(all.every(q => !seenBefore(q) && !seenPatterns.has(questions.pattern(q)) && isPlanningSkdQuestion(q) && !q.tiuPatternTryout));
     assert.ok(!all.some(q => questions.pattern(q) === questions.pattern(index.get(persistedOnly))));
     for (const ids of Object.values(m.forms)) {
       const pack = ids.map(id => index.get(id));
@@ -1088,9 +1112,10 @@ vm.runInContext(String.raw`
     m.attempts[1] = { at: now, deadline: now + 6000000 };
     storeMeasure(m);
     for (const q of all) assert.ok(inMeasureBank(q) && !isActiveQuestion(q), q.id);
-    const focusTopic = MATERI.find(t => t.id === 'tiu-deret-kasus-v25');
+    const focusTopic = MATERI.find(t => t.id === 'pola-tiu-deret');
     const focusedDrill = planBuildWeightedDrill({ at: dayOne, test: 'SKD' }, { no: 2, focusGroup: 'TIU', topics: [focusTopic] });
-    assert.ok(focusedDrill.length && focusedDrill.every(q => q.category === 'TIU' && !inMeasureBank(q)));
+    assert.equal(focusedDrill.length, focusTopic.planningQuestions.length);
+    assert.ok(focusedDrill.every(q => q.materiId === focusTopic.id && focusTopic.planningQuestions.includes(q) && !inMeasureBank(q)));
     const qs = m.forms[1].map(id => index.get(id));
     const key = measurePackKey(m, 1);
     location.hash = '#/planning';

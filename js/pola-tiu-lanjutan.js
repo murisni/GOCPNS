@@ -71,19 +71,23 @@
     ['akun diaktifkan', 'alamat surel terkonfirmasi', 'sandi sementara dikirim'],
     ['ruangan dapat dipakai', 'pemesanan tervalidasi', 'petugas membuka pintu'],
     ['laporan dipublikasikan', 'naskah telah diperiksa', 'pemberitahuan untuk pembaca terbit'],
-    ['peminjaman diperpanjang', 'buku belum dipesan anggota lain', 'tanggal baru tercatat']
+    ['peminjaman diperpanjang', 'buku belum dipesan anggota lain', 'tanggal baru tercatat'],
+    ['pesanan diteruskan', 'alamat tujuan sudah diverifikasi', 'jadwal pengantaran tampil'],
+    ['akses ruang diberikan', 'izin kunjungan terdaftar', 'pemohon menerima kode pintu']
   ];
   const members = [
     ['petugas loket','anggota tim verifikasi'], ['pengelola katalog','pemegang kartu khusus'],
     ['peserta orientasi','penerima sertifikat'], ['anggota koperasi','pengurus unit keuangan'],
     ['pemohon layanan','pengguna mesin antrean'], ['penguji internal','pegawai bersertifikat'],
-    ['relawan desa','peserta pelatihan daring']
+    ['relawan desa','peserta pelatihan daring'], ['pengurus gudang','anggota tim pemeriksa'],
+    ['pemeriksa fasilitas','petugas terdaftar']
   ];
   const tasks = [
     ['Arsip','Barang','Cetak','Data','Entri','Foto'], ['Gudang','Humas','Izin','Jadwal','Katalog','Loket'],
     ['Memo','Nota','Otorisasi','Pajak','Rapat','Surat'], ['Tiket','Unggah','Verifikasi','Wawancara','Audit','Bukti'],
     ['Kas','Terima','Dokumen','Mutasi','Label','Uji'], ['Saring','Bagi','Hitung','Cap','Salin','Kirim'],
-    ['Kunci','Atur','Terbit','Buka','Umum','Validasi']
+    ['Kunci','Atur','Terbit','Buka','Umum','Validasi'], ['Terima','Sisir','Bungkus','Serah','Beri kode','Catat'],
+    ['Cetak ulang','Pustaka','Jilid','Distribusi','Simpan','Pindai']
   ];
 
   add('Verbal', 'logika-lanjutan', 'Logika dan Penjadwalan Lanjutan', 'Verbal - Silogisme', [

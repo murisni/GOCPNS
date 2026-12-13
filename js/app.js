@@ -525,8 +525,8 @@ function isHotsQuestion(q) {
 function rankSkdPool(bucket, rankFn) {
   return [...interleaveTryoutPool(bucket)].sort((a, b) => rankFn(b) - rankFn(a));
 }
-function selectBySkill(pool, bucket, count, targets, blocked = new Set()) {
-  const picked = [], keys = new Set();
+function selectBySkill(pool, bucket, count, targets, blocked = new Set(), initial = []) {
+  const picked = initial.slice(), keys = new Set(picked.map(questions.key));
   const add = (candidates, size) => {
     if (size <= 0) return;
     const fresh = selectQuestions(candidates, size, new Set([...blocked, ...keys]));
@@ -549,7 +549,7 @@ function selectBySkill(pool, bucket, count, targets, blocked = new Set()) {
   return picked;
 }
 
-function selectTiuByMix(pool, total, seed, blocked = new Set()) {
+function selectTiuByMix(pool, total, seed, blocked = new Set(), initial = []) {
   const mix = Object.entries(TIU_MIX);
   const quotas = mix.map(([, count]) => Math.round(count * total / FULL_MIX.TIU));
   quotas[1] += total - quotas.reduce((sum, count) => sum + count, 0);
@@ -562,7 +562,7 @@ function selectTiuByMix(pool, total, seed, blocked = new Set()) {
   const picked = mix.flatMap(([type], i) => {
     if (quotas[i] <= 0) return [];
     const targets = tiuTargetsFor(type, quotas[i]);
-    return selectBySkill(pool.filter(q => tiuType(q) === type), 'SKD_TIU', quotas[i], targets, blocked);
+    return selectBySkill(pool.filter(q => tiuType(q) === type), 'SKD_TIU', quotas[i], targets, blocked, initial.filter(q => tiuType(q) === type));
   });
   const fill = selectQuestions(pool, total - picked.length, new Set(picked.map(questions.key)));
   return shuffle(picked.concat(fill), seed);
@@ -683,17 +683,35 @@ function skbPerkantoranUltraPack() {
   };
 }
 
+function distributeTiuTryoutPatterns(questions, count) {
+  const forms = Array.from({ length: count }, () => new Map());
+  if (!count) return forms;
+  for (const skill of Object.values(kisi2026.tiuTypes).flat()) {
+    const variants = questions.filter(q => kisi2026.skill(q, 'SKD_TIU') === skill);
+    const offset = hashStr(skill) % count;
+    variants.forEach((q, i) => {
+      const form = forms[(offset + i) % count];
+      if (!form.has(skill)) form.set(skill, []);
+      form.get(skill).push(q);
+    });
+  }
+  return forms;
+}
+
 function packsFor(group) {
   if (group === 'SKD_FULL') {
     const twk = interleaveTryoutPool('SKD_TWK'), tiu = interleaveTryoutPool('SKD_TIU'), tkp = interleaveTryoutPool('SKD_TKP');
     const n = Math.min(Math.floor(twk.length / FULL_MIX.TWK), Math.floor(tiu.length / FULL_MIX.TIU), Math.floor(tkp.length / FULL_MIX.TKP));
     const out = [];
+    const ordinaryTiu = tiu.filter(q => !q.tiuPatternTryout);
+    const patterns = distributeTiuTryoutPatterns(tiu.filter(q => q.tiuPatternTryout), n);
     const usedTwk = new Set(), usedTiu = new Set(), usedTkp = new Set();
     for (let i = 0; i < n; i++) {
       const twkPart = shuffle(selectSkdBySkill(twk, 'SKD_TWK', FULL_MIX.TWK, usedTwk), 'skd-full-twk-' + i);
       twkPart.forEach(q => usedTwk.add(questions.key(q)));
-      const tiuPart = selectTiuByMix(tiu, FULL_MIX.TIU, 'skd-full-' + i, usedTiu);
-      tiuPart.forEach(q => usedTiu.add(questions.key(q)));
+      const tiuBase = selectTiuByMix(ordinaryTiu, FULL_MIX.TIU, 'skd-full-' + i, usedTiu);
+      tiuBase.forEach(q => usedTiu.add(questions.key(q)));
+      const tiuPart = tiuBase.map(q => patterns[i].get(kisi2026.skill(q, 'SKD_TIU'))?.shift() || q);
       const tkpPart = shuffle(selectSkdBySkill(tkp, 'SKD_TKP', FULL_MIX.TKP, usedTkp), 'skd-full-tkp-' + i);
       tkpPart.forEach(q => usedTkp.add(questions.key(q)));
       const qs = [...twkPart, ...tiuPart, ...tkpPart];
@@ -729,7 +747,8 @@ function preparePack(pack) {
     const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
     if (pack.kind !== 'FULL') return selectQuestions(pool, base.length);
     if (bucket !== 'SKD_TIU') return selectSkdBySkill(pool, bucket, base.length);
-    return selectTiuByMix(pool, base.length, pack.key + ':tiu');
+    const assigned = base.filter(q => q.tiuPatternTryout && isActiveQuestion(q) && !seenBefore(q));
+    return selectTiuByMix(pool, base.length, pack.key + ':tiu', new Set(), assigned);
   });
   const mix = Object.keys(TIU_MIX).map(type => `${selected.filter(q => tiuType(q) === type).length} ${type.toLowerCase()}`).join(', ');
   return { ...pack, questions: selected, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
@@ -1424,7 +1443,7 @@ const archivedQuestions = window.CPNSBankCuration.curate(BANK, workshopOwners);
 function isAdvancedSkdQuestion(q) {
   return isActiveQuestion(q) && ['TWK', 'TIU', 'TKP'].includes(q.category) && q.options?.length === 5 &&
     Boolean(q.explanation) && questions.valid(q) &&
-    !/^strategi nilai/i.test(q.sub || '') && (workshopOwners.has(q.id) || window.CPNSBankCuration.reviewedPractice.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
+    !/^strategi nilai/i.test(q.sub || '') && (q.tiuPatternTryout || workshopOwners.has(q.id) || window.CPNSBankCuration.reviewedPractice.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
       /level sulit|terkini|kecukupan data lanjut/i.test(q.sub || ''));
 }
 function advancedSkdPool(bucket) {
@@ -1649,7 +1668,7 @@ function ebookTopicForQuestion(q, bucketHint = '') {
   return id ? (MATERI.find(m => m.id === id) || null) : null;
 }
 function ebookCompanionForTopic(t) {
-  if (!t) return null;
+  if (!t || t.planningQuestions) return null;
   if (t.theme === 'E-BOOK') return t;
   const hint = `${t.id} ${t.title} ${(t.subs || []).join(' ')}`;
   if (t.group === 'TWK') {
@@ -2669,7 +2688,9 @@ function renderMateri(id) {
   const isEbook = isSkd && ui.materiGroup === 'E-BOOK';
   const isTiuPatterns = isSkd && ui.materiGroup === 'Pola TIU';
   const isThemed = isSkd && Boolean(materiThemeRoute(ui.materiGroup));
-  const skdAll = MATERI.filter(t => isThemed ? t.theme === ui.materiGroup : t.group !== 'SKB' && !t.theme);
+  const skdAll = MATERI.filter(t => isThemed
+    ? t.theme === ui.materiGroup || (isEbook && t.theme === 'Pola TIU')
+    : t.group !== 'SKB' && !t.theme);
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
   const resumeTopicIds = new Set((isSkd ? skdAll : skbAll).map(t => t.id));
   const inMateriTab = ({ pack }) => {
@@ -2779,9 +2800,13 @@ function renderMateri(id) {
   const cards = isThemed
     ? sections.map(([group, label]) => {
         const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
+        const ebookTiu = isEbook && group === 'TIU';
+        const grid = ebookTiu ? topicGrid(topics.filter(t => t.theme === 'E-BOOK')) +
+          ['Verbal', 'Numerik', 'Figural'].map(name => `<h3 class="mb-2 mt-4 text-sm font-extrabold text-slate-900">Pola TIU · ${name}</h3>
+            ${topicGrid(topics.filter(t => t.patternGroup === name))}`).join('') : topicGrid(topics);
         return topics.length ? `<section class="mb-5" aria-labelledby="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}">
           <h2 id="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}" class="mb-2 text-sm font-extrabold text-slate-900">${label}</h2>
-          ${topicGrid(topics)}
+          ${grid}
         </section>` : '';
       }).join('')
     : list.length ? topicGrid(list) : '';
@@ -4653,7 +4678,7 @@ function planPoolTopics(cfg) {
   const skb = MATERI.filter(t => t.group === 'SKB' && t.skbCategory === cfg.cat && stepCount(t) > 0)
     .filter(t => cfg.cat !== 'AUDITOR' || t.buckets?.includes('SKB_AUDITOR'));
   if (cfg.test === 'SKB') return skb;
-  const skd = MATERI.filter(t => !t.theme && ['TWK', 'TIU', 'TKP'].includes(t.group) && stepCount(t) > 0);
+  const skd = MATERI.filter(t => (!t.theme || t.planningQuestions) && ['TWK', 'TIU', 'TKP'].includes(t.group) && stepCount(t) > 0);
   if (cfg.test === 'GABUNG' && cfg.cat) {
     return skd.concat(skb);
   }
@@ -4742,6 +4767,10 @@ function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, se
   const take = (items, limit) => Array.from({ length: Math.min(items.length, limit) }, (_, i) =>
     items[(visits[focusGroup] * limit + i) % items.length]);
   const picked = take(focus, 2);
+  const patternBooks = focus.filter(t => t.planningQuestions);
+  if (patternBooks.length && !picked.some(t => t.planningQuestions)) {
+    picked[1] = patternBooks[visits[focusGroup] % patternBooks.length];
+  }
   const extra = take(recall, 2 - picked.length);
   return { topics: picked.concat(extra), recallIds: extra.map(t => t.id), focusGroup };
 }
@@ -4975,6 +5004,7 @@ function planQIndex() {
     customQuestions(t).forEach(q => planIdx.set(q.id, q));
     t.patterns?.forEach(st => [st.example, ...st.quiz].forEach(q => planIdx.set(q.id, q)));
     t.reviewQuestions?.forEach(q => planIdx.set(q.id, q));
+    t.planningQuestions?.forEach(q => planIdx.set(q.id, q));
     referenceLessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
     coreLesson(t)?.forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
   });
@@ -4988,11 +5018,12 @@ function planPickStratified(pool, count, seed, preferSubs = [], blockedKeys = ne
     const valid = pool.filter(q => isActiveQuestion(q) && questions.valid(q) && (q.level === 'HOTS' || isV60Question(q) || (q.q || '').length <= 1500) && !exclSet.has(questions.key(q)) && !used.has(questions.key(q)));
     const bySub = new Map();
     valid.forEach(q => {
-      const k = q.sub || 'Umum';
+      const k = q.tiuPatternPlanning ? q.materiId : q.sub || 'Umum';
       if (!bySub.has(k)) bySub.set(k, []);
       bySub.get(k).push(q);
     });
-    const subKeys = shuffle([...bySub.keys()], seed + 'sub').sort((a, b) => (prefSet.has(a.toLowerCase()) ? 0 : 1) - (prefSet.has(b.toLowerCase()) ? 0 : 1));
+    const priority = key => bySub.get(key)[0].tiuPatternPlanning ? 2 : Number(prefSet.has(key.toLowerCase()));
+    const subKeys = shuffle([...bySub.keys()], seed + 'sub').sort((a, b) => priority(b) - priority(a));
     subKeys.forEach(k => {
       bySub.set(k, bySub.get(k).sort((a, b) => (seenBefore(a) ? 1 : 0) - (seenBefore(b) ? 1 : 0) || (isEbookQuestion(b) ? 1 : 0) - (isEbookQuestion(a) ? 1 : 0) || (isHotsQuestion(b) ? 1 : 0) - (isHotsQuestion(a) ? 1 : 0) || hashStr(a.id + seed) - hashStr(b.id + seed)));
     });
@@ -5076,9 +5107,14 @@ function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = 
     return planPickWithTopics(pool, count, seed + bucket, preferSubs, blockedKeys, preferTopicIds, bucket, fallbackExclKeys)
       .concat(ebPool, stdPool);
   };
+  const tiu = candidates('SKD_TIU', nTiu);
+  const newPatterns = nTiu >= 3 ? Object.keys(TIU_MIX).flatMap(type => {
+    const pool = tiu.filter(q => q.tiuPatternTryout && tiuType(q) === type && !seenBefore(q));
+    return selectQuestions(pool, 1, blockedKeys);
+  }) : [];
   return [
     ...selectSkdBySkill(candidates('SKD_TWK', nTwk), 'SKD_TWK', nTwk, blockedKeys),
-    ...selectTiuByMix(candidates('SKD_TIU', nTiu), nTiu, seed + 'tiu-mix', blockedKeys),
+    ...selectTiuByMix(tiu, nTiu, seed + 'tiu-mix', blockedKeys, newPatterns),
     ...selectSkdBySkill(candidates('SKD_TKP', nTkp), 'SKD_TKP', nTkp, blockedKeys)
   ];
 }
@@ -5143,6 +5179,7 @@ function isPlanningSkdQuestion(q) {
 }
 
 function planLessonPool(t) {
+  if (t.planningQuestions) return t.planningQuestions;
   if (!coreLesson(t)) return materiPool(t);
   const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || [])).filter(isPlanningSkdQuestion);
   const eb = ebookCompanionForTopic(t);
@@ -5209,7 +5246,7 @@ function planPackByKey(key) {
     const topicKey = topics.map(t => t.id).join(',');
     const focusedDrill = topics.length > 0 && slot.startsWith('DR-') && cfg.test !== 'SKB';
     const keepCompleted = !focusedDrill && Boolean(results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
-    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-fokus:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '');
+    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-pola:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '');
     return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum);
   };
 
@@ -6893,7 +6930,7 @@ function profileMateriRecapHTML() {
   const themesHtml = [
     sumTheme('Materi Standar', 'twk', '#/materi/skd', t => !t.theme),
     sumTheme('Buku AKURAT!', 'tiu', '#/materi/akurat', t => t.theme === 'AKURAT!'),
-    sumTheme('Kurasi E-BOOK', 'tkp', '#/materi/ebook', t => t.theme === 'E-BOOK')
+    sumTheme('Kurasi E-BOOK', 'tkp', '#/materi/ebook', t => t.theme === 'E-BOOK' || t.theme === 'Pola TIU')
   ].filter(Boolean).join('');
 
   const subStats = ['TWK', 'TIU', 'TKP'].map(cat => {
