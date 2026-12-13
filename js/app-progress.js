@@ -6,11 +6,13 @@ const dailyDateLabel = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 
 const dailyTimeLabel = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 const progressId = () => globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2));
 const independentTryout = r => !r.assisted && r.strict && r.policy === 'no-live-score-v125' && r.novel * 5 === r.max;
-function unseenInSession(qs) {
+function unseenInSession(qs, review = false) {
   const used = new Set();
   return qs.map(q => {
-    const pattern = questions.pattern(q);
-    const fresh = !seenBefore(q) && !seenPatterns.has(pattern) && !used.has(pattern);
+    // Authored rechecks share a method, including numeric templates, but use a new item.
+    const authoredReview = review && q.reviewOnly && q.materiId;
+    const pattern = authoredReview ? questions.key(q) : questions.pattern(q);
+    const fresh = !seenBefore(q) && (authoredReview || !seenPatterns.has(pattern)) && !used.has(pattern);
     used.add(pattern);
     return fresh;
   });
@@ -243,6 +245,11 @@ function scheduleSkillReview(q, reason, score, at = Date.now()) {
 function reviewAlternate(entry) {
   const source = planQIndex().get(questions.resolve(entry.id));
   if (!source) return null;
+  const authored = source.materiId && MATERI.find(t => t.id === source.materiId)?.reviewQuestions;
+  if (authored) {
+    const fresh = authored.filter(q => q.fam === source.fam && q.id !== source.id && !seenBefore(q));
+    return shuffle(fresh, entry.id + ':' + entry.due)[0] || null;
+  }
   const bucket = reviewBucket(source, { group: '' });
   if (!bucket) return null;
   const fingerprint = questions.pattern(source);

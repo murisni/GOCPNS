@@ -857,6 +857,124 @@ vm.runInContext(`
 
 vm.runInContext(String.raw`
 (() => {
+  const topics = MATERI.filter(t => t.theme === 'Pola TIU');
+  const blueprint = progressTools.blueprint.TIU;
+  assert.equal(topics.length, 12);
+  assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 87);
+  const originalShell = shell;
+  let html = '';
+  shell = (_, markup) => { html = markup; };
+  const skillCounts = {};
+  const ids = new Set();
+  const content = new Set();
+  try {
+    location.hash = '#/materi/pola-tiu'; route();
+    assert.match(html, /Materi Pola TIU/);
+    assert.match(html, /pola-tiu-Verbal[\s\S]+pola-tiu-Numerik[\s\S]+pola-tiu-Figural/);
+    for (const topic of topics) {
+      assert.ok(html.includes('#/materi/' + topic.id));
+      assert.equal(topic.sections.length, topic.patterns.length);
+      assert.equal(topic.questions.length, 5);
+      const steps = lessonSteps(topic);
+      assert.equal(steps.length, topic.patterns.length + 1);
+      assert.equal(topic.reviewQuestions.length, 2 * topic.patterns.length);
+      const pool = [...topic.questions, ...topic.reviewQuestions];
+      for (const [i, step] of topic.patterns.entries()) {
+        assert.equal(lessonPlan(topic)[i + 1].length, 2);
+        assert.equal(step.quiz.length, 2);
+        pool.push(step.example, ...step.quiz);
+        const example = step.example;
+        for (const q of step.quiz) {
+          const hint = studyHintFor(q, 'TIU');
+          assert.equal(hint.kind, example.fam);
+          assert.ok(hint.steps.length >= 2);
+          assert.notDeepEqual([hint.example, hint.figure], [q.q, q.svg]);
+          assert.notDeepEqual([hint.example, hint.figure], [example.q, example.svg]);
+          if (topic.patternGroup === 'Figural') {
+            assert.ok(q.svg && hint.figure && q.options.every(o => o.startsWith('IMG:')));
+            assert.match(questionHint(q, 'TIU', false, '', false, step), /data-figural-diagram/);
+          }
+        }
+      }
+      for (const q of pool) {
+        const skill = kisi2026.skill(q, 'SKD_TIU');
+        assert.ok(skill && Object.hasOwn(blueprint, skill), q.id);
+        skillCounts[skill] = (skillCounts[skill] || 0) + 1;
+        assert.ok(questions.valid(q) && q.explanation && q.options.length === 5 && new Set(q.options).size === 5, q.id);
+        assert.ok(!ids.has(q.id) && !content.has(questions.key(q)), q.id);
+        ids.add(q.id); content.add(questions.key(q));
+      }
+    }
+    assert.equal(Object.keys(skillCounts).length, 10);
+    const ceritaLanjutan = topics.find(t => t.id === 'pola-tiu-cerita-lanjutan');
+    const logikaLanjutan = topics.find(t => t.id === 'pola-tiu-logika-lanjutan');
+    assert.equal(ceritaLanjutan.patterns.length, 8);
+    assert.equal(logikaLanjutan.patterns.length, 5);
+    assert.ok(logikaLanjutan.patterns.some(p => kisi2026.skill(p.example, 'SKD_TIU') === 'analitis'));
+    for (const [slug, topic] of [['verbal', logikaLanjutan], ['numerik', ceritaLanjutan]]) {
+      renderMateriDetail(MATERI.find(t => t.id === 'ebook-2026-tiu-' + slug));
+      assert.ok(html.includes('#/materi/' + topic.id));
+    }
+    const expected = ['60', '24', '4', '23', '32', '11', '9', '36'];
+    assert.deepEqual(ceritaLanjutan.patterns.map(p => p.example.options[p.example.ans]), expected);
+
+    const book = topics.find(t => t.id === 'pola-tiu-berhitung');
+    const first = book.patterns[0].example, balance = book.patterns.find(st => st.example.fam.endsWith('-dua-perkalian')).example;
+    assert.equal(first.options[first.ans], '3');
+    assert.equal(balance.options[balance.ans], '38');
+    renderMateriDetail(book);
+    assert.match(html, /#\/materi\/pola-tiu/);
+    clearLessonDraft();
+    App.lessonOpen(book.id, 0);
+    while (lessonBookPage(lesson) < lessonBookPages(lesson).length - 1) App.lessonBookMove(1);
+    App.lessonStartQuiz();
+    assert.equal(lesson.i, 1);
+    App.lessonStartQuiz();
+    assert.match(document.querySelector('#lesson').innerHTML, /Soal 1 dari 2/);
+    App.lessonPick(lesson.queue[0].ans); App.lessonCheck(); App.lessonNext();
+    const remaining = lesson.queue[0].id;
+    assert.match(document.querySelector('#lesson').innerHTML, /Soal 2 dari 2/);
+    App.lessonOpen(book.id, 1);
+    assert.equal(lesson.phase, 'quiz');
+    assert.equal(lesson.queue[0].id, remaining);
+    assert.equal(lesson.answered, 1);
+    App.lessonPick(lesson.queue[0].ans); App.lessonCheck(); App.lessonNext();
+    assert.equal(lesson.correct, 2);
+    assert.ok(lessonDone(book)[1]);
+    const previous = book.patterns[0].quiz[0];
+    const entry = { id: previous.id, due: Date.now() };
+    const firstReview = reviewAlternate(entry);
+    assert.ok(firstReview?.reviewOnly && firstReview.fam === previous.fam);
+    assert.ok(unseenInSession([firstReview], true)[0]);
+    markSeen(firstReview);
+    const secondReview = reviewAlternate(entry);
+    assert.ok(secondReview?.reviewOnly && secondReview.fam === previous.fam && secondReview.id !== firstReview.id);
+    for (let i = 2; i < lessonSteps(book).length; i++) {
+      App.lessonAdvance(i);
+      App.lessonStartQuiz();
+      for (let j = 0; j < 2; j++) {
+        App.lessonPick(lesson.queue[0].ans);
+        App.lessonCheck();
+        App.lessonNext();
+      }
+    }
+    assert.equal(lessonProgress(book).pct, 100);
+    App.lessonFinalFromDone();
+    assert.equal(exam.qs.length, 5);
+    assert.ok(exam.qs.every(q => book.questions.some(test => test.id === q.id)));
+  } finally {
+    shell = originalShell;
+    lesson = null;
+    exam = null;
+    clearLessonDraft();
+    clearExamDraft('__ALL__');
+  }
+})()
+`, context, { filename: 'test-pola-tiu' });
+console.log('Pola TIU: 12 buku dan 87 pola, masing-masing dengan contoh, Hint mandiri, 2 soal latihan, dan tes akhir per buku.');
+
+vm.runInContext(String.raw`
+(() => {
   const previous = { cfg: planCfg, q: planQ, exam, weak: weakMateri };
   const at = Date.now();
   planCfg = planSanitize({ test: 'SKD', days: 30, at });

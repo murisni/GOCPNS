@@ -260,6 +260,27 @@
     return /figural|soal gambar/i.test(title) ? lessons.serial.example : '';
   }
   const hintFigures = new Set(Object.values(lessons).map(visual => visual.example));
+  function patternBoard(title, rows, paired = false) {
+    const size = 54;
+    const space = paired ? 22 : 6;
+    const pitch = size + space;
+    const columns = Math.max(...rows.map(row => row.length));
+    const board = diagram(12 + columns * pitch - space, 10 + rows.length * 60, title,
+      rows.map((row, i) => row.map((cell, j) => {
+        const x = 6 + j * pitch, y = 5 + i * 60;
+        const frame = box(x, y, size, size, cell?.shade);
+        if (cell === null) return frame + label(x + 27, y + 27, '?');
+        const corners = [[8,8], [46,8], [46,46], [8,46]];
+        const marker = Number.isInteger(cell.corner) ? dot(x + corners[cell.corner][0], y + corners[cell.corner][1], true) : '';
+        const direction = Number.isInteger(cell.angle) ? arrow(x + 27, y + 24, cell.angle) : '';
+        const cluster = cell.items ? shapes(cell.items, x + 3, y + 27, 48) : '';
+        const points = Array.from({ length: cell.count || 0 }, (_, k) => dot(x + 14 + 13 * (k % 3), y + (direction ? 43 : 20 + 14 * Math.floor(k / 3)), true)).join('');
+        const bridge = paired && j === 0 ? `<path d="M${x+56} ${y+27}h16m-5-4 5 4-5 4" stroke="${green}"/>` : '';
+        return frame + marker + direction + cluster + points + bridge;
+      }).join('')).join(''));
+    hintFigures.add(board);
+    return board;
+  }
   const trustedHintFigure = figure => hintFigures.has(figure) ? figure : undefined;
-  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure };
+  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure, patternBoard };
 })();

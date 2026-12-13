@@ -1415,6 +1415,8 @@ const RETIRED_SKD_TOPICS = new Map([
   ['skb-auditor-pbj-kka-mendalam', 'aud-bpkp-metodologi-fraud-v62']
 ]);
 const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id));
+const MATERI_THEME_ROUTES = { akurat: 'AKURAT!', ebook: 'E-BOOK', 'pola-tiu': 'Pola TIU' };
+const materiThemeRoute = theme => Object.keys(MATERI_THEME_ROUTES).find(route => MATERI_THEME_ROUTES[route] === theme);
 const skdWorkshop = window.SKD_CHALLENGES || {};
 const workshopOwners = new Map(Object.entries(skdWorkshop).flatMap(([topicId, rows]) =>
   rows.flatMap(([, , example, test]) => [example, test].map(id => [questions.resolve(id), topicId]))));
@@ -1884,11 +1886,10 @@ function route() {
       location.replace('#/materi/' + RETIRED_SKD_TOPICS.get(sub));
       return;
     }
-    if (sub === 'skd' || sub === 'akurat' || sub === 'ebook') {
+    if (sub === 'skd' || Object.hasOwn(MATERI_THEME_ROUTES, sub)) {
       ui.materiTab = 'SKD';
-      if (sub === 'akurat') ui.materiGroup = 'AKURAT!';
-      else if (sub === 'ebook') ui.materiGroup = 'E-BOOK';
-      else if (ui.materiGroup === 'AKURAT!' || ui.materiGroup === 'E-BOOK') ui.materiGroup = 'ALL';
+      if (Object.hasOwn(MATERI_THEME_ROUTES, sub)) ui.materiGroup = MATERI_THEME_ROUTES[sub];
+      else if (materiThemeRoute(ui.materiGroup)) ui.materiGroup = 'ALL';
       renderMateri(null);
     } else if (sub === 'skb') {
       ui.materiTab = 'SKB';
@@ -2665,9 +2666,9 @@ function renderMateri(id) {
   const pref = targetPreference();
 
   const weakMap = weakMateriMap();
-  const isAkurat = isSkd && ui.materiGroup === 'AKURAT!';
   const isEbook = isSkd && ui.materiGroup === 'E-BOOK';
-  const isThemed = isAkurat || isEbook;
+  const isTiuPatterns = isSkd && ui.materiGroup === 'Pola TIU';
+  const isThemed = isSkd && Boolean(materiThemeRoute(ui.materiGroup));
   const skdAll = MATERI.filter(t => isThemed ? t.theme === ui.materiGroup : t.group !== 'SKB' && !t.theme);
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
   const resumeTopicIds = new Set((isSkd ? skdAll : skbAll).map(t => t.id));
@@ -2683,6 +2684,7 @@ function renderMateri(id) {
     { id: 'ALL', name: 'Semua SKD' },
     { id: 'TWK', name: 'TWK' },
     { id: 'TIU', name: 'TIU' },
+    { id: 'Pola TIU', name: 'Pola TIU' },
     { id: 'TKP', name: 'TKP' },
     { id: 'AKURAT!', name: 'AKURAT!' },
     { id: 'E-BOOK', name: 'E-BOOK' }
@@ -2772,11 +2774,13 @@ function renderMateri(id) {
     </article>`;
   };
   const topicGrid = topics => `<div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">${topics.map(topicCard).join('')}</div>`;
+  const sections = isTiuPatterns ? ['Verbal', 'Numerik', 'Figural'].map(name => [name, name])
+    : [['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP'], ['SKD', 'Tes gabungan']];
   const cards = isThemed
-    ? [['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP'], ['SKD', 'Tes gabungan']].map(([group, label]) => {
-        const topics = list.filter(t => t.group === group);
-        return topics.length ? `<section class="mb-5" aria-labelledby="akurat-${group}">
-          <h2 id="akurat-${group}" class="mb-2 text-sm font-extrabold text-slate-900">${label}</h2>
+    ? sections.map(([group, label]) => {
+        const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
+        return topics.length ? `<section class="mb-5" aria-labelledby="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}">
+          <h2 id="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}" class="mb-2 text-sm font-extrabold text-slate-900">${label}</h2>
           ${topicGrid(topics)}
         </section>` : '';
       }).join('')
@@ -2814,7 +2818,8 @@ function renderMateri(id) {
     ${renderExamResumeCard(inMateriTab, 'mb-4', 1)}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
-    ${isThemed ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
+    ${isThemed ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isTiuPatterns ? 'Pelajari aturan, lihat contoh, lalu latih setiap pola sebelum tes akhir.' : isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
+    ${isSkd && ui.materiGroup === 'TIU' ? '<a class="btn btn-outline btn-sm mb-3" href="#/materi/pola-tiu">Buka Pola TIU</a>' : ''}
     ${sum}
     ${isSkd && ui.materiGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
       <summary>Urutan belajar 5–30 hari</summary>
@@ -3147,8 +3152,9 @@ function recordLessonOutcome(t, q, pickedIdx, state) {
    Langkah baru dianggap selesai (centang) hanya setelah semua soalnya benar. */
 function lessonQuizIsCurrent(t, i, state) {
   if (!t.patterns) return true;
-  const question = t.patterns[i - 1]?.quiz[0];
-  return Boolean(question && Array.isArray(state.queue) && state.queue.includes(question.id));
+  const quiz = t.patterns[i - 1]?.quiz;
+  return Boolean(quiz && Array.isArray(state.queue) && state.queue.length &&
+    state.queue.every(id => quiz.some(q => q.id === id)));
 }
 function lessonPart(t, i) {
   const part = lessonEntry(t)?.part?.[i];
@@ -3563,10 +3569,15 @@ lessonMigrateV35();
 function renderMateriDetail(t) {
   const isSkb = t.group === 'SKB';
   const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
+  const relatedPractice = {
+    'ebook-2026-tiu-verbal': ['pola-tiu-logika-lanjutan', 'Latih logika dan penjadwalan lanjutan'],
+    'ebook-2026-tiu-numerik': ['pola-tiu-cerita-lanjutan', 'Latih soal cerita lanjutan']
+  }[t.id];
   const list = MATERI.filter(x => x.theme === t.theme &&
     (isSkb ? x.group === 'SKB' && isMateriVisibleForTarget(x) : x.group !== 'SKB'));
   const idx = list.indexOf(t), prev = list[idx - 1], next = idx >= 0 ? list[idx + 1] : null;
-  const backUrl = t.theme === 'AKURAT!' ? '#/materi/akurat' : t.theme === 'E-BOOK' ? '#/materi/ebook' : isSkb ? '#/materi/skb' : '#/materi/skd';
+  const themeRoute = materiThemeRoute(t.theme);
+  const backUrl = '#/materi/' + (themeRoute || (isSkb ? 'skb' : 'skd'));
   const backLabel = t.theme ? 'Materi ' + t.theme : isSkb ? 'Materi SKB' : 'Materi SKD';
   const badgeLabel = isSkb ? (t.skbCategory ? `SKB ${t.skbCategory}` : 'SKB') : t.group;
 
@@ -3643,7 +3654,8 @@ function renderMateriDetail(t) {
       ${assessmentResult?.first ? `<p class="mt-3 text-sm text-slate-600">Skor pertama <b>${assessmentResult.first.score}/${assessmentResult.first.max}</b> · Skor terakhir <b>${assessmentResult.last.score}/${assessmentResult.last.max}</b></p>` : ''}
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
       ${renderLessonResumeCard(t.id, 'mt-3')}
-      ${t.patterns ? '<p class="mt-3 text-sm text-slate-600">Geser halaman Pendalaman. Setiap pola punya contoh dengan pembahasan dan satu soal untuk kamu kerjakan. Selesaikan semua pola untuk membuka tes akhir lima soal.</p>' : core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
+      ${relatedPractice ? `<a class="btn btn-outline btn-sm mt-3" href="#/materi/${relatedPractice[0]}">${relatedPractice[1]}</a>` : ''}
+      ${t.patterns ? '<p class="mt-3 text-sm text-slate-600">Geser halaman Pendalaman. Setiap pola punya contoh dengan pembahasan dan latihan. Selesaikan semua pola untuk membuka tes akhir lima soal.</p>' : core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
       ${t.psiAuditor ? psikotesTryoutCards() : ''}
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
@@ -3779,7 +3791,7 @@ function lessonPaint(react = false) {
       return `<button type="button" class="lx-opt ${c}" ${L.checked ? 'disabled' : ''} onclick="App.lessonPick(${k})"><span class="lx-k">${LETTERS[k]}</span><span class="lx-t">${escO(o, q)}</span></button>`;
     }).join('');
     main = `<div class="lx-wrap">
-        <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} ${core ? 'Latihan · 5 pilihan' : `Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}`}</span>${!L.checked && !core ? `<button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button>` : ''}</div>
+        <div class="flex items-center justify-between gap-2"><span class="lx-chip">${icon('puzzle', 'h-4 w-4')} ${core && L.total === 1 ? 'Latihan · 5 pilihan' : `Soal ${Math.min(L.solved + 1, L.total)} dari ${L.total}`}</span>${!L.checked && !core ? `<button type="button" class="lx-reread" onclick="App.lessonReread()">${icon('book', 'h-4 w-4')} Baca ulang materi</button>` : ''}</div>
         <div class="mt-3 mb-4 whitespace-pre-line text-[1.02rem] font-bold leading-relaxed text-slate-900">${escQ(q)}</div>
         ${q.svg ? `<div class="q-svg mb-4 overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
         ${L.checked ? '' : questionHint(q, group, false, '', false, L.t.patterns ? st : null, true)}
@@ -4962,6 +4974,7 @@ function planQIndex() {
   ALL_MATERI.forEach(t => {
     customQuestions(t).forEach(q => planIdx.set(q.id, q));
     t.patterns?.forEach(st => [st.example, ...st.quiz].forEach(q => planIdx.set(q.id, q)));
+    t.reviewQuestions?.forEach(q => planIdx.set(q.id, q));
     referenceLessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
     coreLesson(t)?.forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
   });
@@ -6292,7 +6305,7 @@ function startExam(pack, opts = {}) {
   });
   exam = {
     pack, qs, sessionId: progressId(), fresh: qs.map(q => !seenBefore(q)),
-    novel: unseenInSession(pack.questions),
+    novel: unseenInSession(pack.questions, Boolean(pack.skillReview)),
     answers: new Array(qs.length).fill(null),
     doubts: new Array(qs.length).fill(false),
     dontKnow: new Array(qs.length).fill(false),
@@ -6436,7 +6449,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
   const { rule, example, steps = [], formula, figure } = h;
   const category = q.category || group;
   const isTiu = category === 'TIU';
-  const other = pattern?.example;
+  const other = pattern?.independentHint ? null : pattern?.example;
   const otherHint = other ? window.studyHintFor(other, group) : null;
   const sameMethod = h.kind ? h.kind === otherHint?.kind
     : rule === otherHint?.rule && example === otherHint?.example;
@@ -6456,7 +6469,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
         : (example || figure) ? `<div class="ui-hint-example">
           <span class="ui-hint-label">Contoh lain</span>
           ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
-          <p>${quantitativeText(example, category)}</p>
+          <p class="whitespace-pre-line">${quantitativeText(example, category)}</p>
           ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
         </div>` : ''}
       ${formula && !paired ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
@@ -7564,9 +7577,9 @@ const App = {
   setSkdTab(id) { ui.skdTab = id; renderSkd(); },
   setMateriTab(tab) {
     ui.materiTab = tab;
-    if (tab === 'SKB' && (location.hash === '#/materi/akurat' || location.hash === '#/materi/ebook')) { go('#/materi/skb'); return; }
-    if (tab === 'SKD' && location.hash === '#/materi/skb' && ui.materiGroup === 'AKURAT!') { go('#/materi/akurat'); return; }
-    if (tab === 'SKD' && location.hash === '#/materi/skb' && ui.materiGroup === 'E-BOOK') { go('#/materi/ebook'); return; }
+    const route = materiThemeRoute(ui.materiGroup);
+    if (tab === 'SKB' && route && location.hash === '#/materi/' + route) { go('#/materi/skb'); return; }
+    if (tab === 'SKD' && route && location.hash === '#/materi/skb') { go('#/materi/' + route); return; }
     if (tab === 'SKB') {
       const actCat = activeSkbCat();
       if (actCat && ui.materiSkbGroup !== 'WEAK') ui.materiSkbGroup = actCat;
@@ -7575,9 +7588,9 @@ const App = {
   },
   setMateriGroup(id) {
     ui.materiGroup = id;
-    if (id === 'AKURAT!') go('#/materi/akurat');
-    else if (id === 'E-BOOK') go('#/materi/ebook');
-    else if (location.hash === '#/materi/akurat' || location.hash === '#/materi/ebook') go('#/materi/skd');
+    const route = materiThemeRoute(id);
+    if (route) go('#/materi/' + route);
+    else if (Object.hasOwn(MATERI_THEME_ROUTES, location.hash.split('/')[2])) go('#/materi/skd');
     else renderMateri(null);
   },
   setMateriSkbGroup(id) { ui.materiSkbGroup = id; renderMateri(null); },
