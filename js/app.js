@@ -754,7 +754,18 @@ function preparePack(pack) {
   return { ...pack, questions: selected, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
 }
 
+function trikTiuPack(id) {
+  const set = window.CPNSTrikTiu.sets.find(item => item.id === id);
+  if (!set) return null;
+  return {
+    key: 'TRIK_TIU-' + id, group: 'TRIK_TIU', kind: 'LATIHAN', mode: 'LATIHAN', trikTiu: true,
+    preserveMix: true, returnHash: '#/materi/trik-tiu', minutes: 0,
+    title: 'TRIK TIU · ' + set.title, questions: shuffle(set.questions)
+  };
+}
+
 function findPack(key) {
+  if (key.startsWith('TRIK_TIU-')) return trikTiuPack(key.slice('TRIK_TIU-'.length));
   if (key.indexOf('HOTS_STEP-') === 0) return hotsPackByKey(key);
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
@@ -1434,7 +1445,7 @@ const RETIRED_SKD_TOPICS = new Map([
   ['skb-auditor-pbj-kka-mendalam', 'aud-bpkp-metodologi-fraud-v62']
 ]);
 const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id));
-const MATERI_THEME_ROUTES = { akurat: 'AKURAT!', ebook: 'E-BOOK', 'pola-tiu': 'Pola TIU' };
+const MATERI_THEME_ROUTES = { akurat: 'AKURAT!', ebook: 'E-BOOK', 'pola-tiu': 'Pola TIU', 'trik-tiu': 'TRIK TIU' };
 const materiThemeRoute = theme => Object.keys(MATERI_THEME_ROUTES).find(route => MATERI_THEME_ROUTES[route] === theme);
 const skdWorkshop = window.SKD_CHALLENGES || {};
 const workshopOwners = new Map(Object.entries(skdWorkshop).flatMap(([topicId, rows]) =>
@@ -2674,6 +2685,25 @@ function renderPanduanSkd() {
   `).join('');
 }
 
+function renderTrikTiuSets() {
+  const { sets } = window.CPNSTrikTiu;
+  const groups = [...new Set(sets.map(set => set.group))];
+  const total = sets.reduce((sum, set) => sum + set.questions.length, 0);
+  return `<h2 class="mb-1 text-lg font-extrabold text-neutral">TRIK TIU</h2>
+    <p class="mb-4 text-sm text-base-content/70">${total} soal hitung. Pilih jawaban untuk membuka Cara Cepat, Pakai Rumus, dan Pakai Logika.</p>
+    ${groups.map(group => `<section class="mb-5">
+      <h3 class="mb-2 text-sm font-extrabold text-neutral">${esc(group)}</h3>
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">${sets.filter(set => set.group === group).map(set => {
+        const last = results['TRIK_TIU-' + set.id]?.last;
+        return `<button type="button" class="flex min-h-16 w-full items-center justify-between gap-2 rounded-2xl border border-base-300 bg-base-100 px-4 py-3 text-left hover:border-primary" onclick="App.startTrikTiu('${esc(set.id)}')">
+          <span><strong class="block text-sm text-neutral">${esc(set.title)}</strong>
+            <small class="text-base-content/70">${set.questions.length} soal${last ? ` · Skor terakhir ${last.score}/${last.max}` : ''}</small></span>
+          ${icon('arrowR', 'h-4 w-4 shrink-0')}
+        </button>`;
+      }).join('')}</div>
+    </section>`).join('')}`;
+}
+
 function renderMateri(id) {
   const topic = id && id !== 'skd' && id !== 'skb' && MATERI.find(t => t.id === id);
   if (topic) return renderMateriDetail(topic);
@@ -2687,6 +2717,7 @@ function renderMateri(id) {
   const weakMap = weakMateriMap();
   const isEbook = isSkd && ui.materiGroup === 'E-BOOK';
   const isTiuPatterns = isSkd && ui.materiGroup === 'Pola TIU';
+  const isTrikTiu = isSkd && ui.materiGroup === 'TRIK TIU';
   const isThemed = isSkd && Boolean(materiThemeRoute(ui.materiGroup));
   const skdAll = MATERI.filter(t => isThemed
     ? t.theme === ui.materiGroup || (isEbook && t.theme === 'Pola TIU')
@@ -2694,6 +2725,7 @@ function renderMateri(id) {
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
   const resumeTopicIds = new Set((isSkd ? skdAll : skbAll).map(t => t.id));
   const inMateriTab = ({ pack }) => {
+    if (isTrikTiu) return pack.trikTiu === true;
     if (pack.group !== 'MATERI' || typeof pack.key !== 'string' || !pack.key.startsWith('MATERI-')) return false;
     const topicId = pack.key.slice('MATERI-'.length);
     return resumeTopicIds.has(RETIRED_SKD_TOPICS.get(topicId) || topicId);
@@ -2708,7 +2740,8 @@ function renderMateri(id) {
     { id: 'Pola TIU', name: 'Pola TIU' },
     { id: 'TKP', name: 'TKP' },
     { id: 'AKURAT!', name: 'AKURAT!' },
-    { id: 'E-BOOK', name: 'E-BOOK' }
+    { id: 'E-BOOK', name: 'E-BOOK' },
+    { id: 'TRIK TIU', name: 'TRIK TIU' }
   ].concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
 
   const skbChipsData = actBucket
@@ -2843,7 +2876,7 @@ function renderMateri(id) {
     ${renderExamResumeCard(inMateriTab, 'mb-4', 1)}
     <!-- Sub-filter Chip (bisa digeser ke samping) -->
     <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
-    ${isThemed ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isTiuPatterns ? 'Pelajari aturan, lihat contoh, lalu latih setiap pola sebelum tes akhir.' : isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
+    ${isThemed && !isTrikTiu ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isTiuPatterns ? 'Pelajari aturan, lihat contoh, lalu latih setiap pola sebelum tes akhir.' : isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
     ${isSkd && ui.materiGroup === 'TIU' ? '<a class="btn btn-outline btn-sm mb-3" href="#/materi/pola-tiu">Buka Pola TIU</a>' : ''}
     ${sum}
     ${isSkd && ui.materiGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
@@ -2852,7 +2885,7 @@ function renderMateri(id) {
       <p><b>Hari 6–14</b> · Latihan dengan waktu. Buka Bank Salah keesokan hari dan beberapa hari sesudahnya. Fokus pada soal yang salah atau lambat.</p>
       <p><b>Hari 15–30</b> · Kerjakan Tryout campuran, lalu fokus pada dua kelemahan terbesar. Gunakan Pendalaman dan HOTS setelah dasar mulai lancar.</p>
     </details>` : ''}
-    ${cards || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
+    ${isTrikTiu ? renderTrikTiuSets() : cards || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
   `);
   const cb = $('#materi-chips'), on = cb && cb.querySelector('[data-on]');
   if (on) cb.scrollLeft = Math.max(0, on.offsetLeft - (cb.clientWidth - on.offsetWidth) / 2);
@@ -5000,6 +5033,7 @@ function planQIndex() {
   if (planIdx && planIdxN === n) return planIdx;
   planIdx = new Map();
   Object.values(BANK).forEach(arr => arr.forEach(q => planIdx.set(q.id, q)));
+  window.CPNSTrikTiu.sets.forEach(set => set.questions.forEach(q => planIdx.set(q.id, q)));
   ALL_MATERI.forEach(t => {
     customQuestions(t).forEach(q => planIdx.set(q.id, q));
     t.patterns?.forEach(st => [st.example, ...st.quiz].forEach(q => planIdx.set(q.id, q)));
@@ -6334,8 +6368,8 @@ function startExam(pack, opts = {}) {
     planQ.sets[pack.planSet] = pack.questions.map(q => q.id);
     store.set(PLANQ_KEY, planQ);
   }
-  const strict = !!opts.strict || !!pack.measureDay || !!pack.skillReview;
-  const allowInstant = !strict && !isPlanDiagnosticPack(pack) && opts.instant !== false;
+  const strict = !pack.trikTiu && (!!opts.strict || !!pack.measureDay || !!pack.skillReview);
+  const allowInstant = !!pack.trikTiu || (!strict && !isPlanDiagnosticPack(pack) && opts.instant !== false);
   const qs = pack.questions.map((q, i) => {
     const item = strict ? shuffleQuestionOptions(q) : Object.assign({}, q);
     return Object.assign(item, { no: i + 1 });
@@ -6351,7 +6385,7 @@ function startExam(pack, opts = {}) {
     remaining: pack.deadlineAt ? Math.max(0, Math.ceil((pack.deadlineAt - Date.now()) / 1000)) : pack.minutes ? pack.minutes * 60 : null, tickAt: performance.now(),
     elapsed: 0, spent: new Array(qs.length).fill(0), visible: new Set(), paused: false, finished: false,
     instant: allowInstant,
-    assisted: allowInstant
+    assisted: allowInstant && !pack.trikTiu
   };
   saveExamDraft();
   if (!timerHandle) timerHandle = setInterval(tick, 1000);
@@ -6539,6 +6573,17 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     }
   }
   const outcome = chosen === null || isDk ? '' : q.scores[chosen] === 5 ? 'ok' : isGradedQ(q) ? 'partial' : 'retry';
+  if (q.trikWays && chosen !== null) {
+    const labels = ['Cara Cepat', 'Pakai Rumus', 'Pakai Logika'];
+    return `<div class="overflow-hidden rounded-2xl border border-base-300">
+      <div class="ui-feedback-heading ${cls}" role="status">${reactionMark(outcome, react)}<span>${head}</span></div>
+      <div class="space-y-2 bg-base-200/50 p-3 sm:p-4">
+        ${q.trikWays.map((steps, i) => `<details name="trik-tiu-metode" class="ui-hint border border-base-300 bg-base-100"${i === 0 ? ' open' : ''}>
+          <summary>${labels[i]}</summary>
+          <div class="ui-hint-panel"><ol class="list-decimal space-y-1 pl-5">${steps.map(step => `<li>${questionText(q,step)}</li>`).join('')}</ol></div>
+        </details>`).join('')}
+      </div></div>`;
+  }
   const mt = materiForQuestion(q);
   const source = typeof q.source === 'string' && (
     q.source === kisi2026.skdSource || q.source.startsWith('https://jdih.lkpp.go.id/') ||
@@ -6569,7 +6614,8 @@ function paintQuestion(react = false) {
   const isDiag = isPlanDiagnosticPack(exam.pack);
   const isDk = !!(isDiag && exam.dontKnow && exam.dontKnow[exam.idx]);
   if (!exam.finished) { exam.visible.add(exam.idx); markSeen(q); }
-  const key = showKey();
+  const key = showKey() && (!exam.pack.trikTiu || chosen !== null);
+  const locked = exam.finished || (exam.pack.trikTiu && chosen !== null);
   const cs = catStyle(q.category);
   const catLabel = ['TWK', 'TIU', 'TKP'].includes(q.category) ? q.category : 'SKB';
   const graded = isGradedQ(q);
@@ -6580,7 +6626,7 @@ function paintQuestion(react = false) {
     if ((chosen !== null || isDk) && key) {
       if (i === q.ans) cls = 'is-correct';
       else if (i === chosen) cls = graded ? 'is-mid' : 'is-wrong';
-    } else if (chosen === null && !isDk && exam.finished && i === q.ans) cls = 'is-correct';
+    } else if (chosen === null && !isDk && key && exam.finished && i === q.ans) cls = 'is-correct';
     else if (chosen === i) cls = 'is-selected';
     const isStruck = !!struckList[i] && chosen !== i;
     if (isStruck) cls += ' is-struck';
@@ -6594,7 +6640,7 @@ function paintQuestion(react = false) {
     const strikeBtn = !exam.finished && (exam.showStrike || struckList.some(Boolean))
       ? `<button type="button" class="opt-strike${isStruck ? ' on' : ''}" onclick="App.toggleStrike(${i})" title="${isStruck ? 'Batalkan coretan' : 'Coret opsi pengecoh'}" aria-label="${isStruck ? 'Batalkan coretan opsi ' + LETTERS[i] : 'Coret opsi ' + LETTERS[i]}">${isStruck ? '↺' : '⊘'}</button>`
       : '';
-    return `<div class="opt-row"><button class="opt ${cls} max-lg:min-h-[3.75rem] max-lg:items-center max-lg:py-3" ${exam.finished ? 'disabled' : ''} onclick="App.pick(${i})" aria-pressed="${chosen === i}">
+    return `<div class="opt-row"><button class="opt ${cls} max-lg:min-h-[3.75rem] max-lg:items-center max-lg:py-3" ${locked ? 'disabled' : ''} onclick="App.pick(${i})" aria-pressed="${chosen === i}">
       <span class="letter max-lg:!h-9 max-lg:!w-9 max-lg:!text-base">${LETTERS[i]}</span><span class="min-w-0 flex-1 text-base leading-snug lg:pt-1 lg:text-[0.95rem]">${escO(o, q)}</span>${tag}</button>${strikeBtn}</div>`;
   }).join('');
   const last = exam.idx === exam.qs.length - 1;
@@ -6616,7 +6662,7 @@ function paintQuestion(react = false) {
           <summary aria-label="Alat soal">${icon('dots', 'h-5 w-5')}</summary>
           <div>
             <button type="button" onclick="App.toggleBookmarkCurrent()">${icon('bookmark', 'h-4 w-4')} ${bmOn ? 'Batal simpan' : 'Simpan soal'}</button>
-            ${exam.finished ? '' : `<button type="button" onclick="App.clearAnswer()" ${chosen === null && !isDk ? 'disabled' : ''}>${icon('trash', 'h-4 w-4')} Hapus pilihan</button>
+            ${exam.finished ? '' : `${exam.pack.trikTiu ? '' : `<button type="button" onclick="App.clearAnswer()" ${chosen === null && !isDk ? 'disabled' : ''}>${icon('trash', 'h-4 w-4')} Hapus pilihan</button>`}
               <button type="button" onclick="App.toggleStrikeTools()" aria-pressed="${!!exam.showStrike}">${icon('sliders', 'h-4 w-4')} ${exam.showStrike ? 'Sembunyikan alat coret' : 'Coret opsi'}</button>`}
             <small>${rule}</small>
           </div>
@@ -6626,7 +6672,7 @@ function paintQuestion(react = false) {
       <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
       ${!exam.finished && !exam.paused && chosen === null && !isDk && (!exam.strict || exam.pack.assessment) &&
-        !exam.pack.measureDay && !exam.pack.skillReview && !isPlanDiagnosticPack(exam.pack) && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
+        !q.trikWays && !exam.pack.measureDay && !exam.pack.skillReview && !isPlanDiagnosticPack(exam.pack) && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk, react) : ''}
     </div>
@@ -7257,7 +7303,7 @@ function openResult({ animate = false } = {}) {
         ${m ? `<a class="btn btn-accent btn-sm shrink-0" href="${materiLink(m, o.q)}" onclick="App.leaveToMateri()">Pelajari</a>` : ''}</li>`;
     }).join('')}</ul></div>` : '';
 
-  const isMateri = exam.pack.group === 'MATERI';
+  const isMateri = exam.pack.group === 'MATERI' || exam.pack.trikTiu;
   const d = $('#dlg-result');
   d.innerHTML = `
   <div class="modal-box study-result-box max-w-2xl p-0">
@@ -7602,7 +7648,7 @@ const App = {
       </div>
       <div class="divide-y divide-base-200">
         ${timed && !exam.strict ? row(exam.paused ? 'play' : 'pause', exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu', "$('#dlg-menu').close();App.togglePause()") : ''}
-        ${exam.finished || exam.pack.forceTimed || exam.strict || isPlanDiagnosticPack(exam.pack) ? '' : `<label class="flex cursor-pointer items-center justify-between gap-3 px-3 py-3.5"><span class="flex items-center gap-3 text-[0.95rem] font-semibold">${icon('bulb', 'h-5 w-5 shrink-0 text-neutral')}Bahas instan</span><input type="checkbox" class="toggle toggle-primary shrink-0" ${exam.instant ? 'checked' : ''} onchange="App.toggleInstant(this.checked)"></label>`}
+        ${exam.finished || exam.pack.trikTiu || exam.pack.forceTimed || exam.strict || isPlanDiagnosticPack(exam.pack) ? '' : `<label class="flex cursor-pointer items-center justify-between gap-3 px-3 py-3.5"><span class="flex items-center gap-3 text-[0.95rem] font-semibold">${icon('bulb', 'h-5 w-5 shrink-0 text-neutral')}Bahas instan</span><input type="checkbox" class="toggle toggle-primary shrink-0" ${exam.instant ? 'checked' : ''} onchange="App.toggleInstant(this.checked)"></label>`}
         ${exam.pack.measureDay || exam.pack.skillReview ? '' : row('refresh', 'Mulai ulang paket', "$('#dlg-menu').close();App.restartExam()")}
       </div>
       <button class="btn btn-primary mt-4 w-full" onclick="$('#dlg-menu').close();${exam.finished ? 'App.openResult()' : 'App.finish()'}">${exam.finished ? 'Lihat hasil' : 'Akhiri ujian'}</button>
@@ -7631,6 +7677,16 @@ const App = {
     else renderMateri(null);
   },
   setMateriSkbGroup(id) { ui.materiSkbGroup = id; renderMateri(null); },
+  startTrikTiu(id) {
+    const pack = trikTiuPack(id);
+    if (!pack) return;
+    if (activeExamSummary(session => session.pack.key === pack.key)) {
+      App.resumeExamDraft(pack.key);
+      return;
+    }
+    if (exam && !exam.finished) saveExamDraft();
+    startExam(pack, { instant: true });
+  },
   scrollTo(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   ...lessonApi,
   ...rangkumanApi,
@@ -7899,6 +7955,8 @@ const App = {
   },
   pick(i) {
     if (!exam || exam.finished || exam.paused) return;
+    if (exam.pack.trikTiu && exam.answers[exam.idx] !== null) return;
+    if (!Number.isInteger(i) || i < 0 || i >= exam.qs[exam.idx].options.length) return;
     if (refreshMeasureClock()) { finishExam(); return; }
     const changed = exam.answers[exam.idx] !== i;
     exam.answers[exam.idx] = i;
@@ -7912,7 +7970,7 @@ const App = {
     }, 40);
   },
   clearAnswer() {
-    if (!exam || exam.finished || exam.paused) return;
+    if (!exam || exam.finished || exam.paused || exam.pack.trikTiu) return;
     exam.answers[exam.idx] = null;
     if (exam.dontKnow) exam.dontKnow[exam.idx] = false;
     saveExamDraft();
@@ -7945,7 +8003,7 @@ const App = {
 
   /* kontrol ujian */
   togglePause() { if (!exam || exam.finished || exam.strict || exam.pack.measureDay) return; exam.paused = !exam.paused; if (exam.paused) exam.pauseUsed = true; exam.tickAt = performance.now(); if (document.activeElement) document.activeElement.blur(); saveExamDraft(); paintQuestion(); const l = $('#x-pause-lbl'); if (l) l.textContent = exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu'; },
-  toggleInstant(v) { if (!exam || exam.strict || exam.pack.forceTimed || exam.pack.assessment || isPlanDiagnosticPack(exam.pack)) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); saveExamDraft(); paintQuestion(); paintSide(); },
+  toggleInstant(v) { if (!exam || exam.strict || exam.pack.trikTiu || exam.pack.forceTimed || exam.pack.assessment || isPlanDiagnosticPack(exam.pack)) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); saveExamDraft(); paintQuestion(); paintSide(); },
   async finish() {
     if (!exam || exam.finished) return;
     const isDiag = isPlanDiagnosticPack(exam.pack);

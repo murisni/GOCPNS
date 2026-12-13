@@ -600,7 +600,8 @@ vm.runInContext(String.raw`
 (() => {
   const index = planQIndex();
   const normalize = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  for (const q of index.values()) {
+  const withHints = [...index.values()].filter(q => !q.trikWays);
+  for (const q of withHints) {
     const h = studyHintFor(q, q.category);
     assert.ok(h.rule && (h.example || h.figure), q.id + ' belum memiliki contoh');
     assert.ok(h.figure || normalize(h.example) !== normalize(q.q), q.id + ' menyalin pertanyaan');
@@ -622,7 +623,7 @@ vm.runInContext(String.raw`
   const tea = index.get('SKD-TIU-EB-94');
   assert.equal(tea.options[tea.ans], '5');
   assert.equal(studyHintFor(tea, 'TIU').kind, 'set-only');
-  console.log('Hint: ' + index.size + ' ID soal memiliki contoh berbeda. Pola dan tampilan contoh diuji pada kasus regresi.');
+  console.log('Hint: ' + withHints.length + ' ID soal memiliki contoh berbeda. Pola dan tampilan contoh diuji pada kasus regresi.');
 })()
 `, context, { filename: 'test-hint-bank-coverage' });
 
@@ -1176,3 +1177,68 @@ vm.runInContext(String.raw`
 })()
 `, context, { filename: 'test-progress-30-days' });
 console.log('Tes pengukuran, batas waktu, laporan harian, dan uji ulang lolos pemeriksaan.');
+
+vm.runInContext(String.raw`
+(() => {
+  const { sets } = CPNSTrikTiu;
+  const all = sets.flatMap(set => set.questions);
+  assert.equal(sets.length, 20);
+  assert.equal(all.length, 320);
+  assert.equal(new Set(all.map(questions.key)).size, 320);
+  assert.equal(new Set(sets.map(set => set.group)).size, 4);
+  assert.ok(all.every(q => questions.valid(q) && q.trikWays.length === 3 && q.trikWays.every(steps => steps.length >= 2)));
+  const originalShell = shell, originalResult = openResult;
+  const suffix = '#/materi/trik-tiu';
+  let markup = '';
+  shell = (_, html) => { markup = html; };
+  try {
+    App.setMateriGroup('TRIK TIU');
+    assert.equal(location.hash, suffix);
+    route();
+    assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
+    assert.match(markup, /320 soal hitung/);
+    assert.equal((markup.match(/App\.startTrikTiu\(/g) || []).length, 20);
+    const box = $('#x-q') || document.createElement('div');
+    box.id = 'x-q';
+    document.body.appendChild(box);
+    App.startTrikTiu('coret-tiga');
+    assert.equal(exam.qs.length, 16);
+    assert.equal(exam.pack.returnHash, suffix);
+    assert.equal(exam.instant, true);
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|>Hint</);
+    const first = exam.qs[0];
+    const wrong = (first.ans + 1) % 5;
+    App.pick(wrong);
+    assert.equal(exam.answers[0], wrong);
+    assert.match(box.innerHTML, /Kurang tepat[\s\S]+Cara Cepat[\s\S]+Pakai Rumus[\s\S]+Pakai Logika/);
+    App.clearAnswer();
+    App.pick(first.ans);
+    assert.equal(exam.answers[0], wrong, 'pilihan pertama terkunci setelah pembahasan terbuka');
+    saveExamDraft();
+    exam = null;
+    assert.ok(restoreExamFromDraft({ silentHash: true }));
+    assert.equal(exam.answers[0], wrong);
+    paintQuestion();
+    assert.match(box.innerHTML, /Pakai Logika/);
+    exam.idx = 1;
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|>Hint</);
+    App.pick(exam.qs[1].ans);
+    assert.match(box.innerHTML, /Jawaban benar[\s\S]+Pakai Logika/);
+    openResult = () => {};
+    finishExam();
+    assert.equal(results['TRIK_TIU-coret-tiga'].last.score, 5);
+    assert.equal(results['TRIK_TIU-coret-tiga'].last.max, 80);
+    exam.idx = 2;
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|is-correct/);
+  } finally {
+    openResult = originalResult;
+    shell = originalShell;
+    clearExamDraft('__ALL__');
+    exam = null;
+  }
+})()
+`, context, { filename: 'test-trik-tiu' });
+console.log('TRIK TIU: 320 soal, hasil pertama terkunci, tiga cara muncul setelah dijawab, dan progres tersimpan.');
