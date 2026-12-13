@@ -40,10 +40,18 @@ function measurePackKey(state, day) { return 'UKUR-' + state.at + '-' + day; }
 function measureStamp(qs) {
   return String(hashStr(qs.map(q => JSON.stringify([q.id, questions.key(q), q.options, q.scores, q.revision || 0])).join('\n')));
 }
+function measureSeenPatterns(index = planQIndex()) {
+  const excluded = new Set(seenPatterns);
+  const saved = store.get('cpns_seen_qids_v2', []);
+  for (const id of new Set([...seen, ...(Array.isArray(saved) ? saved : [])])) {
+    const q = index.get(questions.resolve(id));
+    if (q) excluded.add(questions.pattern(q));
+  }
+  return excluded;
+}
 function prepareMeasureCycle(at = Date.now()) {
-  const index = planQIndex(), excluded = new Set(seenPatterns);
+  const index = planQIndex(), excluded = measureSeenPatterns(index);
   const block = q => { if (q) excluded.add(questions.pattern(q)); };
-  for (const id of seen) block(index.get(questions.resolve(id)));
   for (const draft of Object.values(loadExamDraftsMap())) {
     for (const item of draft.qs || []) block(item?.raw || index.get(questions.resolve(item?.id)));
   }
@@ -61,7 +69,7 @@ function prepareMeasureCycle(at = Date.now()) {
   const pools = Object.fromEntries(Object.keys(progressTools.blueprint).map(c => {
     const bucket = 'SKD_' + c;
     const dedicated = (BANK[bucket] || []).filter(q => q.measureOnly && questions.valid(q) && !inMeasureBank(q) && kisi2026.inScope(q, bucket));
-    return [c, dedicated.concat(advancedSkdPool(bucket))];
+    return [c, dedicated.concat(advancedSkdPool(bucket)).filter(isPlanningSkdQuestion)];
   }));
   const built = progressTools.measuredForms({
     pools, excluded, pattern: questions.pattern,
@@ -170,17 +178,22 @@ async function openMeasureDay(day) {
     }
     return;
   }
-  const qs = m.forms[day].map(id => planQIndex().get(questions.resolve(id))).filter(Boolean);
-  if (m.edition !== progressTools.edition || qs.length !== 110 || measureStamp(qs) !== m.stamps[day] ||
-      qs.some(q => seenBefore(q) || seenPatterns.has(questions.pattern(q)))) {
+  const index = planQIndex();
+  const qs = m.forms[day].map(id => index.get(questions.resolve(id))).filter(Boolean);
+  const wasExposed = () => {
+    const excluded = measureSeenPatterns(index);
+    return qs.some(q => seenBefore(q) || excluded.has(questions.pattern(q)));
+  };
+  const invalidate = () => {
     m.results[day] = { invalid: true, at: Date.now() };
     storeMeasure(m);
     toast('Paket sudah berubah atau pernah terbuka. Siapkan siklus baru untuk pengukuran.');
     renderPlanning();
-    return;
-  }
+  };
+  if (m.edition !== progressTools.edition || qs.length !== 110 || measureStamp(qs) !== m.stamps[day] || wasExposed()) return invalidate();
   const ok = await ask({ title: 'Mulai tes mandiri Hari ' + day + '?', text: 'Waktu 100 menit tetap berjalan saat halaman ditutup atau ditinggalkan.', ok: 'Mulai sekarang' });
   if (!ok || measureState() !== m || m.attempts[day] || m.results[day]) return;
+  if (wasExposed()) return invalidate();
   const at = Date.now(), deadline = at + progressTools.minutes * 60000;
   m.attempts[day] = { at, deadline };
   storeMeasure(m);

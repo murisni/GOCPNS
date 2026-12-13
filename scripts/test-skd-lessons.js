@@ -857,6 +857,79 @@ vm.runInContext(`
 
 vm.runInContext(String.raw`
 (() => {
+  const previous = { cfg: planCfg, q: planQ, exam, weak: weakMateri };
+  const at = Date.now();
+  planCfg = planSanitize({ test: 'SKD', days: 30, at });
+  planQ = null;
+  weakMateri = {};
+  try {
+    const locked = planBuild(planCfg)[1];
+    assert.equal(locked.ready, false);
+    assert.equal(planPackByKey(locked.drillKey), null);
+
+    const diagnostic = planPackByKey(planChkKey(planCfg, 1));
+    assert.equal(new Set(diagnostic.questions.map(q => q.category)).size, 3);
+    exam = { pack: diagnostic, qs: diagnostic.questions, spent: diagnostic.questions.map(() => 0),
+      answers: diagnostic.questions.map(q => q.category === 'TIU' ? null : q.ans) };
+    const result = computeResult();
+    planOnCheckpointFinish(exam, result, syncWeakMateriFromExam(result, exam));
+    assert.equal(planCfg.phases[1].sectionScores.TIU.score, 0);
+    const day = planBuild(planCfg)[1];
+    assert.equal(day.focusGroup, 'TIU');
+    const dialog = planDlg('dlg-plan-day');
+    dialog.showModal = () => { dialog.open = true; };
+    App.planDay(day.no);
+    assert.match(dialog.innerHTML, /Hari 2 · Fokus TIU/);
+    assert.match(dialog.innerHTML, /Hasil tes Hari 1 · <b>TIU 0\/75/);
+    dialog.remove();
+    const drill = planPackByKey(day.drillKey);
+    const topicKeys = new Set(day.topics.flatMap(planLessonPool).map(questions.key));
+    assert.ok(drill.questions.length && drill.questions.length <= 15);
+    assert.ok(drill.questions.every(q => q.category === 'TIU' && topicKeys.has(questions.key(q)) && isPlanningSkdQuestion(q)));
+    planTouchDay(day.no, { lockFocus: true });
+    const savedTopics = day.topics.map(t => t.id);
+
+    weakMateri = {};
+    const tkp = planPoolTopics(planCfg).find(t => t.group === 'TKP');
+    const tkpGap = { sectionScores: { TWK: { score: 75, max: 75 }, TIU: { score: 75, max: 75 }, TKP: { score: 18, max: 75 } },
+      weakGroups: ['TKP'], weakIds: [tkp.id] };
+    Object.assign(planCfg.phases[1], tkpGap, { dkIds: [] });
+    planCfg.phases[5] = tkpGap;
+    const days = planBuild(planCfg);
+    assert.deepEqual(days[1].topics.map(t => t.id), savedTopics, 'hari yang sudah dimulai tetap pada materi semula');
+    assert.equal(days[2].focusGroup, 'TKP', 'hasil tes terbaru mengubah fokus hari berikutnya');
+    assert.equal(days[5].focusGroup, 'TKP');
+    for (const d of days.filter(d => d.kind === 'learn' && d.ready)) {
+      assert.ok(d.topics.length && d.topics.every(t => t.group === d.focusGroup), 'Hari ' + d.no);
+      const qs = planPackByKey(d.drillKey).questions;
+      const owns = new Set(d.topics.flatMap(planLessonPool).map(questions.key));
+      assert.ok(qs.length && qs.every(q => q.category === d.focusGroup && owns.has(questions.key(q))), 'Latihan hari ' + d.no);
+    }
+    const unrelated = planQIndex().get('SKD-TIU-EB-69');
+    assert.ok(!planLessonPool(MATERI.find(t => t.id === 'tiu-silogisme-kasus-v25')).some(q => q.id === unrelated.id));
+    planCfg = planSanitize({ test: 'GABUNG', cat: 'AUDITOR', days: 7, at, phases: { 1: tkpGap } });
+    const skdKey = combinedKey(planCfg, 1, 'SKD'), skbKey = combinedKey(planCfg, 1, 'SKB');
+    results[skdKey] = results[skbKey] = {};
+    try {
+      const combined = planBuild(planCfg)[1];
+      assert.equal(combined.focusGroup, 'TKP');
+      assert.ok(planPackByKey(combined.drillKey).questions.every(q => q.category === 'TKP'));
+    } finally {
+      delete results[skdKey];
+      delete results[skbKey];
+    }
+  } finally {
+    planCfg = previous.cfg;
+    planQ = previous.q;
+    exam = previous.exam;
+    weakMateri = previous.weak;
+  }
+})()
+`, context, { filename: 'test-planning-fokus-harian' });
+console.log('Planning memilih satu bagian per hari dan hanya mengambil soal dari materi hari tersebut.');
+
+vm.runInContext(String.raw`
+(() => {
   clearExamDraft('__ALL__');
   planCfg = null;
   planQ = null;
@@ -868,13 +941,19 @@ vm.runInContext(String.raw`
   Date.now = () => now;
   try {
     for (const pack of packsFor('SKD_FULL').slice(0, 4)) preparePack(pack).questions.forEach(markSeen);
+    const preview = prepareMeasureCycle(dayOne);
+    assert.ok(preview.state, JSON.stringify(preview.missing));
+    const persistedOnly = preview.state.forms[1][0];
+    assert.ok(!seen.has(persistedOnly));
+    store.set('cpns_seen_qids_v2', [...seen, persistedOnly]);
     const cycle = prepareMeasureCycle(dayOne);
     assert.ok(cycle.state, JSON.stringify(cycle.missing));
     const m = cycle.state, index = planQIndex();
     assert.deepEqual(Object.keys(m.forms), ['1', '15', '30']);
     const all = Object.values(m.forms).flat().map(id => index.get(id));
     assert.equal(new Set(all.map(questions.pattern)).size, 330);
-    assert.ok(all.every(q => !seenBefore(q) && !seenPatterns.has(questions.pattern(q))));
+    assert.ok(all.every(q => !seenBefore(q) && !seenPatterns.has(questions.pattern(q)) && isPlanningSkdQuestion(q)));
+    assert.ok(!all.some(q => questions.pattern(q) === questions.pattern(index.get(persistedOnly))));
     for (const ids of Object.values(m.forms)) {
       const pack = ids.map(id => index.get(id));
       const counts = {};
@@ -891,6 +970,9 @@ vm.runInContext(String.raw`
     m.attempts[1] = { at: now, deadline: now + 6000000 };
     storeMeasure(m);
     for (const q of all) assert.ok(inMeasureBank(q) && !isActiveQuestion(q), q.id);
+    const focusTopic = MATERI.find(t => t.id === 'tiu-deret-kasus-v25');
+    const focusedDrill = planBuildWeightedDrill({ at: dayOne, test: 'SKD' }, { no: 2, focusGroup: 'TIU', topics: [focusTopic] });
+    assert.ok(focusedDrill.length && focusedDrill.every(q => q.category === 'TIU' && !inMeasureBank(q)));
     const qs = m.forms[1].map(id => index.get(id));
     const key = measurePackKey(m, 1);
     location.hash = '#/planning';

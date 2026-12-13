@@ -4619,6 +4619,7 @@ function planSanitize(c) {
     phases: c.phases && typeof c.phases === 'object' ? c.phases : {},
     extensions: Array.isArray(c.extensions) ? c.extensions : [],
     reviewed: c.reviewed && typeof c.reviewed === 'object' ? c.reviewed : {},
+    focusDays: c.focusDays && typeof c.focusDays === 'object' ? c.focusDays : {},
     lastDay: c.lastDay && c.lastDay.no >= 1 ? c.lastDay : null
   };
 }
@@ -4696,6 +4697,43 @@ function planPhaseReady(cfg, cpDay) {
   return !!results[planChkKey(cfg, cpDay)];
 }
 
+function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, checkpointParts) {
+  const groups = [...new Set(pool.map(t => t.group))];
+  const ids = cfg.focusDays?.[day.no];
+  const saved = Array.isArray(ids) ? ids.map(id => pool.find(t => t.id === id)).filter(Boolean) : [];
+  if (saved.length) {
+    const topics = saved.filter(t => t.group === saved[0].group);
+    return { topics, recallIds: topics.filter(t => !focusPool.includes(t)).map(t => t.id), focusGroup: saved[0].group };
+  }
+  if (!groups.length) return { topics: [], recallIds: [], focusGroup: '' };
+
+  const weights = new Map(groups.map(group => {
+    const missed = focusPool.filter(t => t.group === group);
+    const current = missed.map(t => sessionWeak.get(t.id)).filter(w => Number.isFinite(w?.pct));
+    const part = checkpointParts?.[group];
+    const gap = part?.max > 0 ? 1 - part.score / part.max : weakGroups.includes(group) ? 0.35 : 0;
+    const recentGap = current.reduce((sum, w) => sum + (1 - w.pct / 100), 0) / Math.max(1, current.length);
+    const weight = 1 + 4 * Math.max(gap, recentGap) + Math.min(1, missed.length / 2);
+    return [group, weight];
+  }));
+  const visits = Object.fromEntries(groups.map(group => [group, 0]));
+  let focusGroup;
+  for (let offset = 0; offset <= day.dayOffset; offset++) {
+    const previous = cfg.focusDays?.[day.phaseStart + offset]?.[0];
+    const previousGroup = pool.find(t => t.id === previous)?.group;
+    focusGroup = previousGroup || groups.reduce((best, group) =>
+      weights.get(group) / (visits[group] + 1) > weights.get(best) / (visits[best] + 1) ? group : best);
+    if (offset < day.dayOffset) visits[focusGroup]++;
+  }
+  const focus = focusPool.filter(t => t.group === focusGroup);
+  const recall = recallPool.filter(t => t.group === focusGroup);
+  const take = (items, limit) => Array.from({ length: Math.min(items.length, limit) }, (_, i) =>
+    items[(visits[focusGroup] * limit + i) % items.length]);
+  const picked = take(focus, 2);
+  const extra = take(recall, 2 - picked.length);
+  return { topics: picked.concat(extra), recallIds: extra.map(t => t.id), focusGroup };
+}
+
 function planSelectDayTopics(cfg, day) {
   const pool = planPoolTopics(cfg);
   const cp = day.phaseCheckpoint;
@@ -4728,6 +4766,15 @@ function planSelectDayTopics(cfg, day) {
   const pushRecall = t => { if (t && !focusPool.includes(t) && !recallPool.includes(t)) recallPool.push(t); };
   masteredIds.forEach(id => pushRecall(pool.find(t => t.id === id)));
   pool.forEach(pushRecall);
+
+  if (cfg.test !== 'SKB') {
+    const picked = planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, snap.sectionScores);
+    return {
+      ...picked, ready: true, dkIds: dkIdList, weakIds, masteredIds, weakGroups,
+      weakSubs: Array.isArray(snap.weakSubs) ? snap.weakSubs : [], summary: snap.summary || '',
+      hasWeak: picked.topics.some(t => focusPool.includes(t))
+    };
+  }
 
   if (!focusPool.length && !recallPool.length) {
     return { ready: true, topics: [], recallIds: [], dkIds: [], masteredIds: [], weakSubs: [], weakGroups, summary: snap.summary || '', hasWeak: false };
@@ -4864,6 +4911,7 @@ function planBuild(cfg) {
       const info = planSelectDayTopics(cfg, dayObj);
       dayObj.ready = info.ready;
       dayObj.topics = info.topics;
+      dayObj.focusGroup = info.focusGroup || '';
       dayObj.recallIds = info.recallIds || [];
       dayObj.dkIds = info.dkIds || [];
       dayObj.weakIds = info.weakIds || [];
@@ -5009,7 +5057,7 @@ function planPickWithTopics(pool, count, seed, preferSubs = [], blockedKeys = ne
 
 function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = new Set(), preferTopicIds = [], fallbackExclKeys = new Set()) {
   const candidates = (bucket, count) => {
-    const pool = advancedSkdPool(bucket);
+    const pool = advancedSkdPool(bucket).filter(isPlanningSkdQuestion);
     const ebPool = shuffle(pool.filter(isEbookQuestion), seed + ':eb:' + bucket);
     const stdPool = shuffle(pool.filter(q => !isEbookQuestion(q)), seed + ':pool:' + bucket);
     return planPickWithTopics(pool, count, seed + bucket, preferSubs, blockedKeys, preferTopicIds, bucket, fallbackExclKeys)
@@ -5075,12 +5123,21 @@ function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
   return qs;
 }
 
+function isPlanningSkdQuestion(q) {
+  // These imported TIU items test vocabulary or have a mismatched stem or solution.
+  return q.category !== 'TIU' || (!/\b(?:padanan kata|sinonim|antonim)\b/i.test(q.q) &&
+    q.id !== 'SKD-TIU-EB-69' && q.id !== 'SKD-TIU-EB-140');
+}
+
 function planLessonPool(t) {
   if (!coreLesson(t)) return materiPool(t);
-  const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || []));
+  const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || [])).filter(isPlanningSkdQuestion);
   const eb = ebookCompanionForTopic(t);
-  const ebExtra = eb ? materiPool(eb).filter(q => questions.valid(q) && isAdvancedSkdQuestion(q)) : [];
-  return ebExtra.length ? base.concat(ebExtra) : base;
+  if (!eb) return base;
+  const families = materiTopicFams(t);
+  const related = materiPool(eb).filter(q => q.category === t.group && isAdvancedSkdQuestion(q) && isPlanningSkdQuestion(q) &&
+    (families.has(q.fam) || materiForQuestion(q)?.id === t.id));
+  return base.concat(related);
 }
 
 function planBuildWeightedDrill(cfg, day) {
@@ -5089,12 +5146,13 @@ function planBuildWeightedDrill(cfg, day) {
   const focusTopics = topics.filter(t => !recallSet.has(t.id));
   const allPoolTopics = planPoolTopics(cfg);
   const recallTopics = topics.filter(t => recallSet.has(t.id));
-  const snapRecallTopics = !recallTopics.length && Array.isArray(day.masteredIds) && day.masteredIds.length
+  const snapRecallTopics = !day.focusGroup && !recallTopics.length && Array.isArray(day.masteredIds) && day.masteredIds.length
     ? allPoolTopics.filter(t => day.masteredIds.includes(t.id))
     : [];
   const effectiveRecall = recallTopics.length ? recallTopics : snapRecallTopics;
-  const focusPool = focusTopics.flatMap(planLessonPool);
-  const recallPool = effectiveRecall.flatMap(planLessonPool);
+  const lessonQuestions = t => planLessonPool(t).filter(q => !day.focusGroup || day.focusGroup === 'SKB' || q.category === day.focusGroup);
+  const focusPool = focusTopics.flatMap(lessonQuestions);
+  const recallPool = effectiveRecall.flatMap(lessonQuestions);
   const planBlocked = planUsedKeys(cfg, 'DR-' + day.no);
   if (focusPool.length && recallPool.length) {
     const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
@@ -5123,9 +5181,11 @@ function planBuildWeightedDrill(cfg, day) {
     }
     return shuffle(merged, cfg.at + 'drmix' + day.no);
   }
-  const combined = focusPool.length ? focusPool : (recallPool.length ? recallPool : allPoolTopics.flatMap(planLessonPool));
+  const combined = focusPool.length ? focusPool : recallPool.length ? recallPool : day.focusGroup ? [] : allPoolTopics.flatMap(planLessonPool);
   return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || [], planBlocked);
 }
+
+const planDrillTitle = day => day.focusGroup ? `Latihan ${day.focusGroup} · Hari ${day.no}` : `Latihan Soal Kelemahan · Hari ${day.no}`;
 
 function planPackByKey(key) {
   const cfg = planCfg;
@@ -5134,8 +5194,10 @@ function planPackByKey(key) {
   const useWorkshop = (cfg.test === 'SKD' || cfg.test === 'GABUNG') && /-(SKD|DRILL|(?:CHK|DR)-\d+)$/.test(key);
   const pickPlanQuestions = (slot, builder, topics = []) => {
     const topicKey = topics.map(t => t.id).join(',');
-    const keepCompleted = Boolean(results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
-    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || ('kisi-2026-eb:' + (useWorkshop ? topicKey : '')));
+    const focusedDrill = topics.length > 0 && slot.startsWith('DR-') && cfg.test !== 'SKB';
+    const keepCompleted = !focusedDrill && Boolean(results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
+    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-fokus:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '');
+    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum);
   };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
@@ -5143,14 +5205,14 @@ function planPackByKey(key) {
     const mDrill = new RegExp(`^PLAN-${cfg.at}-GABUNG-(\\d+)-DRILL$`).exec(key);
     if (mDrill) {
       const day = days[Number(mDrill[1]) - 1];
-      if (!day || day.kind !== 'learn') return null;
+      if (!day || day.kind !== 'learn' || !day.ready) return null;
       const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
       if (!qs.length) return null;
       return {
         key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
         skbBucket: planHasSkbBank(cfg) ? 'SKB_' + cfg.cat : null,
-        title: `Latihan Kelemahan · Hari ${day.no}`,
-        compose: `${qs.length} soal terbobot (prioritas Tidak Tau/lemah + recall ringan) Hari ${day.no}`,
+        title: planDrillTitle(day),
+        compose: `${qs.length} soal dari materi yang dijadwalkan hari ini`,
         questions: qs, minutes: Math.max(15, qs.length)
       };
     }
@@ -5235,14 +5297,14 @@ function planPackByKey(key) {
   const mDr = new RegExp(`^PLAN-${cfg.at}-DR-(\\d+)$`).exec(key);
   if (mDr) {
     const day = days[Number(mDr[1]) - 1];
-    if (!day || day.kind !== 'learn') return null;
+    if (!day || day.kind !== 'learn' || !day.ready) return null;
     const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
     if (!qs.length) return null;
     return {
       key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
       skbBucket: cfg.test === 'SKB' ? 'SKB_' + cfg.cat : null,
-      title: `Latihan Soal Kelemahan · Hari ${day.no}`,
-      compose: `${qs.length} soal terbobot (prioritas Tidak Tau/lemah + recall ringan) Hari ${day.no}`,
+      title: planDrillTitle(day),
+      compose: day.focusGroup ? `${qs.length} soal dari materi yang dijadwalkan hari ini` : `${qs.length} soal kelemahan dan penguatan`,
       questions: qs, minutes: Math.max(15, qs.length)
     };
   }
@@ -5319,6 +5381,10 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
   const prevCpNo = cpIdx > 0 ? cps[cpIdx - 1] : 0;
   const prevCpSnap = prevCpNo ? planCfg.phases?.[prevCpNo] : null;
   const sameDaySnap = planCfg.phases?.[dayNo] || null;
+  const sectionScores = { ...sameDaySnap?.sectionScores };
+  for (const [group, part] of Object.entries(r.sum)) {
+    if (part.max > 0) sectionScores[group === 'ALL' ? 'SKB' : group] = { score: part.score, max: part.max };
+  }
   // Bawa sisa kelemahan dari fase sebelumnya HANYA jika belum lulus di checkpoint ini
   const carryDk = (prevCpSnap?.dkIds || []).filter(id => !curMasteredSet.has(id) && weakMateri[id]);
   const carryWeak = (prevCpSnap?.weakIds || []).filter(id => !curMasteredSet.has(id) && weakMateri[id]);
@@ -5350,13 +5416,13 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
         : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
     : `Skor ${pct}% — lanjutkan penguatan dan ulasan berkala.`;
   planCfg.phases = planCfg.phases || {};
-  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, summary };
+  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, sectionScores, summary };
   store.set(PLAN_KEY, planCfg);
 
   // Hapus cache soal drill fase setelah checkpoint agar digenerate ulang mengikuti kelemahan terbaru
   if (planQ && planQ.at === planCfg.at && planQ.sets) {
     const days = planBuild(planCfg);
-    days.filter(d => d.kind === 'learn' && d.phaseCheckpoint === dayNo).forEach(d => {
+    days.filter(d => d.kind === 'learn' && d.phaseCheckpoint === dayNo && !results[d.drillKey]).forEach(d => {
       delete planQ.sets['DR-' + d.no];
     });
     store.set(PLANQ_KEY, planQ);
@@ -5367,6 +5433,9 @@ function planTouchDay(dayNo, meta = {}) {
   if (!planCfg || !(dayNo >= 1)) return;
   const days = planBuild(planCfg), day = days[dayNo - 1];
   if (!day) return;
+  if (meta.lockFocus && day.focusGroup && !planCfg.focusDays?.[dayNo]?.length) {
+    (planCfg.focusDays ||= {})[dayNo] = day.topics.map(t => t.id);
+  }
   planCfg.lastDay = {
     no: day.no,
     label: day.label,
@@ -5515,7 +5584,7 @@ function renderPlanning() {
       const state = p.full ? 'Selesai' : p.pct ? `${p.pct}%` : active ? 'Hari ini' : '';
       return `<li><button type="button" class="ui-plan-day${active ? ' is-current' : ''}" onclick="App.planDay(${d.no})" ${active ? 'aria-current="step"' : ''}>
         <span class="ui-topic-icon">${p.full ? icon('tick', 'h-5 w-5') : d.no}</span>
-        <span class="ui-row-body"><b>Hari ${d.no}</b><span>${dayLabels[d.kind]}</span></span>
+        <span class="ui-row-body"><b>Hari ${d.no}</b><span>${d.focusGroup ? 'Fokus ' + esc(d.focusGroup) : dayLabels[d.kind]}</span></span>
         <span class="ui-row-count">${state}</span>
         <span class="ui-row-next" aria-hidden="true">›</span>
       </button></li>`;
@@ -5740,7 +5809,9 @@ function planDayOpen(no) {
     note = `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><b>Menunggu Tes Hari ${day.phaseCheckpoint}:</b> Selesaikan dulu tes pemetaan/evaluasi di Hari ${day.phaseCheckpoint} agar materi dan soal Hari ${day.no} otomatis disusun sesuai kelemahanmu.</div>`;
     cta = `<button class="btn btn-primary" onclick="$('#dlg-plan-day').close(); App.planDay(${day.phaseCheckpoint})">Buka Tes Hari ${day.phaseCheckpoint} ${icon('arrowR', 'h-4 w-4')}</button>`;
   } else {
-    note = day.phaseSummary ? `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Fokus dari Evaluasi Hari ${day.phaseCheckpoint}:</b> ${esc(day.phaseSummary)}</div>` : '';
+    const score = planCfg.phases?.[day.phaseCheckpoint]?.sectionScores?.[day.focusGroup];
+    note = score ? `<p class="mt-2 text-xs text-base-content/70">Hasil tes Hari ${day.phaseCheckpoint} · <b>${esc(day.focusGroup)} ${score.score}/${score.max}</b></p>`
+      : !day.focusGroup && day.phaseSummary ? `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Evaluasi Hari ${day.phaseCheckpoint}</b> · ${esc(day.phaseSummary)}</div>` : '';
     const wMap = weakMateriMap();
     const recallSet = new Set(day.recallIds || []);
     const dkSet = new Set(day.dkIds || []);
@@ -5771,26 +5842,26 @@ function planDayOpen(no) {
           <div class="pl-row-t mt-1">${esc(t.title)}</div>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" class="btn btn-outline btn-sm" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">${planLessonLabel(t, rev)}</button>
-            ${ebComp ? `<button type="button" class="btn btn-outline btn-sm border-indigo-300 text-indigo-900" onclick="$('#dlg-plan-day')?.close(); App.lessonOpen('${esc(ebComp.id)}', 0)">${ebDone ? '✓ E-Book dibaca' : '📘 Materi E-Book'}</button>` : ''}
+            ${ebComp ? `<button type="button" class="btn btn-outline btn-sm border-indigo-300 text-indigo-900" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}', true)">${ebDone ? '✓ E-Book dibaca' : '📘 Materi E-Book'}</button>` : ''}
             ${coreLesson(t) ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
           </div>
         </div>
       </div>`;
-    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, `Latihan Soal Kelemahan · Hari ${day.no}`, `${PLAN_DRILL_N} soal terbobot (mayoritas Tidak Tau/lemah + recall ringan)`, p.rec, 'LATIHAN SOAL');
+    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, planDrillTitle(day), day.focusGroup ? `Hingga ${PLAN_DRILL_N} soal dari materi di atas` : `Hingga ${PLAN_DRILL_N} soal kelemahan dan penguatan`, p.rec, 'LATIHAN SOAL');
     const drillSnap = activeExamSummary(s => s.pack.key === day.drillKey);
     const firstTopic = day.topics.find(t => !planTopicReviewed(planCfg, day.no, t.id));
     cta = drillSnap
-      ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
+      ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft('${esc(day.drillKey)}')">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
       : firstTopic
       ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
-      : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi Soal Kelemahan' : 'Kerjakan Soal Kelemahan'} ${icon('arrowR', 'h-4 w-4')}</button>`;
+      : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi latihan' : 'Kerjakan latihan hari ini'} ${icon('arrowR', 'h-4 w-4')}</button>`;
   }
   const d = planDlg('dlg-plan-day');
   d.innerHTML = `
   <div class="modal-box max-w-md">
     <div class="flex items-start justify-between gap-3">
-      <div><h3 class="text-xl font-extrabold text-neutral">Hari ${day.no} · ${esc(day.label)}</h3>
-      <p class="mt-0.5 text-sm text-base-content/70">${day.kind !== 'learn' ? 'Checkpoint Evaluasi' : day.ready ? `${day.topics.length} materi prioritas + ${PLAN_DRILL_N} soal kelemahan` : 'Menunggu hasil tes sebelumnya'}</p></div>
+      <div><h3 class="text-xl font-extrabold text-neutral">Hari ${day.no} · ${day.focusGroup ? 'Fokus ' + esc(day.focusGroup) : esc(day.label)}</h3>
+      <p class="mt-0.5 text-sm text-base-content/70">${day.kind !== 'learn' ? 'Checkpoint Evaluasi' : day.ready ? `${day.topics.length} materi dan latihan terkait` : 'Menunggu hasil tes sebelumnya'}</p></div>
       <button class="btn btn-ghost btn-sm btn-circle" onclick="$('#dlg-plan-day').close()" aria-label="Tutup">${icon('x', 'h-4 w-4')}</button>
     </div>
     ${note}
@@ -5839,6 +5910,7 @@ const planApi = {
     planCfg.at = now;
     planCfg.phases = {};
     planCfg.reviewed = {};
+    planCfg.focusDays = {};
     planCfg.extensions = [];
     planCfg.days = planCfg.baseDays || planCfg.days;
     planCfg.lastDay = null;
@@ -5896,10 +5968,15 @@ const planApi = {
     const i = revisit ? 1 : next;
     lessonOpen(id, i, { planning: planning ? { ...planning, revisit } : null });
   },
-  planStudyDay(dayNo, id) {
+  planStudyDay(dayNo, id, companion = false) {
     const t = MATERI.find(x => x.id === id);
-    if (!planCfg || !t) return;
-    planTouchDay(dayNo, { topicId: id });
+    if (!planCfg || !t || !planBuild(planCfg)[dayNo - 1]?.topics.some(topic => topic.id === id)) return;
+    planTouchDay(dayNo, { topicId: id, lockFocus: true });
+    if (companion) {
+      const ebook = ebookCompanionForTopic(t);
+      if (ebook) { $('#dlg-plan-day')?.close(); lessonOpen(ebook.id, 0); }
+      return;
+    }
     this.planStudy(id, { day: dayNo, at: planCfg.at });
   },
   planToggleDayTopic(dayNo, id) {
@@ -5907,7 +5984,7 @@ const planApi = {
     planCfg.reviewed = planCfg.reviewed || {};
     const k = `${dayNo}:${id}`;
     if (planCfg.reviewed[k]) delete planCfg.reviewed[k]; else planCfg.reviewed[k] = Date.now();
-    planTouchDay(dayNo, { topicId: id });
+    planTouchDay(dayNo, { topicId: id, lockFocus: true });
     planDayOpen(dayNo);
     if (location.hash === '#/planning') renderPlanning();
   },
@@ -6202,7 +6279,7 @@ function startExam(pack, opts = {}) {
   if (!pack || !Array.isArray(pack.questions) || !pack.questions.length) return;
   if (!pack.measureDay && pack.questions.some(q => q.measureOnly || inMeasureBank(q))) { toast('Sebagian soal dicadangkan untuk pengukuran SKD. Pilih paket baru.'); return; }
   if (!pack.skillReview && pack.questions.some(q => q.reviewOnly)) { toast('Soal ini tersedia melalui jadwal uji ulang.'); return; }
-  if (pack.plan && pack.planDay) planTouchDay(pack.planDay);
+  if (pack.plan && pack.planDay) planTouchDay(pack.planDay, { lockFocus: pack.planPhase === 'learn' });
   if (pack.planSet && planQ && pack.key.startsWith('PLAN-' + planQ.at + '-')) {
     planQ.sets[pack.planSet] = pack.questions.map(q => q.id);
     store.set(PLANQ_KEY, planQ);
