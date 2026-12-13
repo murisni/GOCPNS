@@ -1212,8 +1212,6 @@ vm.runInContext(String.raw`
     assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
     assert.match(markup, /672 soal hitung/);
     assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 42);
-    const twkMarkup = renderTrikSets('TRIK_TWK');
-    assert.match(twkMarkup, /UUD 1945|Pancasila/);
     App.startTrik('TRIK_TIU', 'coret-tiga');
     assert.equal(exam.qs.length, 16);
     assert.equal(exam.pack.returnHash, suffix);
@@ -1301,6 +1299,74 @@ vm.runInContext(String.raw`
     App.openTrikAllGuides('TRIK_TIU');
     assert.match(guideDlg.innerHTML, /Buku Rumus &amp; Trik Cepat[\s\S]+Trik cepat akar kuadrat/);
     guideDlg.remove();
+
+    const twk = CPNSTrikTwk.sets;
+    const twkQuestions = twk.flatMap(set => set.questions);
+    assert.equal(twk.length, 17);
+    assert.ok(twk.every(set => set.questions.length === 12));
+    assert.equal(new Set(twk.map(set => set.group)).size, 5);
+    assert.equal(new Set(twkQuestions.map(q => q.id)).size, 204);
+    assert.equal(new Set(twkQuestions.map(questions.key)).size, 204);
+    const indexed = planQIndex();
+    assert.ok(twkQuestions.every(q => indexed.get(q.id) === q && q.category === 'TWK' && questions.valid(q)
+      && q.scores[q.ans] === 5 && q.scores.filter(score => score === 5).length === 1
+      && new Set(q.trikWays.flat()).size === 3 && q.trikWays.every(steps => steps.length && steps.every(step => step.trim()))));
+
+    exam = null;
+    App.setMateriGroup('TRIK TWK');
+    assert.equal(location.hash, '#/materi/trik-twk');
+    route();
+    assert.match(markup, /204 soal TWK/);
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TWK',/g) || []).length, 17);
+    assert.match(markup, /Empat Konsensus Kebangsaan[\s\S]+Bahasa Indonesia/);
+    assert.doesNotMatch(markup, /App\.startTrik\('TRIK_TIU',/);
+
+    const twkSet = twk.find(set => set.id === 'lembaga-negara');
+    App.startTrik('TRIK_TWK', twkSet.id);
+    const twkKey = exam.pack.key;
+    assert.equal(exam.qs.length, 12);
+    assert.equal(exam.pack.returnHash, '#/materi/trik-twk');
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /trik-ways-grid|>Hint</);
+    const firstTwk = exam.qs[0];
+    const firstChoice = (firstTwk.ans + 1) % 5;
+    App.pick(firstChoice);
+    assert.match(box.innerHTML, /Kurang tepat[\s\S]+Cara Cepat[\s\S]+Dasar Jawaban[\s\S]+Pakai Logika/);
+    assert.doesNotMatch(box.innerHTML, /Pakai Rumus|>Rumus</);
+    App.pick(firstTwk.ans);
+    assert.equal(exam.answers[0], firstChoice);
+
+    saveExamDraft();
+    exam = null;
+    assert.ok(restoreExamFromDraft({ silentHash: true, packKey: twkKey }));
+    assert.equal(exam.qs[0].id, firstTwk.id);
+    assert.equal(exam.answers[0], firstChoice);
+    paintQuestion();
+    assert.match(box.innerHTML, /Dasar Jawaban/);
+    exam.idx = 1;
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /trik-ways-grid|>Hint</);
+    App.pick(exam.qs[1].ans);
+    assert.match(box.innerHTML, /Jawaban benar[\s\S]+Pakai Logika/);
+    finishExam();
+    assert.equal(results[twkKey].last.score, 5);
+    assert.equal(results[twkKey].last.max, 60);
+    exam.idx = 2;
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /trik-ways-grid|is-correct/);
+
+    exam = null;
+    App.setMateriGroup('TRIK TWK');
+    route();
+    assert.match(markup, /2\/204 soal dikerjakan/);
+    App.startTrikAllWrong('TRIK_TWK');
+    assert.equal(exam.qs.length, 1);
+    assert.equal(exam.qs[0].id, firstTwk.id);
+    App.pick(exam.qs[0].ans);
+    finishExam();
+    assert.equal(trikThemeStats('TRIK_TWK').wrongQ, 0);
+    assert.equal(trikThemeStats('TRIK_TWK').correctQ, 2);
+    assert.equal(results[twkKey].last.score, 5);
   } finally {
     if (appMock.created) appMock.el.remove();
     if (boxMock.created) boxMock.el.remove();
@@ -1317,3 +1383,5 @@ vm.runInContext(String.raw`
 })()
 `, context, { filename: 'test-trik-tiu' });
 console.log('TRIK TIU: 42 materi (672 soal), tiga cara langsung terbuka tanpa tombol, progres/kelemahan & ulangi soal salah, serta modal keluar lolos.');
+
+console.log('TRIK TWK: 204 soal, pembahasan setelah memilih, progres tersimpan, dan ulang soal salah lolos.');

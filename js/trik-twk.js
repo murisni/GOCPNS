@@ -510,7 +510,7 @@ Badan Pemeriksa Keuangan|Dewan Perwakilan Rakyat|Kementerian Keuangan|Mahkamah K
 Pisahkan pemeriksa eksternal dari pembuat dan pengelola anggaran. | Pasal 23E ayat (1) menyebut BPK yang bebas dan mandiri untuk melakukan pemeriksaan tersebut. | Lembaga yang mengelola uang negara tidak otomatis menjadi pemeriksa independen atas pengelolaannya sendiri.
 
 Siswa menulis bahwa anggota DPRD provinsi juga otomatis termasuk anggota MPR. Revisi yang sesuai UUD?
-MPR beranggotakan DPR dan DPD hasil pemilu|MPR terdiri atas anggota DPR dan seluruh anggota DPRD|MPR terdiri atas Presiden, DPR, dan DPD|MPR terdiri atas pimpinan DPR, DPD, dan seluruh kepala daerah|MPR terdiri atas DPR, BPK, dan Komisi Yudisial
+MPR terdiri atas anggota DPR dan DPD hasil pemilu|MPR terdiri atas anggota DPR dan seluruh anggota DPRD|MPR terdiri atas Presiden, DPR, dan DPD|MPR terdiri atas pimpinan DPR, DPD, dan seluruh kepala daerah|MPR terdiri atas DPR, BPK, dan Komisi Yudisial
 Bedakan DPD sebagai perwakilan daerah tingkat pusat dari DPRD sebagai legislatif daerah. | Pasal 2 ayat (1) menetapkan susunan anggota MPR dari DPR dan DPD hasil pemilihan umum. | DPD dan DPRD sama-sama punya kaitan dengan daerah. Kemiripan nama tidak mengubah kedudukan konstitusionalnya.
 
 Bahan ajar ingin memisahkan fungsi Komisi Yudisial dari Mahkamah Agung dan Mahkamah Konstitusi. Pernyataan mana paling tepat?
@@ -568,7 +568,7 @@ Pasal 25A|Pasal 18B|Pasal 22E|Pasal 28F|Pasal 33 ayat (3)
 Cari Pasal 25A ketika frasanya negara kepulauan berciri Nusantara. | Pasal 25A memuat karakter kepulauan NKRI dan menyatakan batas serta haknya ditetapkan dengan undang-undang. | Penguasaan sumber daya di Pasal 33 dan susunan daerah di Pasal 18 tidak menjawab karakter wilayah kepulauan.
 
 Daerah ingin melibatkan masyarakat hukum adat dalam pengelolaan kawasan. Rumusan mana sesuai dengan ketentuan pengakuan UUD?
-Kesatuan masyarakat hukum adat dan hak tradisionalnya diakui sepanjang memenuhi syarat konstitusional dan diatur dalam undang-undang|Semua praktik adat berlaku di atas konstitusi jika disetujui tokoh setempat|Hak tradisional hanya ada jika wilayahnya terpisah dari NKRI|Pengakuan harus menunggu masyarakat mengganti identitas adatnya|Tradisi lokal diakui hanya untuk upacara, di luar itu tidak memiliki ruang konstitusional
+Masyarakat hukum adat dan hak tradisionalnya diakui dengan syarat konstitusional|Semua praktik adat berlaku di atas konstitusi jika disetujui tokoh setempat|Hak tradisional hanya ada jika wilayahnya terpisah dari NKRI|Pengakuan harus menunggu masyarakat mengganti identitas adatnya|Tradisi lokal diakui hanya untuk upacara, di luar itu tidak memiliki ruang konstitusional
 Ingat bahwa pengakuan disertai syarat, termasuk sepanjang masih hidup. | Pasal 18B ayat (2) mengaitkan pengakuan dengan perkembangan masyarakat dan prinsip NKRI serta pengaturan dalam undang-undang. | Pengakuan menjaga ruang keberagaman. Menempatkan aturan adat di atas konstitusi tidak mengikuti rumusan bersyarat tersebut.
 
 Poster pemerintahan menyebut “atas nama rakyat” berarti pejabat boleh mengabaikan prosedur konstitusi jika kebijakannya populer. Koreksi yang sesuai Pasal 1 ayat (2)?
@@ -729,7 +729,7 @@ Hasil pemeriksaan memakai kata ulang dan gabungan kata. Kalimat mana yang ejaann
 Anak-anak itu bekerja sama membuat peta jalur keluar.|Anak anak itu bekerja sama membuat peta jalur keluar.|Anak-anak itu bekerjasama membuat peta jalur keluar.|Anak-anak itu bekerja-sama membuat peta jalur keluar.|Anak anak itu bekerja-sama membuat peta jalur keluar.
 Kata ulang memakai tanda hubung, sementara bentuk bekerja sama tetap terpisah. | EYD V memakai tanda hubung untuk menyambung unsur bentuk ulang. Gabungan kata dengan imbuhan di awal saja pada kasus ini tetap ditulis terpisah. | Jangan samakan bentuk ulang dengan gabungan kata. Fungsi berbeda itu menentukan apakah tanda hubung diperlukan.
 
-Bila topik rapat berbeda dengan topik sebelumnya, manakah pilihan yang menulis penghubung antarkalimat dengan koma yang tepat?
+Manakah pilihan yang menempatkan koma dengan tepat setelah penghubung antarkalimat?
 Data awal telah dikumpulkan. Namun, pemeriksaan lapangan belum selesai.|Data awal telah dikumpulkan. Namun pemeriksaan, lapangan belum selesai.|Data awal, telah dikumpulkan. Namun pemeriksaan lapangan belum selesai.|Data awal telah dikumpulkan. Namun pemeriksaan lapangan, belum selesai.|Data awal telah dikumpulkan Namun, pemeriksaan lapangan belum selesai.
 Letakkan koma tepat setelah Namun saat kata itu menghubungkan dua kalimat. | Kata penghubung antarkalimat di awal kalimat diikuti koma. Koma tidak memisahkan subjek dari predikat tanpa alasan lain. | Dengan menghilangkan Namun, kalimat “pemeriksaan lapangan belum selesai” masih utuh. Koma menandai batas penghubung dan isinya.
 `);

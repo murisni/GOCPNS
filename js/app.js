@@ -2813,11 +2813,12 @@ function renderPanduanSkd() {
 }
 
 function trikWaysHtml(q) {
-  const { methods } = q.category === 'TWK' ? TRIK_THEMES.TRIK_TWK : TRIK_THEMES.TRIK_TIU;
+  const isTwk = q.category === 'TWK';
+  const { methods } = isTwk ? TRIK_THEMES.TRIK_TWK : TRIK_THEMES.TRIK_TIU;
   const meta = [
     { tone: 'fast', ic: 'bolt', tag: 'Tercepat' },
-    { tone: 'formula', ic: 'sliders', tag: 'Rumus' },
-    { tone: 'logic', ic: 'bulb', tag: 'Konsep' }
+    { tone: 'formula', ic: 'sliders', tag: isTwk ? 'Prinsip' : 'Rumus' },
+    { tone: 'logic', ic: 'bulb', tag: isTwk ? 'Eliminasi' : 'Konsep' }
   ];
   return `<div class="trik-ways-grid">
     ${q.trikWays.map((steps, i) => {
