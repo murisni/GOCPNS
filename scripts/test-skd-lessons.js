@@ -1182,36 +1182,57 @@ vm.runInContext(String.raw`
 (() => {
   const { sets } = CPNSTrikTiu;
   const all = sets.flatMap(set => set.questions);
-  assert.equal(sets.length, 20);
-  assert.equal(all.length, 320);
-  assert.equal(new Set(all.map(questions.key)).size, 320);
-  assert.equal(new Set(sets.map(set => set.group)).size, 4);
+  assert.equal(sets.length, 42);
+  assert.equal(all.length, 672);
+  assert.equal(new Set(all.map(questions.key)).size, 672);
+  assert.equal(new Set(sets.map(set => set.group)).size, 6);
+  assert.ok(sets.every(set => set.trickSummary && set.guide && set.guide.rumus && set.guide.trikInti && set.guide.contoh?.ways?.length === 3));
   assert.ok(all.every(q => questions.valid(q) && q.trikWays.length === 3 && q.trikWays.every(steps => steps.length >= 2)));
   const originalShell = shell, originalResult = openResult;
   const suffix = '#/materi/trik-tiu';
   let markup = '';
   shell = (_, html) => { markup = html; };
+  const ensureEl = id => {
+    const existing = $(id);
+    if (existing) return { el: existing, created: false };
+    const el = document.createElement('div');
+    el.id = id.slice(1);
+    document.body.appendChild(el);
+    return { el, created: true };
+  };
+  const appMock = ensureEl('#app');
+  const boxMock = ensureEl('#x-q');
+  const scoresMock = ensureEl('#x-scores');
+  const subMock = ensureEl('#x-sub');
+  const box = boxMock.el;
   try {
     App.setMateriGroup('TRIK TIU');
     assert.equal(location.hash, suffix);
     route();
     assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
-    assert.match(markup, /320 soal hitung/);
-    assert.equal((markup.match(/App\.startTrikTiu\(/g) || []).length, 20);
-    const box = $('#x-q') || document.createElement('div');
-    box.id = 'x-q';
-    document.body.appendChild(box);
-    App.startTrikTiu('coret-tiga');
+    assert.match(markup, /672 soal hitung/);
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 42);
+    const twkMarkup = renderTrikSets('TRIK_TWK');
+    assert.match(twkMarkup, /UUD 1945|Pancasila/);
+    App.startTrik('TRIK_TIU', 'coret-tiga');
     assert.equal(exam.qs.length, 16);
     assert.equal(exam.pack.returnHash, suffix);
     assert.equal(exam.instant, true);
     paintQuestion();
+    paintScores();
+    assert.match(scoresMock.el.innerHTML, /Benar[\s\S]*0[\s\S]*Salah[\s\S]*0/);
     assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|>Hint</);
     const first = exam.qs[0];
     const wrong = (first.ans + 1) % 5;
     App.pick(wrong);
+    paintScores();
+    assert.match(scoresMock.el.innerHTML, /Salah[\s\S]*1/);
     assert.equal(exam.answers[0], wrong);
     assert.match(box.innerHTML, /Kurang tepat[\s\S]+Cara Cepat[\s\S]+Pakai Rumus[\s\S]+Pakai Logika/);
+    assert.doesNotMatch(box.innerHTML, /<details[^>]*trik-metode|<summary>/, 'tiga metode langsung terbuka tanpa tombol');
+    const coretSet = sets.find(s => s.id === 'coret-tiga');
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).done, 1);
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).wrong, 1);
     App.clearAnswer();
     App.pick(first.ans);
     assert.equal(exam.answers[0], wrong, 'pilihan pertama terkunci setelah pembahasan terbuka');
@@ -1226,6 +1247,9 @@ vm.runInContext(String.raw`
     assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|>Hint</);
     App.pick(exam.qs[1].ans);
     assert.match(box.innerHTML, /Jawaban benar[\s\S]+Pakai Logika/);
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).done, 2);
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).correct, 1);
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).wrong, 1);
     openResult = () => {};
     finishExam();
     assert.equal(results['TRIK_TIU-coret-tiga'].last.score, 5);
@@ -1233,12 +1257,63 @@ vm.runInContext(String.raw`
     exam.idx = 2;
     paintQuestion();
     assert.doesNotMatch(box.innerHTML, /Cara Cepat|Pakai Rumus|Pakai Logika|is-correct/);
+
+    // Verifikasi tampilan progres, kelemahan, ulangi semua & ulangi per materi
+    exam = null;
+    App.setMateriGroup('TRIK TIU');
+    route();
+    assert.match(markup, /2\/16<\/b>\s*soal dikerjakan/);
+    assert.match(markup, /App\.startTrikWrong\('TRIK_TIU','coret-tiga'\)/);
+    assert.match(markup, /App\.startTrikAllWrong\('TRIK_TIU'\)/);
+    App.setTrikFilter('WEAK');
+    route();
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 1);
+    App.setTrikFilter('ALL');
+    App.startTrikAllWrong('TRIK_TIU');
+    assert.equal(exam.qs.length, 1);
+    assert.equal(exam.qs[0].id, first.id);
+    exam = null;
+    App.startTrikWrong('TRIK_TIU', 'coret-tiga');
+    assert.equal(exam.qs.length, 1);
+    assert.equal(exam.qs[0].id, first.id);
+    assert.equal(exam.pack.isTrikWrongRetry, true);
+    App.pick(exam.qs[0].ans);
+    finishExam();
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).wrong, 0);
+    assert.equal(trikSetStats('TRIK_TIU', coretSet).correct, 2);
+    assert.equal(results['TRIK_TIU-coret-tiga'].last.score, 5, 'ulangi soal salah tidak menimpa skor sesi penuh');
+
+    // Verifikasi modal keluar & panduan materi terbuka
+    App.startTrik('TRIK_TIU', 'akar-kuadrat-ribuan');
+    const leaveDlg = planDlg('dlg-leave-exam');
+    leaveDlg.showModal = () => { leaveDlg.open = true; };
+    App.leaveExam();
+    assert.match(leaveDlg.innerHTML, /ui-leave-actions/);
+    assert.doesNotMatch(leaveDlg.innerHTML, /act-stack/);
+    assert.match(leaveDlg.innerHTML, /Simpan &amp; Keluar \(Lanjut Nanti\)/);
+    leaveDlg.remove();
+
+    const guideDlg = planDlg('dlg-trik-guide');
+    guideDlg.showModal = () => { guideDlg.open = true; };
+    App.openTrikGuide('TRIK_TIU', 'akar-kuadrat-ribuan');
+    assert.match(guideDlg.innerHTML, /Rumus &amp; Pola Kunci[\s\S]+Cara Cepat[\s\S]+Pakai Rumus[\s\S]+Pakai Logika/);
+    assert.doesNotMatch(guideDlg.innerHTML, /<details[^>]*trik-metode|<summary>/);
+    App.openTrikAllGuides('TRIK_TIU');
+    assert.match(guideDlg.innerHTML, /Buku Rumus &amp; Trik Cepat[\s\S]+Trik cepat akar kuadrat/);
+    guideDlg.remove();
   } finally {
+    if (appMock.created) appMock.el.remove();
+    if (boxMock.created) boxMock.el.remove();
+    if (scoresMock.created) scoresMock.el.remove();
+    if (subMock.created) subMock.el.remove();
     openResult = originalResult;
     shell = originalShell;
+    trikProgress = {};
+    store.del(TRIK_PROGRESS_KEY);
+    ui.trikFilter = 'ALL';
     clearExamDraft('__ALL__');
     exam = null;
   }
 })()
 `, context, { filename: 'test-trik-tiu' });
-console.log('TRIK TIU: 320 soal, hasil pertama terkunci, tiga cara muncul setelah dijawab, dan progres tersimpan.');
+console.log('TRIK TIU: 42 materi (672 soal), tiga cara langsung terbuka tanpa tombol, progres/kelemahan & ulangi soal salah, serta modal keluar lolos.');

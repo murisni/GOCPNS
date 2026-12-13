@@ -59,8 +59,8 @@
   .act-stack { flex-direction: column-reverse; align-items: stretch; gap: .6rem; }
   .act-stack > .btn { width: 100%; margin-left: 0 !important; margin-right: 0 !important; }
   @media (min-width: 640px) {
-    .act-stack { flex-direction: row; align-items: center; }
-    .act-stack > .btn { width: auto; }
+    .act-stack { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .act-stack > .btn { width: auto; max-width: 100%; }
   }
 
   /* ---------- Navigasi bawah (khusus mobile) ---------- */

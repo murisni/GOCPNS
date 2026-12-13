@@ -9,6 +9,7 @@
     'cpns_rk_read_v1', 'cpns_weak_materi_v1', 'cpns_plan_ended_v1', 'cpns_bookmarks_v1',
     'cpns_wrong_qids_v1', 'cpns_jalur_v1', 'cpns_interview_notes_v1', 'cpns_pauli_best_v1',
     'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1',
+    'cpns_trik_progress_v1',
     window.CPNSProgress.logKey, 'cpns_daily_log_reset_at'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -173,6 +174,33 @@
         }
       }
       out[favoriteKey] = merged;
+    }
+
+    const trikKey = 'cpns_trik_progress_v1';
+    if (dict(a[trikKey]) || dict(b[trikKey])) {
+      const merged = Object.create(null);
+      for (const source of [a[trikKey], b[trikKey]]) {
+        for (const [setKey, entry] of records(source)) {
+          if (!dict(entry) || !dict(entry.items)) continue;
+          const target = merged[setKey] || (merged[setKey] = { items: Object.create(null), at: 0 });
+          for (const [qid, item] of records(entry.items)) {
+            if (!dict(item) || typeof item.ok !== 'boolean') continue;
+            const prev = target.items[qid];
+            const itemAt = Number(item.at || 0);
+            const prevAt = prev ? Number(prev.at || 0) : -1;
+            if (!prev || itemAt > prevAt || (itemAt === prevAt && (item.attempts || 0) >= (prev.attempts || 0))) {
+              target.items[qid] = {
+                ok: item.ok,
+                misses: Math.max(Number(item.misses) || 0, Number(prev?.misses) || 0),
+                attempts: Math.max(Number(item.attempts) || 0, Number(prev?.attempts) || 0),
+                at: itemAt
+              };
+            }
+          }
+          target.at = Math.max(target.at, Number(entry.at) || 0);
+        }
+      }
+      out[trikKey] = merged;
     }
 
     // Merge draf wawancara STAR
