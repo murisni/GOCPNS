@@ -459,6 +459,10 @@ assert.equal(fractionText('3x1/2'), '3x' + half);
 assert.match(fractionText('(3+8)/2'), /aria-label="3\+8 per 2"/);
 assert.match(fractionText('2V1V2/(V1+V2)'), /aria-label="2V1V2 per V1\+V2"/);
 assert.equal(fractionText('(1/2)/(3/4)').split('role="math"').length - 1, 3);
+const nested = fractionText('⟦⟦a|b⟧|2 + ⟦1|2⟧⟧');
+assert.equal(nested.split('role="math"').length - 1, 3);
+assert.match(nested, /aria-label="\(a per b\) per \(2 \+ \(1 per 2\)\)"/);
+assert.doesNotMatch(nested, /[⟦⟧]/);
 assert.equal(fractionText('tanggal 12/05/2026, km/jam, m/s dan https://contoh.id/1/2'),
   'tanggal 12/05/2026, km/jam, m/s dan https://contoh.id/1/2');
 assert.equal(fractionHtml('<a href="/1/2">½</a><code>1/2</code>'),
@@ -1182,12 +1186,31 @@ vm.runInContext(String.raw`
 (() => {
   const { sets } = CPNSTrikTiu;
   const all = sets.flatMap(set => set.questions);
-  assert.equal(sets.length, 42);
-  assert.equal(all.length, 672);
-  assert.equal(new Set(all.map(questions.key)).size, 672);
-  assert.equal(new Set(sets.map(set => set.group)).size, 6);
+  assert.equal(sets.length, 49);
+  assert.equal(all.length, 776);
+  assert.equal(new Set(all.map(questions.key)).size, all.length);
+  assert.equal(new Set(sets.map(set => set.group)).size, 9);
   assert.ok(sets.every(set => set.trickSummary && set.guide && set.guide.rumus && set.guide.trikInti && set.guide.contoh?.ways?.length === 3));
   assert.ok(all.every(q => questions.valid(q) && q.trikWays.length === 3 && q.trikWays.every(steps => steps.length >= 2)));
+  const getSet = id => sets.find(set => set.id === id);
+  for (const slug of ['deret', 'silogisme', 'induktif', 'analitis', 'serial', 'analogi', 'matriks']) {
+    const set = getSet('pola-' + slug);
+    assert.ok(set.questions.length >= 10);
+    assert.ok(set.questions.every(q => q.q !== set.guide.contoh.q || q.svg !== set.guide.contoh.svg));
+  }
+  const setAnswers = (id, from) => getSet(id).questions.slice(from).map(q => q.options[q.ans]);
+  assert.deepEqual(setAnswers('kecepatan-papasan-pp', 16), ['45', '90', '72', '45']);
+  assert.deepEqual(setAnswers('kerja-bersama-bocor', 16), ['Bak tidak akan penuh', 'Bak tidak akan penuh']);
+  assert.deepEqual(setAnswers('perbandingan-p-q-cepat', 16), [
+    'Hubungan P dan Q tidak dapat ditentukan', 'Hubungan P dan Q tidak dapat ditentukan', 'P < R < Q', 'Q < P = R'
+  ]);
+  for (const q of getSet('pecahan-bertingkat').questions) {
+    assert.equal(questionText(q).split('role="math"').length - 1, 2);
+    assert.doesNotMatch(questionText(q), /[⟦⟧]/);
+  }
+  const neto = getSet('bunga-untung-bruto').questions.filter(q => q.q.startsWith('Sekarung'));
+  assert.ok(neto.every(q => !/\.\d{11,}/.test(q.trikWays.flat().join(' '))));
+  assert.match(neto[0].trikWays[0][1], /40 − 0,8 = 39,2 kg/);
   const originalShell = shell, originalResult = openResult;
   const suffix = '#/materi/trik-tiu';
   let markup = '';
@@ -1210,8 +1233,13 @@ vm.runInContext(String.raw`
     assert.equal(location.hash, suffix);
     route();
     assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
-    assert.match(markup, /672 soal hitung/);
-    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 42);
+    assert.match(markup, /776 soal verbal, numerik, dan figural/);
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 49);
+    assert.match(markup, /App\.openStart\('SKD_ULTRA_TIU-1'\)[^>]*>Tryout TIU 35 soal/);
+    const timed = findPack('SKD_ULTRA_TIU-1');
+    assert.equal(timed.minutes, 35);
+    assert.equal(timed.questions.length, 35);
+    assert.deepEqual(new Set(timed.questions.map(tiuType)), new Set(['Verbal', 'Numerik', 'Figural']));
     App.startTrik('TRIK_TIU', 'coret-tiga');
     assert.equal(exam.qs.length, 16);
     assert.equal(exam.pack.returnHash, suffix);
@@ -1298,6 +1326,15 @@ vm.runInContext(String.raw`
     assert.doesNotMatch(guideDlg.innerHTML, /<details[^>]*trik-metode|<summary>/);
     App.openTrikAllGuides('TRIK_TIU');
     assert.match(guideDlg.innerHTML, /Buku Rumus &amp; Trik Cepat[\s\S]+Trik cepat akar kuadrat/);
+    App.openTrikGuide('TRIK_TIU', 'pola-matriks');
+    assert.match(guideDlg.innerHTML, /<figure class="q-svg[^>]*><svg/);
+    assert.match(guideDlg.innerHTML, /Jawaban: <img src="data:image\/svg/);
+    App.startTrik('TRIK_TIU', 'pola-matriks');
+    paintQuestion();
+    assert.match(box.innerHTML, /<svg/);
+    assert.equal((box.innerHTML.match(/<img src="data:image\/svg/g) || []).length, 5);
+    App.pick(exam.qs[0].ans);
+    assert.match(box.innerHTML, /Jawaban benar[\s\S]+Cara Cepat[\s\S]+Pakai Rumus[\s\S]+Pakai Logika/);
     guideDlg.remove();
 
     const twk = CPNSTrikTwk.sets;
@@ -1382,6 +1419,6 @@ vm.runInContext(String.raw`
   }
 })()
 `, context, { filename: 'test-trik-tiu' });
-console.log('TRIK TIU: 42 materi (672 soal), tiga cara langsung terbuka tanpa tombol, progres/kelemahan & ulangi soal salah, serta modal keluar lolos.');
+console.log('TRIK TIU: 49 materi (776 soal), panduan figural, tiga cara pembahasan, progres, dan ulangi soal salah lolos.');
 
 console.log('TRIK TWK: 204 soal, pembahasan setelah memilih, progres tersimpan, dan ulang soal salah lolos.');

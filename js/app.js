@@ -759,7 +759,7 @@ function preparePack(pack) {
 const TRIK_THEMES = {
   TRIK_TIU: {
     name: 'TRIK TIU', route: 'trik-tiu', sets: window.CPNSTrikTiu.sets,
-    summary: 'soal hitung', methods: ['Cara Cepat', 'Pakai Rumus', 'Pakai Logika']
+    summary: 'soal verbal, numerik, dan figural', methods: ['Cara Cepat', 'Pakai Rumus', 'Pakai Logika']
   },
   TRIK_TWK: {
     name: 'TRIK TWK', route: 'trik-twk', sets: window.CPNSTrikTwk.sets,
@@ -2873,7 +2873,8 @@ function openTrikGuide(group, id) {
         <div class="border-b border-base-300 bg-base-100 px-4 py-3">
           <div class="text-xs font-extrabold uppercase tracking-wide text-primary">📘 Contoh Soal &amp; 3 Cara Penyelesaian</div>
           <p class="mt-1 whitespace-pre-line font-semibold text-neutral">${quantitativeText(g.contoh.q, cat)}</p>
-          <p class="mt-1.5 text-sm font-extrabold text-emerald-700">Jawaban: ${quantitativeText(g.contoh.answer, cat)}</p>
+          ${g.contoh.svg ? `<figure class="q-svg mt-2 overflow-auto">${g.contoh.svg}</figure>` : ''}
+          <div class="mt-1.5 text-sm font-extrabold text-emerald-700">Jawaban: ${escO(g.contoh.answer, { category: cat })}</div>
         </div>
         ${trikWaysHtml({ category: cat, trikWays: g.contoh.ways })}
       </div>
@@ -2911,8 +2912,9 @@ function trikAllGuidesBodyHtml(group, query = '') {
           <p class="text-xs leading-relaxed text-neutral"><b>⚡ Inti Cara Cepat:</b> ${quantitativeText(s.guide.trikInti, cat)}</p>
           <div class="overflow-hidden rounded-xl border border-base-300">
             <div class="trik-guide-contoh-head border-b border-base-300 px-3 py-2 text-xs">
-              <div><b>Contoh:</b> ${quantitativeText(s.guide.contoh.q, cat)}</div>
-              <div class="mt-1 font-bold text-emerald-700">Jawab: ${quantitativeText(s.guide.contoh.answer, cat)}</div>
+              <div class="whitespace-pre-line"><b>Contoh:</b> ${quantitativeText(s.guide.contoh.q, cat)}</div>
+              ${s.guide.contoh.svg ? `<figure class="q-svg mt-2 overflow-auto">${s.guide.contoh.svg}</figure>` : ''}
+              <div class="mt-1 font-bold text-emerald-700">Jawab: ${escO(s.guide.contoh.answer, { category: cat })}</div>
             </div>
             ${trikWaysHtml({ category: cat, trikWays: s.guide.contoh.ways })}
           </div>
@@ -2975,6 +2977,7 @@ function renderTrikSets(key) {
       ${(ts.wrongQ > 0 || hasGuides) ? `<div class="mt-3 flex flex-wrap gap-2">
         ${ts.wrongQ > 0 ? `<button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.startTrikAllWrong('${key}')">⚡ Ulangi Semua Salah (${ts.wrongQ} soal)</button>` : ''}
         ${hasGuides ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikAllGuides('${key}')">📖 Buku Rumus &amp; Trik Cepat</button>` : ''}
+        ${key === 'TRIK_TIU' ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openStart('${ULTRA_META.SKD_TIU.key}')">Tryout TIU 35 soal (Ultra-HOTS)</button>` : ''}
       </div>` : ''}
     </section>
     <div class="trik-filters" role="group" aria-label="Filter materi ${name}">

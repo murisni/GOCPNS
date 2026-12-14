@@ -28,7 +28,7 @@
         return {
           id: `TIU-POLA-${slug}-${name}-${i}`, category: 'TIU', examType: 'SKD', sub: questionSub, fam: kind,
           materiId: topicId, q: data.q, svg: data.svg, options: ordered, ans,
-          scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '),
+          scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '), solutionSteps: data.steps,
           studyHint
         };
       };

@@ -8,7 +8,6 @@
   const lifted = '⁰¹²³⁴⁵⁶⁷⁸⁹', lowered = '₀₁₂₃₄₅₆₇₈₉';
   const bracket = { '(': ')', '[': ']', '{': '}' };
   const slash = /[/⁄∕]/g;
-  const markers = /⟦([^|⟧]+)\|([^⟧]+)⟧/g;
   const protectedText = /(?:https?:\/\/|www\.)[^\s<]+|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b(?:tanggal|tgl\.?)\s+\d{1,2}\/\d{1,2}\b/gi;
   const units = /^(?:km|cm|mm|m|kg|mg|g|mL|L|s|dtk|menit|jam|hari|th|tahun|Rp|USD|proyek|pekerjaan|bak)$/i;
   const variable = '[A-Za-z](?:[0-9]+(?:[A-Za-z][0-9]+)*)?';
@@ -49,6 +48,31 @@
   function normalizedDigits(value) {
     return /^[⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]+$/.test(value) ? [...value].map(ch =>
       lifted.includes(ch) ? lifted.indexOf(ch) : lowered.indexOf(ch)).join('') : value;
+  }
+
+  function fractionMarkers(text) {
+    const stack = [], markers = [];
+    for (const { 0: token, index } of text.matchAll(/[⟦|⟧]/g)) {
+      const current = stack.at(-1);
+      if (token === '⟦') stack.push({ start: index, divider: null });
+      else if (token === '|' && current) current.divider ??= index;
+      else if (token === '⟧' && current) {
+        stack.pop();
+        const { start, divider } = current;
+        if (divider !== null && divider > start + 1 && divider < index - 1) {
+          markers.push({ start, end: index + 1,
+            top: text.slice(start + 1, divider), bottoms: [text.slice(divider + 1, index)] });
+        }
+      }
+    }
+    return markers;
+  }
+
+  function fractionLabel(value) {
+    const marker = value.includes('⟦') ? fractionMarkers(value).at(-1) : null;
+    if (!marker) return normalizedDigits(value);
+    const label = value.replaceAll('⟦', '(').replaceAll('|', ' per ').replaceAll('⟧', ')');
+    return marker.start === 0 && marker.end === value.length ? label : '(' + label + ')';
   }
 
   function fraction(top, bottom, label) {
@@ -95,7 +119,7 @@
   function render(text, encode, depth = 0) {
     if (!/[/⁄∕⟦¼½¾⅐-⅞↉]/.test(text) || depth >= 24) return encode(text);
     const protect = [...text.matchAll(protectedText)].map(m => [m.index, m.index + m[0].length]);
-    const tagged = [...text.matchAll(markers)].map(m => ({ start: m.index, end: m.index + m[0].length, top: m[1], bottoms: [m[2]] }));
+    const tagged = fractionMarkers(text);
     // Older TIU questions also use a tight ASCII x between two numbers for
     // multiplication. Keep it as a boundary without replacing the stored text.
     const scan = text.replace(/(\d)[xX](?=\d)/g, '$1×');
@@ -139,9 +163,9 @@
     for (const candidate of candidates) {
       if (candidate.start < from) continue;
       result += glyphsOutsideFractions(text.slice(from, candidate.start));
-      let html = part(candidate.top), label = normalizedDigits(candidate.top);
+      let html = part(candidate.top), label = fractionLabel(candidate.top);
       for (const bottom of candidate.bottoms) {
-        label += ' per ' + normalizedDigits(bottom);
+        label += ' per ' + fractionLabel(bottom);
         html = fraction(html, part(bottom), label);
       }
       result += html;

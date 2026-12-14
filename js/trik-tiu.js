@@ -1,4 +1,4 @@
-/* Latihan hitung cepat orisinal + ringkasan trik. Nilai pecahan disimpan sebagai pasangan bilangan bulat. */
+/* Latihan TRIK TIU dan ringkasan cara cepat. Pecahan memakai pasangan bilangan bulat. */
 (function () {
   const sets = [];
   const questionsPerSet = 16;
@@ -40,9 +40,8 @@
     return uniqueFour(ans, cands, k => ans + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * delta);
   }
 
-  function set(group, id, title, meta, create) {
-    const guideData = typeof meta === 'object' && meta ? meta : {};
-    const questions = Array.from({ length: questionsPerSet }, (_, i) => {
+  function set(group, id, title, guideData, create) {
+    const questions = Array.from({ length: questionsPerSet + (guideData.extraQuestions || 0) }, (_, i) => {
       const data = create(i);
       const answer = display(data.answer);
       const variants = [answer, ...data.distractors.map(display)];
@@ -56,18 +55,20 @@
         trikWays: data.ways, explanation: data.ways[1].join(' ')
       };
     });
-    const sample = questions[0];
+    addSet(group, id, title, guideData, questions, questions[0]);
+  }
+
+  function addSet(group, id, title, { summary, rumus, trikInti, jebakan }, questions, sample) {
     const guide = {
-      rumus: guideData.rumus || '',
-      trikInti: guideData.trikInti || '',
-      jebakan: guideData.jebakan || '',
+      rumus, trikInti, jebakan,
       contoh: {
         q: sample.q,
+        svg: sample.svg,
         answer: sample.options[sample.ans],
         ways: sample.trikWays
       }
     };
-    sets.push({ id, group, title, trickSummary: guideData.summary || guideData.rumus || '', guide, questions });
+    sets.push({ id, group, title, trickSummary: summary || rumus, guide, questions });
   }
 
   /* ========================================================================
@@ -121,7 +122,7 @@
   set(fractions, 'tiga-penyebut', 'Penjumlahan dan pengurangan tiga pecahan', {
     summary: 'Pakai penyebut terbesar jika sudah menjadi kelipatan dua penyebut lainnya',
     rumus: `${frac('a', '2m')} + ${frac('b', '3m')} − ${frac('c', '6m')} = ${frac('3a + 2b − c', '6m')}`,
-    trikInti: 'Cek apakah penyebut terbesar sudah membagi habis penyebut lain. Bobot pembilang langsung 3, 2, dan −1.',
+    trikInti: 'Cek apakah penyebut terbesar habis dibagi oleh setiap penyebut lain. Untuk 2m, 3m, dan 6m, bobot pembilangnya 3, 2, dan −1.',
     jebakan: 'Mengalikan semua penyebut (2m × 3m × 6m) sehingga angkanya membengkak.'
   }, i => {
     const m = 7 + i, a = 3 + i % 4, b = 5 + i % 5, c = 2 + i % 3, n = 3 * a + 2 * b - c, d = 6 * m, answer = rational(n, d);
@@ -465,8 +466,8 @@
 
   set(roots, 'akar-kuadrat-ribuan', 'Trik cepat akar kuadrat bilangan ratusan–ribuan', {
     summary: 'Pisah 2 digit akhir · kuadrat puluhan ≤ depan · bandingkan sisa/tengah untuk pilih satuan',
-    rumus: `√(AB|CD): puluhan p terbesar (p² ≤ AB); satuan dari ekor D; pilih kecil jika AB − p² < p (atau soal < (10p+5)²)`,
-    trikInti: 'Pisahkan 2 digit kanan. Cari puluhan p dengan p² ≤ bagian kiri. Lihat digit terakhir untuk dua kandidat satuan, lalu cek apakah soal di bawah atau di atas (10p+5)².',
+    rumus: `Untuk kuadrat sempurna N dengan akar dua digit: puluhan p memenuhi (10p)² ≤ N < (10p + 10)². Bandingkan N dengan (10p + 5)² untuk memilih digit satuan.`,
+    trikInti: 'Pisahkan dua digit kanan. Cari p terbesar dengan p² ≤ bagian kiri. Digit akhir 1, 4, 6, dan 9 memberi pasangan satuan (1 atau 9), (2 atau 8), (4 atau 6), dan (3 atau 7). Digit akhir 0 dan 5 memberi satuan yang sama. Jika ada dua kandidat, bandingkan dengan kuadrat angka berakhiran 5.',
     jebakan: 'Salah memilih pasangan digit satuan (misal ekor 9 bisa 3 atau 7; ekor 4 bisa 2 atau 8).'
   }, i => {
     const ns = [24, 27, 32, 36, 38, 42, 47, 53, 56, 63, 68, 74, 77, 84, 88, 93];
@@ -485,7 +486,7 @@
   set(roots, 'akar-kubik-ribuan', 'Trik cepat akar pangkat tiga (∛) puluhan ribu', {
     summary: 'Buang 3 digit akhir · kubik puluhan ≤ depan · tukar ekor 2↔8 dan 3↔7',
     rumus: `∛(ABC|DEF): puluhan p terbesar (p³ ≤ ABC); ekor: 2↔8, 3↔7, lainnya tetap`,
-    trikInti: 'Pisahkan 3 digit kanan. Cari p³ ≤ bagian kiri untuk puluhan. Digit satuan TIDAK PERNAH ambigu: 2↔8 dan 3↔7 saling bertukar, sisanya (0,1,4,5,6,9) tetap!',
+    trikInti: 'Gunakan pada kubik sempurna dengan akar dua digit. Pisahkan 3 digit kanan dan pilih p terbesar dengan p³ ≤ bagian kiri. Digit satuan 2↔8 dan 3↔7 bertukar, sedangkan 0, 1, 4, 5, 6, dan 9 tetap.',
     jebakan: 'Lupa menukar ekor 2 dengan 8 atau 3 dengan 7 (mengira ekor 7 berarti satuannya 7).'
   }, i => {
     const ns = [18, 22, 23, 27, 28, 32, 34, 37, 38, 42, 43, 47, 48, 52, 53, 57];
@@ -536,7 +537,7 @@
   });
 
   /* ========================================================================
-     4. ALJABAR HITUNG CEPAT (7 set × 16 = 112 soal)
+     4. ALJABAR HITUNG CEPAT (7 set)
      ======================================================================== */
   const algebra = 'Aljabar hitung cepat';
   set(algebra, 'selisih-kuadrat-besar', 'Selisih kuadrat dua bilangan besar', {
@@ -644,14 +645,39 @@
   });
 
   set(algebra, 'perbandingan-p-q-cepat', 'Perbandingan kuantitatif P vs Q hitung cepat', {
-    summary: 'Coret bagian sama di P dan Q atau kuadratkan akar sebelum menilai',
+    extraQuestions: 4,
+    summary: 'Bandingkan selisih atau satuan. Uji dua nilai yang sah saat hubungan belum pasti.',
     rumus: `a%×b = b%×a · (n−1)(n+1) = n²−1 · a ÷ ${frac(1, 'k')} = ak`,
-    trikInti: 'Sederhanakan P dan Q secara paralel seperti menimbang dua piring timbangan: buang faktor/suku yang sama sebelum menghitung angka besar.',
-    jebakan: 'Mengira √a + √b sama dengan √(a + b) atau menyamakan (a × 1/k) dengan (a ÷ 1/k).'
+    trikInti: 'Kurangi suku yang sama dari P dan Q atau bagi keduanya dengan faktor positif yang sama. Samakan satuan jika datanya berupa laju. Jika dua nilai variabel yang sah memberi urutan berbeda, hubungan belum bisa ditentukan.',
+    jebakan: 'Membagi dengan faktor negatif tanpa membalik tanda ketaksamaan, menguadratkan bilangan yang tandanya belum diketahui, atau menyimpulkan dari satu nilai uji.'
   }, i => {
+    const opts = ['P > Q', 'P < Q', 'P = Q', 'Data saling bertentangan', 'Hubungan P dan Q tidak dapat ditentukan'];
+    if (i === 16) {
+      return result('x adalah bilangan real tak nol. Jika P = 3x dan Q = 4x, manakah hubungan P dan Q?',
+        opts[4], opts.slice(0, 4),
+        ['Coba x = 1 dan x = −1. Keduanya diizinkan.', 'Hasilnya berlawanan. P < Q untuk x = 1, sedangkan P > Q untuk x = −1.'],
+        ['P − Q = −x. Tandanya negatif jika x positif dan positif jika x negatif.', 'Tanda x belum diketahui, jadi hubungan P dan Q tidak dapat ditentukan.'],
+        ['Untuk x positif, empat kelompok lebih besar dari tiga kelompok.', 'Untuk x negatif, empat kelompok berarti jumlah yang lebih negatif sehingga urutannya berbalik.']);
+    }
+    if (i === 17) {
+      return result('Untuk x > 0, diketahui P = x² dan Q = x. Manakah hubungan P dan Q?',
+        opts[4], opts.slice(0, 4),
+        ['Coba x = ½ dan x = 2. Keduanya memenuhi x > 0.', 'Saat x = ½, P < Q. Saat x = 2, P > Q.'],
+        ['P − Q = x(x − 1). Karena x positif, tanda selisih ditentukan oleh x − 1.', 'Tandanya berubah ketika x melewati 1, jadi hubungan P dan Q tidak dapat ditentukan.'],
+        ['Mengalikan bilangan positif dengan faktor di bawah 1 membuatnya lebih kecil.', 'Mengalikan dengan faktor di atas 1 membuatnya lebih besar. x dapat berada di kedua sisi 1.']);
+    }
+    if (i >= 18) {
+      const p = i === 18 ? 36 : 54, q = 48, r = i === 18 ? 7 : 9;
+      const answer = i === 18 ? 'P < R < Q' : 'Q < P = R';
+      const choices = ['P < R < Q', 'Q < P = R', 'R < P < Q', 'P = Q = R', 'Q < R < P'];
+      return result(`Mesin P mencetak ${p} halaman dalam 6 menit, mesin Q mencetak ${q} halaman dalam 6 menit, dan mesin R mencetak ${r} halaman per menit. Urutkan laju dari yang terkecil.`,
+        answer, choices.filter(option => option !== answer),
+        [`Ubah R ke jumlah cetak dalam 6 menit. Hasilnya ${r} × 6 = ${r * 6} halaman.`, `Bandingkan ${p}, ${q}, dan ${r * 6} pada durasi sama. Urutannya ${answer}.`],
+        ['Laju = jumlah halaman ÷ waktu.', `Laju P, Q, dan R berturut-turut ${p / 6}, ${q / 6}, dan ${r} halaman per menit. Jadi ${answer}.`],
+        ['Jalankan ketiga mesin selama waktu yang sama untuk membandingkannya.', 'Mesin yang menghasilkan lebih banyak halaman memiliki laju lebih tinggi. Jumlah yang sama berarti lajunya juga sama.']);
+    }
     const mode = i % 4, k = Math.floor(i / 4);
     let q, ansIdx, fast, formula, logic;
-    const opts = ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Hubungan P dan Q tidak dapat ditentukan'];
     if (mode === 0) {
       const p = 18 + k * 7, b = 50 + k * 25, c = 12 + k * 3, delta = [0, 2, -3, 0][k];
       q = `Diketahui P = ${p}% × ${b} + ${c} dan Q = ${b}% × ${p} + ${c + delta}. Manakah hubungan yang benar?`;
@@ -673,7 +699,7 @@
       ansIdx = 0; // (√a+√b)² = a+b+2√(ab) > a+b+extra since 2√35 > 11 > 4
       fast = [`Keduanya positif, kuadratkan saja! P² = ${a + b} + 2√${a * b} sedangkan Q² = ${a + b + extra}.`, `Karena 2√${a * b} > 2×${Math.floor(Math.sqrt(a * b))} = ${2 * Math.floor(Math.sqrt(a * b))} > ${extra}, pasti P > Q.`];
       formula = [`Untuk P, Q > 0 berlaku P > Q ⇔ P² > Q². Hitung P² = ${a} + ${b} + 2√${a * b}.`, `Bandingkan 2√${a * b} (≈ ${(2 * Math.sqrt(a * b)).toFixed(1).replace('.', ',')}) dengan ${extra}. Jelas P² > Q², jadi P > Q.`];
-      logic = [`Menggabungkan dua akar dengan penjumlahan selalu menghasilkan nilai lebih besar daripada menjumlahkan isinya di dalam satu akar.`, `Bahkan dengan tambahan kecil ${extra}, selisih 2√${a * b} tetap jauh lebih besar, sehingga P > Q.`];
+      logic = [`Kuadrat jumlah dua akar positif memuat suku silang 2√${a * b}.`, `Suku silang itu lebih besar dari tambahan ${extra} di Q², sehingga P > Q.`];
     } else {
       const m = 45 + k * 15, d = 3 + k, d2 = [d, d + 1, Math.max(2, d - 1), d][k];
       q = `Diketahui P = ${m} ÷ ${frac(1, d)} dan Q = ${m} × ${d2}. Manakah hubungan yang tepat?`;
@@ -792,12 +818,12 @@
     if (kind === 1) {
       const bruto = 40 + k * 20, taraPct = 2 + (k % 4);
       const neto = (bruto * (100 - taraPct)) / 100;
-      const taraKg = bruto - neto;
+      const taraKg = (bruto * taraPct) / 100;
       const distractors = uniqueInts(neto, [bruto + taraKg, taraKg, bruto - taraPct, neto + 2], 1);
       return result(`Sekarung beras memiliki bruto ${bruto} kg dan tara ${taraPct}%. Berapa kg netonya?`, neto, distractors,
-        [`Hitung tara: ${taraPct}% × ${bruto} = ${(bruto * taraPct) / 100} kg.`, `Neto = ${bruto} − ${taraKg} = ${neto} kg.`],
-        [`Neto = Bruto × (100% − %Tara) = ${bruto} × ${100 - taraPct}%.`, `Hasilnya ${neto} kg.`],
-        [`Bruto adalah berat kotor (isi + karung). Setelah berat karung (${taraPct}% dari ${bruto} kg = ${taraKg} kg) dikeluarkan, berat bersihnya ${neto} kg.`, `Karena bruto bukan 100 kg, tara ${taraPct}% bukan ${taraPct} kg.`]);
+        [`Hitung tara: ${taraPct}% × ${bruto} = ${integer(taraKg)} kg.`, `Neto = ${bruto} − ${integer(taraKg)} = ${integer(neto)} kg.`],
+        [`Neto = Bruto × (100% − %Tara) = ${bruto} × ${100 - taraPct}%.`, `Hasilnya ${integer(neto)} kg.`],
+        [`Bruto adalah berat kotor (isi + karung). Berat karungnya ${integer(taraKg)} kg, sehingga berat bersihnya ${integer(neto)} kg.`, `Tara ${taraPct}% dihitung dari berat bruto ${bruto} kg.`]);
     }
     const qty = 50 + k * 10, bad = 10 + k * 2, good = qty - bad;
     const price = 8000, modal = qty * price, u = 20;
@@ -813,15 +839,25 @@
   });
 
   /* ========================================================================
-     6. KECEPATAN, KERJA, PERBANDINGAN & RATA-RATA (4 set × 16 = 64 soal)
+     6. KECEPATAN, KERJA, PERBANDINGAN & RATA-RATA (4 set)
      ======================================================================== */
   const word = 'Kecepatan, kerja, perbandingan & rata-rata';
   set(word, 'kerja-bersama-bocor', 'Kerja bersama & keran bocor (ab/(a±b))', {
-    summary: 'Kerja bersama = (a×b)/(a+b) · Keran bocor / cari pekerja lain = (a×b)/|a−b|',
-    rumus: `T_bersama = ${frac('a × b', 'a + b')} · T_bocor = ${frac('a × b', 'b − a')}`,
-    trikInti: 'Jika dua pihak saling membantu, kalikan lalu bagi jumlahnya. Jika satu mengisi dan satu mengosongkan (atau mencari waktu pekerja kedua), kalikan lalu bagi selisihnya!',
-    jebakan: 'Merata-ratakan waktu ((a + b) ÷ 2), padahal kerja bersama selalu lebih cepat daripada pekerja tercepat.'
+    extraQuestions: 2,
+    summary: 'Jumlahkan laju yang searah. Bak kosong bisa penuh jika laju isi melebihi laju bocor.',
+    rumus: `Untuk laju tetap, T_bersama = ${frac('a × b', 'a + b')}. Jika a = waktu isi dan b = waktu kosong, T_penuh = ${frac('a × b', 'b − a')} hanya saat a < b.`,
+    trikInti: 'Bandingkan waktu isi dan waktu kosong sebelum menghitung. Waktu yang lebih kecil menunjukkan laju yang lebih besar. Jika laju bersih 0 atau negatif, bak yang mulai kosong tidak akan penuh.',
+    jebakan: 'Merata-ratakan waktu kerja atau memakai nilai mutlak selisih sehingga laju isi yang kalah cepat menghasilkan waktu penuh palsu.'
   }, i => {
+    if (i >= 16) {
+      const fill = 6, drain = i === 16 ? 6 : 4;
+      const net = rational(drain - fill, fill * drain);
+      return result(`Keran dapat mengisi bak dalam ${fill} jam. Kebocoran dapat mengosongkannya dalam ${drain} jam. Jika keduanya bekerja dengan laju tetap dan bak mula-mula kosong, kapan bak akan penuh?`,
+        'Bak tidak akan penuh', [`${fill} jam`, `${fill + drain} jam`, '18 jam', '24 jam'],
+        [`Bandingkan waktu isi ${fill} jam dengan waktu kosong ${drain} jam. Waktu kosong lebih singkat atau sama.`, 'Laju isi tidak mengungguli laju bocor sehingga bak tidak akan penuh.'],
+        [`Laju bersih = ${frac(1, fill)} − ${frac(1, drain)} = ${display(net)} bak per jam.`, 'Waktu hingga penuh hanya ada jika laju bersih positif.'],
+        ['Agar bak penuh dari kosong, air harus dapat terakumulasi dari waktu ke waktu.', i === 16 ? 'Setiap bagian yang masuk diimbangi oleh kebocoran.' : 'Lubang dapat membuang air lebih cepat daripada keran menambahkannya.']);
+    }
     const togetherPairs = [[6, 3, 2], [12, 4, 3], [10, 15, 6], [12, 6, 4], [20, 5, 4], [15, 30, 10], [12, 24, 8], [18, 9, 6]];
     const leakPairs = [[4, 12, 6], [6, 12, 12], [3, 6, 6], [6, 10, 15], [8, 24, 12], [9, 18, 18], [10, 15, 30], [12, 20, 30]];
     if (i % 2 === 0) {
@@ -841,11 +877,23 @@
   });
 
   set(word, 'kecepatan-papasan-pp', 'Kecepatan rata-rata PP, papasan & menyusul', {
+    extraQuestions: 4,
     summary: 'Rata-rata PP = 2v₁v₂/(v₁+v₂) · Papasan = jarak/(v₁+v₂) · Menyusul = celah/(v₂−v₁)',
-    rumus: `v_PP = ${frac('2v₁v₂', 'v₁ + v₂')} · t_susul = ${frac('celah awal', 'v₂ − v₁')}`,
-    trikInti: 'Kecepatan rata-rata pulang-pergi jarak sama BUKAN (v₁+v₂)/2, melainkan 2v₁v₂/(v₁+v₂) (selalu lebih dekat ke yang lambat). Pada menyusul, hitung dulu jarak keunggulan yang berangkat lebih awal.',
-    jebakan: 'Mengambil rata-rata biasa (v₁+v₂)÷2 pada perjalanan pulang-pergi.'
+    rumus: `v_PP = ${frac('2v₁v₂', 'v₁ + v₂')} untuk jarak sama · t_papasan = ${frac('celah', 'v₁ + v₂')} · t_susul = ${frac('celah', 'v₂ − v₁')} untuk v₂ > v₁`,
+    trikInti: 'Untuk papasan, jumlahkan laju karena keduanya saling mendekat. Untuk menyusul, pakai selisih laju. Jika waktu berangkat berbeda, hitung dulu celah saat orang kedua mulai bergerak.',
+    jebakan: 'Mengambil rata-rata biasa (v₁+v₂)÷2 pada perjalanan pulang-pergi atau tetap memakai jarak awal ketika keberangkatan berbeda waktu.'
   }, i => {
+    if (i >= 16) {
+      const [v1, v2, delay, minutes] = [[48, 72, 0, 45], [60, 40, 0, 90], [60, 40, 30, 72], [48, 32, 15, 45]][i - 16];
+      const earlyDist = v1 * delay / 60, gap = (v1 + v2) * minutes / 60;
+      const distance = gap + earlyDist;
+      const departure = delay ? `Bus B baru berangkat ${delay} menit kemudian.` : 'Kedua bus berangkat bersamaan.';
+      return result(`Dua kota berjarak ${distance} km. Bus A dan B berangkat dari kota berbeda, menuju satu sama lain, dengan laju masing-masing ${v1} km/jam dan ${v2} km/jam. ${departure} Berapa menit setelah bus B berangkat mereka berpapasan?`,
+        minutes, uniqueInts(minutes, [minutes + delay, minutes + 15, minutes - 15, Math.round(distance / Math.abs(v1 - v2) * 60)]),
+        [`Saat B berangkat, A sudah menempuh ${earlyDist} km. Jarak yang tersisa ${distance} − ${earlyDist} = ${gap} km.`, `Jumlahkan laju untuk menutup celah: ${gap} ÷ ${v1 + v2} jam = ${minutes} menit.`],
+        [`Jika t dalam jam sejak B berangkat, ${v1}t + ${v2}t = ${gap}.`, `t = ${frac(gap, v1 + v2)} jam. Kalikan 60 untuk mendapat ${minutes} menit.`],
+        ['Kedua bus memperpendek jarak pada saat yang sama.', `Dalam 60 menit, celah berkurang ${v1 + v2} km. Untuk menghabiskan celah ${gap} km diperlukan ${minutes} menit.`]);
+    }
     const ppPairs = [[40, 60, 48], [30, 60, 40], [20, 30, 24], [60, 120, 80], [45, 90, 60], [30, 70, 42], [24, 40, 30], [21, 28, 24]];
     if (i % 2 === 0) {
       const [v1, v2, ans] = ppPairs[Math.floor(i / 2)];
@@ -873,7 +921,7 @@
   set(word, 'perbandingan-pekerja', 'Perbandingan berbalik nilai & pekerja berhenti', {
     summary: 'Tambahan pekerja akibat berhenti h hari = (pekerja awal × h) ÷ sisa hari efektif',
     rumus: `Tambahan pekerja = ${frac('n × h', 'sisa hari efektif')}`,
-    trikInti: 'Jika proyek dengan n pekerja berhenti selama h hari, beban kerja yang hilang tepat sebesar (n × h) orang-hari. Bagi beban hilang itu dengan sisa hari agar ketemu tambahan pekerjanya langsung!',
+    trikInti: 'Jika seluruh proyek berhenti selama h hari dan laju tiap pekerja sama, pekerjaan yang tertunda setara n × h orang-hari. Bagi dengan sisa hari efektif dan bulatkan ke atas jika jumlah pekerja harus utuh.',
     jebakan: 'Lupa mengurangi jumlah hari yang sudah berjalan DAN hari berhenti dari total target hari.'
   }, i => {
     const sisa = 5 + (i % 4), h = 2 + (i % 3), m = 1 + Math.floor(i / 4);
@@ -901,6 +949,62 @@
       [`Dari persamaan ${a}·nA + ${b}·(${total} − nA) = ${m}·${total}, pindahkan suku untuk mendapat (${b - a})nA = (${b - m})×${total}.`, `Diperoleh nA = ${nA}.`],
       [`Rata-rata gabungan berfungsi sebagai titik keseimbangan jungkat-jungkit. Jarak ke B (${b - m}) dan jarak ke A (${m - a}) menentukan beban berat masing-masing sisi.`, `Karena rasio jaraknya berbalik dengan jumlah siswa, siswa A = ${nA} orang.`]);
   });
+
+  // Gunakan varian latihan dari Pola TIU. Contoh panduan memakai varian yang berbeda.
+  const patternGuides = [
+    ['deret', 'Deret angka',
+      'Periksa selisih, rasio, dan pola selang-seling.',
+      'Selisih tetap: Uₙ = Uₙ₋₁ + d. Rasio tetap: Uₙ = r × Uₙ₋₁.',
+      'Jika selisih pertama tidak tetap, hitung perubahan selisihnya. Jika operasi bergantian, pisahkan suku ganjil dan genap.',
+      'Uji aturan setidaknya pada beberapa transisi, termasuk suku setelah bagian kosong jika tersedia.'],
+    ['silogisme', 'Verbal',
+      'Tandai kuantor dan hubungkan premis melalui istilah yang sama.',
+      'Semua A adalah B dan semua B adalah C ⇒ semua A adalah C. Jika A ⇒ B, maka bukan B ⇒ bukan A.',
+      'Gambar himpunan kecil atau pakai panah. Bedakan “semua”, “sebagian”, dan “tidak ada” sebelum menarik kesimpulan.',
+      'Satu contoh yang memenuhi semua premis tetapi membantah kesimpulan cukup untuk menggugurkan kesimpulan itu.'],
+    ['induktif', 'Verbal',
+      'Cari simpulan yang paling sesuai dengan bukti dan cakupan data.',
+      'Simpulan harus sesuai dengan kelompok, periode, dan variabel yang diamati.',
+      'Tandai tren, perubahan, atau pola yang didukung data. Saat memperkirakan hasil selanjutnya, periksa asumsi bahwa pola bertahan.',
+      'Periksa apakah opsi memperluas sampel atau menyatakan sebab tunggal padahal ada faktor lain.'],
+    ['analitis', 'Verbal',
+      'Mulai dari syarat pasti, lalu isi sisa kemungkinan.',
+      'Urutan: A tepat sebelum B ⇒ A dan B membentuk blok AB. Jika ada k tempat di antaranya, selisih posisi = k + 1.',
+      'Buat slot untuk urutan atau tabel silang untuk pembagian tugas. Masukkan batasan paling ketat terlebih dahulu.',
+      'Cocokkan setiap calon jawaban dengan semua syarat dan perhatikan apa yang diminta, yaitu pasti atau hanya mungkin.'],
+    ['serial', 'Figural',
+      'Lacak arah, posisi, jumlah, dan warna secara terpisah.',
+      'Pola tetap: perubahan setiap langkah sama. Pola selang: dua atau lebih perubahan berulang bergantian.',
+      'Pilih satu ciri yang mudah dibaca, seperti arah panah atau jumlah titik, lalu periksa ciri lain untuk menyaring opsi.',
+      'Pastikan aturan bekerja pada setiap panel yang tersedia. Satu pasangan gambar saja bisa mendukung beberapa pola.'],
+    ['analogi', 'Figural',
+      'Temukan perubahan lengkap pada pasangan pertama.',
+      'A → B memberi transformasi T. Terapkan T yang sama pada C untuk memperoleh D.',
+      'Bandingkan perubahan posisi, arah, bentuk, jumlah, dan warna dari A ke B. Terapkan semuanya pada C.',
+      'Periksa sumbu saat mencerminkan gambar. Jika opsi cocok pada arah tetapi berbeda warna atau posisi, cek kembali aturan kedua.'],
+    ['matriks', 'Figural',
+      'Temukan aturan pada baris atau kolom yang lengkap.',
+      'Gabungan menyimpan semua unsur. Irisan menyimpan unsur yang sama. XOR menyimpan unsur yang hanya muncul di salah satu kotak.',
+      'Uji hubungan pada baris atau kolom lengkap sebelum mengisi sel kosong. Bila ada beberapa ciri, lacak masing-masing secara terpisah.',
+      'Cari aturan yang menjelaskan semua baris atau kolom yang relevan sebelum memilih opsi.']
+  ];
+
+  for (const [slug, group, summary, rumus, trikInti, jebakan] of patternGuides) {
+    const topic = window.MATERI.find(item => item.id === 'pola-tiu-' + slug);
+    const id = 'pola-' + slug;
+    const toTrik = ({ cue }, { id: sourceId, sub, q, svg, options, ans, scores, studyHint, solutionSteps }) => ({
+      id: 'TRIK-' + sourceId, category: 'TIU', sub, q, svg, options, ans, scores, fam: studyHint.kind,
+      explanation: solutionSteps.join(' '),
+      trikWays: [
+        [cue, solutionSteps.at(-1)],
+        [...(studyHint.formula ? [studyHint.formula] : []), ...solutionSteps],
+        [...solutionSteps.slice(0, -1), jebakan]
+      ]
+    });
+    const first = topic.patterns[0];
+    const questions = topic.patterns.flatMap(pattern => pattern.quiz.map(question => toTrik(pattern, question)));
+    addSet(group, id, topic.title, { summary, rumus, trikInti, jebakan }, questions, toTrik(first, first.example));
+  }
 
   window.CPNSTrikTiu = { sets };
 })();
