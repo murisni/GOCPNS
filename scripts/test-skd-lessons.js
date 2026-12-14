@@ -91,6 +91,9 @@ vm.runInContext(`
 
   assert.equal(topics.length, 45);
   assert.equal(Object.keys(SKD_CHALLENGES).length, topics.length);
+  assert.ok(PANDUAN_SKD.TIU.topics.every(guide => MATERI.some(topic => topic.id === guide.id)));
+  assert.ok(renderPanduanSkd().includes('#/materi/pola-tiu-induktif'));
+  assert.doesNotMatch(renderPanduanSkd(), /Analogi dan padanan kata|dua lemparan koin/);
   for (const [id, replacement] of RETIRED_SKD_TOPICS) {
     assert.ok(!MATERI.some(t => t.id === id), id);
     assert.ok(MATERI.some(t => t.id === replacement), replacement);
@@ -1083,6 +1086,21 @@ vm.runInContext(String.raw`
   lesson = null;
   seen.clear(); seenKeys.clear(); seenPatterns.clear();
   storeMeasure(null);
+  assert.match(homeSkdTargetHTML(), /Target SKD 505/);
+  assert.match(homeSkdTargetHTML(), /Ukur skor awal/);
+  assert.match(measureCardHTML(), /TWK 140 · TIU 160 · TKP 205/);
+  const originalShell = shell;
+  try {
+    let rendered = '';
+    shell = (_, html) => { rendered = html; };
+    renderHome();
+    assert.match(rendered, /href="#\/planning">Ukur skor awal/);
+    renderPlanning();
+    assert.match(rendered, /Siapkan tes/);
+    assert.match(rendered, /Target latihan 505\/550/);
+  } finally {
+    shell = originalShell;
+  }
   const oldNow = Date.now, dayOne = new Date(2026, 11, 12, 12).getTime();
   let now = dayOne;
   Date.now = () => now;
@@ -1148,7 +1166,34 @@ vm.runInContext(String.raw`
     recordMeasuredResult(exam, { ...summary, total: 550 });
     assert.equal(measureState().results[1].score, 5);
     assert.equal(measureState().results[1].empty, 109);
+    const originalJalur = studyJalur;
+    try {
+      studyJalur = 'KHUSUS';
+      openResult();
+      assert.match($('#dlg-result').innerHTML, /SKD 505\/550/);
+      assert.match($('#dlg-result').innerHTML, /Kembali ke Planning/);
+      studyJalur = 'OLAHRAGA';
+      openResult();
+      assert.match($('#dlg-result').innerHTML, /mengikuti nilai terendah pelamar/);
+      assert.doesNotMatch($('#dlg-result').innerHTML, /Memenuhi ambang jalur/);
+    } finally {
+      studyJalur = originalJalur;
+    }
     assert.match(measureCardHTML(), /Hari 15|5\/550/);
+    const score = (score, TWK, TIU, TKP) => ({ score, max: 550, parts: { TWK, TIU, TKP } });
+    const initial = { edition: progressTools.edition, results: { 1: score(470, 135, 130, 205) } };
+    assert.match(measureTargetHTML(initial), /Kurang 35 poin/);
+    assert.match(measureTargetHTML(initial), /Lihat topik TIU/);
+    initial.results[15] = score(511, 145, 155, 211);
+    assert.match(measureTargetHTML(initial), /Uji lagi pada paket berikutnya/);
+    assert.doesNotMatch(measureTargetHTML(initial), /Lihat topik/);
+    initial.results[30] = { invalid: true };
+    assert.match(measureTargetHTML(initial), /Skor hari 15/);
+    initial.results[30] = score(505, 140, 160, 205);
+    assert.match(measureTargetHTML(initial), /Dua tes pengukuran terakhir mencapai target/);
+    initial.results[30] = score(495, 135, 160, 200);
+    assert.match(measureTargetHTML(initial), /Kurang 10 poin/);
+    assert.doesNotMatch(measureTargetHTML({ ...initial, edition: 'lama' }), /Skor hari/);
     assert.equal(progressTools.calendarDay(dayOne, progressTools.dateOffset(dayOne, 14)), 15);
     const log = progressTools.mergeDaily([{ id: 'one', at: now, title: 'Kuis', kind: 'kuis', score: 4, max: 5 }], [
       { id: 'one', at: now, title: 'Kuis', kind: 'kuis', score: 4, max: 5 }

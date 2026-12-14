@@ -46,11 +46,11 @@ window.PANDUAN_SKD = {
     intro: 'Cari pola, gambar, atau satuan sederhana dulu. Kalau dalam 30–45 detik belum tahu langkah pertama, tandai dan kembali di putaran berikutnya.',
     topics: [
       {
-        name: 'Analogi dan padanan kata · Uji satu kalimat penghubung',
-        method: 'Ucapkan hubungan pasangan awal dalam kalimat yang spesifik, lalu pakai kalimat yang sama dengan arah yang sama untuk setiap opsi. Untuk sinonim atau antonim, uji kata dalam satu kalimat agar maknanya sesuai konteks.',
-        prompt: 'Termometer : suhu = timbangan : ?',
-        answer: 'Massa. Jembatannya “alat ini dipakai untuk mengukur …”. “Kilogram” adalah satuan, sedangkan “massa” adalah besaran yang diukur.',
-        id: 'tiu-analogi-padanan-kasus-v25'
+        name: 'Penalaran induktif · Batasi kesimpulan sesuai bukti',
+        method: 'Periksa siapa atau apa yang diamati, berapa banyak datanya, dan apakah hasilnya konsisten. Pilih kesimpulan yang mencakup pola dalam data dengan tetap menjaga batas pengamatan.',
+        prompt: 'Dalam tiga simulasi di kantor A, antrean lebih pendek ketika berkas diperiksa sebelum warga ke loket. Simpulan apa yang didukung?',
+        answer: 'Pada tiga simulasi itu, pemeriksaan awal berkaitan dengan antrean lebih pendek. Untuk menyimpulkan bahwa cara ini selalu berhasil di kantor lain, kita perlu data dari kantor dan kondisi lain.',
+        id: 'pola-tiu-induktif'
       },
       {
         name: 'Silogisme · Gambar himpunan atau ikuti panah',
@@ -60,22 +60,29 @@ window.PANDUAN_SKD = {
         id: 'tiu-silogisme-kasus-v25'
       },
       {
-        name: 'Analitis dan kecukupan data · Mulai dari batas paling ketat',
-        method: 'Buat slot untuk urutan atau jadwal. Isi posisi pasti dan perlakukan “tepat sebelum” sebagai satu blok. Untuk kecukupan data, uji tiap pernyataan secara terpisah, baru gabungkan bila perlu. Dua hasil yang sama-sama mungkin berarti data belum cukup.',
+        name: 'Analitis · Mulai dari batas paling ketat',
+        method: 'Buat slot untuk urutan atau jadwal. Isi posisi pasti dan perlakukan “tepat sebelum” sebagai satu blok.',
         prompt: 'C tepat setelah D, A sebelum B, dan D di posisi 2 dari empat slot. Siapa di posisi 1?',
         answer: 'A. Blok D–C mengisi posisi 2–3. A dan B tersisa di 1 dan 4. Karena A sebelum B, A mengisi posisi 1.',
         id: 'tiu-analitis-kecukupan-v38'
       },
       {
-        name: 'Berhitung dan P vs Q · Pakai patokan atau nilai uji',
-        method: 'Bandingkan pecahan dengan patokan seperti ½, hitung diskon dalam basis 100, dan uji nilai yang sah dari domain soal. Untuk membuktikan “tidak dapat ditentukan”, cari dua nilai sah dengan hasil perbandingan berbeda. Untuk menyatakan “selalu”, cari alasan yang berlaku di seluruh domain.',
+        name: 'Berhitung · Ubah pecahan ke bentuk yang mudah',
+        method: 'Sebelum mencari penyebut bersama, cek apakah pecahan bisa disederhanakan atau diubah ke desimal yang dikenal.',
+        prompt: 'Berapa hasil 3/8 + 0,125?',
+        answer: '0,125 = 1/8. Jadi 3/8 + 1/8 = 4/8 = 1/2.',
+        id: 'pola-tiu-berhitung'
+      },
+      {
+        name: 'Perbandingan dua dan tiga data · Samakan dasarnya',
+        method: 'Ubah setiap nilai ke satuan pembanding yang sama. Jika ada tiga data, bandingkan dua dulu, lalu cari posisi nilai ketiga. Pada soal variabel, dua nilai uji yang memberi urutan berbeda cukup untuk menunjukkan bahwa urutannya belum pasti.',
         prompt: 'Jika x > 0, bandingkan P = x² dan Q = x.',
         answer: 'Coba ½: P = ¼, lebih kecil dari Q. Coba 2: P = 4, lebih besar dari Q. Hubungan P dan Q tidak dapat ditentukan karena dua nilai yang sah memberi hasil berbeda.',
         id: 'tiu-perbandingan-kuantitatif-kasus-v25'
       },
       {
-        name: 'Deret dan kotak angka · Selisih, kali/bagi, lalu selang-seling',
-        method: 'Tulis selisih berurutan. Cek faktor kali/bagi bila pertumbuhan terlihat cepat. Jika pola bercampur, pisahkan posisi ganjil dan genap. Untuk kotak angka, uji aturan pada lebih dari satu baris atau kolom utuh sebelum mengisi bagian kosong.',
+        name: 'Deret angka · Selisih, rasio, lalu selang-seling',
+        method: 'Tulis selisih berurutan. Cek faktor kali atau bagi bila pertumbuhan cepat. Jika pola bercampur, pisahkan posisi ganjil dan genap.',
         prompt: '2, 10, 4, 13, 8, 16, …',
         answer: '16. Posisi ganjil 2, 4, 8, 16 dikali 2. Posisi genap 10, 13, 16 bertambah 3. Jadi angka 16 muncul dua kali berturut-turut.',
         id: 'tiu-6pola-deret-angka-v80'
@@ -88,18 +95,11 @@ window.PANDUAN_SKD = {
         id: 'tiu-6pola-soal-cerita-v80'
       },
       {
-        name: 'Peluang dan himpunan · Gambar kasus yang mungkin',
-        method: 'Gambar kotak pilihan, pohon kecil, atau Venn. Di Venn, isi bagian irisan dulu lalu kurangi bagian itu dari masing-masing kelompok. Untuk “minimal satu”, hitung peluang nol kejadian lalu kurangi dari 1 jika lebih sederhana.',
-        prompt: 'Dari dua lemparan koin adil yang independen, berapa peluang muncul gambar minimal sekali?',
-        answer: 'Empat hasil setara. Hanya angka–angka yang tidak punya gambar. Peluangnya 1 dikurangi ¼, yaitu ¾.',
+        name: 'Soal cerita tumpang tindih · Hitung tiap orang satu kali',
+        method: 'Gambar dua lingkaran dan masukkan jumlah yang ikut keduanya ke bagian irisan. Jika kamu langsung menjumlahkan kedua kelompok, orang di irisan terhitung dua kali. Kurangi irisan sekali.',
+        prompt: 'Dari 30 peserta, 18 ikut kelas TWK, 14 ikut kelas TIU, dan 6 ikut keduanya. Berapa peserta yang ikut setidaknya satu kelas?',
+        answer: '26 peserta. Jumlahkan 18 + 14, lalu kurangi 6 peserta yang tadi terhitung di kedua kelas. Jadi ada 4 peserta yang tidak ikut keduanya.',
         id: 'tiu-himpunan-peluang-kasus-v25'
-      },
-      {
-        name: 'Aljabar dan pangkat · Buang bagian yang sama',
-        method: 'Pada harga atau usia, tulis persamaan untuk setiap kondisi. Kurangi persamaan apabila ada bagian yang sama. Untuk pangkat sejenis, samakan basis sebelum menghitung. Misalnya 8³ dan 2⁹ sama karena 8 = 2³.',
-        prompt: 'Dua pena dan satu buku Rp11.000. Satu pena dan satu buku Rp8.000. Berapa harga sebuah pena?',
-        answer: 'Kedua belanja sama-sama memuat satu buku. Selisih belanja Rp3.000 berasal dari satu pena tambahan. Jadi sebuah pena Rp3.000.',
-        id: 'tiu-sulit-v31'
       },
       {
         name: 'Geometri dan statistika · Pecah bentuk atau cari totalnya',

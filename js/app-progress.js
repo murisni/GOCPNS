@@ -126,6 +126,48 @@ function paintDailyReport(key = progressTools.dateKey()) {
   </div><form method="dialog" class="modal-backdrop"><button aria-label="Tutup">Tutup</button></form>`;
   if (!d.open) d.showModal();
 }
+function measuredTargetProgress(state) {
+  const results = state?.edition === progressTools.edition ? state.results : null;
+  const completed = progressTools.days.map(day => ({ day, result: results?.[day] }))
+    .filter(({ result }) => !result?.invalid && result?.max === 550 &&
+      Number.isFinite(result.score) && result.score >= 0 && result.score <= result.max);
+  const latest = completed.at(-1);
+  if (!latest) return null;
+  const gap = SKD_TARGET - latest.result.score;
+  const previous = completed.at(-2);
+  const message = gap > 0 ? `Kurang ${gap} poin dari target ${SKD_TARGET}.`
+    : previous?.result.score >= SKD_TARGET ? 'Dua tes pengukuran terakhir mencapai target.'
+    : 'Target tercapai pada tes ini. Uji lagi pada paket berikutnya.';
+  return { ...latest, gap, message };
+}
+function homeSkdTargetHTML() {
+  const state = measureState(), latest = measuredTargetProgress(state);
+  return `<section class="home-skd-target" aria-labelledby="home-skd-target-title">
+    <div>
+      <h2 id="home-skd-target-title">Target SKD ${SKD_TARGET}</h2>
+      <p>${latest ? `Hari ${latest.day} · <strong>${latest.result.score}/${latest.result.max}</strong>. ${latest.message}`
+        : 'Ketahui skor awalmu lewat tes 110 soal baru dalam 100 menit.'}</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#/planning">${state ? 'Lihat pengukuran' : 'Ukur skor awal'}</a>
+  </section>`;
+}
+function measureTargetHTML(state) {
+  const latest = measuredTargetProgress(state);
+  const targets = Object.entries(SKD_SECTION_TARGETS);
+  const breakdown = targets.map(([category, target]) => `${category} ${target}`).join(' · ');
+  const priority = latest?.gap > 0 ? targets.reduce((most, [category, target]) => {
+    const score = latest.result.parts?.[category];
+    if (!Number.isFinite(score)) return most;
+    const shortfall = target - score;
+    return shortfall > (most?.shortfall || 0) ? { category, shortfall } : most;
+  }, null) : null;
+  return `<div class="mt-3 rounded-xl border border-base-300 bg-base-200/60 p-3 text-sm">
+    <p><b>Target latihan ${SKD_TARGET}/550</b> · Contoh pembagian ${breakdown}.</p>
+    ${latest ? `<p class="mt-1">Skor hari ${latest.day} <b>${latest.result.score}/${latest.result.max}</b>. ${latest.message}</p>` : ''}
+    ${priority ? `<p class="mt-1">Fokus berikutnya <b>${priority.category}</b>, kurang ${priority.shortfall} poin dari patokan bagian ini.</p>
+      <button class="btn btn-outline btn-sm mt-2" type="button" onclick="App.openKelemahanMateri('${priority.category}')">Lihat topik ${priority.category} yang perlu dilatih</button>` : ''}
+  </div>`;
+}
 function measureCardHTML() {
   const m = measureState(), baseline = m?.results?.[1];
   const current = m ? Math.max(1, progressTools.calendarDay(m.at)) : 1;
@@ -145,9 +187,10 @@ function measureCardHTML() {
   }).join('') : '';
   return `<section class="card bg-base-100 border border-base-300 p-4 mb-3 study-progress-card" aria-labelledby="measure-title">
     <div class="study-progress-title"><div><h2 class="font-extrabold" id="measure-title">Ukur Kemajuan SKD 30 Hari</h2>
-    <p>Tes hari 1, 15, dan 30 menggunakan paket berbeda. Masing-masing 110 soal dalam 100 menit.</p></div>
+    <p>Kerjakan 110 soal dalam 100 menit tanpa bantuan. Hari 1, 15, dan 30 memakai paket berbeda.</p></div>
     ${m ? `<span class="badge badge-outline">${m.results?.[30] ? 'Selesai' : 'Hari ' + current}</span>`
       : '<button class="btn btn-primary btn-sm" onclick="App.setupMeasure()">Siapkan tes</button>'}</div>
+    ${measureTargetHTML(m)}
     ${rows ? `<ul class="study-progress-list">${rows}</ul>` : ''}
     <p class="mt-2 text-xs text-base-content/70">Paket disusun dengan komposisi sebanding. Perubahan dihitung dari percobaan pertama di setiap tes.</p>
     ${canRestart ? '<button type="button" class="btn btn-outline btn-sm mt-3 self-start" onclick="App.setupMeasure(true)">Mulai siklus baru</button>' : ''}

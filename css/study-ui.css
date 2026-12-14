@@ -144,6 +144,28 @@ body, html.dark body { background: var(--ui-paper) !important; color: var(--ui-i
 .ui-muted-link { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; margin-top: .45rem; min-height: 2.25rem; color: var(--ui-muted); font-size: .875rem; }
 .ui-muted-link svg { flex: none; }
 
+.home-skd-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem 1rem;
+  max-width: 41rem;
+  margin: 0 auto .9rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--ui-line);
+  border-radius: .9rem;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+}
+.home-skd-target > div { flex: 1 1 15rem; min-width: 0; }
+.home-skd-target h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+.home-skd-target p { margin: .15rem 0 0; font-size: .85rem; color: var(--ui-muted); }
+.home-skd-target a { min-height: 2.75rem; }
+@media (max-width: 520px) {
+  .pfm-row-wrap .pfm-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .home-launcher {
   --column-gap: clamp(.25rem, 2vw, 1rem);
   display: flex; flex-wrap: wrap; justify-content: center;

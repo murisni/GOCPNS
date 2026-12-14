@@ -207,16 +207,4 @@
   wawancara.sections = wawancara.sections.slice(0, 1);
   wawancara.tips = ['Jawab dalam urutan STAR. Jelaskan apa yang Anda lakukan sendiri dan bagaimana hasilnya diketahui.'];
 
-  // Rangkuman menggunakan topik yang sama dengan Materi dan Planning.
-  const guide = window.PANDUAN_SKD.TIU.topics;
-  const compareGuide = guide.find(item => item.id === comparison);
-  compareGuide.name = 'Perbandingan dua dan tiga data · Samakan dasarnya';
-  compareGuide.method = 'Ubah setiap nilai ke satuan pembanding yang sama. Jika ada tiga data, bandingkan dua dulu, lalu cari posisi nilai ketiga. Gunakan nilai uji untuk ketidakpastian pada soal variabel.';
-  const scheduleGuide = guide.find(item => item.id === analitis);
-  scheduleGuide.name = 'Analitis · Mulai dari batas paling ketat';
-  scheduleGuide.method = 'Buat slot untuk urutan atau jadwal. Isi posisi pasti dan perlakukan “tepat sebelum” sebagai satu blok.';
-  const seqGuide = guide.find(item => item.id === 'tiu-6pola-deret-angka-v80');
-  seqGuide.name = 'Deret angka · Selisih, rasio, lalu selang-seling';
-  seqGuide.method = 'Tulis selisih berurutan. Cek faktor kali atau bagi bila pertumbuhan cepat. Jika pola bercampur, pisahkan posisi ganjil dan genap.';
-  window.PANDUAN_SKD.TIU.topics = guide.filter(item => !['tiu-sulit-v31', 'tiu-analogi-padanan-kasus-v25'].includes(item.id));
 })();
