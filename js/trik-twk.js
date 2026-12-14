@@ -6,7 +6,7 @@
   const sets = [];
 
   // Satu soal terdiri dari tiga baris: pertanyaan, lima opsi (kunci pertama), dan tiga cara.
-  function addSet(group, id, title, content) {
+  function addSet(group, id, title, content, guide) {
     const questions = content.trim().split(/\n\s*\n/).map((record, i) => {
       const [q, choices, strategies] = record.split('\n').map(line => line.trim());
       const options = choices.split('|').map(option => option.trim());
@@ -24,7 +24,7 @@
         trikWays: ways.map(way => [way]), explanation: ways[1]
       };
     });
-    sets.push({ id, group, title, questions });
+    sets.push({ id, group, title, questions, guide, trickSummary: guide?.summary });
   }
 
   const nationalism = 'Nasionalisme';
@@ -883,6 +883,114 @@ Seorang penyunting menilai apakah alat bantu bahasa lokal di kantor merusak kedu
 Gunakan naskah resmi Indonesia dan penjelasan lokal bila perlu|Kantor mengganti seluruh dokumen resmi dengan istilah lokal tanpa padanan Indonesia|Petugas melarang semua komunikasi lokal bahkan untuk memastikan warga memahami informasi|Kantor menyerahkan keputusan resmi dalam bahasa asing saja|Petugas menyimpan terjemahan dan menghentikan seluruh komunikasi dengan warga
 Bedakan naskah resmi dari bantuan komunikasi agar warga memahami isinya. | Kedudukan bahasa negara menuntun naskah resmi. Fungsi komunikasi dapat didukung bantuan penjelasan yang sesuai kebutuhan. | Bantuan lisan tidak mengambil alih fungsi surat resmi. Kedua langkah dapat dilakukan pada layanan yang sama.
 `);
+
+  addSet(pillars, 'hafalan-uud', 'Peta Hafalan UUD 1945', `
+Buku saku mencampur tiga pokok Pasal 1. Bagaimana urutan yang tepat untuk ayat (1), (2), dan (3)?
+Negara kesatuan berbentuk republik, kedaulatan rakyat menurut UUD, negara hukum|Negara hukum, negara kesatuan berbentuk republik, kedaulatan rakyat menurut UUD|Kedaulatan rakyat menurut UUD, negara hukum, negara kesatuan berbentuk republik|Negara kesatuan berbentuk republik, negara hukum, kedaulatan rakyat menurut UUD|Kedaulatan rakyat menurut UUD, negara kesatuan berbentuk republik, negara hukum
+Ingat urutan bentuk → rakyat → hukum. | Pasal 1 ayat (1) menjelaskan bentuk negara, ayat (2) pemegang kedaulatan dan cara pelaksanaannya, serta ayat (3) prinsip negara hukum. | Mulai dari “bentuk”, lalu periksa apakah “rakyat” di urutan kedua. Satu pasangan yang tertukar sudah cukup untuk mencoret opsi.
+
+Pada dua kartu belajar, satu membahas masa jabatan Presiden, satu lagi membahas alasan pemberhentian dalam masa jabatan. Bagaimana pasangan pasalnya?
+Pasal 7 untuk masa jabatan, Pasal 7A untuk alasan pemberhentian|Pasal 7A untuk masa jabatan, Pasal 7 untuk alasan pemberhentian|Pasal 7B untuk masa jabatan, Pasal 7A untuk alasan pemberhentian|Pasal 6A untuk masa jabatan, Pasal 7B untuk alasan pemberhentian|Pasal 7A untuk masa jabatan, Pasal 6A untuk alasan pemberhentian
+Jangkar 7 = lima tahun dan dapat dipilih kembali sekali pada jabatan yang sama. | Pasal 7 memuat durasi dan batas pemilihan kembali. Pasal 7A memuat alasan pemberhentian dalam masa jabatan. | Kata “alasan” mengarah ke 7A. Jika soal menanyakan tahapan usul pemberhentian, cari Pasal 7B.
+
+Sebuah bagan memberi label Pasal 30 ayat (1) pada upaya pembelaan negara dan Pasal 30 ayat (2) pada sistem pertahanan dan keamanan rakyat semesta. Perbaikan mana tepat?
+Ganti label pertama menjadi 27 ayat (3), pertahankan label kedua|Ganti label pertama menjadi 27 ayat (2), pertahankan label kedua|Pertahankan label pertama, ganti label kedua menjadi 27 ayat (3)|Tukar kedua label Pasal 30 itu|Ganti kedua label menjadi 27 ayat (3)
+Saat istilahnya “upaya pembelaan”, ingat 27 ayat (3). Kata “sistem” dan “semesta” mengarah ke 30 ayat (2). | Pasal 27 ayat (3) berbicara tentang upaya pembelaan negara. Pasal 30 ayat (1) mengatur keikutsertaan warga dalam pertahanan dan keamanan, lalu ayat (2) mengatur sistemnya. | Tanyakan apa yang ditunjuk label, hak dan kewajiban warga atau susunan sistem. Kata “negara” ada di keduanya sehingga kurang membantu.
+
+Warga hendak membentuk perkumpulan dan mengeluarkan pendapat. Mereka juga ingin mencari informasi publik. Pasangan dasar hak yang paling langsung?
+Pasal 28E ayat (3) untuk berserikat dan berpendapat, Pasal 28F untuk informasi|Pasal 28F untuk berserikat dan berpendapat, Pasal 28E ayat (3) untuk informasi|Pasal 28E ayat (1) untuk berserikat dan berpendapat, Pasal 28F untuk informasi|Pasal 28D ayat (1) untuk berserikat dan berpendapat, Pasal 28F untuk informasi|Pasal 28E ayat (3) untuk berserikat dan berpendapat, Pasal 28J ayat (2) untuk informasi
+Pisahkan dua kata kerja, “berserikat” dan “mencari informasi”. | Pasal 28E ayat (3) mencakup berserikat, berkumpul, dan berpendapat. Pasal 28F mencakup komunikasi dan akses informasi. | Pilih dasar yang menyebut tindakan dengan paling spesifik. “Kepastian hukum” di Pasal 28D ayat (1) terlalu umum untuk kedua tindakan ini.
+
+Dalam tabel HAM, baris pertama membahas hak untuk tidak diperbudak. Baris kedua membahas syarat pembatasan saat seseorang menjalankan hak dan kebebasannya. Pasangan pasal yang tepat?
+Pasal 28I ayat (1) dan Pasal 28J ayat (2)|Pasal 28J ayat (2) dan Pasal 28I ayat (1)|Pasal 28I ayat (1) dan Pasal 28J ayat (1)|Pasal 28G ayat (2) dan Pasal 28J ayat (2)|Pasal 28I ayat (2) dan Pasal 28J ayat (2)
+Ingat 28I ayat (1) untuk hak yang tak boleh dikurangi dan 28J ayat (2) untuk syarat pembatasan. | Larangan memperbudak termasuk hak yang disebut di Pasal 28I ayat (1). Pasal 28J ayat (2) mensyaratkan pembatasan melalui undang-undang dengan tujuan yang ditentukan UUD. | Ayat (1) Pasal 28J membahas kewajiban menghormati HAM orang lain. Untuk soal tentang cara menetapkan pembatasan, pilih ayat (2).
+
+Seorang editor hendak menulis dasar konstitusional dengan rumusan yang menempatkan negara sebagai penjamin kebebasan beragama bagi tiap penduduk. Ayat mana yang cocok?
+Pasal 29 ayat (2)|Pasal 29 ayat (1)|Pasal 28E ayat (1)|Pasal 28E ayat (2)|Pasal 28I ayat (1)
+Tangkap dua petunjuk, “negara menjamin” dan “tiap penduduk”. | Pasal 29 ayat (2) memakai sudut pandang jaminan negara kepada penduduk. Pasal 28E ayat (1) merumuskan kebebasan setiap orang untuk memeluk agama dan beribadah, di antara kebebasan lain. | Opsi tentang agama dapat sama-sama relevan. Subjek dan rumusannya menentukan ayat yang diminta.
+
+Dua catatan pendidikan membahas siapa yang wajib membiayai pendidikan dasar dan berapa porsi minimal anggaran pendidikan dari APBN dan APBD. Pasangan ayat mana yang perlu dibuka?
+Pasal 31 ayat (2) dan ayat (4)|Pasal 31 ayat (1) dan ayat (4)|Pasal 31 ayat (4) dan ayat (2)|Pasal 31 ayat (2) dan ayat (3)|Pasal 31 ayat (3) dan ayat (5)
+Ingat tiga ayat Pasal 31. Ayat (1) untuk hak, (2) untuk pendidikan dasar, dan (4) untuk anggaran. | Ayat (2) mewajibkan pemerintah membiayai pendidikan dasar. Ayat (4) memprioritaskan anggaran pendidikan minimal 20 persen dari APBN serta APBD. | Keduanya sama-sama terkait pembiayaan. Lihat apakah yang diminta adalah kewajiban atas satu jenjang atau besaran alokasi anggaran.
+
+BPK selesai memeriksa keuangan negara. Menurut Pasal 23E ayat (2), kepada siapa hasil pemeriksaan diserahkan?
+Kepada DPR, DPD, dan DPRD sesuai kewenangannya|Kepada DPR dan DPD saja, lalu kepada Presiden|Kepada DPR dan Menteri Keuangan sesuai jenis anggarannya|Kepada Presiden dan DPRD sesuai tingkat pemerintahan|Kepada MPR, DPR, dan DPD sesuai kewenangannya
+Ingat tiga lembaga penerima, DPR, DPD, DPRD. | Pasal 23E ayat (1) memuat tugas pemeriksaan oleh BPK. Ayat (2) mengatur penyerahan hasil kepada tiga lembaga perwakilan sesuai kewenangannya. | Periksa daftar penerima satu per satu. DPRD masuk dalam rumusan ayat (2), sedangkan MPR tidak tercantum di sana.
+
+Sebuah tim perlu menyusun tiga rujukan berurutan untuk menguji peraturan menteri terhadap UU, mengusulkan pengangkatan hakim agung, dan menguji UU terhadap UUD. Urutan pasal yang tepat?
+24A, 24B, 24C|24C, 24B, 24A|24A, 24C, 24B|24B, 24A, 24C|24C, 24A, 24B
+Ingat A = Agung, B = Komisi Yudisial, C = Konstitusi. | Pasal 24A memberi MA kewenangan menguji aturan di bawah UU terhadap UU. Pasal 24B memuat peran KY mengusulkan pengangkatan hakim agung. Pasal 24C memberi MK kewenangan menguji UU terhadap UUD. | Kata “hakim agung” juga muncul di tugas KY. Kata kerja “mengusulkan” membedakannya dari tindakan menguji dan mengadili.
+
+Naskah kebijakan memuat pemanfaatan kekayaan alam untuk kemakmuran rakyat dan pengembangan jaminan sosial bagi seluruh rakyat. Pasangan ayat mana sesuai dengan urutannya?
+Pasal 33 ayat (3) dan Pasal 34 ayat (2)|Pasal 33 ayat (2) dan Pasal 34 ayat (2)|Pasal 34 ayat (2) dan Pasal 33 ayat (3)|Pasal 33 ayat (3) dan Pasal 34 ayat (1)|Pasal 33 ayat (4) dan Pasal 34 ayat (3)
+Pasangkan 33 dengan sumber daya dan 34 dengan perlindungan sosial. | Pasal 33 ayat (3) membahas bumi, air, dan kekayaan alam. Pasal 34 ayat (2) membahas sistem jaminan sosial dan pemberdayaan. | Kata “kekayaan alam” memilih ayat (3) ketimbang ayat (2) Pasal 33 yang membahas cabang produksi. “Sistem jaminan” memilih ayat (2) Pasal 34.
+
+Penerbit menulis dua keterangan, “bahasa daerah dipelihara sebagai kekayaan budaya” dan “bahasa Indonesia berkedudukan sebagai bahasa negara”. Dasar konstitusional masing-masing?
+Pasal 32 ayat (2) dan Pasal 36|Pasal 36 dan Pasal 32 ayat (2)|Pasal 32 ayat (1) dan Pasal 36A|Pasal 36C dan Pasal 36|Pasal 32 ayat (2) dan Pasal 36B
+Ingat 32 untuk budaya dan 36 untuk bahasa negara. | Pasal 32 ayat (2) memuat penghormatan dan pemeliharaan bahasa daerah. Pasal 36 menetapkan bahasa Indonesia sebagai bahasa negara. | Kedua bagian sama-sama menyebut bahasa. Tentukan dulu apakah yang ditanyakan pemeliharaan sebagai budaya atau kedudukan resmi.
+
+Panitia MPR ingin mengingat beda jumlah minimum pengusul perubahan pasal dengan jumlah minimum peserta yang harus hadir di sidang perubahan UUD. Pasangan mana tepat?
+Pengusul minimal 1/3 anggota, hadir minimal 2/3 anggota|Pengusul minimal 2/3 anggota, hadir minimal 1/3 anggota|Pengusul dan yang hadir sama-sama minimal 1/3 anggota|Pengusul minimal 1/3 anggota, hadir minimal 50 persen ditambah satu dari seluruh anggota|Pengusul dan yang hadir sama-sama minimal 2/3 anggota
+Ingat urutan 1/3 usul → 2/3 hadir → 50 persen plus satu setuju, semuanya dihitung dari seluruh anggota MPR. | Pasal 37 ayat (1) mengatur pengusul, ayat (3) mengatur kehadiran, dan ayat (4) mengatur persetujuan. | Jika soal menyebut “hadir”, cari syarat sidang. Angka “50 persen ditambah satu” adalah syarat persetujuan putusan, sehingga gugur untuk kehadiran.
+`, {
+    summary: 'Belajar dari kata kunci tiap pasal, cek pasangan yang mirip, lalu coba 12 soal.',
+    rumus: 'Mulai dari 24A–24C untuk lembaga kehakiman dan 27–31 untuk hak serta kewajiban. Kenali topiknya dulu, lalu ingat ayatnya.',
+    trikInti: 'Buka satu kelompok. Tutup kembali, lalu sebutkan nomor dari kata kuncinya. Balik arah dengan menyebut isi dari nomor pasalnya. Uji ingatan lewat latihan setelahnya.',
+    jebakan: 'Waspadai kata yang muncul di beberapa pasal. Untuk soal “berhak dan wajib”, pembeda 27 ayat (3) dan 30 ayat (1) adalah jenis keikutsertaannya. Untuk soal “menguji”, cek aturan yang diuji dan aturan pembandingnya.',
+    pasalGroups: [
+      {
+        title: 'Lembaga negara dan pengujian aturan',
+        items: [
+          ['Pasal 3 ayat (1)', 'MPR mengubah dan menetapkan UUD.'],
+          ['Pasal 7, 7A, 7B', '7 = masa jabatan Presiden dan Wakil Presiden, lima tahun dan dapat dipilih kembali sekali dalam jabatan yang sama. 7A = alasan pemberhentian. 7B = prosedurnya.'],
+          ['Pasal 20 ayat (1), (2), (5)', 'DPR memegang kekuasaan membentuk UU. RUU dibahas DPR dan Presiden untuk persetujuan bersama. RUU yang disetujui tetap sah sebagai UU dan wajib diundangkan jika Presiden tidak mengesahkan dalam 30 hari.'],
+          ['Pasal 23E ayat (1) dan (2)', 'BPK memeriksa pengelolaan dan tanggung jawab keuangan negara. Hasil diserahkan kepada DPR, DPD, dan DPRD sesuai kewenangannya.'],
+          ['Pasal 24A ayat (1)', 'A = Agung. MA menguji aturan di bawah UU terhadap UU.'],
+          ['Pasal 24B ayat (1)', 'B = Komisi Yudisial. KY mengusulkan pengangkatan hakim agung dan menjaga kehormatan serta perilaku hakim.'],
+          ['Pasal 24C ayat (1)', 'C = Konstitusi. MK menguji UU terhadap UUD.']
+        ]
+      },
+      {
+        title: 'Hak warga, HAM, agama, dan pendidikan',
+        items: [
+          ['Pasal 27 ayat (1), (2), (3)', 'Urutannya setara, kerja, bela. (1) Kedudukan warga setara dalam hukum dan pemerintahan. (2) Pekerjaan dan penghidupan yang layak. (3) Hak dan kewajiban ikut dalam upaya pembelaan negara.'],
+          ['Pasal 28A–28J', 'Rangkaian pasal HAM. 28A = hak hidup. 28E ayat (3) = berserikat, berkumpul, dan berpendapat. 28F = komunikasi dan informasi.'],
+          ['Pasal 28I ayat (1), 28J ayat (2)', '28I ayat (1) memuat hak yang tidak dapat dikurangi, misalnya hak untuk tidak disiksa. 28J ayat (2) memuat syarat pembatasan yang ditetapkan dengan UU untuk tujuan yang ditentukan UUD.'],
+          ['Pasal 29 ayat (2)', 'Negara menjamin kebebasan tiap penduduk untuk memeluk agama dan beribadah. Pasal 28E ayat (1) menyatakannya dari sudut kebebasan setiap orang.'],
+          ['Pasal 30 ayat (1) dan (2)', '(1) Warga berhak dan wajib ikut dalam usaha pertahanan dan keamanan. (2) Dalam sistem pertahanan dan keamanan rakyat semesta, TNI dan Polri kekuatan utama, rakyat kekuatan pendukung.'],
+          ['Pasal 31 ayat (1), (2), (4)', '(1) Hak warga untuk mendapat pendidikan. (2) Warga wajib mengikuti pendidikan dasar dan pemerintah wajib membiayainya. (4) Anggaran pendidikan minimal 20 persen dari APBN dan APBD.']
+        ]
+      },
+      {
+        title: 'Bentuk negara, wilayah, dan perubahan UUD',
+        items: [
+          ['Pembukaan alinea keempat', 'Tempat mencari rumusan Pancasila dan tujuan negara.'],
+          ['Pasal 1 ayat (1), (2), (3)', 'Urutan bentuk → rakyat → hukum. Indonesia negara kesatuan berbentuk republik, kedaulatan rakyat dijalankan menurut UUD, dan Indonesia adalah negara hukum.'],
+          ['Pasal 18 dan 25A', '18 = pemerintahan daerah serta otonomi. 25A = wilayah NKRI sebagai negara kepulauan berciri Nusantara.'],
+          ['Pasal 37 ayat (1), (3), (4), (5)', 'Minimal 1/3 mengusulkan, 2/3 hadir, 50 persen ditambah satu menyetujui, dihitung dari seluruh anggota MPR. Bentuk NKRI tidak dapat diubah.']
+        ]
+      },
+      {
+        title: 'Budaya, kesejahteraan, dan identitas negara',
+        items: [
+          ['Pasal 32 ayat (1) dan (2)', '32 = budaya. Ayat (1) tentang kebudayaan nasional, ayat (2) tentang pemeliharaan bahasa daerah.'],
+          ['Pasal 33 ayat (1)–(3)', '33 = ekonomi. (1) Asas kekeluargaan. (2) Negara menguasai cabang produksi yang penting bagi negara dan menguasai hajat hidup orang banyak. (3) Negara menguasai bumi, air, dan kekayaan alam untuk kemakmuran rakyat.'],
+          ['Pasal 34 ayat (1)–(3)', '34 = perlindungan sosial. (1) Fakir miskin dan anak telantar. (2) Jaminan sosial. (3) Fasilitas kesehatan dan pelayanan umum yang layak.'],
+          ['Pasal 35, 36, 36A, 36B', 'Urutannya bendera → bahasa → lambang → lagu. Ingat Merah Putih, bahasa Indonesia, Garuda Pancasila dengan Bhinneka Tunggal Ika, lalu Indonesia Raya.']
+        ]
+      }
+    ],
+    contoh: {
+      q: 'Suatu peraturan daerah dinilai bertentangan dengan undang-undang. Apa pasangan lembaga dan pasal UUD yang berwenang menguji?',
+      answer: 'Mahkamah Agung, Pasal 24A ayat (1).',
+      ways: [
+        ['Tandai dua tingkat aturan. Perda berada di bawah UU, pembandingnya UU. Ingat A = Agung.'],
+        ['Pasal 24A ayat (1) memberi MA kewenangan menguji peraturan di bawah UU terhadap UU.'],
+        ['Jika objeknya UU dan pembandingnya UUD, pasangan berubah menjadi MK dan Pasal 24C ayat (1). KY berperan dalam pengusulan hakim agung serta etika hakim.']
+      ]
+    },
+    sourceUrl: 'https://s.mkri.id/public/content/infoumum/regulation/pdf/UUD%20NRI%2045%20.pdf#page=75'
+  });
 
   window.CPNSTrikTwk = { sets };
 })();

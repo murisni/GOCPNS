@@ -763,7 +763,8 @@ const TRIK_THEMES = {
   },
   TRIK_TWK: {
     name: 'TRIK TWK', route: 'trik-twk', sets: window.CPNSTrikTwk.sets,
-    summary: 'soal TWK', methods: ['Cara Cepat', 'Dasar Jawaban', 'Pakai Logika']
+    summary: 'soal TWK', methods: ['Cara Cepat', 'Dasar Jawaban', 'Pakai Logika'],
+    featuredGuideId: 'hafalan-uud'
   }
 };
 const isTrikPack = pack => Object.hasOwn(TRIK_THEMES, pack.group);
@@ -2858,7 +2859,7 @@ function openTrikGuide(group, id) {
     </div>
     <div class="trik-guide-scroll mt-3">
       <div class="trik-guide-block rumus">
-        <div class="text-xs font-extrabold uppercase tracking-wide text-primary">📐 Rumus &amp; Pola Kunci</div>
+        <div class="text-xs font-extrabold uppercase tracking-wide text-primary">${g.pasalGroups ? 'Peta Kata Kunci' : '📐 Rumus &amp; Pola Kunci'}</div>
         <div class="mt-1 text-sm font-bold text-neutral">${quantitativeText(g.rumus, cat)}</div>
       </div>
       <div class="trik-guide-block">
@@ -2869,6 +2870,17 @@ function openTrikGuide(group, id) {
         <div class="trik-wrong-text text-xs font-extrabold uppercase tracking-wide">⚠ Waspada Jebakan</div>
         <p class="mt-1 text-sm leading-relaxed text-neutral">${quantitativeText(g.jebakan, cat)}</p>
       </div>` : ''}
+      ${g.pasalGroups ? `<div class="space-y-2">
+        ${g.pasalGroups.map(({ title, items }, i) => `<details class="rounded-xl border border-base-300 bg-base-100 px-3" ${i === 0 ? 'open' : ''}>
+          <summary class="cursor-pointer py-2.5 text-sm font-extrabold text-neutral">${esc(title)}</summary>
+          <dl class="divide-y divide-base-300 border-t border-base-300">
+            ${items.map(([pasal, keyword]) => `<div class="py-2">
+              <dt class="text-sm font-bold text-primary">${esc(pasal)}</dt>
+              <dd class="mt-0.5 text-sm leading-relaxed text-neutral">${esc(keyword)}</dd>
+            </div>`).join('')}
+          </dl>
+        </details>`).join('')}
+      </div>` : ''}
       <div class="overflow-hidden rounded-2xl border border-base-300">
         <div class="border-b border-base-300 bg-base-100 px-4 py-3">
           <div class="text-xs font-extrabold uppercase tracking-wide text-primary">📘 Contoh Soal &amp; 3 Cara Penyelesaian</div>
@@ -2878,6 +2890,7 @@ function openTrikGuide(group, id) {
         </div>
         ${trikWaysHtml({ category: cat, trikWays: g.contoh.ways })}
       </div>
+      ${g.sourceUrl ? `<a href="${esc(g.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="link link-primary text-sm">Baca naskah UUD 1945 di Mahkamah Konstitusi</a>` : ''}
     </div>
     <div class="modal-action flex-wrap justify-between gap-2">
       <div>${st.done > 0 ? `<button type="button" class="btn btn-ghost btn-xs text-error" onclick="App.resetTrikSetProgress('${group}','${esc(set.id)}')">↺ Reset Progres</button>` : ''}</div>
@@ -2944,7 +2957,7 @@ function openTrikAllGuides(group, query = '') {
 }
 
 function renderTrikSets(key) {
-  const { name, sets, summary, methods } = TRIK_THEMES[key];
+  const { name, sets, summary, methods, featuredGuideId } = TRIK_THEMES[key];
   const cat = key === 'TRIK_TWK' ? 'TWK' : 'TIU';
   const ts = trikThemeStats(key);
   if (ui.trikFilter === 'WEAK' && !ts.weakSets) ui.trikFilter = 'ALL';
@@ -2956,6 +2969,7 @@ function renderTrikSets(key) {
   });
   const groups = [...new Set(setList.map(x => x.set.group))];
   const hasGuides = sets.some(s => s.guide);
+  const featuredGuide = sets.find(s => s.id === featuredGuideId && s.guide);
   const fBtn = (id, label, warn = false) => `<button type="button" class="rkg-pill ${ui.trikFilter === id ? (warn ? 'on tkp' : 'on twk') : ''}" onclick="App.setTrikFilter('${id}')">${esc(label)}</button>`;
   return `<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -2976,7 +2990,8 @@ function renderTrikSets(key) {
       </div>
       ${(ts.wrongQ > 0 || hasGuides) ? `<div class="mt-3 flex flex-wrap gap-2">
         ${ts.wrongQ > 0 ? `<button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.startTrikAllWrong('${key}')">⚡ Ulangi Semua Salah (${ts.wrongQ} soal)</button>` : ''}
-        ${hasGuides ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikAllGuides('${key}')">📖 Buku Rumus &amp; Trik Cepat</button>` : ''}
+        ${featuredGuide ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikGuide('${key}','${esc(featuredGuide.id)}')">${icon('book', 'h-4 w-4')} ${esc(featuredGuide.title)}</button>`
+          : hasGuides ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikAllGuides('${key}')">📖 Buku Rumus &amp; Trik Cepat</button>` : ''}
         ${key === 'TRIK_TIU' ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openStart('${ULTRA_META.SKD_TIU.key}')">Tryout TIU 35 soal (Ultra-HOTS)</button>` : ''}
       </div>` : ''}
     </section>

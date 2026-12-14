@@ -1339,11 +1339,11 @@ vm.runInContext(String.raw`
 
     const twk = CPNSTrikTwk.sets;
     const twkQuestions = twk.flatMap(set => set.questions);
-    assert.equal(twk.length, 17);
+    assert.equal(twk.length, 18);
     assert.ok(twk.every(set => set.questions.length === 12));
     assert.equal(new Set(twk.map(set => set.group)).size, 5);
-    assert.equal(new Set(twkQuestions.map(q => q.id)).size, 204);
-    assert.equal(new Set(twkQuestions.map(questions.key)).size, 204);
+    assert.equal(new Set(twkQuestions.map(q => q.id)).size, 216);
+    assert.equal(new Set(twkQuestions.map(questions.key)).size, 216);
     const indexed = planQIndex();
     assert.ok(twkQuestions.every(q => indexed.get(q.id) === q && q.category === 'TWK' && questions.valid(q)
       && q.scores[q.ans] === 5 && q.scores.filter(score => score === 5).length === 1
@@ -1353,10 +1353,20 @@ vm.runInContext(String.raw`
     App.setMateriGroup('TRIK TWK');
     assert.equal(location.hash, '#/materi/trik-twk');
     route();
-    assert.match(markup, /204 soal TWK/);
-    assert.equal((markup.match(/App\.startTrik\('TRIK_TWK',/g) || []).length, 17);
+    assert.match(markup, /216 soal TWK/);
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TWK',/g) || []).length, 18);
     assert.match(markup, /Empat Konsensus Kebangsaan[\s\S]+Bahasa Indonesia/);
     assert.doesNotMatch(markup, /App\.startTrik\('TRIK_TIU',/);
+    assert.match(markup, /Progres &amp; Kelemahan TRIK TWK[\s\S]+App\.openTrikGuide\('TRIK_TWK','hafalan-uud'\)[\s\S]+Peta Hafalan UUD 1945/);
+
+    const twkGuideDlg = planDlg('dlg-trik-guide');
+    twkGuideDlg.showModal = () => { twkGuideDlg.open = true; };
+    App.openTrikGuide('TRIK_TWK', 'hafalan-uud');
+    assert.equal((twkGuideDlg.innerHTML.match(/<details/g) || []).length, 4);
+    assert.match(twkGuideDlg.innerHTML, /Pasal 24A ayat \(1\)[\s\S]+Pasal 27 ayat \(1\)[\s\S]+Pasal 30 ayat \(1\)/);
+    assert.ok(twkGuideDlg.innerHTML.includes('s.mkri.id'));
+    assert.ok(twkGuideDlg.innerHTML.includes("App.startTrik('TRIK_TWK','hafalan-uud')"));
+    twkGuideDlg.remove();
 
     const twkSet = twk.find(set => set.id === 'lembaga-negara');
     App.startTrik('TRIK_TWK', twkSet.id);
@@ -1395,7 +1405,7 @@ vm.runInContext(String.raw`
     exam = null;
     App.setMateriGroup('TRIK TWK');
     route();
-    assert.match(markup, /2\/204 soal dikerjakan/);
+    assert.match(markup, /2\/216 soal dikerjakan/);
     App.startTrikAllWrong('TRIK_TWK');
     assert.equal(exam.qs.length, 1);
     assert.equal(exam.qs[0].id, firstTwk.id);
@@ -1404,6 +1414,15 @@ vm.runInContext(String.raw`
     assert.equal(trikThemeStats('TRIK_TWK').wrongQ, 0);
     assert.equal(trikThemeStats('TRIK_TWK').correctQ, 2);
     assert.equal(results[twkKey].last.score, 5);
+
+    App.startTrik('TRIK_TWK', 'hafalan-uud');
+    assert.equal(exam.qs.length, 12);
+    assert.ok(exam.qs.every(q => q.fam === 'trik-twk-hafalan-uud'));
+    paintQuestion();
+    assert.doesNotMatch(box.innerHTML, /trik-ways-grid/);
+    App.pick(exam.qs[0].ans);
+    assert.match(box.innerHTML, /Jawaban benar[\s\S]+Cara Cepat[\s\S]+Dasar Jawaban[\s\S]+Pakai Logika/);
+    assert.equal(trikSetStats('TRIK_TWK', twk.find(set => set.id === 'hafalan-uud')).correct, 1);
   } finally {
     if (appMock.created) appMock.el.remove();
     if (boxMock.created) boxMock.el.remove();
@@ -1421,4 +1440,4 @@ vm.runInContext(String.raw`
 `, context, { filename: 'test-trik-tiu' });
 console.log('TRIK TIU: 49 materi (776 soal), panduan figural, tiga cara pembahasan, progres, dan ulangi soal salah lolos.');
 
-console.log('TRIK TWK: 204 soal, pembahasan setelah memilih, progres tersimpan, dan ulang soal salah lolos.');
+console.log('TRIK TWK: 216 soal, peta hafalan UUD, pembahasan setelah memilih, progres, dan ulang soal salah lolos.');
