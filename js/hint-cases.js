@@ -97,15 +97,22 @@
   define('order-block', 'Tempatkan slot tetap dan perlakukan pasangan bersebelahan sebagai satu blok. Coba tempatkan pasangan yang memiliki celah sebelum mengisi slot bebas.',
     'Lima laporan K, L, M, N, P disusun. M di slot kedua. L tepat setelah K. P tepat dua slot setelah N. Siapa di slot keempat?',
     'Blok K–L bisa di 3–4 atau 4–5. Penempatan 3–4 menyisakan slot 1 dan 5 bagi N dan P, dengan selisih empat. Penempatan 4–5 menyisakan slot 1 dan 3. Jadi K di slot keempat.');
-  define('symbols-parallel', 'Catat arah dan atribut lain sebagai deret terpisah. Uji putaran dan perubahan isi dari perpindahan yang sama.',
-    'Panel 1 [■ ○ ↑], panel 2 [● □ →], panel 3 [■ ○ ↓], panel 4 [● □ ←]. Apa panel 5?',
-    'Bentuk beralih posisi, isian berganti setiap langkah, dan panah berputar 90° searah jarum jam. Kembali ke [■ ○ ↑].');
-  define('two-arrows', 'Hitung sudut putar tiap panah secara terpisah, termasuk arah putarannya.',
-    'Lengkapi deret [→ ↑], [↘ ←], [↓ ↓], [↙ →], [?].',
-    'Panah pertama berputar 45° searah jarum jam, sehingga menjadi ←. Panah kedua berputar 90° berlawanan arah jarum jam, sehingga menjadi ↑. Hasil [← ↑].');
-  define('matrix-two-transforms', 'Temukan aturan 1→2 dan 2→3 secara terpisah. Uji keduanya pada baris lengkap.',
-    'Matriks dua baris berisi [↑ ●], [→ ○], [← ○] dan [↓ ○], [← ●], [?]. Isi panel kosong.',
-    'Langkah 1→2 memutar panah 90° searah jarum jam dan membalik isi. Langkah 2→3 memutar 180° dan mempertahankan isi. Hasil [→ ●].');
+  const defineFigural = (key, rule, prompt, solution, rows) => {
+    define(key, rule, prompt, solution);
+    examples[key].figure = window.TiuFigural.panelDiagram(rows);
+  };
+  defineFigural('symbols-parallel', 'Catat arah dan atribut lain sebagai deret terpisah. Uji putaran dan perubahan isi dari perpindahan yang sama.',
+    'Panel mana yang melengkapi deret?',
+    'Bentuk bertukar posisi, isian masing-masing bentuk dibalik, dan panah berputar 90° searah jarum jam. Panel kelima sama dengan panel pertama.',
+    [['solid-square circle up', 'solid-circle square right', 'solid-square circle down', 'solid-circle square left', '']]);
+  defineFigural('two-arrows', 'Hitung sudut putar tiap panah secara terpisah, termasuk arah putarannya.',
+    'Lengkapi deret dua panah.',
+    'Panah pertama berputar 45° searah jarum jam sehingga mengarah ke kiri. Panah kedua berputar 90° berlawanan arah jarum jam sehingga mengarah ke atas.',
+    [['right up', 'down-right left', 'down down', 'down-left right', '']]);
+  defineFigural('matrix-two-transforms', 'Temukan aturan 1→2 dan 2→3 secara terpisah. Uji keduanya pada baris lengkap.',
+    'Isi panel kosong.',
+    'Langkah 1→2 memutar panah 90° searah jarum jam dan membalik isi. Langkah 2→3 memutar 180° dan mempertahankan isi. Hasilnya panah ke kanan dan lingkaran penuh.',
+    [['up solid-circle', 'right circle', 'left circle'], ['down circle', 'left solid-circle', '']]);
 
   assign('scale-map', 'SKD-TIU-0171');
   assign('square-five', bankIds('SKD-TIU-', 'N0047 N0048 N0049 N0119'));
@@ -157,9 +164,10 @@
   define('exactly-one-tag', 'Kurangi kedua irisan pada setiap kelompok dan tambahkan irisan tiga kelompok sekali. Jumlahkan tiga bagian eksklusif.',
     'Ada 20 anggota A, 18 anggota B, dan 15 anggota C. AB 8, AC 6, dan BC 5, masing-masing termasuk 3 anggota ABC. Berapa yang punya tepat satu tanda?',
     'A saja 20 − 8 − 6 + 3 = 9. B saja 18 − 8 − 5 + 3 = 8. C saja 15 − 6 − 5 + 3 = 7. Total 24.');
-  define('two-step-cycle', 'Bandingkan perpindahan ke-1 dengan ke-3, lalu ke-2 dengan ke-4. Lacak arah dan isi secara terpisah.',
-    'Lanjutkan ↑●, →●●, ←●●, ↑●, ↓●, … . Pada perpindahan ganjil, putar 90° searah jarum jam dan tukar jumlah titik 1↔2. Pada perpindahan genap, putar 180° dan biarkan jumlah titik.',
-    'Pola arah dari posisi 5 ke 6 mengikuti perpindahan ganjil. Hasilnya ←●●.');
+  defineFigural('two-step-cycle', 'Bandingkan perpindahan ke-1 dengan ke-3, lalu ke-2 dengan ke-4. Lacak arah dan isi secara terpisah.',
+    'Pada perpindahan ganjil, putar 90° searah jarum jam dan tukar jumlah titik antara satu dan dua. Pada perpindahan genap, putar 180° dan pertahankan jumlah titik.',
+    'Perpindahan dari panel kelima ke keenam memakai aturan ganjil. Hasilnya panah ke kiri dengan dua titik.',
+    [['up point', 'right point point', 'left point point', 'up point', 'down point', '']]);
   define('target-rework', 'Hitung target berdasarkan jumlah terbaru, kurangi hasil sah yang sudah selesai, lalu gunakan laju awal.',
     'Tim menyelesaikan 48 berkas dalam 3 jam, tetapi 8 dikembalikan. Setelah kedatangan baru, total 80. Berapa menit untuk mencapai 70%?',
     'Target 56, hasil sah 40, jadi perlu 16 berkas. Laju awal 16 per jam, sehingga perlu 60 menit.');

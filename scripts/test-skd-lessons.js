@@ -382,7 +382,7 @@ vm.runInContext(`
   };
   assert.equal(psiKey('PSI-BPKP26-1R01'), '2'); // Reviu selesai 08.32, 08.45, 08.58, 09.11.
   assert.equal(psiKey('PSI-BPKP26-1R07'), '60'); // A saja 22, B saja 18, C saja 20.
-  assert.equal(psiKey('PSI-BPKP26-1R10'), 'Kiri · 2 titik');
+  assert.ok(psiKey('PSI-BPKP26-1R10').includes('<title>panah ke kiri, titik penuh, titik penuh, titik kosong</title>'));
   assert.equal(psiKey('PSI-BPKP26-1T03'), '1.790'); // 450 + 390 + 730 + 220.
   assert.match(psiKey('PSI-BPKP26-1K05'), /belum bisa dinilai/);
 

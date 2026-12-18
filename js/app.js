@@ -17,16 +17,18 @@ const questionText = (q, value = q.q) => quantitativeText(value, q.category);
 
 // v21: dukungan gambar (SVG) pada soal figural. Opsi berformat "A. IMG:<svg ...>"; soal memakai properti q.img (string svg).
 const svgUri = v => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v);
+const figuralTitle = svg => svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" data-figural-diagram="1"')
+  ? svg.match(/<title>([^<]*)<\/title>/)?.[1]?.replace(/&(amp|lt|gt|quot);/g, (_, name) =>
+    ({ amp: '&', lt: '<', gt: '>', quot: '"' })[name])
+  : '';
 function escO(option, question) {
   const text = String(option ?? '').replace(/^[A-E]\.\s*/, '');
   if (!text.startsWith('IMG:')) return questionText(question, text);
   const svg = text.slice(4);
-  const title = svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" data-figural-diagram="1"')
-    ? svg.match(/<title>([^<]*)<\/title>/)?.[1]
-    : '';
+  const title = figuralTitle(svg);
   return `<img src="${svgUri(svg)}" alt="${escText(title || 'gambar pilihan')}" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">`;
 }
-const escQ = q => questionText(q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="gambar soal" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
+const escQ = q => questionText(q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="${escText(figuralTitle(q.img) || 'gambar soal')}" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
 const fmtNum = n => Number(n).toLocaleString('id-ID');
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const pad2 = n => String(n).padStart(2, '0');

@@ -24,6 +24,15 @@
     '<text x="210" y="140" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Alur Pemberhentian Presiden/Wapres (Pasal 7B UUD 1945)</text>'
   );
 
+  function matrixChoice(direction, degrees, count) {
+    const points = Array.from({ length: count }, (_, i) =>
+      `<circle cx="${38 + (i - (count - 1) / 2) * 10}" cy="47" r="2.8" fill="#0284c7"/>`).join('');
+    return `IMG:<svg xmlns="http://www.w3.org/2000/svg" data-figural-diagram="1" viewBox="0 0 76 60" width="76" height="60"><title>Panah ke ${direction}, ${count} titik biru</title>
+      <rect x="1" y="1" width="74" height="58" rx="5" fill="#fff" stroke="#64748b"/>
+      <path d="M0 12V-12m-6 6 6-6 6 6" transform="translate(38 24) rotate(${degrees})" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${points}</svg>`;
+  }
+
   const TIU_SVG_MATRIX = wrapSvg('0 0 360 220',
     '<g transform="translate(80,10)" stroke="#334155" stroke-width="2" fill="none">' +
     '<rect x="0" y="0" width="200" height="200"/><line x1="66" y1="0" x2="66" y2="200"/><line x1="133" y1="0" x2="133" y2="200"/><line x1="0" y1="66" x2="200" y2="66"/><line x1="0" y1="133" x2="200" y2="133"/>' +
@@ -325,11 +334,11 @@
       'Figural - Penalaran Matriks 3x3', 'tiu-hots-figural-matriks-01',
       'Amati pola baris dan kolom pada matriks figural 3×3 berikut (perubahan arah panah + pertambahan jumlah titik biru). Gambar yang tepat untuk mengisi kotak bertanda "?" adalah...',
       [
-        'A. Panah mengarah ke BAWAH disertai 5 titik biru',
-        'B. Panah mengarah ke ATAS disertai 5 titik biru',
-        'C. Panah mengarah ke KANAN disertai 5 titik biru',
-        'D. Panah mengarah ke KANAN disertai 4 titik biru',
-        'E. Panah mengarah ke KIRI disertai 6 titik biru'
+        'A. ' + matrixChoice('bawah', 180, 5),
+        'B. ' + matrixChoice('atas', 0, 5),
+        'C. ' + matrixChoice('kanan', 90, 5),
+        'D. ' + matrixChoice('kanan', 90, 4),
+        'E. ' + matrixChoice('kiri', 270, 6)
       ],
       2,
       'Cek arah panah tiap langkah ke kanan: +90° searah jarum jam! Baris 3: Kiri (←) -> Atas (↑) -> KANAN (→), titik: 3 -> 4 -> 5!',
