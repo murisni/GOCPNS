@@ -2,6 +2,10 @@
 (function () {
   const pola = (title, cue, example, practice) => ({ title, cue, example, practice });
   const soal = (q, options, ans, explanation) => ({ q, options, ans, explanation });
+  const figural = (q, panels, choices, ans, explanation) => ({
+    ...soal(q, choices.map(window.TiuFigural.panelChoice), ans, explanation),
+    img: window.TiuFigural.panelDiagram(panels)
+  });
   const sikap = (q, options, scores, explanation) => ({
     q, options, scores, ans: scores.indexOf(5), explanation, category: 'TKP'
   });
@@ -184,25 +188,31 @@
     ],
     'tiu-figural': [
       pola('Melacak arah dan isi secara terpisah', 'Baca satu atribut sepanjang deret, kemudian periksa atribut kedua pada pilihan yang tersisa.',
-        soal('Amati kartu [← ◇] [↑ ◆] [→ ◇] [↓ ◆]. Kartu berikutnya adalah …',
-          ['[← ◆]', '[↓ ◇]', '[← ◇]', '[↑ ◆]', '[→ ◆]'], 2,
-          'Panah berputar 90° searah jarum jam pada tiap kartu, sehingga setelah ↓ datang ←. Wajik bergantian kosong dan penuh, sehingga kali ini kosong.'),
-        soal('Ikuti serial panel. Panah, posisi bentuk, serta isian dapat berubah pada kecepatan berbeda. Lanjutkan satu panel lagi.\n\n[○ ▲ ↑]  [▲ ○ ↗]  [● △ →]  [△ ● ↘]  [○ ▲ ↓]  [?]',
-          ['[○ ▲ ↙]', '[△ ● ↖]', '[▲ ○ ↙]', '[▲ ● ←]', '[● △ ↘]'], 2,
+        figural('Amati deret gambar. Panel mana yang melanjutkan pola?',
+          [['left diamond', 'up solid-diamond', 'right diamond', 'down solid-diamond', '']],
+          ['left solid-diamond', 'down diamond', 'left diamond', 'up solid-diamond', 'right solid-diamond'], 2,
+          'Panah berputar 90° searah jarum jam pada tiap kartu, sehingga setelah arah bawah datang arah kiri. Wajik bergantian kosong dan penuh, sehingga kali ini kosong.'),
+        figural('Ikuti serial panel. Panah, posisi bentuk, serta isian dapat berubah pada kecepatan berbeda. Lanjutkan satu panel lagi.',
+          [['circle solid-triangle up', 'solid-triangle circle up-right', 'solid-circle triangle right', 'triangle solid-circle down-right', 'circle solid-triangle down', '']],
+          ['circle solid-triangle down-left', 'triangle solid-circle up-left', 'solid-triangle circle down-left', 'solid-triangle solid-circle left', 'solid-circle triangle down-right'], 2,
           'Kedua bentuk bertukar sisi tiap langkah. Isian setiap jenis bentuk tetap untuk dua panel, lalu berbalik. Panah berputar 45° searah jarum jam.')),
       pola('Memindahkan transformasi antarpasangan', 'Perhatikan letak penanda dan arah panah. Bedakan pencerminan dan rotasi dengan fitur yang tidak simetris.',
-        soal('Sebuah kartu dicerminkan dari atas ke bawah. Pasangan pertama [↗ ●] menjadi [↘ ●]. Jika [↙ □] dicerminkan dengan cara yang sama, hasilnya …',
-          ['[↘ □]', '[□ ↖]', '[↗ □]', '[↖ □]', '[□ ↙]'], 3,
-          'Pada cermin horizontal, komponen atas dan bawah bertukar. ↙ menjadi ↖. Letak kiri dan kanan kedua simbol tetap.'),
-        soal('Perubahan yang sama diterapkan dari panel kiri ke panel kanan pada setiap baris. Perhatikan posisi, arah, dan isi simbol pada dua baris contoh.\n\n[● ↗ □] → [■ ↖ ○]\n[△ ↓ ◆] → [◇ ↓ ▲]\n[■ ↘ ○] → [?]',
-          ['[● ↙ □]', '[○ ↙ ■]', '[● ↖ □]', '[□ ↙ ●]', '[□ ↗ ●]'], 0,
-          'Pencerminan terhadap sumbu vertikal menukar letak dan komponen arah kanan–kiri. Bentuk penuh menjadi kosong dan sebaliknya. Hasilnya ● ↙ □.')),
+        figural('Amati pencerminan atas–bawah pada baris pertama. Panel mana yang melengkapi baris kedua?',
+          [['up-right solid-circle', 'next', 'down-right solid-circle'], ['down-left square', 'next', '']],
+          ['down-right square', 'square up-left', 'up-right square', 'up-left square', 'square down-left'], 3,
+          'Pada cermin horizontal, komponen atas dan bawah bertukar. Panah kiri bawah menjadi panah kiri atas. Letak kiri dan kanan kedua simbol tetap.'),
+        figural('Perubahan yang sama diterapkan dari panel kiri ke panel kanan pada setiap baris. Perhatikan posisi, arah, dan isi bentuk pada dua baris contoh.',
+          [['solid-circle up-right square', 'next', 'solid-square up-left circle'], ['triangle down solid-diamond', 'next', 'diamond down solid-triangle'], ['solid-square down-right circle', 'next', '']],
+          ['solid-circle down-left square', 'circle down-left solid-square', 'solid-circle up-left square', 'square down-left solid-circle', 'square up-right solid-circle'], 0,
+          'Pencerminan terhadap sumbu vertikal menukar letak dan komponen arah kanan–kiri. Bentuk penuh menjadi kosong dan sebaliknya. Hasilnya lingkaran penuh, panah ke kiri bawah, dan persegi kosong.')),
       pola('Menguji operasi pada matriks', 'Gunakan dua baris lengkap untuk memeriksa apa yang dipertahankan atau dibuang. Lalu pakai aturan yang sama pada baris kosong.',
-        soal('Baca tiap baris dari kiri ke kanan. [○ △] [△ □] → [△]. [◆ ☆] [○ ◆] → [◆]. Maka [□ ☆] [☆ ○] → …',
-          ['[□ ○]', '[□ ☆ ○]', '[□]', '[○]', '[☆]'], 4,
+        figural('Bandingkan dua panel pertama dengan hasilnya pada tiap baris. Panel mana yang melengkapi baris ketiga?',
+          [['circle triangle', 'triangle square', 'next', 'triangle'], ['solid-diamond star', 'circle solid-diamond', 'next', 'solid-diamond'], ['square star', 'star circle', 'next', '']],
+          ['square circle', 'square star circle', 'square', 'circle', 'star'], 4,
           'Kolom hasil berisi bentuk yang muncul di kedua panel. Pada baris ketiga hanya bintang yang memenuhi syarat.'),
-        soal('Terapkan aturan yang sama pada tiap baris. Perhatikan perbedaan jenis bentuk dan isi antara dua panel awal untuk menentukan panel hasil.\n\n[● △ □]   [○ ▲ ◇]   [□ ◇]\n[■ ◆ ○]   [◇ ● △]   [■ △]\n[▲ ○ ◇]   [◆ □ △]   [?]',
-          ['[○ □]', '[▲ ◇]', '[▲ ○ □]', '[○ ◇ □]', '[◆ △]'], 0,
+        figural('Terapkan aturan yang sama pada tiap baris. Perhatikan perbedaan jenis bentuk dan isi antara dua panel awal untuk menentukan panel hasil.',
+          [['solid-circle triangle square', 'circle solid-triangle diamond', 'square diamond'], ['solid-square solid-diamond circle', 'diamond solid-circle triangle', 'solid-square triangle'], ['solid-triangle circle diamond', 'solid-diamond square triangle', '']],
+          ['circle square', 'solid-triangle diamond', 'solid-triangle circle square', 'circle diamond square', 'solid-diamond triangle'], 0,
           'Untuk setiap jenis bentuk yang muncul pada kedua panel, hapus kedua kemunculannya. Pertahankan bentuk yang hanya ditemukan pada salah satu panel dengan isi aslinya.'))
     ],
     'tkp-pelayanan': [

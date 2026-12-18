@@ -82,7 +82,7 @@
   }
 
   function visual(label, arrowStart, oddSpin, evenSpin, dotsStart) {
-    const arrows = ['↑', '→', '↓', '←'];
+    const arrows = ['up', 'right', 'down', 'left'];
     const directions = ['Atas', 'Kanan', 'Bawah', 'Kiri'];
     const cells = [];
     let direction = arrowStart, dots = dotsStart;
@@ -92,17 +92,19 @@
       if (step % 2 === 0) dots = 3 - dots;
     }
     const [lastDirection, lastDots] = cells[5];
-    const describe = (d, n) => `${directions[d]} · ${n} titik`;
-    const text = cells.slice(0, 5).map(([d, n]) => arrows[d] + ' ' + '●'.repeat(n) + '○'.repeat(3 - n));
-    return make(
-      `Deret simbol ${label} mengikuti satu siklus perubahan yang berulang tiap dua perpindahan. Kepala panah dapat berubah arah, dan titik hitam menunjukkan jumlah isian. Pilih pasangan arah dan jumlah titik hitam pada posisi keenam.
-${text.join('   |   ')}   |   ?`,
-      describe(lastDirection, lastDots),
-      [describe(lastDirection, 3 - lastDots), describe((lastDirection + 1) % 4, lastDots),
-        describe((lastDirection + 2) % 4, lastDots), describe((lastDirection + 3) % 4, 3 - lastDots)],
+    const panel = (direction, count) => [arrows[direction],
+      ...Array.from({ length: 3 }, (_, i) => i < count ? 'point' : 'hollow-point')].join(' ');
+    const choice = (direction, count) => window.TiuFigural.panelChoice(panel(direction, count));
+    const example = cells.slice(0, 5).map(([direction, count]) => panel(direction, count));
+    const item = make(
+      `Amati deret panel ${label}. Arah kepala panah dan jumlah titik hitam mengikuti siklus yang berulang tiap dua perpindahan. Pilih panel keenam.`,
+      choice(lastDirection, lastDots),
+      [choice(lastDirection, 3 - lastDots), choice((lastDirection + 1) % 4, lastDots),
+        choice((lastDirection + 2) % 4, lastDots), choice((lastDirection + 3) % 4, 3 - lastDots)],
       'Pisahkan pola kepala panah dan jumlah titik. Bandingkan perpindahan 1→2 dengan 3→4, lalu 2→3 dengan 4→5.',
       `Perpindahan 5→6 mengikuti jenis perubahan yang sama seperti 1→2 dan 3→4. Arah berubah dari ${directions[cells[4][0]].toLowerCase()} menjadi ${directions[lastDirection].toLowerCase()}, dan jumlah titik hitam menjadi ${lastDots}.`
     );
+    return { ...item, img: window.TiuFigural.panelDiagram([[...example, '']]) };
   }
 
   function rate(task, done, hours, returned, added, target) {
@@ -514,7 +516,7 @@ Bagaimana hubungan kedua pernyataan dengan fakta pada catatan?`,
     return {
       id: `PSI-BPKP26-${set}${kind}${String(index + 1).padStart(2, '0')}`,
       examType: bucket, category: 'SKB', psiSet: set, fam, sub, level: 'HOTS', practice: 'GOCPNS',
-      q: item.prompt, options, ans, scores: options.map((_, i) => i === ans ? 5 : 0),
+      q: item.prompt, ...(item.img ? { img: item.img } : {}), options, ans, scores: options.map((_, i) => i === ans ? 5 : 0),
       trick: item.trick, explanation: item.explanation
     };
   }

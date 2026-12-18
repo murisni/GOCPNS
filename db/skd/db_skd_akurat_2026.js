@@ -1,6 +1,10 @@
 /* Tes akhir AKURAT! berdasarkan kisi-kisi SKD TA 2026, dengan lima butir per topik. */
 (function () {
   const soal = (chapter, sub, q, options, ans, explanation) => ({ chapter, sub, q, options, ans, explanation });
+  const figural = (chapter, sub, q, panels, choices, ans, explanation) => ({
+    ...soal(chapter, sub, q, choices.map(window.TiuFigural.panelChoice), ans, explanation),
+    img: window.TiuFigural.panelDiagram(panels)
+  });
   const sikap = (chapter, sub, q, options, scores, explanation) => ({
     chapter, sub, q, options, scores, ans: scores.indexOf(5), explanation, category: 'TKP'
   });
@@ -126,21 +130,26 @@
         'Pernyataan (1) memberi laju gabungan 240/4 = 60 liter per menit, jadi tangki selesai dalam 10 menit. Pernyataan (2) hanya memberi laju A, tanpa laju B.')
     ],
     'tiu-figural': [
-      soal(0, 'Serial tiga atribut', 'Baca urutan panel dari kiri ke kanan. Setiap panel memuat dua bentuk dan satu panah. Perubahan posisi, isi bentuk, dan arah panah masing-masing mengikuti aturan sendiri.\n\n[● △ ↑]  [▲ ○ →]  [● △ ↓]  [▲ ○ ←]  [?]\n\nPanel manakah yang melengkapi serial?',
-        ['[● △ ↑]', '[○ ▲ ↑]', '[▲ ○ ↑]', '[● △ ↓]', '[△ ● →]'], 0,
-        'Lingkaran dan segitiga bertukar tempat pada setiap langkah. Isi keduanya juga dibalik. Panah berputar 90° searah jarum jam. Setelah ←, panah kembali ke ↑.'),
-      soal(0, 'Serial gerak dengan dua laju', 'Setiap panel mempunyai dua panah. Amati perubahan setiap panah pada empat panel, lalu pilih panel kelima.\n\n[↑ ↖]  [↗ ↙]  [→ ↘]  [↘ ↗]  [?]',
-        ['[↓ ↗]', '[← ↙]', '[↓ ↖]', '[↘ ↖]', '[↙ ↘]'], 2,
-        'Panah kiri berputar 45° searah jarum jam sehingga setelah ↘ menjadi ↓. Panah kanan berputar 90° berlawanan arah jarum jam; setelah ↗ menjadi ↖.'),
-      soal(1, 'Analogi dengan operasi majemuk', 'Terapkan pada pasangan kedua perubahan yang sama seperti pasangan pertama. Perubahan dapat memengaruhi urutan, arah, dan isian simbol.\n\n[△ ↗ ●] → [○ ↙ ▲]\n[□ ↘ ◆] → [?]',
-        ['[■ ↖ ◇]', '[◇ ↙ ■]', '[◆ ↖ □]', '[◇ ↖ ■]', '[◇ ↗ ■]'], 3,
-        'Urutan simbol dibalik. Panah berputar 180° dan simbol geometri beralih antara penuh dan kosong. Dari kiri ke kanan, hasilnya wajik kosong, ↖, lalu persegi penuh.'),
-      soal(2, 'Matriks irisan dan isi berlawanan', 'Pada tiap baris, dua panel pertama menghasilkan panel di kanan dengan satu aturan yang sama. Urutan bentuk di setiap panel tidak menentukan keanggotaan. Tentukan isi panel yang hilang.\n\n[● □ ▲]   [○ ■ ◆]   [● □]\n[◇ ▲ ○]   [□ △ ●]   [▲ ○]\n[■ ◇ △]   [◆ □ ▲]   [?]',
-        ['[◆ □ ▲]', '[■ ◇ △]', '[■ △]', '[◇ △]', '[■ ◇]'], 1,
-        'Pertahankan jenis bentuk yang muncul di kedua panel dengan isi berlawanan. Ambil isian dari panel kiri. Pada baris terakhir ketiga bentuk memenuhi syarat, jadi hasilnya ■, ◇, dan △.'),
-      soal(2, 'Matriks operasi berbeda antarkolom', 'Pada setiap baris, operasi dari kolom 1 ke 2 selalu sama, dan operasi dari kolom 2 ke 3 juga selalu sama. Kedua operasi tersebut dapat berbeda satu sama lain. Isi panel kanan bawah.\n\n[● ↑ □]   [■ → ○]   [○ ↓ ■]\n[△ ← ◆]   [◇ ↑ ▲]   [▲ → ◇]\n[■ ↘ ○]   [● ↙ □]   [?]',
-        ['[● ↖ □]', '[□ ↖ ●]', '[■ ↖ ○]', '[□ ↗ ●]', '[○ ↗ ■]'], 1,
-        'Dari kolom 1 ke 2, kedua bentuk bertukar sisi dan isinya dibalik, sedangkan panah berputar 90° searah jarum jam. Dari kolom 2 ke 3 bentuk bertukar sisi dengan isian tetap, dan panah kembali berputar 90° searah jarum jam. Hasilnya □ ↖ ●.')
+      figural(0, 'Serial tiga atribut', 'Baca urutan panel dari kiri ke kanan. Setiap panel memuat dua bentuk dan satu panah. Perubahan posisi, isi bentuk, dan arah panah masing-masing mengikuti aturan sendiri. Panel manakah yang melengkapi serial?',
+          [['solid-circle triangle up', 'solid-triangle circle right', 'solid-circle triangle down', 'solid-triangle circle left', '']],
+          ['solid-circle triangle up', 'circle solid-triangle up', 'solid-triangle circle up', 'solid-circle triangle down', 'triangle solid-circle right'], 0,
+        'Lingkaran dan segitiga bertukar tempat pada setiap langkah. Isi keduanya juga dibalik. Panah berputar 90° searah jarum jam. Setelah arah kiri, panah kembali menghadap atas.'),
+      figural(0, 'Serial gerak dengan dua laju', 'Setiap panel mempunyai dua panah. Amati perubahan setiap panah pada empat panel, lalu pilih panel kelima.',
+          [['up up-left', 'up-right down-left', 'right down-right', 'down-right up-right', '']],
+          ['down up-right', 'left down-left', 'down up-left', 'down-right up-left', 'down-left down-right'], 2,
+        'Panah kiri berputar 45° searah jarum jam sehingga setelah mengarah ke kanan bawah, panah mengarah ke bawah. Panah kanan berputar 90° berlawanan arah jarum jam; setelah mengarah ke kanan atas, panah mengarah ke kiri atas.'),
+      figural(1, 'Analogi dengan operasi majemuk', 'Terapkan pada pasangan kedua perubahan yang sama seperti pasangan pertama. Perubahan dapat memengaruhi urutan, arah, dan isian bentuk.',
+          [['triangle up-right solid-circle', 'next', 'circle down-left solid-triangle'], ['square down-right solid-diamond', 'next', '']],
+          ['solid-square up-left diamond', 'diamond down-left solid-square', 'solid-diamond up-left square', 'diamond up-left solid-square', 'diamond up-right solid-square'], 3,
+        'Urutan simbol dibalik. Panah berputar 180° dan simbol geometri beralih antara penuh dan kosong. Dari kiri ke kanan, hasilnya wajik kosong, panah ke kiri atas, lalu persegi penuh.'),
+      figural(2, 'Matriks irisan dan isi berlawanan', 'Pada tiap baris, dua panel pertama menghasilkan panel di kanan dengan satu aturan yang sama. Urutan bentuk di setiap panel tidak menentukan keanggotaan. Tentukan isi panel yang hilang.',
+          [['solid-circle square solid-triangle', 'circle solid-square solid-diamond', 'solid-circle square'], ['diamond solid-triangle circle', 'square triangle solid-circle', 'solid-triangle circle'], ['solid-square diamond triangle', 'solid-diamond square solid-triangle', '']],
+          ['solid-diamond square solid-triangle', 'solid-square diamond triangle', 'solid-square triangle', 'diamond triangle', 'solid-square diamond'], 1,
+        'Pertahankan jenis bentuk yang muncul di kedua panel dengan isi berlawanan. Ambil isian dari panel kiri. Pada baris terakhir ketiga bentuk memenuhi syarat, jadi hasilnya persegi penuh, wajik kosong, dan segitiga kosong.'),
+      figural(2, 'Matriks operasi berbeda antarkolom', 'Pada setiap baris, operasi dari kolom 1 ke 2 selalu sama, dan operasi dari kolom 2 ke 3 juga selalu sama. Kedua operasi tersebut dapat berbeda satu sama lain. Isi panel kanan bawah.',
+          [['solid-circle up square', 'solid-square right circle', 'next', 'circle down solid-square'], ['triangle left solid-diamond', 'diamond up solid-triangle', 'next', 'solid-triangle right diamond'], ['solid-square down-right circle', 'solid-circle down-left square', '']],
+          ['solid-circle up-left square', 'square up-left solid-circle', 'solid-square up-left circle', 'square up-right solid-circle', 'circle up-right solid-square'], 1,
+        'Dari kolom 1 ke 2, kedua bentuk bertukar sisi dan isinya dibalik, sedangkan panah berputar 90° searah jarum jam. Dari kolom 2 ke 3 bentuk bertukar sisi dengan isian tetap, dan panah kembali berputar 90° searah jarum jam. Hasilnya persegi kosong, panah ke kiri atas, dan lingkaran penuh.')
     ],
     'tkp-pelayanan': [
       sikap(0, 'Kepastian layanan menjelang tenggat', 'Seorang pemohon harus menyerahkan bukti permohonan pukul 14.00. Portal menampilkan “terbit”, tetapi buku kerja loket mencatat satu dokumen menunggu pemeriksaan. Anda dapat melihat kedua catatan dan menghubungi pemeriksa, tetapi belum boleh menerbitkan bukti. Pemohon sudah menunggu lama dan meminta kepastian untuk mengatur perjalanan. Apa respons Anda?',

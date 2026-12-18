@@ -17,6 +17,64 @@
   const arrow = (x, y, angle) => `<path d="M0 12V-12 M-6-6 0-12 6-6" transform="translate(${x} ${y}) rotate(${angle})"/>`;
   const dot = (x, y, solid) => `<circle cx="${x}" cy="${y}" r="4" fill="${solid ? navy : '#fff'}"/>`;
 
+  const panelShapes = {
+    circle: '<circle r="8"/>',
+    triangle: '<path d="M0-10 9 7H-9Z"/>',
+    square: '<rect x="-8" y="-8" width="16" height="16"/>',
+    diamond: '<path d="M0-10 9 0 0 10-9 0Z"/>',
+    star: '<path d="M0-10 3-3 10-3 5 2 6 9 0 5-6 9-5 2-10-3-3-3Z"/>'
+  };
+  const directions = ['up', 'up-right', 'right', 'down-right', 'down', 'down-left', 'left', 'up-left'];
+  const directionNames = ['atas', 'kanan atas', 'kanan', 'kanan bawah', 'bawah', 'kiri bawah', 'kiri', 'kiri atas'];
+  const shapeNames = { circle: 'lingkaran', triangle: 'segitiga', square: 'persegi', diamond: 'wajik', star: 'bintang' };
+
+  function panelMark(mark, x, y) {
+    if (mark === 'point' || mark === 'hollow-point') return dot(x, y, mark === 'point');
+    const direction = directions.indexOf(mark);
+    if (direction >= 0) return arrow(x, y, direction * 45);
+    const shape = mark.replace(/^solid-/, '');
+    return `<g transform="translate(${x} ${y})" fill="${mark === shape ? '#fff' : navy}">${panelShapes[shape]}</g>`;
+  }
+
+  function describePanel(panel) {
+    if (!panel) return 'panel kosong';
+    if (panel === 'next') return 'menjadi';
+    return panel.split(' ').map(mark => {
+      if (mark === 'point') return 'titik penuh';
+      if (mark === 'hollow-point') return 'titik kosong';
+      const direction = directions.indexOf(mark);
+      if (direction >= 0) return 'panah ke ' + directionNames[direction];
+      const shape = mark.replace(/^solid-/, '');
+      return shapeNames[shape] + (mark === shape ? ' kosong' : ' penuh');
+    }).join(', ');
+  }
+
+  function panelDiagram(rows) {
+    const width = 84, gap = 6, height = 46;
+    const rowWidth = row => row.reduce((sum, panel) => sum + (panel === 'next' ? 26 : width) + gap, gap);
+    const title = rows.map(row => row.map(describePanel).join(' | ')).join('. Baris berikutnya: ');
+    const body = rows.map((row, rowIndex) => {
+      const y = gap + rowIndex * (height + gap);
+      let x = gap;
+      return row.map(panel => {
+        if (panel === 'next') {
+          const connector = arrow(x + 13, y + height / 2, 90);
+          x += 26 + gap;
+          return connector;
+        }
+        const panelX = x;
+        x += width + gap;
+        const marks = panel ? panel.split(' ') : [];
+        return box(panelX, y, width, height) + (marks.length
+          ? marks.map((mark, index) => panelMark(mark, panelX + width * (index + 1) / (marks.length + 1), y + height / 2)).join('')
+          : label(panelX + width / 2, y + height / 2, '?'));
+      }).join('');
+    }).join('');
+    return diagram(Math.max(...rows.map(rowWidth)), gap + rows.length * (height + gap), title, body);
+  }
+
+  const panelChoice = panel => 'IMG:' + panelDiagram([[panel]]);
+
   function card(x, y, angle, marker, options = {}) {
     const mx = options.dotSide === 'left' ? x + 10 : x + 38;
     return box(x, y, 48, 48, options.highlight) +
@@ -78,18 +136,40 @@
   const circle = 'circle', triangle = 'triangle', square = 'square', star = 'star';
   const firstRow = [[circle, triangle], [triangle, square], [circle, square]];
   const secondRow = [[circle, star], [star, square], [circle, square]];
-  const types = ['Lingkaran', 'Segitiga', 'Persegi'];
-  const grid = (title, rows) => diagram(334, 10 + 48 * rows.length, title, rows.flatMap((row, r) =>
-    row.map((item, c) => {
-      const x = 6 + 110 * c, y = 5 + 48 * r;
-      return box(x, y, 102, 42, r === rows.length - 1 && c === 2) + label(x + 51, y + 21, item);
-    })).join(''));
-  const latinRows = [types, [types[1], types[2], types[0]], [types[2], types[0], types[1]]];
-  const colorRows = [
-    ['▲ merah', '● biru', '■ hijau'],
-    ['● hijau', '■ merah', '▲ biru'],
-    ['■ biru', '▲ hijau', '● merah']
+  const latinRows = [
+    ['circle', 'triangle', 'square'],
+    ['triangle', 'square', 'circle'],
+    ['square', 'circle', 'triangle']
   ];
+  const colors = { merah: '#b91c1c', biru: '#1d4ed8', hijau: '#15803d' };
+  const colorRows = [
+    ['triangle merah', 'circle biru', 'square hijau'],
+    ['circle hijau', 'square merah', 'triangle biru'],
+    ['square biru', 'triangle hijau', 'circle merah']
+  ];
+
+  function colorMatrix() {
+    return diagram(222, 152, 'Bentuk dan warna masing-masing muncul sekali di setiap baris dan kolom. Sel kanan bawah berisi lingkaran merah.',
+      colorRows.flatMap((row, r) => row.map((cell, c) => {
+        const [shape, color] = cell.split(' ');
+        const x = 6 + c * 72, y = 6 + r * 48;
+        return box(x, y, 66, 42) +
+          `<g transform="translate(${x + 33} ${y + 21})" fill="${colors[color]}" stroke="none">${panelShapes[shape]}</g>`;
+      })).join(''));
+  }
+
+  const dots = count => Array(count).fill('point').join(' ');
+  function sideCountExample() {
+    return diagram(222, 60, 'Persegi, segi lima, lalu segi enam.', [4, 5, 6].map((sides, index) => {
+      const x = index * 72 + 6;
+      const points = Array.from({ length: sides }, (_, vertex) => {
+        const angle = vertex * 2 * Math.PI / sides - Math.PI / 2 + (sides === 4 ? Math.PI / 4 : 0);
+        return `${x + 33 + 16 * Math.cos(angle)},${30 + 16 * Math.sin(angle)}`;
+      }).join(' ');
+      return box(x, 6, 66, 48) + `<polygon points="${points}"/>`;
+    }).join(''));
+  }
+
   const quadrant = diagram(240, 64, 'Titik bergerak dari kiri atas, kanan atas, kanan bawah, lalu kiri bawah.',
     [[16, 18], [40, 18], [40, 42], [16, 42]].map(([u,v], i) => {
       const x = 4 + i * 59;
@@ -145,15 +225,15 @@
       hint: 'Beri nomor empat kotak searah jarum jam. Pada contoh ini posisi maju satu kotak sementara isi berganti penuh dan kosong. Panel keempat jatuh di kiri bawah dengan isi kosong. Lacak tiap penanda pada soal dengan daftar terpisah.'
     },
     latin: {
-      example: grid('Setiap baris dan kolom menggunakan lingkaran, segitiga, dan persegi sekali. Sel terakhir berisi segitiga.', latinRows),
+      example: panelDiagram(latinRows),
       hint: 'Periksa baris dan kolom yang melewati kotak kosong. Pada contoh, baris bawah sudah memuat persegi dan lingkaran. Kolom terakhir juga kehilangan segitiga. Jadi keduanya mengarah pada segitiga.'
     },
     'latin-color': {
-      example: grid('Cari bentuk dan warna yang melengkapi baris dan kolom secara terpisah.', colorRows),
+      example: colorMatrix(),
       hint: 'Baris bawah dan kolom kanan masing-masing masih memerlukan lingkaran dan merah. Kedua atribut diperiksa sendiri, sehingga sel terakhir berisi lingkaran merah.'
     },
     'rotate-count': {
-      example: grid('Arah panah berputar dan jumlah titik bertambah.', [['← ●','↑ ●●','→ ●●●'],['270°, 1','0°, 2','90°, 3']]),
+      example: panelDiagram([['left ' + dots(1), 'up ' + dots(2), 'right ' + dots(3)]]),
       hint: 'Dalam deret contoh, rotasi tiap tahap 90° searah jarum jam dan titik bertambah satu. Panel berikutnya panah bawah dan empat titik. Catat perubahan arah dan jumlah di dua baris.'
     },
     'inner-outer': {
@@ -164,7 +244,7 @@
       hint: 'Persegi tetap berwarna hijau muda meski pindah ke dalam. Lingkaran tetap putih meski menjadi bangun luar. Tukar posisi sesuai demonstrasi dan lacak warna pada objek masing-masing.'
     },
     'add-sides': {
-      example: grid('Jumlah sisi bertambah satu dari panel ke panel.', [['4 sisi','5 sisi','6 sisi'],['Persegi','Segilima','Segienam']]),
+      example: sideCountExample(),
       hint: 'Hitung sisi pada tiap gambar. Bila urutannya 4, 5, 6, aturan tambah satu memberi 7 sisi pada panel berikutnya.'
     },
     'split-shape': {
@@ -174,19 +254,26 @@
       hint: 'Tandai arah belahan vertikal, bentuk dua potongan, dan cara keduanya digeser. Pindahkan aturan belah yang sama pada bentuk baru.'
     },
     'separate-sides': {
-      example: grid('Tiga sisi segitiga menjadi tiga ruas sejajar.', [['Segitiga','→','3 ruas'],['△','→','═ —']]),
+      example: diagram(192, 60, 'Tiga sisi segitiga menjadi tiga ruas sejajar.',
+        box(6, 6, 68, 48) + panelMark('triangle', 40, 30) + arrow(96, 30, 90) +
+        box(118, 6, 68, 48) + '<path d="M140 20h24m-24 10h24m-24 10h24"/>'),
       hint: 'Bangun hanya diuraikan menjadi sisinya. Segitiga memberi tiga ruas. Angka di hasil mengikuti jumlah sisi, sedangkan orientasi ruas mengikuti contoh.'
     },
     'remove-cover': {
-      example: grid('Hapus bingkai, lalu gandakan isi.', [['[●]','→','● ●'],['[◇]','→','◇ ◇']]),
+      example: diagram(192, 108, 'Hapus bingkai bagian dalam, lalu gandakan isi.',
+        ['solid-circle', 'diamond'].map((shape, i) => {
+          const y = 30 + i * 48;
+          return box(6, y - 21, 68, 42) + box(26, y - 14, 28, 28) + panelMark(shape, 40, y) +
+            arrow(96, y, 90) + box(118, y - 21, 68, 42) + panelMark(shape, 140, y) + panelMark(shape, 164, y);
+        }).join('')),
       hint: 'Pada setiap pasangan, bingkai hilang dan isi muncul dua kali. Pertahankan bentuk, warna dan arah isi sebelum menggandakannya.'
     },
     count: {
-      example: grid('Contoh jumlah titik tiap sel: baris satu 1, 2, 3, baris kedua 2, 3, 5, baris tiga 3, 1, 4.', [['●','●●','●●●'],['●●','●●●','●●●●●'],['●●●','●','●●●●']]),
+      example: panelDiagram([[1, 2, 3], [2, 3, 5], [3, 1, 4]].map(row => row.map(dots))),
       hint: 'Tulis jumlah titik tiap sel. Pada dua baris penuh, jumlah sel ketiga adalah penjumlahan dua sel awal. Maka pada baris bawah 3 + 1 = 4 titik. Periksa bentuk dan warna secara terpisah.'
     },
     'polygon-dot': {
-      example: grid('Contoh: segitiga berubah menjadi 3 titik. Persegi berubah menjadi 4 titik.', [['Segitiga','→','●●●'],['Persegi','→','●●●●']]),
+      example: panelDiagram([['triangle', 'next', dots(3)], ['square', 'next', dots(4)]]),
       hint: 'Hitung banyak sisi dan titik pada pasangan lengkap. Jika poligon berubah menjadi titik sebanyak sisinya, terapkan hitungan yang sama pada poligon berikutnya. Catat perubahan warna atau posisi secara terpisah.'
     },
     'polygon-step': {
@@ -282,5 +369,5 @@
     return board;
   }
   const trustedHintFigure = figure => hintFigures.has(figure) ? figure : undefined;
-  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure, patternBoard };
+  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure, patternBoard, panelDiagram, panelChoice };
 })();
