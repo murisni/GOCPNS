@@ -8,17 +8,27 @@
     return { q, correct, distractors, steps };
   }
 
+  const format = value => typeof value === 'number' ? value.toLocaleString('id-ID', { maximumFractionDigits: 8 }) : value;
+
   function number(q, correct, distractors, ...steps) {
-    const format = value => typeof value === 'number' ? value.toLocaleString('id-ID', { maximumFractionDigits: 8 }) : value;
     return answers(q, format(correct), distractors.map(format), ...steps);
   }
 
-  function add(group, slug, title, sub, entries) {
+  function sequenceTableHtml(rows) {
+    if (!rows?.length) return '';
+    return `<table class="tiu-sequence-table" aria-label="Tabel suku dan nilai">
+      <thead><tr><th scope="col">Suku ke-</th><th scope="col">Nilai</th></tr></thead>
+      <tbody>${rows.map(([index, value]) => `<tr><td>${escape(format(index ?? '?'))}</td><td>${escape(format(value ?? '?'))}</td></tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  function add(group, slug, title, sub, entries, { finalPatternCount = entries.length } = {}) {
     const topicId = 'pola-tiu-' + slug;
-    const patterns = entries.map(([name, title, rule, formula, variant, questionSub = sub], index) => {
+    const patterns = entries.map(([name, title, rule, formula, variant, questionSub = sub, quizSize = 2], index) => {
       const kind = 'tiu-pola-' + slug + '-' + name;
       const hint = variant(3);
-      const studyHint = { kind, rule, formula, example: hint.q, steps: hint.steps, figure: hint.svg };
+      const studyHint = { kind, rule, formula, example: hint.q, steps: hint.steps, figure: hint.svg,
+        ...(hint.sequenceTable ? { sequenceTable: hint.sequenceTable } : {}) };
       const make = (i, data = variant(i)) => {
         const options = [...new Set([data.correct, ...data.distractors])];
         if (options.length !== 5) throw new Error('Pola TIU membutuhkan lima opsi unik: ' + kind + ' #' + i);
@@ -28,26 +38,30 @@
         return {
           id: `TIU-POLA-${slug}-${name}-${i}`, category: 'TIU', examType: 'SKD', sub: questionSub, fam: kind,
           materiId: topicId, q: data.q, svg: data.svg, options: ordered, ans,
+          ...(data.sequenceTable ? { sequenceTable: data.sequenceTable, level: 'HOTS' } : {}),
           scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '), solutionSteps: data.steps,
           studyHint
         };
       };
       const worked = variant(0);
-      return { kind: 'core', title, cue: rule, formula, example: make(0, worked), steps: worked.steps, quiz: [make(1), make(2)],
+      const quiz = [make(1), make(2), ...Array.from({ length: quizSize - 2 }, (_, i) => make(9 + i))];
+      return { kind: 'core', title, cue: rule, formula, example: make(0, worked), steps: worked.steps, quiz,
         final: make(4), retests: [5, 6].map(i => ({ ...make(i), reviewOnly: true })),
         planning: { ...make(7), tiuPatternPlanning: true }, tryout: { ...make(8), tiuPatternTryout: true } };
     });
-    const test = Array.from({ length: 5 }, (_, i) => patterns[Math.round(i * (patterns.length - 1) / 4)].final);
+    const test = Array.from({ length: 5 }, (_, i) => patterns[Math.round(i * (finalPatternCount - 1) / 4)].final);
     const sections = patterns.map(pattern => ({
       title: pattern.title,
       html: `<p>${escape(pattern.cue)}</p>${pattern.formula ? `<p><strong>Aturan</strong> ${escape(pattern.formula)}</p>` : ''}` +
         `<h3>Langkah pada contoh</h3><p>${escape(pattern.example.q).replace(/\n/g, '<br>')}</p>` +
+        sequenceTableHtml(pattern.example.sequenceTable) +
         (pattern.example.svg ? `<figure class="study-figural">${pattern.example.svg}</figure>` : '') +
         `<ol>${pattern.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
     }));
     window.MATERI.push({
       id: topicId, title, group: 'TIU', theme, patternGroup: group, assessment: true,
-      summary: `${patterns.length} pola · 2 soal latihan tiap pola`,
+      summary: `${patterns.length} pola · ${patterns.every(pattern => pattern.quiz.length === 2)
+        ? '2 soal latihan tiap pola' : patterns.reduce((total, pattern) => total + pattern.quiz.length, 0) + ' soal latihan'}`,
       subPatterns: patterns.map(pattern => pattern.title),
       edition, lessonEdition: edition, buckets: [], sections,
       patterns: patterns.map(({ title, cue, kind, example, quiz }) => ({ title, cue, kind, example, quiz, independentHint: true })),
@@ -58,5 +72,5 @@
     window.registerCPNSQuestions({ packId: topicId + '-tryout', bucket: 'SKD_TIU', questions: patterns.map(pattern => pattern.tryout) });
   }
 
-  window.CPNSTiuPola = { add, answers, number };
+  window.CPNSTiuPola = { add, answers, number, sequenceTableHtml };
 })();

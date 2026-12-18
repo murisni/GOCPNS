@@ -953,7 +953,7 @@
   // Gunakan varian latihan dari Pola TIU. Contoh panduan memakai varian yang berbeda.
   const patternGuides = [
     ['deret', 'Deret angka',
-      'Periksa selisih, rasio, dan pola selang-seling.',
+      'Periksa selisih per lompatan indeks, rasio, dan pola selang-seling.',
       'Selisih tetap: Uₙ = Uₙ₋₁ + d. Rasio tetap: Uₙ = r × Uₙ₋₁.',
       'Jika selisih pertama tidak tetap, hitung perubahan selisihnya. Jika operasi bergantian, pisahkan suku ganjil dan genap.',
       'Uji aturan setidaknya pada beberapa transisi, termasuk suku setelah bagian kosong jika tersedia.'],
@@ -992,8 +992,8 @@
   for (const [slug, group, summary, rumus, trikInti, jebakan] of patternGuides) {
     const topic = window.MATERI.find(item => item.id === 'pola-tiu-' + slug);
     const id = 'pola-' + slug;
-    const toTrik = ({ cue }, { id: sourceId, sub, q, svg, options, ans, scores, studyHint, solutionSteps }) => ({
-      id: 'TRIK-' + sourceId, category: 'TIU', sub, q, svg, options, ans, scores, fam: studyHint.kind,
+    const toTrik = ({ cue }, { id: sourceId, sub, q, svg, sequenceTable, options, ans, scores, studyHint, solutionSteps }) => ({
+      id: 'TRIK-' + sourceId, category: 'TIU', sub, q, svg, sequenceTable, options, ans, scores, fam: studyHint.kind,
       explanation: solutionSteps.join(' '),
       trikWays: [
         [cue, solutionSteps.at(-1)],

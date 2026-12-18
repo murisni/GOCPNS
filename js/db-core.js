@@ -22,9 +22,11 @@
   function identity(q) {
     if (identities.has(q)) return identities.get(q);
     const prompt = stem(q), choices = (q.options || []).map(option);
-    const key = JSON.stringify([prompt, q.img || '', q.svg || '', choices.slice().sort()]);
-    const pictured = q.img || q.svg || choices.some(o => o.startsWith('IMG:'));
-    const value = { key, pattern: pictured ? key : prompt.replace(/\b\d+(?:[.,]\d+)*\b/g, '#') };
+    const parts = [prompt, q.img || '', q.svg || '', choices.slice().sort()];
+    if (q.sequenceTable) parts.push(q.sequenceTable);
+    const key = JSON.stringify(parts);
+    const visual = q.img || q.svg || q.sequenceTable || choices.some(o => o.startsWith('IMG:'));
+    const value = { key, pattern: visual ? key : prompt.replace(/\b\d+(?:[.,]\d+)*\b/g, '#') };
     identities.set(q, value);
     return value;
   }
@@ -62,7 +64,7 @@
       const fp = key(q);
       // Gambar adalah bagian dari soal; kunci teks membantu mengenali soal dengan pengecoh berbeda.
       const answer = option(q.options[q.ans]);
-      const similar = !q.img && !q.svg && !q.options.some(o => option(o).startsWith('IMG:'))
+      const similar = !q.img && !q.svg && !q.sequenceTable && !q.options.some(o => option(o).startsWith('IMG:'))
         ? JSON.stringify([stem(q), answer]) : null;
       const prior = exact.get(fp) || (similar && sameAnswer.get(similar));
       if (prior) {

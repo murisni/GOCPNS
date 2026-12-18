@@ -88,7 +88,151 @@
   ]);
 
   const seq = (values, next, wrong, ...steps) => number(`Lengkapi deret angka berikut.\n${values.join(', ')}, …`, next, wrong, ...steps);
-  add('Numerik', 'deret', 'Deret Angka', 'Numerik - Deret Angka', [
+  const signed = value => value < 0 ? '−' + num(-value) : num(value);
+
+  function tableProblem(prompt, sequenceTable, correct, distractors, ...steps) {
+    const options = [...new Set(distractors)].filter(value => value !== correct).slice(0, 4);
+    return { ...number(prompt, correct, options, ...steps), sequenceTable };
+  }
+
+  function arithmeticTable(indices, target, at, step) {
+    const [first, second, check] = [...indices].sort((a, b) => a - b);
+    const a = at(first), b = at(second);
+    const jumps = target - first;
+    const answer = at(target);
+    const rows = indices.map(index => [index, at(index)]).concat([[target, null]]);
+    return tableProblem(`Beda antarsuku tetap. Berapa nilai suku ke-${target}?`, rows, answer,
+      [answer - step, answer + step, a - jumps * step, a + Math.sign(jumps) * step],
+      `Urutkan menurut nomor suku. Dari suku ke-${first} ke suku ke-${second}, nilai berubah ${signed(b - a)} dalam ${second - first} lompatan. Beda per lompatan = ${signed(b - a)} ÷ ${second - first} = ${signed(step)}.`,
+      `Cek suku ke-${check}: ${signed(a)} + ${check - first} × (${signed(step)}) = ${signed(at(check))}, sesuai tabel.`,
+      `Dari suku ke-${first}, ${jumps < 0 ? 'mundur' : 'maju'} ${Math.abs(jumps)} lompatan. Suku ke-${target} = ${signed(a)} + (${signed(jumps)}) × (${signed(step)}) = ${signed(answer)}.`);
+  }
+
+  const tablePatterns = [
+    ['tabel-indeks-lompat', 'Tabel indeks melompat dan tidak berurutan',
+      'Urutkan berdasarkan indeks. Bagilah perubahan nilai dengan jarak antarindeks untuk menemukan beda per suku.',
+      'd = (Uⱼ − Uᵢ) ÷ (j − i).', i => {
+        const first = 4 + i, gap = 5 + i % 4, step = 9 + 2 * i;
+        const second = first + gap, last = second + 9 + i % 5;
+        const target = i % 2 ? second + 4 : last + 15 + i;
+        const at = n => -35 - 11 * i + (n - first) * step;
+        return arithmeticTable([second, last, first, last + 6], target, at, step);
+      }],
+    ['tabel-mundur-negatif', 'Cari suku sebelumnya sampai bernilai negatif',
+      'Hitung jarak dari posisi yang diketahui ke posisi tujuan. Mundur pada barisan naik mengurangi nilai.',
+      'Uₙ = Uₖ + (n − k) × d. Untuk n < k, lompatan bertanda negatif.', i => {
+        const anchor = 19 + i, step = 13 + 3 * i;
+        const target = 5 + i % 4;
+        const at = n => 64 + 5 * i + (n - anchor) * step;
+        return arithmeticTable([anchor, anchor + 2, anchor + 5, anchor + 11], target, at, step);
+      }],
+    ['tabel-turun-lewati-nol', 'Barisan turun yang melewati nol',
+      'Pertahankan tanda beda ketika nilai turun. Hitung perubahan total dengan mengalikan beda negatif dan jarak indeks.',
+      'Jika d < 0, setiap perpindahan maju mengurangi nilai sebesar |d|.', i => {
+        const first = 7 + i, step = -(16 + 3 * i), target = 39 + 2 * i;
+        const at = n => 144 + 4 * i + (n - first) * step;
+        return arithmeticTable([first, first + 4, first + 7, first + 13], target, at, step);
+      }],
+    ['tabel-cari-indeks', 'Temukan nomor suku dari nilainya',
+      'Cari beda per lompatan. Bagi perubahan nilai menuju target dengan beda bertanda untuk mendapat jarak indeks.',
+      'n = k + (Uₙ − Uₖ) ÷ d, selama d ≠ 0.', i => {
+        const first = 11 + i, gap = 4 + i % 4;
+        const step = (i % 2 ? 1 : -1) * (11 + 2 * i);
+        const firstValue = i % 2 ? -180 - 4 * i : 172 + 3 * i;
+        const jumps = 24 + i % 7, target = first + jumps;
+        const at = n => firstValue + (n - first) * step;
+        const second = first + gap, last = second + 7;
+        const sought = at(target);
+        return tableProblem(`Beda antarsuku tetap. Nilai ${signed(sought)} berada pada suku ke berapa?`,
+          [[second, at(second)], [first, firstValue], [last, at(last)], [null, sought]],
+          target, [target - 1, target + 1, jumps, target - gap, target + gap],
+          `Dari indeks ${first} ke ${second}, nilai berubah ${signed(at(second) - firstValue)} dalam ${gap} lompatan. Beda per lompatan adalah ${signed(step)}.`,
+          `Untuk mencapai ${signed(sought)} dari ${signed(firstValue)}, perubahan nilainya ${signed(sought - firstValue)}. Bagi dengan ${signed(step)} dan peroleh ${jumps} lompatan maju.`,
+          `Nomor sukunya ${first} + ${jumps} = ${target}. Cek: ${signed(firstValue)} + ${jumps} × (${signed(step)}) = ${signed(sought)}.`);
+      }],
+    ['tabel-ganjil-genap', 'Dua barisan ganjil dan genap dengan tanda berbeda',
+      'Pisahkan baris berdasarkan paritas nomor suku. Dalam satu kelompok, perpindahan dua indeks asli dihitung sebagai satu lompatan.',
+      'Beda dalam satu kelompok = perubahan nilai ÷ (jarak indeks ÷ 2).', i => {
+        const odd = 15 + 2 * i, even = odd + 1;
+        const oddStep = 9 + i % 7, evenStep = -(13 + i % 5);
+        const oddValue = -33 + 2 * i, evenValue = 110 - 3 * i;
+        const at = n => n % 2 ? oddValue + ((n - odd) / 2) * oddStep
+          : evenValue + ((n - even) / 2) * evenStep;
+        const target = i % 2 ? even + 26 + 2 * i : odd - 8 - 2 * (i % 3);
+        const base = target % 2 ? odd : even;
+        const same = base + (target % 2 ? 6 : 8), step = target % 2 ? oddStep : evenStep;
+        const jumps = (target - base) / 2, answer = at(target);
+        const known = [even + 8, odd, even, odd + 6, even + 16, odd + 14];
+        return tableProblem(`Suku bernomor ganjil dan genap masing-masing membentuk barisan dengan beda tetap. Berapa nilai suku ke-${target}?`,
+          known.map(n => [n, at(n)]).concat([[target, null]]),
+          answer, [at(target + 1), at(base) + 2 * jumps * step, answer - step, answer + step, answer - 2 * step],
+          `Posisi ${target} ${target % 2 ? 'ganjil' : 'genap'}. Pakai suku ke-${base} dan ke-${same} yang berada dalam kelompok yang sama.`,
+          `Jaraknya ${same - base} indeks atau ${(same - base) / 2} lompatan di kelompok itu. Perubahan nilai ${signed(at(same) - at(base))}, jadi beda per lompatan ${signed(step)}.`,
+          `Lompatan di kelompok yang sama = (${target} − ${base}) ÷ 2 = ${signed(jumps)}. Hasilnya ${signed(at(base))} + (${signed(jumps)}) × (${signed(step)}) = ${signed(answer)}.`);
+      }],
+    ['tabel-siklus-dua', 'Tambah dan kurang bergantian dengan lompatan jauh',
+      'Baca dua perubahan berturut-turut. Gabungkan keduanya, hitung putaran utuh, lalu kerjakan sisa satu lompatan.',
+      'Satu putaran dua lompatan mengubah nilai sebesar jumlah kedua beda bertanda.', i => {
+        const anchor = 25 + 2 * i, initial = 20 - 3 * i;
+        const rise = 12 + i % 7, fall = 24 + 2 * i, net = rise - fall;
+        const distance = i % 2 ? -(11 + 2 * i) : 17 + 2 * i;
+        const target = anchor + distance;
+        const at = n => {
+          const jump = n - anchor, pairs = Math.floor(jump / 2);
+          return initial + pairs * net + (jump - 2 * pairs) * rise;
+        };
+        const pairs = Math.floor(distance / 2), edge = anchor + 2 * pairs;
+        const answer = at(target);
+        return tableProblem(`Dua beda bertanda berulang bergantian. Berapa nilai suku ke-${target}?`,
+          [anchor + 2, anchor, anchor + 1, anchor + 6, target].map(n => [n, n === target ? null : at(n)]),
+          answer, [at(edge), at(edge) - fall, at(target + 2), at(target - 2), answer + 2 * rise],
+          `Dari indeks ${anchor} ke ${anchor + 1}, tambahkan ${rise}. Dari ${anchor + 1} ke ${anchor + 2}, kurangi ${fall}. Setiap pasangan maju mengubah nilai sebesar ${signed(net)}.`,
+          `Dari ${anchor} ke ${edge} ada ${Math.abs(pairs)} pasangan ${pairs < 0 ? 'mundur' : 'maju'}. Nilai di indeks itu adalah ${signed(initial)} + (${signed(pairs)}) × (${signed(net)}) = ${signed(at(edge))}.`,
+          `Indeks ${target} tepat satu lompatan maju dari ${edge}. Lompatan pertama pasangan menambah ${rise}, sehingga nilainya ${signed(answer)}.`);
+      }],
+    ['tabel-beda-kedua', 'Selisih kedua tetap dan arah hitung bisa mundur',
+      'Cari dua beda pertama dari tiga suku berurutan. Lanjutkan perubahan pada deret bedanya, lalu jumlahkan beda yang dilalui.',
+      'Dengan t = n − k, Uₙ = Uₖ + t × d + t(t − 1) × c ÷ 2. d adalah beda dari k ke k + 1 dan c adalah beda kedua.', i => {
+        const anchor = 21 + i, initial = 44 - 7 * i;
+        const delta = 5 + i % 6, accel = (i % 2 ? 1 : -1) * (4 + i % 4);
+        const target = i % 2 ? anchor - (7 + i % 5) : anchor + 14 + i;
+        const at = n => {
+          const t = n - anchor;
+          return initial + t * delta + (t * (t - 1) / 2) * accel;
+        };
+        const t = target - anchor, correction = (t * (t - 1) / 2) * accel;
+        const answer = at(target);
+        return tableProblem(`Beda antarsuku berubah dengan kenaikan atau penurunan tetap. Berapa nilai suku ke-${target}?`,
+          [anchor + 4, anchor + 2, anchor, anchor + 1, target].map(n => [n, n === target ? null : at(n)]),
+          answer, [at(target - 1), at(target + 1), initial + t * delta, answer + t * accel, answer - t * accel, answer - correction * 2],
+          `Dari tiga indeks berurutan ${anchor}, ${anchor + 1}, dan ${anchor + 2}, beda pertamanya ${signed(delta)} dan ${signed(delta + accel)}. Perubahan bedanya c = ${signed(accel)}.`,
+          `Gunakan posisi acuan ${anchor}. Jarak bertanda t = ${target} − ${anchor} = ${signed(t)}. Karena bedanya ikut berubah, jumlah perubahan adalah t × d + t(t − 1) × c ÷ 2.`,
+          `Suku ke-${target} = ${signed(initial)} + (${signed(t * delta)}) + (${signed(correction)}) = ${signed(answer)}.`);
+      }],
+    ['tabel-siklus-tiga', 'Siklus tiga beda dengan sisa dua lompatan',
+      'Temukan tiga beda bertanda dari empat indeks berurutan. Bergerak dengan putaran utuh, lalu terapkan dua beda yang masih tersisa.',
+      'Satu putaran tiga lompatan mengubah nilai sebesar d₁ + d₂ + d₃.', i => {
+        const anchor = 32 + i, initial = 64 - 8 * i;
+        const firstStep = 10 + i % 6, secondStep = -(18 + i % 6), thirdStep = -(5 + i % 5);
+        const prefix = [0, firstStep, firstStep + secondStep];
+        const net = firstStep + secondStep + thirdStep;
+        const cycles = i % 2 ? -(5 + i % 4) : 7 + i % 5;
+        const target = anchor + 3 * cycles + 2, edge = target - 2;
+        const at = n => {
+          const t = n - anchor, full = Math.floor(t / 3);
+          return initial + full * net + prefix[t - 3 * full];
+        };
+        const answer = at(target);
+        return tableProblem(`Tiga beda bertanda berulang dalam urutan yang sama. Berapa nilai suku ke-${target}?`,
+          [anchor + 3, anchor + 1, anchor, anchor + 2, target].map(n => [n, n === target ? null : at(n)]),
+          answer, [at(edge), at(edge + 1), at(target + 3), at(target - 3), answer - thirdStep],
+          `Urutkan empat indeks yang diketahui. Dari ${anchor} ke ${anchor + 3}, bedanya ${signed(firstStep)}, ${signed(secondStep)}, lalu ${signed(thirdStep)}. Total satu putaran maju adalah ${signed(net)}.`,
+          `Posisi ${edge} berjarak ${Math.abs(cycles)} putaran ${cycles < 0 ? 'mundur' : 'maju'} dari ${anchor}. Nilainya ${signed(initial)} + (${signed(cycles)}) × (${signed(net)}) = ${signed(at(edge))}.`,
+          `Untuk mencapai ${target}, maju dua langkah. Tambahkan ${signed(firstStep)} dan ${signed(secondStep)} pada ${signed(at(edge))}. Hasilnya ${signed(answer)}.`);
+      }]
+  ].map(pattern => [...pattern, 'Numerik - Deret Angka · Tabel', 6]);
+
+  const basicSequences = [
     ['beda', 'Selisih tetap dengan suku kosong', 'Pakai dua suku berdekatan untuk mencari selisih. Periksa hasil dengan suku setelah titik kosong.', 'Uₙ = Uₙ₋₁ + d.', i => {
       const a=9+4*i, d=3+i, x=a+3*d;
       return number(`Isi suku kosong pada deret dengan selisih tetap.\n${a}, ${a+d}, ${a+2*d}, …, ${a+4*d}`,x,[x-2,x-1,x+1,x+2],
@@ -127,7 +271,9 @@
       return seq([0,1,2,3].map(j=>(a+j)**2+c),x,[x-1,x+1,r*r,(r+1)**2+c],
         `Keempat suku adalah ${a}² + ${c} hingga ${a+3}² + ${c}.`, `Berikutnya ${r}² + ${c} = ${x}.`);
     }]
-  ]);
+  ];
+  add('Numerik', 'deret', 'Deret Angka', 'Numerik - Deret Angka', basicSequences.concat(tablePatterns),
+    { finalPatternCount: basicSequences.length });
 
   const compare = (q, winner, ...steps) => {
     const options=['P > Q','P < Q','P = Q','Hubungan berubah bergantung pada data yang belum diberikan.','Data saling bertentangan.'];

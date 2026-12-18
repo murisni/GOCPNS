@@ -28,7 +28,7 @@ function escO(option, question) {
   const title = figuralTitle(svg);
   return `<img src="${svgUri(svg)}" alt="${escText(title || 'gambar pilihan')}" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">`;
 }
-const escQ = q => questionText(q) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="${escText(figuralTitle(q.img) || 'gambar soal')}" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
+const escQ = q => questionText(q) + window.CPNSTiuPola.sequenceTableHtml(q.sequenceTable) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="${escText(figuralTitle(q.img) || 'gambar soal')}" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
 const fmtNum = n => Number(n).toLocaleString('id-ID');
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const pad2 = n => String(n).padStart(2, '0');
@@ -3475,6 +3475,7 @@ function wrapTables(html, group) {
    ========================================================================== */
 const LESSON_KEY = 'cpns_lesson_v1';
 const LESSON_QS = 3;                         // soal per langkah
+const lessonQuestionCount = (topic, index) => topic.patterns?.[index - 1]?.quiz.length || LESSON_QS;
 let lessonStore = store.get(LESSON_KEY, {});
 let lesson = null;                           // sesi langkah yang sedang dibuka
 
@@ -3889,8 +3890,8 @@ function lessonChoices(t) {
 function lessonPlan(t) {
   if (lxPlans.has(t.id)) return lxPlans.get(t.id);
   const used = new Set();
-  const plan = lessonChoices(t).map(pool => {
-    const pick = selectQuestions(pool, LESSON_QS, used);
+  const plan = lessonChoices(t).map((pool, i) => {
+    const pick = selectQuestions(pool, lessonQuestionCount(t, i), used);
     pick.forEach(q => used.add(questions.key(q)));
     return pick;
   });
@@ -4082,7 +4083,7 @@ function lessonOpen(id, i, opts = {}) {
     savedKeys.add(key);
     return true;
   });
-  const needed = srcPart && srcPart.total > srcPart.solved ? srcPart.total - srcPart.solved : LESSON_QS;
+  const needed = srcPart && srcPart.total > srcPart.solved ? srcPart.total - srcPart.solved : lessonQuestionCount(t, i);
   const available = ordered.filter(q => !used.has(q.id));
   queue.push(...selectQuestions(available, needed - queue.length, savedKeys));
   const resumeQuiz = !!(srcPart && queue.length && (srcPart === pt || ldMatch?.phase === 'quiz'));
@@ -6860,7 +6861,7 @@ function formatOptionReferences(q, text) {
 }
 function questionHint(q, group, inExam = false, cue = '', reveal = false, pattern = null, inLesson = false) {
   const h = window.studyHintFor(q, group);
-  const { rule, example, steps = [], formula, figure } = h;
+  const { rule, example, steps = [], formula, figure, sequenceTable } = h;
   const category = q.category || group;
   const isTiu = category === 'TIU';
   const other = pattern?.independentHint ? null : pattern?.example;
@@ -6884,6 +6885,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
           <span class="ui-hint-label">Contoh lain</span>
           ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
           <p class="whitespace-pre-line">${quantitativeText(example, category)}</p>
+          ${window.CPNSTiuPola.sequenceTableHtml(sequenceTable)}
           ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
         </div>` : ''}
       ${formula && !paired ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
