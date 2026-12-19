@@ -351,6 +351,47 @@ vm.runInContext(`
     assert.ok(pack.questions.every(q => kisi2026.skill(q, 'SKB_AUDITOR')));
     assert.ok(pack.questions.every(q => q.scores.filter(Boolean).length === 1), pack.key);
   }
+  const tiPack = preparePack(findPack(AUDITOR_TI_PACK_KEY));
+  const tiTopics = MATERI.filter(t => t.id.startsWith('aud-bpkp-ti-'));
+  assert.equal(tiPack.questions.length, 36);
+  assert.equal(tiPack.minutes, 33);
+  assert.equal(tiTopics.length, 9);
+  assert.equal(new Set(tiPack.questions.map(questions.key)).size, 36);
+  assert.ok(tiPack.questions.every(q => q.auditorTi && questions.valid(q) && q.scores.filter(Boolean).length === 1));
+  for (const topic of tiTopics) {
+    assert.equal(materiPool(topic).length, 4);
+    assert.ok(lessonPlan(topic).every(qs => qs.length >= 1));
+  }
+  for (const q of tiPack.questions) {
+    const topic = materiForQuestionBest(q);
+    assert.equal(topic.id, q.materiId);
+    assert.ok(topic.sections[q.chapter].fam.includes(q.fam));
+    assert.equal(kisi2026.skill(q, 'SKB_AUDITOR'), q.auditorSkill);
+    assert.ok(feedbackHtml(q, q.ans).includes('Rujukan resmi'));
+    assert.equal(materiLink(topic, q), '#/materi/' + topic.id + '/subbab-' + q.chapter);
+  }
+  for (const compare of [(a, b) => a > b, (a, b) => a < b]) {
+    const extreme = tiPack.questions.filter(q => q.options.every((option, i) =>
+      i === q.ans || compare(q.options[q.ans].length, option.length)
+    ));
+    assert.ok(extreme.length <= tiPack.questions.length / 4, 'Panjang opsi tidak boleh mendominasi kunci');
+  }
+  const tiGuide = MATERI.find(t => t.id === CPNSAuditorTI.guideId);
+  assert.ok(tiGuide.sections.some(section => section.html.includes('225 formasi')));
+  assert.ok(tiTopics.every(topic => tiGuide.sections.some(section => section.html.includes('#/materi/' + topic.id))));
+  const auditShell = shell;
+  try {
+    shell = (_, html) => { rendered = html; };
+    renderSkb('SKB_AUDITOR');
+    assert.ok(rendered.includes('Buka peta belajar') && rendered.includes('Latih 36 kasus TI'));
+    assert.ok(rendered.includes('Rujukan belajar SKB'));
+    assert.equal(CPNSAuditorTI.studyLinks.length, 3);
+    for (const [label, url] of CPNSAuditorTI.studyLinks) {
+      assert.ok(rendered.includes('href="' + url + '"') && rendered.includes(label), label);
+    }
+  } finally {
+    shell = auditShell;
+  }
   assert.ok(skbPsikotesAuditorPack().questions.every(q => bucketOfId[q.id] === 'PSIKOTES_AUDITOR'));
   const psiTopic = MATERI.find(t => t.id === 'aud-bpkp-psikotes-v72');
   assert.equal(skbPsikotesAuditorPack().questions.length, 34);
@@ -444,6 +485,7 @@ vm.runInContext(`
     assert.equal(pack.questions.length, 100, test);
     assert.equal(pack.minutes, 90, test);
     assert.ok(pack.questions.every(q => kisi2026.skill(q, 'SKB_AUDITOR')));
+    assert.ok(pack.questions.some(q => q.auditorTi), test + ' memuat kasus Auditor TI');
   }
   planCfg = previousPlan;
   planQ = previousBank;
@@ -500,6 +542,65 @@ for (const q of bank) {
   }
 }
 console.log('Pecahan TIU: penulisan bertingkat dan kesetaraan ekspresi lolos pemeriksaan');
+
+vm.runInContext(`
+(() => {
+  const bucket = 'SKD_TKP';
+  const complete = packsFor('SKD_FULL').map(preparePack);
+  const dedicated = packsFor(bucket).map(preparePack);
+  const variants = [skdHotsPack(), skdUltraPack(), skdUltraPack(bucket)];
+  assert.ok(complete.length >= 23 && dedicated.length >= 36);
+  assert.ok([...complete, ...variants].every(pack => pack.questions.filter(q => q.category === 'TKP').length === 45));
+
+  const candidates = new Map([
+    ...advancedSkdPool(bucket),
+    ...[...complete, ...dedicated, ...variants].flatMap(pack => pack.questions.filter(q => q.category === 'TKP'))
+  ].map(q => [q.id, q]));
+  for (const q of candidates.values()) {
+    assert.ok(questions.valid(q), q.id);
+    const actions = q.options.map(text => text.replace(/^[A-E]\\.\\s*/, '').trim().toLowerCase());
+    assert.equal(new Set(actions).size, 5, q.id);
+    assert.deepEqual(q.scores.slice().sort(), [1, 2, 3, 4, 5], q.id);
+    assert.equal(q.scores[q.ans], 5, q.id);
+    for (const text of [q.q, ...q.options, q.trick, q.explanation]) {
+      assert.doesNotMatch(text || '', /Mode Gelap|lupa detailnya|MATERI SINGKAT|atBKN\\.com|Tes Karakteristik Pribadi \\(TKP\\)/i, q.id);
+    }
+    if (q.revision === 140) {
+      assert.equal(q.explanation.split('\\n').length, 5, q.id);
+      assert.deepEqual(q.explanation.split('\\n').map(line => Number(line.match(/^Skor ([1-5]) — /)?.[1])), [5, 4, 3, 2, 1], q.id);
+      assert.ok(q.studyHint?.example && q.studyHint.rule === q.trick, q.id);
+    }
+  }
+  const index = planQIndex();
+  for (const [id, action] of [[432, /nomor laporan/], [119, /antrean verifikasi/], [128, /kepala unit/],
+      [249, /dua jam/], [266, /kebutuhan akses/], [483, /progres dan tenggat/]]) {
+    const q = index.get('SKD-TKP-EB-' + id);
+    assert.ok(candidates.has(q.id), q.id);
+    assert.match(q.options[q.ans], action);
+    assert.ok(questionRevisionChanged(q, {}));
+    assert.ok(!questionRevisionChanged(q, { rev: q.revision }));
+    const shuffled = orderQuestionOptions(q, [4, 3, 2, 1, 0]);
+    const html = feedbackHtml(shuffled, shuffled.ans);
+    assert.match(shuffled.options[shuffled.ans], action);
+    assert.match(html, /<p>Skor 5 — /);
+    assert.match(html, /<p>Skor 1 — /);
+  }
+  const hotel = index.get('SKD-TKP-EB-432');
+  assert.equal(hotel.ans, 0, 'Opsi A rancangan hotel memperoleh 5 sebelum pengacakan');
+  const corrected = [...candidates.values()].find(q => q.tkpOptionTextUpdated);
+  assert.ok(corrected);
+  const ordered = orderQuestionOptions(corrected, [4, 3, 2, 1, 0]);
+  const saved = { opts: ordered.options.map(text => text + ' (ejaan lama)'), sc: ordered.scores,
+    ans: ordered.ans, lm: ordered._letterMap };
+  const restored = restoreQuestionOptions(corrected, saved);
+  assert.deepEqual(restored.options, ordered.options);
+  assert.deepEqual(restored.scores, ordered.scores);
+  assert.equal(restored.ans, ordered.ans);
+  console.log('Audit TKP: ' + candidates.size + ' kandidat, ' + complete.length + ' tryout penuh, ' +
+    dedicated.length + ' paket TKP, ' + [...candidates.values()].filter(q => q.revision === 140).length +
+    ' rubrik revisi, pengacakan opsi, dan pemulihan ejaan.');
+})();
+`, context);
 
 vm.runInContext(`
 (() => {
@@ -609,11 +710,27 @@ vm.runInContext(String.raw`
   const normalize = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const withHints = [...index.values()].filter(q => !q.trikWays);
   for (const q of withHints) {
-    const h = studyHintFor(q, q.category);
-    assert.ok(h.rule && (h.example || h.figure), q.id + ' belum memiliki contoh');
-    assert.ok(h.figure || normalize(h.example) !== normalize(q.q) ||
-      (h.sequenceTable && JSON.stringify(h.sequenceTable) !== JSON.stringify(q.sequenceTable)), q.id + ' menyalin pertanyaan');
-    assert.ok((h.steps || []).every(step => typeof step === 'string' && step.trim()), q.id + ' pembahasan kosong');
+    const before = JSON.stringify(q);
+    const practice = practiceHintFor(q, q.category);
+    assert.ok(practice.start?.trim(), q.id + ' belum memiliki langkah awal');
+    for (const h of [studyHintFor(q, q.category), practice]) {
+      assert.ok(h.rule && (h.example || h.figure), q.id + ' belum memiliki contoh');
+      assert.ok(h.figure || normalize(h.example) !== normalize(q.q) ||
+        (h.sequenceTable && JSON.stringify(h.sequenceTable) !== JSON.stringify(q.sequenceTable)), q.id + ' menyalin pertanyaan');
+      assert.ok((h.steps || []).every(step => typeof step === 'string' && step.trim()), q.id + ' pembahasan kosong');
+    }
+    assert.equal(JSON.stringify(q), before, q.id + ' berubah saat membuat hint');
+  }
+  for (const [id, clue] of [
+    ['SKD-TIU-K26-OPT01', /22 buku/], ['SKD-TIU-K26-OPT06', /ketua/],
+    ['SKD-TIU-K26-P1', /48 ÷ 3/], ['SKD-TIU-EB-KD-2', /Tutup \(2\)/],
+    ['SKD-TKP-EB-432', /bagasi/], ['SKB-AUD-TI-risiko-X0003', /semester/],
+    ['SKB-PRAKOM-N0077', /Formulir menerima nilai/], ['SKD-TIU-EB-298', /plakat/i]
+  ]) {
+    const q = index.get(id);
+    const html = questionHint(q, q.category);
+    assert.match(html, /Coba di soal ini/, id);
+    assert.match(html, clue, id);
   }
   for (const [id, method] of [
     ['SKD-TIU-X0119', 'alternating-work'], ['SKD-TIU-X3865', 'count-integers'],

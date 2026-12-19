@@ -26,6 +26,10 @@
     'SKB-AUD-V6256', 'SKB-AUD-V6257', 'SKB-AUD-V6268', 'SKB-AUD-V6269', 'SKB-AUD-V6270'
   ]);
   const oldPsychFormat = new Set(['SKB-AUD-V6263', 'SKB-AUD-V6279']);
+  const auditorSkills = new Set([
+    'standar-etika', 'assurance-consulting', 'rencana-audit', 'grc', 'fraud',
+    'proses-risiko', 'penerapan-metode', 'buku-audit-kka', 'perubahan-metode'
+  ]);
 
   function skill(q, bucket) {
     const sub = String(q.sub || '').toLowerCase();
@@ -95,6 +99,7 @@
         }
         return null;
       case 'SKB_AUDITOR':
+        if (q.auditorTi && auditorSkills.has(q.auditorSkill)) return q.auditorSkill;
         if (appliedAudit.has(q.id)) return 'penerapan-metode';
         if (/wawancara|psikotes/.test(sub)) return null;
         if (/buku audit/.test(sub)) return 'buku-audit-kka';

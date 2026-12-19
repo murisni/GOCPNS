@@ -387,7 +387,7 @@ function openSkillFeedback(id) {
   const graded = q.category === 'TKP' && q.scores.includes(4);
   const isSlow = inTryout && isSlowSkdQuestion(q, exam.spent[exam.idx]);
   const selected = previous?.reason || (isSlow ? 'waktu' : graded ? 'opsi' : '');
-  const hint = window.studyHintFor(q, q.category);
+  const hint = window.practiceHintFor(q, q.category);
   const compare = q.category === 'TKP' && ({
     pelayanan: 'Periksa siapa yang terbantu, apakah prosedur tetap dipenuhi, dan apakah solusi menyelesaikan kebutuhan warga.',
     jejaring: 'Periksa pembagian peran, komitmen antarunit, dan cara mengecek tindak lanjut.',

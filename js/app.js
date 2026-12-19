@@ -339,7 +339,7 @@ const SKB_META = {
   SKB_PENDIDIKAN: { name: 'Pendidikan, Guru, Dosen & Dinas', short: 'Pendidikan', desc: 'Kurikulum Merdeka, Deep Learning, asesmen HOTS/SOLO, SPM Pendidikan Pemda, PPKSP & pedagogik.' },
   SKB_KEBIJAKAN: { name: 'Analis Kebijakan, Perencana & Tata Kelola', short: 'Kebijakan', desc: 'SPPN UU 25/2004, RPJMN/RPJMD Pemda, RIA, Policy Brief, SAKIP, RB, Zona Integritas & OSS-RBA.' },
   SKB_SDMA: { name: 'Analis SDMA, Kepegawaian, Arsiparis & Humas', short: 'SDMA & Arsip', desc: 'UU ASN 20/2023, Sistem Merit, Anjab-ABK, e-Kinerja SKP, SRIKANDI Arsiparis, PPID & Protokol.' },
-  SKB_AUDITOR: { name: 'Auditor Ahli Pertama (BPKP / APIP), PPUPD & PBJ', short: 'Auditor BPKP', desc: 'PermenPANRB 48/2022, Perpres 192/2014, SAIPI-AAIPI, SPIP Terintegrasi Perban 5/2021, MRPN, Fraud PKKN & Perpres PBJ 16/2018 jo. 46/2025.' },
+  SKB_AUDITOR: { name: 'Auditor Ahli Pertama (BPKP / APIP)', short: 'Auditor BPKP', desc: 'Standar dan etika audit, perencanaan berbasis risiko, SPIP, fraud, KKA, serta penerapan pada TI dan SPBE.' },
   SKB_TEKNIK: { name: 'Teknik Sipil, PUPR & Penataan Ruang', short: 'Teknik & PUPR', desc: 'Struktur Beton/Gempa SNI 2847/1726, Jalan-Jembatan, Irigasi-SPAM, RDTR/KKPR OSS, PBG, EVM & SMKK.' },
   SKB_STATISTIK: { name: 'Statistisi, Pranata Data & Survei', short: 'Statistisi', desc: 'Satu Data Indonesia, Sampling PPS/Stratified, Uji Hipotesis-Regresi, EPSS/GSBPM & Indikator BPS.' },
   SKB_SOSIAL: { name: 'Pekerja Sosial, Penyuluh & Pemberdayaan', short: 'Sosial & Peksos', desc: 'UU 11/2009, 26 PPKS, Casework/Groupwork, DTSEN/PKH/ATENSI, UU SPPA/TPKS, Disabilitas & Bencana.' },
@@ -662,6 +662,16 @@ function skbAuditorUltraPack() {
     questions: qs, minutes: Math.min(90, Math.max(30, qs.length))
   };
 }
+const AUDITOR_TI_PACK_KEY = 'SKB_AUDITOR_TI-1';
+function skbAuditorTiPack() {
+  const qs = ordered('SKB_AUDITOR').filter(q => q.auditorTi);
+  return {
+    key: AUDITOR_TI_PACK_KEY, group: 'SKB_AUDITOR', kind: 'SKB', mode: 'SKB', skbBucket: 'SKB_AUDITOR',
+    preserveMix: true, title: 'Latihan Kasus Auditor TI BPKP',
+    compose: `${qs.length} soal penerapan standar, risiko, kontrol TI, bukti, dan pelaporan`,
+    questions: qs, minutes: Math.ceil(qs.length * 0.9)
+  };
+}
 const PSI_TRYOUT_SETS = [1, 2, 3, 4];
 function skbPsikotesAuditorPack(set = 0) {
   const key = `SKB_PSI_AUDITOR-${set + 1}`;
@@ -902,6 +912,7 @@ function findPack(key) {
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
   const psi = /^SKB_PSI_AUDITOR-([1-5])$/.exec(key);
   if (psi) return skbPsikotesAuditorPack(Number(psi[1]) - 1);
+  if (key === AUDITOR_TI_PACK_KEY) return skbAuditorTiPack();
   if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
   if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
@@ -2002,7 +2013,9 @@ function openKelemahanMateri(scope = 'ALL') {
 }
 function materiLink(t, q) {
   const fallback = '#/materi/' + encodeURIComponent(t.id);
-  if (t.theme && Number.isInteger(q.chapter) && t.sections?.[q.chapter]) return fallback + '/subbab-' + q.chapter;
+  if ((t.theme || q.auditorTi && q.materiId === t.id) && Number.isInteger(q.chapter) && t.sections?.[q.chapter]) {
+    return fallback + '/subbab-' + q.chapter;
+  }
   if (!t.subs && t.group === 'SKB') {
     const tokens = lxTokens(q.sub);
     const best = (t.sections || []).reduce((match, section, i) => {
@@ -2677,7 +2690,7 @@ function renderSkb(rawKey) {
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-indigo-300 bg-gradient-to-br from-primary to-secondary p-4 text-white">
         <div class="study-card-header">
           <div class="study-card-copy">
-            <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase">Simulasi Standar CAT BKN · ${fullPack.questions.length} Soal</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[0.7rem] font-extrabold uppercase">Simulasi CAT · ${fullPack.questions.length} soal</span>
             <h2 class="mt-1.5 text-lg font-extrabold leading-snug">${esc(fullPack.title)}</h2>
             <p class="mt-0.5 text-xs text-white/85">Durasi ${fullPack.minutes} menit · soal proporsional seluruh subtopik ${esc(m.name)} (target >= 90%).</p>
             ${fullRes ? `<div class="mt-2 inline-flex items-center gap-2 rounded-xl bg-white/15 px-3 py-1 text-xs font-bold">Skor terbaik: ${fullRes.best.score}/${fMax} (${fPct}%)</div>` : ''}
@@ -2728,7 +2741,29 @@ function renderSkb(rawKey) {
     ${key === 'SKB_AUDITOR' ? (() => {
       const ap = skbAuditorUltraPack(), ar = results[ap.key];
       const pp = skbPsikotesAuditorPack();
+      const ti = skbAuditorTiPack(), tiResult = results[ti.key];
+      const { guideId, studyLinks } = window.CPNSAuditorTI;
       return `
+      <section class="mb-4 rounded-3xl border border-base-300 bg-base-100 p-4" aria-labelledby="auditor-ti-title">
+        <div class="study-card-header">
+          <div class="study-card-copy">
+            <h2 id="auditor-ti-title" class="text-base font-extrabold">Auditor Ahli Pertama BPKP · Rumpun TI</h2>
+            <p class="mt-1 text-sm text-base-content/75">Pelajari acuan seleksi, lalu uji cara memilih prosedur dan bukti pada kasus TI.${tiResult ? ` Skor terbaik ${tiResult.best.score}/${tiResult.best.max}.` : ''}</p>
+          </div>
+          <div class="study-card-actions">
+            <a class="btn btn-sm btn-outline" href="#/materi/${guideId}">Buka peta belajar</a>
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.openStart('${ti.key}')">Latih ${ti.questions.length} kasus TI</button>
+          </div>
+        </div>
+        <div class="mt-3">
+          <h3 class="text-sm font-bold">Rujukan belajar SKB</h3>
+          <ul class="mt-1 space-y-1 text-sm">
+            ${studyLinks.map(([label, url]) => `
+              <li><a class="link link-primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></li>
+            `).join('')}
+          </ul>
+        </div>
+      </section>
       <div class="mb-4 rounded-3xl border-2 border-b-4 border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 text-slate-900">
         <div class="study-card-header">
           <div class="study-card-copy">
@@ -3121,6 +3156,9 @@ function renderMateri(id) {
     list = ui.materiSkbGroup === 'WEAK'
       ? skbAll.filter(t => weakMap.has(t.id))
       : skbAll;
+    if (actCat === 'AUDITOR' && ui.materiSkbGroup !== 'WEAK') {
+      list.sort((a, b) => Number(b.id === window.CPNSAuditorTI.guideId) - Number(a.id === window.CPNSAuditorTI.guideId));
+    }
   }
 
   if (isSkd && !isThemed && ui.materiGroup !== 'WEAK') {
@@ -4635,11 +4673,14 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
     `<button type="button" class="rkg-toc-chip" onclick="App.rangkumanJump('rk-chap-${t.id}')">${ti + 1}. ${esc(t.title)}</button>`
   ).join('');
 
+  const hasVisual = Boolean(window.GocpnsRangkuman && window.GocpnsRangkuman.supports(grp));
   el.innerHTML = `
     <div class="lx-top"><button type="button" class="lx-x" onclick="App.rangkumanClose()" aria-label="Tutup rangkuman">${icon('x', 'h-6 w-6')}</button>
       <div class="rk-head"><div class="rk-kicker">${isSkbMode ? 'RANGKUMAN GLOBAL SKB' : 'RANGKUMAN GLOBAL SKD'}</div><div class="rk-title">${esc(meta.title)} · ${topics.length} Topik (${totalParts} Bagian)</div></div></div>
     <div class="lx-body" id="rk-scroll"><div class="lx-wrap">
       <div class="rkg-tabs" role="tablist" aria-label="Pilih Rangkuman Global">${tabs}</div>
+      ${hasVisual ? '<div id="rkv-mount"></div>' : ''}
+      <div id="rkg-legacy-wrap"${hasVisual ? ' hidden' : ''}>
       <p class="rk-intro">${esc(meta.desc)} Klik <b>Tandai hafal</b> di kanan tiap judul sub-bab atau <b>✓ Tandai bab ini hafal</b>. Progres: <b id="rk-read-counter">${readParts}/${totalParts}</b> bagian ditandai hafal · <b>${doneParts}</b> langkah kuis selesai.</p>
       <div class="rkg-search-wrap">
         <span class="rkg-search-ic">${icon('search', 'h-4 w-4')}</span>
@@ -4650,8 +4691,10 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
       <div class="rk-tools"><button type="button" class="rk-tool" onclick="App.rangkumanToggle(true)">Buka semua</button><button type="button" class="rk-tool" onclick="App.rangkumanToggle(false)">Tutup semua</button><button type="button" class="rk-tool" id="rk-read-btn" aria-pressed="false" onclick="App.rangkumanToggleReadOnly(this)">✓ Sudah hafal (<span id="rk-read-pill-n">${readParts}</span>)</button><button type="button" class="rk-tool" id="rk-unread-btn" aria-pressed="false" onclick="App.rangkumanToggleUnread(this)">Belum hafal saja</button><button type="button" class="rk-tool" onclick="App.rangkumanPrint()">🖨️ Cetak / PDF</button></div>
       <div id="rk-chapters">${chapters}</div>
       <div id="rk-empty" class="rkg-empty" hidden>Tidak ada materi atau sub-bab yang cocok dengan kata kunci tersebut.</div>
+      </div>
       <button type="button" class="lx-btn lx-ghost mt-4" onclick="App.rangkumanClose()">Tutup rangkuman</button>
     </div></div>`;
+  if (hasVisual) window.GocpnsRangkuman.mount(grp);
   const b = $('#rk-scroll'); if (b) b.scrollTop = Number(restoreScroll) || 0;
 }
 function rkRenderHafalanBody() {
@@ -4751,6 +4794,7 @@ function rkOpenHafalan(status = null, group = 'ALL') {
 }
 function rkClose(fromPop) {
   if (!rk) return;
+  if (window.GocpnsRangkuman && window.GocpnsRangkuman.cleanup) window.GocpnsRangkuman.cleanup();
   if (rk.mode === 'topic' || rk.mode === 'global') saveRkDraft(false);
   rk = null;
   const el = $('#rangkuman'); if (el) el.remove();
@@ -4979,6 +5023,10 @@ const rangkumanApi = {
     return on;
   },
   rangkumanPrint() {
+    if (rk && rk.mode === 'global' && window.GocpnsRangkuman && window.GocpnsRangkuman.supports(rk.group)) {
+      window.GocpnsRangkuman.openExport(rk.group);
+      return;
+    }
     document.querySelectorAll('#rangkuman details.rk-item').forEach(d => { if (!d.hidden) d.open = true; });
     try { window.print(); } catch (e) { toast('Gunakan Ctrl+P / menu Cetak browser untuk simpan ke PDF.'); }
   }
@@ -6466,7 +6514,7 @@ function restoreQuestionOptions(base, saved) {
   const bucket = bucketOfId[base.id];
   const auditor = bucket === 'PSIKOTES_AUDITOR' || bucket === 'SKB_AUDITOR';
   const lm = saved.lm;
-  if (auditor && saved.opts?.length === base.options.length) {
+  if ((auditor || base.tkpOptionTextUpdated) && saved.opts?.length === base.options.length) {
     // Tampilkan revisi soal tanpa mengubah posisi pilihan yang sudah dijawab.
     if (!lm && base.ans === saved.ans) return { ...base };
     if (Array.isArray(lm) && lm.length === base.options.length && new Set(lm).size === lm.length &&
@@ -6860,16 +6908,13 @@ function formatOptionReferences(q, text) {
   });
 }
 function questionHint(q, group, inExam = false, cue = '', reveal = false, pattern = null, inLesson = false) {
-  const h = window.studyHintFor(q, group);
-  const { rule, example, steps = [], formula, figure, sequenceTable } = h;
+  const { rule, example, steps = [], formula, figure, sequenceTable, start } = window.practiceHintFor(q, group);
   const category = q.category || group;
   const isTiu = category === 'TIU';
+  const lead = cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule;
   const other = pattern?.independentHint ? null : pattern?.example;
-  const otherHint = other ? window.studyHintFor(other, group) : null;
-  const sameMethod = h.kind ? h.kind === otherHint?.kind
-    : rule === otherHint?.rule && example === otherHint?.example;
-  const paired = other && sameMethod && questions.key(other) !== questions.key(q) ? other : null;
-  const lead = paired ? pattern.cue : cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule;
+  const paired = other && !figure && !sequenceTable && questions.key(other) !== questions.key(q) &&
+    window.practiceHintFor(other, group).example === example;
   return `<details class="ui-hint"${inExam ? ' ontoggle="App.noteHint(this)"' : inLesson ? ' ontoggle="App.noteLessonHint(this)"' : ''}${reveal ? ' open' : ''}>
     <summary>${icon('bulb', 'h-4 w-4')} Hint</summary>
     <div class="ui-hint-panel">
@@ -6880,15 +6925,16 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
           <strong>${quantitativeText(lead || rule, category)}</strong>
         </div>
       </div>
-      ${paired ? `<div class="ui-hint-example"><span class="ui-hint-label">Contoh lain dengan pola yang sama</span>${rkQuestion(paired, '', isTiu, category === 'TKP')}</div>`
-        : (example || figure) ? `<div class="ui-hint-example">
-          <span class="ui-hint-label">Contoh lain</span>
+      ${example || figure ? `<div class="ui-hint-example">
+          <span class="ui-hint-label">Contoh lain dengan pola yang sama</span>
           ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
           <p class="whitespace-pre-line">${quantitativeText(example, category)}</p>
           ${window.CPNSTiuPola.sequenceTableHtml(sequenceTable)}
           ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
         </div>` : ''}
-      ${formula && !paired ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
+      ${formula ? `<div class="ui-hint-formula"><span class="ui-hint-label">Rumus jika perlu</span><p>${quantitativeText(formula, category)}</p></div>` : ''}
+      <div class="ui-hint-formula"><span class="ui-hint-label">Coba di soal ini</span><p>${quantitativeText(start, category)}</p></div>
+      ${paired ? '<details><summary>Lihat lagi contoh yang dibahas</summary>' + rkQuestion(other, '', isTiu, category === 'TKP') + '</details>' : ''}
       ${inExam ? '<small>Sesi ini dicatat sebagai latihan berbantuan.</small>' : ''}
     </div>
   </details>`;
@@ -6925,11 +6971,16 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     </div>`;
   }
   const mt = materiForQuestion(q);
+  const auditorReference = q.auditorTi && typeof q.source === 'string' &&
+    Object.values(window.CPNSAuditorTI.sources).some(([, url]) => q.source === url);
   const source = typeof q.source === 'string' && (
-    q.source === kisi2026.skdSource || q.source.startsWith('https://jdih.lkpp.go.id/') ||
+    auditorReference || q.source === kisi2026.skdSource || q.source.startsWith('https://jdih.lkpp.go.id/') ||
     (q.hotsBatch === SKD_2026_BATCH && /^https:\/\/(data-jdih\.menpan\.go\.id|jdih\.dpr\.go\.id|peraturan\.bpk\.go\.id|setneg\.go\.id|ejaan\.kemendikdasmen\.go\.id|aclc\.kpk\.go\.id)\//.test(q.source))
   ) ? q.source : '';
   const expText = formatOptionReferences(q, q.explanation);
+  const expHtml = q.category === 'TKP' && expText?.includes('\n')
+    ? expText.split('\n').map(line => `<p>${questionText(q, line)}</p>`).join('')
+    : questionText(q, expText);
   return `
   <div class="overflow-hidden rounded-2xl border border-base-300 fade-in">
     <div class="ui-feedback-heading ${cls}" role="status">
@@ -6937,9 +6988,9 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     </div>
     <div class="grid gap-3 bg-base-200/50 p-3 text-[0.95rem] sm:p-4 md:grid-cols-2">
       <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${questionText(q, formatOptionReferences(q, q.trick)) || '—'}</div></div>
-      <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="break-words leading-relaxed">${questionText(q, expText) || '—'}</div></div>
+      <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="space-y-1.5 break-words leading-relaxed">${expHtml || '—'}</div></div>
     </div>
-    ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">${q.hotsBatch === SKD_2026_BATCH ? 'Rujukan resmi' : 'Rujukan JDIH LKPP'}</a></p>` : ''}
+    ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">${auditorReference || q.hotsBatch === SKD_2026_BATCH ? 'Rujukan resmi' : 'Rujukan JDIH LKPP'}</a></p>` : ''}
     ${chosen === null || isDk || q.scores[chosen] < 5 || (exam?.qs?.[exam.idx]?.id === q.id && isSlowSkdQuestion(q, exam.spent[exam.idx]))
       ? `<div class="px-4 py-2">${skillFeedbackButton(q)}</div>` : ''}
     ${mt ? `<div class="border-t border-base-300 bg-base-100 px-4 py-1.5"><a class="link link-primary inline-flex min-h-[2.75rem] items-center break-words text-sm font-semibold" href="${materiLink(mt, q)}" onclick="App.leaveToMateri()">Pelajari materi: ${esc(mt.title)} →</a></div>` : ''}

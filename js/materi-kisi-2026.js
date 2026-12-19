@@ -196,7 +196,9 @@
     sections: [page('Pengadaan sebagai konteks audit',
       '<p>Jika beberapa paket sejenis muncul dalam periode berdekatan, petakan kebutuhan, waktu, penyedia, pihak yang menyetujui, serta dasar penetapan paket.</p>'
       + '<p><b>Langkah awal:</b> bandingkan rencana dengan realisasi, periksa dokumen sumber, dan uji alternatif penjelasan sebelum menyimpulkan pelanggaran. Gunakan aturan yang berlaku pada tanggal kejadian.</p>'
-      + ref('https://jdih.lkpp.go.id/regulation/konsolidasi/konsolidasi-nomor-46-tahun-2025', 'JDIH LKPP · Konsolidasi Perpres 46/2025'))],
+      + '<p>Peraturan BPKP 6/2026 menjadi pedoman pengawasan intern PBJ dan mencabut Peraturan BPKP 3/2019. Bedakan kriteria proses pengadaan, seperti ketentuan Perpres PBJ dan kontrak, dari pedoman metode pengawasan oleh APIP.</p>'
+      + ref('https://jdih.lkpp.go.id/regulation/konsolidasi/konsolidasi-nomor-46-tahun-2025', 'JDIH LKPP · Konsolidasi Perpres 46/2025')
+      + ref('https://peraturan.bpk.go.id/Details/359823/peraturan-bpkp-no-6-tahun-2026-pedoman-pengawasan-intern-pengadaan-barangjasa-pe', 'JDIH BPK · Peraturan BPKP 6/2026'))],
     tips: ['Bedakan indikator awal dari temuan yang sudah didukung bukti.']
   });
 
