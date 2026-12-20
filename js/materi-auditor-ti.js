@@ -6,10 +6,15 @@
     formasi: ['Lampiran I Pengumuman BPKP · Rumpun Teknologi Informasi', 'https://rekrutmencpns.id/dokumen/2026/bpkp-pengumuman-cpns-2026.pdf#page=8'],
     portal: ['Pengumuman resmi BPKP TA 2026', 'https://www.bpkp.go.id/id/pengumuman/X69D/pengumuman-seleksi-cpns-bpkp-ta-2026'],
     format: ['KepmenPANRB 674/2026 · ketentuan CAT SKB', 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf#page=20'],
-    saipi: ['SAIPI 2021 · PER-01/AAIPI/DPN/2021', 'https://itjen.pertanian.go.id/storage/master/file/knno0IEe_saipi2021.pdf'],
+    saipi: ['SAIPI 2021 · PER-01/AAIPI/DPN/2021', 'https://itjen.kemenperin.go.id/assets/regulasi_doc/2021_Pedoman_Standar%20Audit%20Intern%20Pemerintah%20Indonesia.pdf'],
+    jadwal: ['BPKP · Urutan kegiatan SKB non-CAT 2024', 'https://www.bpkp.go.id/assets/pengumuman/file/1/20241121102002%20Lampiran%20II%20Urutan%20Kegiatan%20SKB%20Non%20CAT.pdf'],
+    peran: ['Standar kompetensi Auditor Ahli Pertama · SKJ.18/2022', 'https://bkpsdmd.tanjabtimkab.go.id/media/file/2025/09/04/86_kepmenpan-rb-skj-18-2022.pdf#page=40'],
+    kka: ['Pusdiklatwas BPKP · Penyusunan Kertas Kerja Audit Intern', 'https://pusdiklatwas.bpkp.go.id/katalog/penyusunan-kertas-kerja-audit-intern'],
+    cacm: ['BPKP · Penerapan continuous auditing dan continuous monitoring', 'https://bpkp.go.id/id/unitKerja/8/berita/plnm/klhbplh-lakukan-benchmarking-penerapan-cacm-ke-inspektorat-bpkp'],
+    eaudit: ['BPKP · E-audit pengadaan', 'https://www.bpkp.go.id/id/berita/31Ek/cegah-korupsi-pengadaan-bpkp-dorong-apip-daerah-optimalkan-e-audit'],
     etika: ['AAIPI · KP3IP dan SAIPI 2021', 'https://aaipi.or.id/content/aaipi-gelar-webinar-refreshment-standar-audit-kp3ip-dan-saipi-2021'],
     kompetensi: ['KepmenPANRB SKJ.18/2022 · Standar Kompetensi Jabatan Fungsional Auditor', 'https://jdih.menpan.go.id/dokumen-hukum/keputusan-menteri-pendayagunaan-aparatur-negara-dan-reformasi-birokrasi-nomor-18-tahun-2022-tentang-1599'],
-    spip: ['PP 60/2008 · SPIP', 'https://www.peraturan.go.id/files/pp60-2008.pdf'],
+    spip: ['PP 60/2008 · SPIP', 'https://jdih.kemenkeu.go.id/api/download/fulltext/2008/60tahun2008pp.htm'],
     bpkp: ['Perpres 2/2025 · perubahan kedua atas Perpres 192/2014', 'https://peraturan.bpk.go.id/Details/314633/perpres-no-2-tahun-2025'],
     pelatihan: ['Pusdiklatwas BPKP · Evaluasi Tata Kelola TI dan Audit TIK', 'https://pusdiklatwas.bpkp.go.id/index.php/news/2025-03-05/itjen-pekerjaan-umum-gandeng-pusdiklatwas-bpkp-untuk-peningkatan-kompetensi-pengawasan'],
     spbe: ['Perpres 95/2018 · SPBE', 'https://peraturan.bpk.go.id/Details/96913/perpres-no-95-tahun-2018'],
@@ -207,7 +212,7 @@
       },
       {
         title: 'Cakupan resmi 2024 dan prioritas persiapan',
-        html: '<p>Acuan resmi yang berhasil ditelusuri untuk materi pokok CAT Auditor Ahli Pertama adalah surat PANRB TA 2024. Kisi-kisi CAT TA 2026 yang merinci rumpun TI belum ditemukan per 15 Desember 2026. Gunakan daftar di bawah untuk menentukan prioritas, dan cek pengumuman BPKP atau BKN berikutnya.</p>'
+        html: '<p>Surat PANRB TA 2024 merinci materi jabatan Auditor Ahli Pertama. Kasus TI di sini melatih penerapan materi tersebut. Cek kembali rincian terbaru di pengumuman BPKP atau BKN.</p>'
           + '<ol><li><strong>Fondasi.</strong> Standar audit, kode etik dan perilaku, asurans dan konsultansi. Mulai dari ' + link('aud-bpkp-saipi-grc-v62', 'SAIPI dan GRC') + ' lalu latih kasus objektivitas dan batas peran.</li>'
           + '<li><strong>Pelaksanaan.</strong> Perencanaan (universe, rencana, program), tata kelola dan kontrol, proses bisnis dan risiko, fraud, metode pengawasan, Buku Audit dan KKA, serta perkembangan metode. Gunakan ' + link('aud-bpkp-metodologi-fraud-v62', 'materi metodologi dan bukti') + ' untuk alur penugasan.</li>'
           + '<li><strong>Penerapan rumpun TI.</strong> Prioritaskan SPBE, akses dan rilis, pengendalian transaksi, keandalan data, keamanan dan pemulihan, serta pengadaan TI. Topik ini relevan dengan praktik pengawasan dan pelatihan BPKP. Bobot soal tiap topik belum diketahui.</li></ol>'

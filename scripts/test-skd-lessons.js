@@ -377,6 +377,32 @@ vm.runInContext(`
     assert.ok(extreme.length <= tiPack.questions.length / 4, 'Panjang opsi tidak boleh mendominasi kunci');
   }
   const tiGuide = MATERI.find(t => t.id === CPNSAuditorTI.guideId);
+  const cases = preparePack(findPack(AUDITOR_CASE_PACK_KEY));
+  assert.equal(cases.minutes, 36);
+  assert.equal(cases.questions.length, 40);
+  assert.equal(new Set(cases.questions.map(questions.key)).size, 40);
+  assert.equal(new Set(cases.questions.map(q => q.sub)).size, 10);
+  assert.equal(new Set(cases.questions.map(q => q.studyHint.example)).size, 40);
+  assert.ok(auditor.questions.some(q => q.auditorCase));
+  for (const compare of [(a, b) => a > b, (a, b) => a < b]) {
+    const extreme = cases.questions.filter(q => q.options.every((option, i) =>
+      i === q.ans || compare(q.options[q.ans].length, option.length)));
+    assert.ok(extreme.length <= 10, 'Panjang opsi tidak boleh membocorkan jawaban CAT');
+  }
+  for (const q of cases.questions) {
+    assert.equal(cases.questions.filter(item => item.sub === q.sub).length, 4);
+    assert.equal(new Set(q.options).size, 5);
+    assert.equal(q.scores[q.ans], 5);
+    assert.equal(kisi2026.skill(q, 'SKB_AUDITOR'), q.auditorSkill);
+    const topic = materiForQuestionBest(q);
+    assert.equal(topic.id, q.materiId);
+    assert.ok(topic.sections[q.chapter].fam.includes(q.fam));
+    assert.equal(materiPool(topic).length, 8);
+    assert.ok(lessonPlan(topic).every(qs => qs.length >= 1));
+    assert.ok(studyHintFor(q, q.category).example);
+    assert.ok(feedbackHtml(q, q.ans).includes('Rujukan resmi'));
+    assert.equal(materiLink(topic, q), '#/materi/' + topic.id + '/subbab-' + q.chapter);
+  }
   assert.ok(tiGuide.sections.some(section => section.html.includes('225 formasi')));
   assert.ok(tiTopics.every(topic => tiGuide.sections.some(section => section.html.includes('#/materi/' + topic.id))));
   const auditShell = shell;
@@ -384,6 +410,8 @@ vm.runInContext(`
     shell = (_, html) => { rendered = html; };
     renderSkb('SKB_AUDITOR');
     assert.ok(rendered.includes('Buka peta belajar') && rendered.includes('Latih 36 kasus TI'));
+    assert.ok(rendered.includes('Latih 40 kasus CAT') && rendered.includes('Wawancara tertulis'));
+    assert.ok(rendered.includes('SKB_PSI_AUDITOR-6'));
     assert.ok(rendered.includes('Rujukan belajar SKB'));
     assert.equal(CPNSAuditorTI.studyLinks.length, 3);
     for (const [label, url] of CPNSAuditorTI.studyLinks) {
@@ -416,13 +444,20 @@ vm.runInContext(`
     }
     assert.deepEqual(counts, { Penalaran: 12, 'Ketelitian dan tempo': 12, 'Konsistensi membaca pernyataan': 8, 'Respons kerja': 8 });
   }
-  assert.equal(psiOnline.size, 160);
+  assert.equal(psiOnline.size, 200);
+  assert.equal(new Set(skbPsikotesAuditorPack(5).questions.map(q => q.studyHint.example)).size, 40);
   const psiKey = id => {
     const q = planQIndex().get(id);
     return q.options[q.ans];
   };
   assert.equal(psiKey('PSI-BPKP26-1R01'), '2'); // Reviu selesai 08.32, 08.45, 08.58, 09.11.
   assert.equal(psiKey('PSI-BPKP26-1R07'), '60'); // A saja 22, B saja 18, C saja 20.
+  assert.equal(psiKey('PSI-BPKP26-5R06'), String(72 * (3 * 30 + 10) / (4 * 30)));
+  assert.equal(psiKey('PSI-BPKP26-5R11'), String((12 * 85 - 64 + 46) / 12).replace('.', ','));
+  assert.equal(psiKey('PSI-BPKP26-5T08'), '47326');
+  assert.equal(psiKey('PSI-BPKP26-5T11'), String([...'840731956201'].filter((d, i) => d !== '804731966021'[i]).length));
+  assert.equal(psiKey('SKB-AUD-CAT-fraud-X0004'), 'Rp' + (18 - 7 - 5) * 3 + ' juta');
+  assert.equal(psiKey('SKB-AUD-CAT-perubahan-X0002'), 100 * 60 / (60 + 15) + '%');
   assert.ok(psiKey('PSI-BPKP26-1R10').includes('<title>panah ke kiri, titik penuh, titik penuh, titik kosong</title>'));
   assert.equal(psiKey('PSI-BPKP26-1T03'), '1.790'); // 450 + 390 + 730 + 220.
   assert.match(psiKey('PSI-BPKP26-1K05'), /belum bisa dinilai/);
@@ -486,6 +521,7 @@ vm.runInContext(`
     assert.equal(pack.minutes, 90, test);
     assert.ok(pack.questions.every(q => kisi2026.skill(q, 'SKB_AUDITOR')));
     assert.ok(pack.questions.some(q => q.auditorTi), test + ' memuat kasus Auditor TI');
+    assert.ok(pack.questions.some(q => q.auditorCase), test + ' memuat kasus CAT Auditor');
   }
   planCfg = previousPlan;
   planQ = previousBank;
@@ -1643,3 +1679,34 @@ vm.runInContext(String.raw`
 console.log('TRIK TIU: 49 materi (824 soal), panduan figural, tiga cara pembahasan, progres, dan ulangi soal salah lolos.');
 
 console.log('TRIK TWK: 216 soal, peta hafalan UUD, pembahasan setelah memilih, progres, dan ulang soal salah lolos.');
+
+vm.runInContext(`
+(() => {
+  for (const key of [AUDITOR_CASE_PACK_KEY, 'SKB_PSI_AUDITOR-6']) {
+    location.hash = '#/skb/SKB_AUDITOR';
+    const pack = findPack(key);
+    startExam(pack, { strict: true });
+    assert.equal(exam.qs.length, 40);
+    assert.equal(exam.remaining, pack.minutes * 60);
+    for (const [i, q] of exam.qs.entries()) {
+      assert.equal(q.options[q.ans].replace(/^[A-E][.] /, ''), pack.questions[i].options[pack.questions[i].ans]);
+      exam.answers[i] = i === 0 ? null : q.ans;
+    }
+    assert.equal(computeResult().total, 195);
+    openResult();
+    const result = $('#dlg-result').innerHTML;
+    if (pack.psiAuditor) {
+      assert.match(result, /Hasil Latihan Psikotes GOCPNS/);
+      assert.match(result, /Ambang 61 berlaku untuk nilai resmi/);
+    } else {
+      assert.match(result, /Nilai per kompetensi/);
+      assert.match(result, /15\\/20/);
+      for (const q of exam.qs) assert.ok(result.includes(q.sub));
+      assert.ok(result.includes(materiLink(materiForQuestion(exam.qs[0]), exam.qs[0])));
+    }
+    clearExamDraft('__ALL__');
+    exam = null;
+  }
+})()
+`, context, { filename: 'test-auditor-results' });
+console.log('Auditor BPKP · hasil 10 topik CAT, 5 paket psikotes, acak opsi dan tautan bab lulus.');

@@ -99,7 +99,7 @@
         }
         return null;
       case 'SKB_AUDITOR':
-        if (q.auditorTi && auditorSkills.has(q.auditorSkill)) return q.auditorSkill;
+        if ((q.auditorTi || q.auditorCase) && auditorSkills.has(q.auditorSkill)) return q.auditorSkill;
         if (appliedAudit.has(q.id)) return 'penerapan-metode';
         if (/wawancara|psikotes/.test(sub)) return null;
         if (/buku audit/.test(sub)) return 'buku-audit-kka';

@@ -672,7 +672,17 @@ function skbAuditorTiPack() {
     questions: qs, minutes: Math.ceil(qs.length * 0.9)
   };
 }
-const PSI_TRYOUT_SETS = [1, 2, 3, 4];
+const AUDITOR_CASE_PACK_KEY = 'SKB_AUDITOR_KASUS-1';
+function skbAuditorCasePack() {
+  const qs = ordered('SKB_AUDITOR').filter(q => q.auditorCase);
+  return {
+    key: AUDITOR_CASE_PACK_KEY, group: 'SKB_AUDITOR', kind: 'SKB', mode: 'SKB', skbBucket: 'SKB_AUDITOR',
+    preserveMix: true, title: 'CAT Auditor · 10 pokok materi',
+    compose: 'Kasus umum dan TI · 4 soal per topik acuan 2024',
+    questions: qs, minutes: Math.ceil(qs.length * 0.9)
+  };
+}
+const PSI_TRYOUT_SETS = [1, 2, 3, 4, 5];
 function skbPsikotesAuditorPack(set = 0) {
   const key = `SKB_PSI_AUDITOR-${set + 1}`;
   const qs = ordered('PSIKOTES_AUDITOR').filter(q => (q.psiSet || 0) === set);
@@ -910,8 +920,9 @@ function findPack(key) {
   if (key.indexOf('HOTS_STEP-') === 0) return hotsPackByKey(key);
   if (key.indexOf('PLAN-') === 0) return planPackByKey(key);   // v34: Try Out / latihan harian dari Planning
   if (key.indexOf('SKBFULL-') === 0) return skbFullPack(key.slice(8));
-  const psi = /^SKB_PSI_AUDITOR-([1-5])$/.exec(key);
+  const psi = /^SKB_PSI_AUDITOR-([1-6])$/.exec(key);
   if (psi) return skbPsikotesAuditorPack(Number(psi[1]) - 1);
+  if (key === AUDITOR_CASE_PACK_KEY) return skbAuditorCasePack();
   if (key === AUDITOR_TI_PACK_KEY) return skbAuditorTiPack();
   if (key === 'SKB_ULTRA_AUDITOR-1') return skbAuditorUltraPack();
   if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
@@ -2013,7 +2024,7 @@ function openKelemahanMateri(scope = 'ALL') {
 }
 function materiLink(t, q) {
   const fallback = '#/materi/' + encodeURIComponent(t.id);
-  if ((t.theme || q.auditorTi && q.materiId === t.id) && Number.isInteger(q.chapter) && t.sections?.[q.chapter]) {
+  if ((t.theme || (q.auditorTi || q.auditorCase) && q.materiId === t.id) && Number.isInteger(q.chapter) && t.sections?.[q.chapter]) {
     return fallback + '/subbab-' + q.chapter;
   }
   if (!t.subs && t.group === 'SKB') {
@@ -2578,7 +2589,7 @@ function psikotesTryoutCards() {
   const total = packs.reduce((sum, p) => sum + p.questions.length, 0);
   return `<section id="tryout-psikotes" class="mt-4" aria-label="Tryout Psikotes BPKP">
     <h2 class="text-base font-extrabold text-neutral">Tryout Psikotes BPKP</h2>
-    <p class="mb-3 mt-1 text-sm text-base-content/75">${packs.length} paket tingkat lanjut · ${total} soal berbeda. Bahas setelah sesi selesai.</p>
+    <p class="mb-3 mt-1 text-sm text-base-content/75">${packs.length} paket tingkat lanjut · ${total} soal berbeda. Bahas setelah sesi selesai. Paket 5 berlatih dengan data audit. Komposisi dan skor latihan tidak memprediksi hasil resmi.</p>
     <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">${packs.map(packCard).join('')}</div>
   </section>`;
 }
@@ -2741,17 +2752,19 @@ function renderSkb(rawKey) {
     ${key === 'SKB_AUDITOR' ? (() => {
       const ap = skbAuditorUltraPack(), ar = results[ap.key];
       const pp = skbPsikotesAuditorPack();
+      const cases = skbAuditorCasePack(), caseResult = results[cases.key];
       const ti = skbAuditorTiPack(), tiResult = results[ti.key];
       const { guideId, studyLinks } = window.CPNSAuditorTI;
       return `
       <section class="mb-4 rounded-3xl border border-base-300 bg-base-100 p-4" aria-labelledby="auditor-ti-title">
         <div class="study-card-header">
           <div class="study-card-copy">
-            <h2 id="auditor-ti-title" class="text-base font-extrabold">Auditor Ahli Pertama BPKP · Rumpun TI</h2>
-            <p class="mt-1 text-sm text-base-content/75">Pelajari acuan seleksi, lalu uji cara memilih prosedur dan bukti pada kasus TI.${tiResult ? ` Skor terbaik ${tiResult.best.score}/${tiResult.best.max}.` : ''}</p>
+            <h2 id="auditor-ti-title" class="text-base font-extrabold">Auditor Ahli Pertama BPKP · Umum dan TI</h2>
+            <p class="mt-1 text-sm text-base-content/75">Mulai dari 10 pokok materi Auditor TA 2024. Kerjakan 4 kasus per topik, lalu perdalam audit TI. Soal latihan disusun GOCPNS.${caseResult ? ` Skor terbaik CAT ${caseResult.best.score}/${caseResult.best.max}.` : ''}${tiResult ? ` Skor terbaik TI ${tiResult.best.score}/${tiResult.best.max}.` : ''}</p>
           </div>
           <div class="study-card-actions">
             <a class="btn btn-sm btn-outline" href="#/materi/${guideId}">Buka peta belajar</a>
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.openStart('${cases.key}')">Latih ${cases.questions.length} kasus CAT</button>
             <button type="button" class="btn btn-sm btn-primary" onclick="App.openStart('${ti.key}')">Latih ${ti.questions.length} kasus TI</button>
           </div>
         </div>
@@ -2773,12 +2786,26 @@ function renderSkb(rawKey) {
             <div class="mt-2.5 flex flex-wrap gap-1.5">
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-saipi-grc-v62">📘 Materi BPKP &amp; GRC</a>
               <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-metodologi-fraud-v62">🔍 Materi Audit &amp; Fraud</a>
-              <a class="btn btn-xs btn-outline rounded-lg font-bold" href="#/materi/aud-bpkp-wawancara-psikotes-v62">🎙️ Panduan Wawancara</a>
             </div>
           </div>
           <div class="study-card-actions">
-            <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">🎙️ Latihan Wawancara · 10%</button>
             <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
+          </div>
+        </div>
+      </div>
+      <div class="mb-4 rounded-3xl border border-base-300 bg-base-100 p-4 text-neutral">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-extrabold">SKB Tambahan BPKP · Wawancara 10%</h2>
+            <p class="mt-1 text-sm text-base-content/75">Dua paket tertulis berisi lima pertanyaan umum atau TI. Durasi mengacu pada 2024. Format wawancara 2026 belum dirinci.</p>
+            <div class="mt-2 flex flex-wrap gap-3 text-sm">
+              <a class="link" href="#/materi/aud-bpkp-wawancara-psikotes-v62">Panduan wawancara</a>
+              <a class="link" href="#/materi/aud-bpkp-wawancara-it-v72">22 skenario TI</a>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-primary" onclick="App.openNonCat('tertulis', 'SKB_AUDITOR')">Wawancara tertulis · 75 menit</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="App.openNonCat('wawancara', 'SKB_AUDITOR')">Latihan lisan · STAR</button>
           </div>
         </div>
       </div>
@@ -2791,6 +2818,7 @@ function renderSkb(rawKey) {
           <div class="flex flex-wrap gap-2">
             <a class="btn btn-sm btn-outline" href="#/materi/aud-bpkp-psikotes-v72">Materi Psikotes</a>
             <button type="button" class="btn btn-sm btn-outline" onclick="App.openStart('${pp.key}')">Latihan Awal · ${pp.questions.length} Soal</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="App.openNonCat('psikotes', 'SKB_AUDITOR')">Refleksi kepribadian</button>
           </div>
         </div>
         ${psikotesTryoutCards()}
@@ -6971,7 +6999,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     </div>`;
   }
   const mt = materiForQuestion(q);
-  const auditorReference = q.auditorTi && typeof q.source === 'string' &&
+  const auditorReference = (q.auditorTi || q.auditorCase) && typeof q.source === 'string' &&
     Object.values(window.CPNSAuditorTI.sources).some(([, url]) => q.source === url);
   const source = typeof q.source === 'string' && (
     auditorReference || q.source === kisi2026.skdSource || q.source.startsWith('https://jdih.lkpp.go.id/') ||
@@ -7619,7 +7647,7 @@ function openResult({ animate = false } = {}) {
     } else {
       verdict = `<div role="status" class="alert border-success/40 bg-success/10 text-sm">${icon('trophy', 'h-5 w-5 text-success')}<span><b>Memenuhi ambang jalur ${esc(jl.short)} pada simulasi ini.</b> Peringkat resmi mengikuti nilai peserta dan kuota jabatan.</span></div>`;
     }
-  } else if (exam.pack.assessment) {
+  } else if (exam.pack.assessment || exam.pack.key === AUDITOR_CASE_PACK_KEY) {
     verdict = '<div class="rounded-xl border border-base-300 p-3 text-sm"><p><b>Nilai per kompetensi</b></p><ul class="mt-1 space-y-1">'
       + Object.entries(r.bySub).map(([label, item]) => {
         const topic = item.score < item.max ? materiForQuestion(item.q) : null;
@@ -7687,7 +7715,7 @@ function openResult({ animate = false } = {}) {
       </div>`;
   })() : '';
 
-  const weak = Object.values(r.bySub).filter(o => o.score / o.max < 0.8)
+  const weak = exam.pack.key === AUDITOR_CASE_PACK_KEY ? [] : Object.values(r.bySub).filter(o => o.score / o.max < 0.8)
     .sort((a, b) => a.score / a.max - b.score / b.max).slice(0, 5);
   const weakHtml = weak.length ? `
     <div><h4 class="mb-2 font-bold text-neutral">Topik yang perlu diperkuat</h4>

@@ -237,7 +237,7 @@
       star: [
         'S: Jelaskan ketertarikan Anda pada peran strategis BPKP sebagai auditor intern langsung di bawah Presiden (Perpres 192/2014) yang fokus pengawalan dini pembangunan & pembinaan SPIP/APIP nasional, berbeda dengan BPK RI (auditor eksternal Ps 23E UUD 1945).',
         'T & A: Ceritakan pengalaman nyata beradaptasi cepat di lingkungan baru atau proyek luar daerah, serta kesiapan penuh ditempatkan di Perwakilan BPKP mana pun di Indonesia.',
-        'R: Tunjukkan komitmen bertumbuh sebagai JFA Ahli Pertama berintegritas PIONIR (Profesional, Integritas, Orientasi Pengguna, Nurani & Akal Sehat, Independen, Responsif).'
+        'R: Berikan contoh hasil nyata dari adaptasi itu dan cara membawa sikap profesional, integritas serta independensi ke tugas pengawasan.'
       ],
       rubric: ['Tepat membedakan BPKP (intern Presiden) vs BPK (eksternal)', 'Kesiapan mobilitas nasional ikhlas didukung bukti pengalaman nyata (bukan janji kosong)']
     },
@@ -246,7 +246,7 @@
       q: 'Saat BPKP memberi layanan konsultansi penyusunan SOP pengelolaan bansos di sebuah Pemda, Kepala Dinas meminta Anda menandatangani daftar penerima bantuan atau mengaudit langsung rancangan Anda tahun depan. Bagaimana jawaban Anda?',
       star: [
         'Menjelaskan dengan santun garis merah SAIPI: layanan Consulting bersifat nasihat/fasilitasi dua pihak, sedangkan tanggung jawab keputusan operasional tetap mutlak di manajemen pemilik risiko.',
-        'Menjaga objektivitas atas ancaman self-review: apabila pernah terlibat mendesain kontrol/sistem suatu instansi, auditor tersebut tidak boleh langsung menjadi auditor penjaminan (Assurance) pada objek itu tanpa jeda/rotasi tim independen.',
+        'Ungkap riwayat peran kepada ketua tim. SAIPI 1130.A3 memungkinkan asurans setelah konsultansi bila sifat jasa tidak mengganggu objektivitas dan objektivitas individu ditangani saat penugasan. Bedakan dari penilaian atas keputusan operasional sendiri.',
         'Tetap kolaboratif membimbing penguatan 5 unsur SPIP dan identifikasi titik kendali kunci tanpa mengambil alih kewenangan PPK/PA.'
       ],
       rubric: ['Menguasai garis batas Consulting vs Assurance & self-review threat', 'Komunikasi asertif menjaga hubungan kemitraan tanpa mengorbankan independensi']
@@ -263,9 +263,9 @@
     },
     {
       id: 'w-aud-bpkp-kelemahan', role: 'SKB_AUDITOR', cat: 'Psikolog: Kelemahan & Kegagalan',
-      q: 'Pertanyaan jebakan psikolog BPKP: "Apa kelemahan terbesar diri Anda saat bekerja, dan ceritakan kegagalan terberat dalam 2 tahun terakhir serta cara Anda bangkit memperbaikinya?"',
+      q: 'Apa kelemahan Anda saat bekerja? Ceritakan satu kegagalan dalam dua tahun terakhir dan bagaimana Anda memperbaikinya?',
       star: [
-        'Pilih satu kelemahan nyata NON-FATAL bagi auditor (misal dulu butuh waktu agak lama merangkum temuan angka panjang ke presentasi ringkas 1 halaman) — HINDARI klise "terlalu perfeksionis" maupun hal fatal seperti "ceroboh/mudah lupa".',
+        'Pilih hal yang sungguh pernah menghambat kerja Anda. Jelaskan dampaknya dengan contoh tanpa menyebut identitas pihak lain.',
         'Ceritakan satu kegagalan spesifik beserta tanggung jawab pribadi (tanpa menyalahkan rekan/keadaan).',
         'Tutup dengan sistem kontrol baru yang terbukti berhasil (misal memakai Executive Summary 5C terstandar dan checklist verifikasi dua tahap).'
       ],
@@ -305,8 +305,8 @@
       id: 'w-aud-bpkp-app-saipi', role: 'SKB_AUDITOR', cat: 'Web/Aplikasi BPKP & Praktik SAIPI',
       q: 'Apa yang Anda ketahui mengenai website, aplikasi resmi BPKP, dan bagaimana Anda menerapkan SAIPI dalam tugas nyata Auditor Ahli Pertama (IT)?',
       star: [
-        'Petakan 4 fungsi aplikasi BPKP secara presisi: Pengawasan internal (SIMA/SIMA-NG, BISMA, e-SPIP Terintegrasi), Binaan Pemda/Desa (FMIS/SIMDA-NG, FORSA BLUD, Siskeudes & Siswaskeudes berbasis TABK), Pembinaan karier & belajar (SIBIJAK Pusbin JFA & GIA Corpu Pusdiklatwas), serta Hukum/Integritas (JDIH BPKP, WBS wbs.bpkp.go.id, UPG).',
-        'Praktikkan SAIPI secara nyata: jaga independensi & objektivitas (masa tunggu 1 tahun jika pernah terlibat sistem auditi), dokumentasikan skrip SQL TABK/bukti KKA secara Cukup-Kompeten-Relevan di SIMA untuk reviu QAIP berjenjang, dan patuhi 4 prinsip Kode Etik AAIPI.',
+        'Dalam contoh CACM BPKP, SIMA mendukung manajemen pengawasan dan penugasan, BISMA memuat informasi keuangan, dan ROUMSA mendukung pengadaan. Jelaskan bagaimana Anda memeriksa kesesuaian periode dan identitas transaksi antarsumber.',
+        'Jelaskan peran Anda pada sistem sebelumnya. Jika tahun sebelumnya Anda bertanggung jawab atas aktivitas itu, tolak penugasan asurans atas aktivitas tersebut dan ungkapkan kepada pimpinan. Dalam pengujian, dokumentasikan sumber, kueri dan batas simpulan di KKA.',
         'Tekankan prinsip "Garbage In, Garbage Out": aplikasi daerah belum menjamin bebas fraud bila ITGC, hak akses, dan bukti fisik tidak diuji silang.'
       ],
       rubric: ['Menguasai peta aplikasi & portal resmi BPKP tanpa tertukar fungsi', 'Mampu menerjemahkan SAIPI-AAIPI menjadi tindakan nyata Auditor IT di KKA']
@@ -315,11 +315,11 @@
       id: 'w-aud-bpkp-lapangan-nokkn', role: 'SKB_AUDITOR', cat: 'NO KKN & Kejadian Lapangan Nyata',
       q: 'Kejadian lapangan langsung: Saat tim Anda baru mendarat di daerah, pejabat pemda langsung menjemput memakai mobil dinas, membayari kamar hotel, lalu di akhir kunjungan bendahara menyodorkan amplop "uang capek". Sikap NO KKN Anda?',
       star: [
-        'Tegakkan prinsip "Auditor Tanpa Biaya" (DIPA BPKP 100% membiayai transport, akomodasi, & uang harian) serta Perka BPKP No. 33/2013: tolak penjemputan/hotel gratis/amplop secara santun tetapi tegas sejak menit pertama agar bebas utang budi psikologis.',
+        'Tolak amplop dan fasilitas di luar pengaturan resmi secara santun. Koordinasikan akomodasi sesuai surat tugas dan mintakan arahan kepada ketua jika muncul potensi benturan kepentingan.',
         'Bila amplop diselipkan diam-diam tanpa sepengetahuan saat itu juga, amankan bukti utuh, lapor Ketua Tim/Dalnis, dan laporkan resmi ke Unit Pengendalian Gratifikasi (UPG BPKP) / KPK sebelum tenggat pelaporan.',
         'Jika melihat rekan/pihak internal terlibat kompromi KKN, jaga KKA independen dan manfaatkan jalur rahasia Whistleblowing System (wbs.bpkp.go.id).'
       ],
-      rubric: ['Kuasai aturan larangan fasilitas auditi (Perka BPKP 33/2013 & UU Tipikor Ps 12B)', 'Tahu alur eskalasi darurat ke UPG & WBS wbs.bpkp.go.id']
+      rubric: ['Pisahkan pengaturan dinas yang sah dari pemberian pribadi', 'Jelaskan pelaporan dan pengamanan bukti']
     },
     {
       id: 'w-tek-mutu', role: 'SKB_TEKNIK', cat: 'Mutu Konstruksi & Tata Ruang',
@@ -618,7 +618,7 @@
     if (rf === 'ALL') return INTERVIEW_CASES.filter(c => c.role === 'ALL');
     const own = INTERVIEW_CASES.filter(c => c.role === rf);
     const univ = INTERVIEW_CASES.filter(c => c.role === 'ALL');
-    return own.concat(univ);
+    return rf === 'SKB_AUDITOR' && ncState.roleFilter === rf ? own : own.concat(univ);
   }
   function visiblePraktik() {
     const rf = resolveRoleFilter();
@@ -628,6 +628,7 @@
   }
 
   function ncStopTimers() {
+    window.AuditorWritten.stop();
     if (ncState.wTimer) { clearInterval(ncState.wTimer); ncState.wTimer = null; }
     if (pauli && pauli.timer) { clearInterval(pauli.timer); pauli.timer = null; }
   }
@@ -642,16 +643,18 @@
     const d = dlg('dlg-kemen');
     const b = B();
     const pref = activeTargetBucket();
-    const auditor = pref === 'SKB_AUDITOR' || ncState.roleFilter === 'SKB_AUDITOR';
-    const tab = auditor && !['wawancara', 'psikotes'].includes(ncState.tab) ? 'wawancara' : ncState.tab;
     const rf = resolveRoleFilter();
+    const auditor = pref === 'SKB_AUDITOR' || rf === 'SKB_AUDITOR';
+    const allowed = ['wawancara', 'tertulis', 'psikotes'];
+    const tab = (auditor ? !allowed.includes(ncState.tab) : ncState.tab === 'tertulis') ? 'wawancara' : ncState.tab;
     const tabs = [
       ['wawancara', '🎙️ Wawancara STAR'],
+      ['tertulis', 'Wawancara tertulis'],
       ['pauli', '⚡ Kraepelin'],
       ['praktik', '💼 Studi Kasus'],
       ['lgd', '🗣️ Simulasi LGD'],
       ['psikotes', '🧠 Kepribadian Kerja']
-    ].filter(([id]) => !auditor || ['wawancara', 'psikotes'].includes(id)).map(([id, lbl]) => `<button type="button" class="rkg-pill ${tab === id ? 'on twk' : ''}" onclick="KemenSuite.ncTab('${id}')">${lbl}</button>`).join('');
+    ].filter(([id]) => auditor ? allowed.includes(id) : id !== 'tertulis').map(([id, lbl]) => `<button type="button" class="rkg-pill ${tab === id ? 'on twk' : ''}" onclick="KemenSuite.ncTab('${id}')">${lbl}</button>`).join('');
 
     const filterChoices = (pref
       ? [['AUTO', `🎯 ${roleShortLabel(pref)} + Umum`], [pref, `📋 Khusus ${roleShortLabel(pref)} Saja`]]
@@ -668,7 +671,9 @@
     }).join('');
 
     let body = '';
-    if (tab === 'wawancara') {
+    if (tab === 'tertulis') {
+      body = window.AuditorWritten.html();
+    } else if (tab === 'wawancara') {
       const list = visibleInterviews();
       if (ncState.wIdx >= list.length) ncState.wIdx = 0;
       const c = list[ncState.wIdx] || list[0];
@@ -691,9 +696,9 @@
           </div>
           ${ncState.wShowStar ? `
             <div class="mt-3 space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
-              <div class="font-extrabold text-amber-900">Kerangka Jawaban Ideal (Metode STAR):</div>
+              <div class="font-extrabold text-amber-900">Contoh kerangka jawaban</div>
               <ul class="list-disc space-y-1 pl-4 text-slate-800">${c.star.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-              <div class="pt-1 font-extrabold text-amber-900">Yang Dinilai Asesor Kementerian &amp; Pemda:</div>
+              <div class="pt-1 font-extrabold text-amber-900">Kriteria cek mandiri</div>
               <ul class="list-disc space-y-1 pl-4 text-slate-800">${c.rubric.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
             </div>` : ''}
           <label class="mt-3 block">
@@ -791,9 +796,9 @@
         : '';
       body = `
         <div class="mt-3 rounded-xl bg-sky-50 p-3 text-xs text-slate-700">
-          <b>Simulasi Kepribadian Kerja (Forced-Choice EPPS/PAPI ASN):</b> Tidak ada jawaban salah mutlak; pilih secara spontan &amp; konsisten (${doneN}/${PSIKOTES_PAIRS.length} terisi).
+          <b>Refleksi kebiasaan kerja.</b> Pilih perilaku yang lebih sering Anda lakukan (${doneN}/${PSIKOTES_PAIRS.length} terisi).
           ${bpkpFitNote}
-          ${doneN === PSIKOTES_PAIRS.length ? `<div class="mt-2.5 space-y-1 border-t border-base-300 pt-2.5"><b class="text-sky-900">Profil Kecenderungan Kerja Anda:</b>${summaryBars}</div>` : ''}
+          ${doneN === PSIKOTES_PAIRS.length ? `<div class="mt-2.5 space-y-1 border-t border-base-300 pt-2.5"><b class="text-sky-900">Ringkasan frekuensi pilihan</b>${summaryBars}</div>` : ''}
         </div>
         <div class="mt-3 max-h-[46vh] space-y-2 overflow-y-auto pr-1">${listHtml}</div>
         ${doneN ? '<div class="mt-2 text-right"><button type="button" class="btn btn-ghost btn-xs text-error" onclick="KemenSuite.eppsReset()">Ulangi Pilihan</button></div>' : ''}`;
@@ -821,7 +826,7 @@
     d.innerHTML = `
       <div class="modal-box max-w-2xl">
         <div class="flex items-start justify-between gap-3">
-          <div><h3 class="text-lg font-extrabold text-neutral">Lab SKB Non-CAT &amp; Studi Kasus (${pref ? esc(roleShortLabel(pref)) : 'Semua Formasi'})</h3>
+          <div><h3 class="text-lg font-extrabold text-neutral">Lab SKB Non-CAT &amp; Studi Kasus (${auditor ? 'Auditor BPKP' : pref ? esc(roleShortLabel(pref)) : 'Semua Formasi'})</h3>
           <p class="text-xs text-base-content/70">${esc(headSub)}</p></div>
           <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="KemenSuite.closeAll()" aria-label="Tutup">✕</button>
         </div>
@@ -832,6 +837,7 @@
       <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
     d.onclose = ncStopTimers;
     if (!d.open) d.showModal();
+    if (tab === 'tertulis') window.AuditorWritten.watch(d, renderNonCat);
   }
 
   /* ========================================================================
@@ -839,15 +845,13 @@
      ======================================================================== */
   function estimateDefaultScores() {
     const hist = B().getHistory ? B().getHistory() : [];
-    const resMap = B().getResults ? B().getResults() : {};
     const targetBucket = activeTargetBucket();
     const skdRecs = hist.filter(h => h.group === 'SKD_FULL').sort((a, b) => b.score - a.score);
     const skbRecs = hist.filter(h => targetBucket ? h.group === targetBucket : String(h.group || '').startsWith('SKB_'))
       .sort((a, b) => (b.score / Math.max(1, b.max)) - (a.score / Math.max(1, a.max)));
-    const psiRec = targetBucket === 'SKB_AUDITOR' ? resMap['SKB_PSI_AUDITOR-1'] : null;
     const bestSkd = skdRecs[0]?.score || 505;
     const bestSkb = skbRecs[0]?.max ? Math.round(skbRecs[0].score / skbRecs[0].max * 100) : 85;
-    const bestNonCat = psiRec?.best?.max ? Math.round(psiRec.best.score / psiRec.best.max * 100) : 85;
+    const bestNonCat = 85;
     return { bestSkd, bestSkb, bestNonCat, targetBucket: targetBucket || skbRecs[0]?.group || '' };
   }
 
@@ -861,7 +865,7 @@
     const hasNonCat = Number.isFinite(prefNonCat) && prefNonCat !== null;
     if (!calcState || calcBucket !== tb) {
       calcBucket = tb;
-      calcState = { skd: hasSkd ? prefSkd : def.bestSkd, skbCat: hasSkb ? prefSkb : def.bestSkb, nonCat: hasNonCat ? prefNonCat : def.bestNonCat, nonCatPct: defaultNonCatPct, rivalSkd: 450, _bucket: tb };
+      calcState = { skd: hasSkd ? prefSkd : def.bestSkd, skbCat: hasSkb ? prefSkb : def.bestSkb, nonCat: hasNonCat ? prefNonCat : def.bestNonCat, nonCatPct: defaultNonCatPct, psychology: 85, interview: 85, rivalSkd: 450, _bucket: tb };
     } else {
       if (hasSkd) calcState.skd = prefSkd;
       if (hasSkb) calcState.skbCat = prefSkb;
@@ -874,7 +878,10 @@
     const skdWeighted = skdPct * 0.4;
     const catWeight = Math.max(0, Math.min(100, 100 - c.nonCatPct)) / 100;
     const nonCatWeight = 1 - catWeight;
-    const skbCombined = c.skbCat * catWeight + c.nonCat * nonCatWeight;
+    const bpkp = c.nonCatPct === 50;
+    const skbCombined = bpkp
+      ? c.skbCat * 0.5 + c.psychology * 0.4 + c.interview * 0.1
+      : c.skbCat * catWeight + c.nonCat * nonCatWeight;
     const skbWeighted = skbCombined * 0.6;
     const totalFinal = skdWeighted + skbWeighted;
 
@@ -904,7 +911,7 @@
             <div class="text-right text-xs">
               <div>SKD (40%): <b>${skdWeighted.toFixed(2)}</b></div>
               <div>SKB (60%): <b>${skbWeighted.toFixed(2)}</b></div>
-              <div class="mt-1 rounded-full bg-white/20 px-2.5 py-0.5 font-bold">${zone}</div>
+              <div class="mt-1 rounded-full bg-white/20 px-2.5 py-0.5 font-bold">${bpkp ? (c.psychology < 61 ? 'Psikotes di bawah ambang 61' : 'Simulasi Auditor BPKP') : zone}</div>
             </div>
           </div>
         </div>
@@ -912,26 +919,30 @@
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
           <label class="block rounded-xl border border-base-300 p-3">
             <span class="text-xs font-bold text-slate-600">Skor SKD Anda (Target Utama 500++ / 550)</span>
-            <input type="number" min="0" max="550" value="${c.skd}" class="input input-bordered input-sm mt-1 w-full font-bold" oninput="KemenSuite.calcSet('skd', this.value)">
+            <input type="number" min="0" max="550" value="${c.skd}" class="input input-bordered input-sm mt-1 w-full font-bold" data-calc-field="skd" oninput="KemenSuite.calcSet('skd', this.value)">
           </label>
           <label class="block rounded-xl border border-base-300 p-3">
             <span class="text-xs font-bold text-slate-600">Skor SKB CAT — ${esc(skbLabel)} (0–100)</span>
-            <input type="number" min="0" max="100" value="${c.skbCat}" class="input input-bordered input-sm mt-1 w-full font-bold" oninput="KemenSuite.calcSet('skbCat', this.value)">
+            <input type="number" min="0" max="100" value="${c.skbCat}" class="input input-bordered input-sm mt-1 w-full font-bold" data-calc-field="skbCat" oninput="KemenSuite.calcSet('skbCat', this.value)">
           </label>
+          ${bpkp ? [['psychology', 'Psikotes · 40% SKB'], ['interview', 'Wawancara · 10% SKB']].map(([field, label]) => `
           <label class="block rounded-xl border border-base-300 p-3">
+            <span class="text-xs font-bold text-slate-600">${label} (0–100)</span>
+            <input type="number" min="0" max="100" value="${c[field]}" class="input input-bordered input-sm mt-1 w-full font-bold" data-calc-field="${field}" oninput="KemenSuite.calcSet('${field}', this.value)">
+          </label>`).join('') : `<label class="block rounded-xl border border-base-300 p-3">
             <span class="text-xs font-bold text-slate-600">Skor SKB Non-CAT / Wawancara (0–100)</span>
-            <input type="number" min="0" max="100" value="${c.nonCat}" class="input input-bordered input-sm mt-1 w-full font-bold" ${c.nonCatPct === 0 ? 'disabled' : ''} oninput="KemenSuite.calcSet('nonCat', this.value)">
-          </label>
+            <input type="number" min="0" max="100" value="${c.nonCat}" class="input input-bordered input-sm mt-1 w-full font-bold" ${c.nonCatPct === 0 ? 'disabled' : ''} data-calc-field="nonCat" oninput="KemenSuite.calcSet('nonCat', this.value)">
+          </label>`}
           <label class="block rounded-xl border border-base-300 p-3">
             <span class="text-xs font-bold text-slate-600">Estimasi Skor SKD Pesaing Terkuat (0–550)</span>
-            <input type="number" min="0" max="550" value="${c.rivalSkd}" class="input input-bordered input-sm mt-1 w-full font-bold" oninput="KemenSuite.calcSet('rivalSkd', this.value)">
+            <input type="number" min="0" max="550" value="${c.rivalSkd}" class="input input-bordered input-sm mt-1 w-full font-bold" data-calc-field="rivalSkd" oninput="KemenSuite.calcSet('rivalSkd', this.value)">
           </label>
         </div>
 
         <div class="mt-3">
           <div class="text-xs font-bold text-slate-600 mb-1.5">Skema Komposisi SKB (Pemda 100% CAT vs BPKP / Kementerian):</div>
           <div class="pl-chips">${presets}</div>
-          ${c.nonCatPct === 50 ? '<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"><b>📌 Skema Resmi BPKP (40% SKD + 60% SKB):</b> Porsi SKB terdiri dari <b>CAT BKN 50%</b> (30% nilai akhir), <b>Psikotes 40%</b> (24% nilai akhir · memiliki ambang batas lulus), dan <b>Wawancara 10%</b> (6% nilai akhir). Pastikan skor Non-CAT di atas mencakup kesiapan Psikotes!</div>' : ''}
+          ${c.nonCatPct === 50 ? '<div class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Simulasi BPKP TA 2026.</b> SKD menyumbang 40% nilai akhir, CAT 30%, psikotes 24% dan wawancara 6%. Ambang psikotes resmi 61. Angka awal 85 untuk psikotes dan wawancara hanya contoh. Skor latihan tidak dikonversi ke nilai resmi.</div>' : ''}
         </div>
 
         <div class="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-slate-800">
@@ -940,7 +951,7 @@
             <li>Pada simulasi ini, tambahan <b>10 poin SKD</b> bernilai sekitar <b>0,73 poin akhir</b>. Peringkat resmi mengikuti hasil peserta lain dan kuota jabatan.</li>
             ${diffSkd > 0
               ? `<li>Saat ini Anda tertinggal <b>${diffSkd} poin SKD</b>, artinya Anda butuh unggul minimal <b>+${needExtraSkbPts.toFixed(1)} poin di SKB</b> untuk menyalip total nilainya.</li>`
-              : `<li>Anda unggul <b>+${Math.abs(diffSkd)} poin SKD</b> atas pesaing tersebut — jaga stabilitas SKB >= 90 untuk mengunci peringkat 1!</li>`}
+              : `<li>Anda unggul <b>+${Math.abs(diffSkd)} poin SKD</b> atas pesaing tersebut pada simulasi ini. Peringkat akhir bergantung pada seluruh peserta.</li>`}
             <li>Jika pesaing mendapat SKB <b>80,0</b>, nilai SKB minimal Anda agar menyalipnya adalah <b>${Math.max(0, Math.min(100, needSkbToBeat80)).toFixed(1)}</b> ${needSkbToBeat80 > 100 ? '(tidak terkejar dari SKB saja — kejar target SKD 500++!)' : ''}.</li>
           </ul>
         </div>
@@ -1276,9 +1287,10 @@
     openNonCat(tab = 'wawancara', roleFilter = null) {
       ncStopTimers();
       ncState.tab = tab;
-      if (roleFilter) { ncState.roleFilter = roleFilter; ncState.wIdx = 0; ncState.wShowStar = false; }
+      if (roleFilter) { ncState.targetBucket = activeTargetBucket(); ncState.roleFilter = roleFilter; ncState.wIdx = 0; ncState.wShowStar = false; }
       renderNonCat();
     },
+    written(name) { ncStopTimers(); window.AuditorWritten.action(name); renderNonCat(); },
     ncTab(tab) { ncStopTimers(); ncState.tab = tab; renderNonCat(); },
     ncRole(r) { ncStopTimers(); ncState.roleFilter = r; ncState.wIdx = 0; ncState.wShowStar = false; renderNonCat(); },
     ncPickW(i) { ncStopTimers(); ncState.wIdx = i; ncState.wSec = 120; ncState.wShowStar = false; renderNonCat(); },
@@ -1347,7 +1359,16 @@
       if (!Number.isFinite(num)) return;
       const max = field === 'skd' || field === 'rivalSkd' ? 550 : 100;
       calcState[field] = Math.max(0, Math.min(max, num));
+      const box = document.querySelector('#dlg-kemen .modal-box');
+      const top = box?.scrollTop || 0;
       renderCalc();
+      const next = document.querySelector('#dlg-kemen .modal-box');
+      if (next) {
+        next.scrollTop = top;
+        const input = next.querySelector('[data-calc-field="' + field + '"]');
+        if (input && val === '') input.value = '';
+        input?.focus({ preventScroll: true });
+      }
     },
 
     openVault() { renderVault(); },

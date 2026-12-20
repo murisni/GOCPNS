@@ -536,4 +536,116 @@ Bagaimana hubungan kedua pernyataan dengan fakta pada catatan?`,
       ];
     })
   });
+
+  // Paket 5. Keputusan situasional dinilai terhadap syarat kasus, tanpa profil psikologis.
+  const applied = {
+    reasoning: [
+      ['Segel berhubungan dengan keutuhan berkas sebagaimana tanda terima berhubungan dengan …', 'bukti penyerahan', ['harga barang', 'tanggal produksi', 'jadwal inspeksi', 'izin pembelian'], 'Cari fungsi utama benda pertama.', 'Segel membantu memastikan keutuhan, sedangkan tanda terima mendukung klaim bahwa suatu penyerahan terjadi.'],
+      ['Tim menyebut bukti itu parsial karena hanya mencakup satu wilayah. Kata yang paling dekat dengan parsial dalam konteks ini adalah …', 'sebagian', ['sementara', 'terpadu', 'serentak', 'berurutan'], 'Baca alasan sesudah kata karena.', 'Satu wilayah hanya mencakup sebagian lingkup. Sementara berkaitan dengan waktu.'],
+      ['Setiap berkas merah diperiksa ulang. Sebagian berkas yang diperiksa ulang dikembalikan. Tidak satu pun berkas yang dikembalikan boleh diarsipkan hari ini. Apa yang pasti?', 'Sebagian berkas yang diperiksa ulang tidak boleh diarsipkan hari ini.', ['Sebagian berkas merah pasti dikembalikan.', 'Semua berkas merah dilarang masuk arsip hari ini.', 'Setiap berkas yang belum diarsipkan berwarna merah.', 'Semua berkas yang diperiksa ulang boleh diarsipkan hari ini.'], 'Lacak kelompok yang keberadaannya diketahui.', 'Berkas yang diperiksa ulang sekaligus dikembalikan pasti ada dan tidak boleh diarsipkan. Warnanya tidak diketahui.'],
+      ['Berkas A, B, C, D dan E diperiksa satu per satu. C tepat sesudah A. E paling akhir. D mendahului B dan B mendahului A. Urutan ketiga ditempati …', 'A', ['B', 'C', 'D', 'E'], 'Gabungkan pasangan yang wajib berdekatan.', 'Urutan tunggal adalah D, B, A, C, E. Posisi ketiga ditempati A.'],
+      ['Lanjutkan pola operasi berselang-seling berikut. 84, 42, 47, 23,5, 28,5, 14,25, …', '19,25', ['7,125', '17,25', '18,75', '21,25'], 'Bandingkan langkah pertama dengan langkah ketiga.', 'Operasi bergantian bagi 2 lalu tambah 5. Sesudah 14,25 tambahkan 5.'],
+      ['Empat pemeriksa dengan tempo identik memproses 72 entri dalam 30 menit. Setelah 10 menit satu orang pindah tugas. Berapa total entri selesai dalam 30 menit sejak awal jika tempo tetap?', '60', ['54', '56', '62', '66'], 'Hitung kontribusi orang yang hanya bekerja sebagian waktu.', 'Setiap orang mengerjakan 18 entri per 30 menit. Tiga orang menghasilkan 54 dan satu orang menghasilkan 6.'],
+      ['Dari 96 dokumen, 59 memiliki paraf, 52 memiliki cap dan 11 tidak memiliki paraf maupun cap. Berapa yang hanya memiliki cap?', '26', ['15', '33', '41', '44'], 'Kurangi gabungan dengan semua dokumen berparaf.', 'Gabungan berisi 85 dokumen. Dari 85 tersebut, 59 berparaf sehingga 26 hanya bercap.'],
+      ['Satu berkas dipilih secara acak dari 3 berkas merah dan 5 biru. Tanpa pengembalian, berkas kedua diambil acak. Peluang keduanya berbeda warna adalah …', '15/28', ['15/56', '13/28', '9/28', '5/8'], 'Ada dua urutan warna yang memenuhi.', 'Merah lalu biru dan biru lalu merah memberi (3 × 5 + 5 × 3)/(8 × 7) = 30/56.'],
+      ['Jika sinkronisasi berhasil maka tanda terima terbit. Jika tanda terima terbit maka status terkunci. Status ternyata tidak terkunci. Fakta yang wajib benar adalah …', 'Sinkronisasi tidak berhasil.', ['Sinkronisasi pasti berhasil.', 'Tanda terima sudah terbit.', 'Operator lupa masuk ke sistem.', 'Jaringan pasti terputus.'], 'Telusuri implikasi dari akibat yang gagal.', 'Status tidak terkunci meniadakan terbitnya tanda terima. Itu meniadakan keberhasilan sinkronisasi tanpa memastikan penyebab teknis.'],
+      ['Panah mula-mula mengarah ke barat daya. Putar 135° searah jarum jam, lalu cerminkan terhadap sumbu vertikal. Ke mana arah akhirnya?', 'Utara', ['Timur', 'Selatan', 'Barat laut', 'Timur laut'], 'Gunakan delapan arah dengan jarak 45°.', 'Tiga langkah searah jarum jam dari barat daya melewati barat dan barat laut ke utara. Cermin vertikal mempertahankan arah utara.'],
+      ['Rata-rata 12 entri semula 85. Satu nilai 46 keliru dibaca sebagai 64 ketika menghitung rata-rata itu. Berapa rata-rata setelah koreksi?', '83,5', ['82', '84', '86,5', '87'], 'Perbaiki total sebelum menghitung rata-rata baru.', 'Total terlalu tinggi 18. Koreksi rata-rata = −18/12 = −1,5 sehingga menjadi 83,5.'],
+      ['Anggaran A dan B semula 5 banding 3. Setelah 12 juta dipindah dari A ke B, keduanya sama besar. Berapa anggaran A semula dalam juta rupiah?', '60', ['24', '30', '36', '48'], 'Pemindahan sekaligus mengurangi satu sisi dan menambah sisi lain.', 'Selisih awal 24 juta sama dengan dua bagian. Satu bagian 12 juta, sehingga lima bagian bernilai 60 juta.']
+    ],
+    checking: [
+      ['Manakah salinan persis dari B8G-0O6-I17-5S2?', 'B8G-0O6-I17-5S2', ['B8G-O06-I17-5S2', 'B8G-0O6-1I7-5S2', 'B8G-0O6-I17-S52', 'B8G-0O6-I71-5S2'], 'Bandingkan tiga karakter per blok.', 'Blok kedua diawali angka nol, blok ketiga diawali huruf I dan blok terakhir dimulai angka 5.'],
+      ['Bandingkan pasangan kode 187631/187361, 431009/431009, 921407/921470, 806113/806113, 661590/661950. Berapa pasangan yang berbeda?', '3', ['0', '1', '2', '4'], 'Cek digit yang bertukar tempat.', 'Pasangan pertama, ketiga dan kelima mengandung pertukaran. Dua pasangan lain identik.'],
+      ['Nomor berurutan 071 sampai 082 seharusnya masing-masing tercatat sekali. Tercatat 071, 072, 073, 075, 076, 077, 077, 078, 080, 081, 082. Nomor mana yang hilang?', '074 dan 079', ['074 dan 077', '077 dan 079', '075 dan 080', '073 dan 078'], 'Tandai pengulangan terpisah dari celah urutan.', 'Sesudah 073 tidak ada 074 dan sesudah 078 tidak ada 079. Nomor 077 tercatat dua kali.'],
+      ['Pilih yang memenuhi ketiga aturan. Kode diawali K, dua digit berikutnya berjumlah 11 dan huruf terakhir bukan X. Setiap kode terdiri dari empat karakter.', 'K74N', ['K56X', 'K83X', 'R65N', 'K84N'], 'Saring awalan dan akhiran sebelum menjumlah.', 'K74N berawalan K, 7 + 4 = 11 dan huruf akhir N. K84N berjumlah 12.'],
+      ['Rekap A berisi 5.609, 8.017, 3.264. Rekap B berisi 5.690, 8.071, 3.246. Berapa selisih bersih total A dikurangi B?', '−117', ['−153', '−99', '117', '153'], 'Pertahankan tanda pada tiap selisih.', 'Selisih per baris −81, −54, +18. Jumlahnya −117. Jumlah absolutnya berbeda.'],
+      ['Catatan valid jika waktu mulai lebih awal dari waktu akhir dan durasi paling lama 45 menit pada hari yang sama. Pilih catatan yang valid.', '10.48–11.33', ['09.27–10.13', '12.09–12.09', '14.52–14.32', '16.45–17.31'], 'Ubah jam akhir ke menit saat melewati pergantian jam.', '10.48 hingga 11.33 tepat 45 menit. Dua rentang berdurasi 46 menit, satu nol dan satu terbalik.'],
+      ['Salin 04-12-2026 dari format hari-bulan-tahun menjadi tahun/bulan/hari tanpa mengubah tanggal.', '2026/12/04', ['2026/04/12', '2026/12/40', '2026/02/14', '2026/04/21'], 'Identifikasi dulu komponen bulan.', 'Bulan 12 tetap di tengah. Tanggal 04 berpindah ke akhir.'],
+      ['Kode valid berakhir dengan digit satuan dari jumlah empat digit sebelumnya. Kode mana valid?', '47326', ['57249', '38145', '65432', '94218'], 'Pertahankan hanya satuan jumlah empat digit.', '4+7+3+2 = 16. Kode lainnya seharusnya berakhir 8, 6, 8 dan 6 secara berurutan untuk awalan 5724, 3814, 6543 dan 9421.'],
+      ['Dari baris A/75/Y, B/70/Y, A/80/N, A/70/Y, A/60/Y, jumlahkan nilai baris berlabel A dengan status Y dan nilai minimal 70.', '145', ['75', '155', '205', '215'], 'Semua syarat harus terpenuhi bersamaan.', 'Baris pertama dan keempat lolos. Nilai batas 70 termasuk sehingga 75 + 70 = 145.'],
+      ['Jam komputer lebih cepat 7 menit dari waktu acuan. Rekaman komputer pukul 00.04 tanggal 9 Maret terjadi pada waktu acuan …', '8 Maret pukul 23.57', ['9 Maret pukul 00.11', '9 Maret pukul 00.03', '8 Maret pukul 23.53', '9 Maret pukul 23.57'], 'Perhatikan batas pergantian hari.', 'Kurangi tujuh menit dari jam komputer. Empat menit mencapai tengah malam dan tiga menit lagi kembali ke hari sebelumnya.'],
+      ['Bandingkan 8407-3195-6201 dan 8047-3196-6021. Berapa posisi digit yang tidak sama?', '5', ['2', '3', '4', '6'], 'Hitung posisi berbeda, bukan jumlah blok.', 'Blok pertama berbeda di dua posisi, kedua satu dan ketiga dua. Total lima posisi.'],
+      ['Kode disusun menurut huruf awal A sampai Z, lalu bilangan tengah dari kecil ke besar, kemudian huruf akhir A sampai Z. Mana urutan ketiga dari A12C, B2A, A9B, A12A, B1C?', 'A12C', ['A9B', 'A12A', 'B1C', 'B2A'], 'Angka tengah dibaca sebagai bilangan utuh.', 'Urutannya A9B, A12A, A12C, B1C, B2A. Angka 9 mendahului 12.']
+    ],
+    consistency: [
+      ['Rika berkata, “Setiap draf yang saya kirim ke luar tim bulan Mei telah direviu.” Temuan mana yang pasti membantahnya?', 'Satu draf bulan Mei dikirim ke mitra tanpa reviu.', ['Dua draf internal bulan Mei belum direviu.', 'Satu draf eksternal bulan April belum direviu.', 'Draf bulan Mei yang belum dikirim belum direviu.', 'Tiga draf eksternal bulan Mei direviu satu kali.'], 'Cocokkan waktu, penerima dan peristiwa.', 'Satu contoh yang memenuhi seluruh batas pernyataan tetapi tidak direviu cukup membantah kata setiap.'],
+      ['“Saya hanya meminta bantuan bila dokumen sumber tidak jelas.” Jika kalimat itu benar, apa yang pasti ketika penutur meminta bantuan?', 'Dokumen sumber tidak jelas.', ['Semua dokumen tidak jelas selalu ditanyakan.', 'Bantuan pasti diperoleh.', 'Tidak ada dokumen yang sudah diperiksa.', 'Pekerjaan pasti dihentikan.'], 'Hanya bila memperkenalkan syarat perlu.', 'Meminta bantuan mensyaratkan ketidakjelasan. Kalimat itu tidak mewajibkan bertanya setiap kali dokumen tidak jelas.'],
+      ['“Minimal tiga dari lima hari saya selesai sebelum pukul 16.00.” Catatan selesai Senin–Jumat adalah 15.58, 16.00, 15.40, 16.01, 15.59. Bagaimana hubungan klaim dengan catatan?', 'Sesuai, tepat tiga hari memenuhi.', ['Sesuai, empat hari memenuhi.', 'Bertentangan, dua hari memenuhi.', 'Bertentangan karena harus lima hari.', 'Tidak bisa diuji tanpa jam mulai.'], 'Perhatikan arti sebelum dan minimal.', 'Senin, Rabu dan Jumat sebelum pukul 16.00. Tepat pukul 16.00 tidak termasuk.'],
+      ['“Semua selisih material dilaporkan pada hari ditemukan.” Ada selisih Selasa yang baru dilaporkan Kamis. Informasi minimum apa yang masih dibutuhkan untuk memutuskan apakah kasus itu membantah klaim?', 'Apakah selisih itu material.', ['Siapa petugas jaga Kamis.', 'Jam laporan lain diterima.', 'Jumlah pemeriksa bulan itu.', 'Nama unit yang mengarsipkan.'], 'Periksa kelompok yang dibatasi oleh kata semua.', 'Jeda waktu sudah jelas. Klasifikasi material menentukan apakah aturan itu berlaku untuk kejadian ini.'],
+      ['Seseorang menyatakan, “Saya tidak pernah menyetujui pengeluaran yang saya input sendiri.” Catatan mana yang tetap selaras dengan pernyataan itu?', 'Ia menginput P dan menyetujui Q yang diinput rekannya.', ['Ia menginput dan menyetujui P atas permintaan atasan.', 'Ia menginput lalu menyetujui P pada hari berbeda.', 'Ia menginput P dan menjadi penyetuju kedua untuk P.', 'Ia menginput serta menyetujui P lewat dua akun berbeda.'], 'Pasangkan pelaku dan identitas pengeluaran.', 'Larangan berlaku jika orang dan transaksi sama. Pergantian waktu, urutan persetujuan atau akun tidak mengubah keduanya.'],
+      ['“Saya selalu memeriksa jumlah baris sebelum impor.” Log menyimpan waktu impor dan hasilnya, tanpa data pemeriksaan awal. Penilaian paling tepat?', 'Belum cukup bukti untuk menguji klaim.', ['Klaim pasti benar karena impor berhasil.', 'Klaim pasti salah karena log tidak memuat pemeriksaan.', 'Klaim terbukti jika impor selesai cepat.', 'Klaim pasti benar bila tidak ada selisih.'], 'Bedakan bukti kegiatan dan hasilnya.', 'Tidak tercatat di log yang memang tidak menyimpan tahap itu tidak sama dengan tidak dilakukan. Cari bukti pemeriksaan awal.'],
+      ['“Dari enam tugas, paling banyak dua terlambat.” Empat sudah dipastikan tepat waktu dan dua belum diketahui. Kesimpulan yang pasti adalah …', 'Batas maksimal dua tidak mungkin terlampaui.', ['Tepat dua tugas terlambat.', 'Semua tugas pasti tepat waktu.', 'Satu tugas pasti terlambat.', 'Klaim belum dapat dinilai sama sekali.'], 'Hitung skenario terburuk yang masih mungkin.', 'Kalaupun kedua tugas tersisa terlambat, jumlahnya tepat dua. Jumlah persis belum diketahui tetapi batas sudah dapat dinilai.'],
+      ['Syarat catatan lengkap adalah memiliki nomor dan tanggal. Dina berkata bahwa tidak semua catatan hari ini lengkap. Pernyataan yang harus benar jika Dina benar adalah …', 'Ada catatan yang kehilangan nomor atau tanggal atau keduanya.', ['Semua catatan hari ini kehilangan nomor.', 'Ada catatan yang pasti kehilangan kedua kolom sekaligus.', 'Tepat satu catatan hari ini tidak lengkap.', 'Setiap catatan memiliki tanggal tetapi tidak memiliki nomor.'], 'Negasikan semua, kemudian negasikan gabungan syarat.', 'Tidak semua berarti setidaknya satu gagal. Satu kolom hilang saja cukup untuk gagal.']
+    ],
+    response: [
+      ['Tim perlu angka pukul 14.00 untuk rapat. Dua dari 20 unit belum mengirim data. Ketua mengizinkan angka sementara asalkan cakupan jelas. Apa respons yang memenuhi kedua syarat?', 'Kirim rekap 18 unit berlabel sementara dan jadwalkan pembaruan.', ['Tunggu semua unit agar hanya ada satu versi meski rapat sudah selesai.', 'Gabungkan data lama dua unit tanpa membedakan periode datanya.', 'Kirim rekap 18 unit dengan judul hasil final nasional.', 'Ganti kedua data yang kosong dengan nol tanpa catatan tambahan.'], 'Pisahkan batas waktu dan status kelengkapan.', 'Angka sementara diizinkan dengan cakupan eksplisit. Data kosong tidak boleh dianggap nol.'],
+      ['Anda menemukan selisih di tabel rekan tepat sebelum dokumen disahkan. Tersedia waktu sepuluh menit untuk verifikasi bersama. Ketua meminta angka yang dapat ditelusuri. Apa tindakan awal?', 'Tunjukkan baris berbeda kepada rekan dan cocokkan ke sumber.', ['Ubah angka rekan sendiri memakai versi berkas yang paling baru.', 'Tunggu pengesahan agar koreksi bisa dimasukkan pada laporan berikut.', 'Catat nama rekan sebagai penyebab selisih sebelum menelusuri asalnya.', 'Buang baris berbeda agar angka total sesuai dengan draf sebelumnya.'], 'Cari tindakan yang menguji fakta sekaligus menjaga kerja sama.', 'Verifikasi bersama memanfaatkan waktu yang tersedia dan mempertahankan sumber angka. Versi terbaru belum tentu benar.'],
+      ['Anda harus segera meninggalkan meja saat menangani daftar identitas. Aturan mensyaratkan layar terkunci dan dokumen fisik disimpan tertutup. Apa tindakan lengkap?', 'Kunci sesi dan simpan cetakan di laci terkunci.', ['Matikan monitor dan balik cetakan di atas meja.', 'Kunci sesi dan minta tamu menjaga cetakan di meja.', 'Simpan cetakan dan biarkan sesi terbuka untuk rekan.', 'Tutup aplikasi data dan letakkan cetakan di dekat printer.'], 'Periksa dua media yang harus diamankan.', 'Pengamanan layar dan cetakan harus dilaksanakan bersama. Mematikan tampilan saja tidak mengunci sesi.'],
+      ['Ketua memberikan tugas baru dengan tenggat sama dengan tugas lama. Anda menghitung bahwa keduanya tidak mungkin selesai sendiri. Ketua berwenang mengubah prioritas dan sedang tersedia. Apa langkah pertama?', 'Sampaikan estimasi dan minta penetapan prioritas atau pembagian kerja.', ['Dahulukan yang terbaru tanpa memberi tahu dampak pada tugas lama.', 'Terima keduanya dan beri tahu keterlambatan setelah tenggat terlewati.', 'Pindahkan bagian rahasia ke rekan tanpa memastikan kewenangannya.', 'Tolak seluruh tugas baru sebelum menyampaikan sisa kapasitas kerja.'], 'Pahami siapa berwenang mengubah urutan tugas.', 'Memperlihatkan kapasitas dan opsi sejak awal memungkinkan keputusan prioritas sebelum tenggat.'],
+      ['Seorang anggota baru kesulitan memakai format KKA. Anda memiliki 15 menit dan ia wajib menyusun sendiri rancangan pertamanya. Bantuan apa yang paling sesuai?', 'Peragakan satu contoh lain lalu minta ia mencoba dan beri umpan balik.', ['Isi seluruh format atas namanya dan minta ia menyalin ke berkas final.', 'Kembalikan format tanpa catatan sampai ia menemukan sendiri kendalanya.', 'Pindahkan tugasnya ke pemeriksa lain agar format cepat terkumpul.', 'Minta ia memakai berkas lama dengan hanya mengganti tanggal dan nama.'], 'Perhatikan hasil kerja dan tujuan pengembangan.', 'Contoh berbeda disertai umpan balik menjaga tanggung jawab peserta dan memberi kesempatan berlatih.'],
+      ['Hasil pemeriksaan berulang mulai banyak salah salin. Atasan mengizinkan jeda singkat dan mengharuskan baris meragukan diperiksa ulang sebelum penyerahan. Apa strategi yang sesuai?', 'Tandai baris meragukan, ambil jeda dan cocokkan ulang ke sumber.', ['Selesaikan tanpa jeda lalu hapus penanda agar rekap tampak lengkap.', 'Periksa hanya total akhir untuk menghemat waktu pengecekan baris.', 'Lanjutkan dengan tempo dua kali lipat agar ada waktu di akhir hari.', 'Kirim semua hasil dahulu dan periksa ulang jika ada keluhan pengguna.'], 'Cari cara memulihkan fokus dan memastikan validasi.', 'Pencocokan kembali menangani risiko kesalahan per baris. Total bisa tetap sama saat dua angka saling tertukar.'],
+      ['Auditi meminta penjelasan temuan sebelum rapat. Ketua mengizinkan klarifikasi fakta terkait unit itu saja. Draf juga memuat data rahasia unit lain. Bagaimana Anda merespons?', 'Siapkan kutipan terverifikasi untuk unitnya melalui kanal resmi.', ['Kirim draf penuh dengan pesan agar tidak diteruskan ke pihak lain.', 'Tolak seluruh klarifikasi meski ketua sudah memberi izin terbatas.', 'Sampaikan identitas seluruh pelapor agar auditi mudah mencari sumber.', 'Serahkan akun baca draf bersama agar auditi memilih sendiri bagiannya.'], 'Periksa batas izin dan ruang lingkup penerima.', 'Kutipan terbatas memungkinkan klarifikasi tanpa membuka informasi yang tidak diizinkan.'],
+      ['Sesudah rapat, dua peserta mengingat tenggat yang berbeda. Anda bertugas menerbitkan notulen dan pemimpin rapat dapat dihubungi. Apa langkah yang paling menjaga kejelasan penugasan?', 'Konfirmasikan tenggat kepada pemimpin dan edarkan keputusan tertulis.', ['Pakai tenggat paling dekat agar peserta terdorong bekerja lebih cepat.', 'Pakai tanggal versi peserta senior tanpa meminta konfirmasi tambahan.', 'Cantumkan kedua tenggat sebagai keputusan yang sama-sama mengikat.', 'Hilangkan tenggat dari notulen dan biarkan tiap peserta memilih sendiri.'], 'Cari pemilik keputusan dan cara menjaganya tetap terlacak.', 'Konfirmasi kepada pengambil keputusan menyelesaikan perbedaan, lalu notulen menyamakan pemahaman seluruh peserta.']
+    ]
+  };
+  const appliedExamples = {
+    reasoning: [
+      'Kunci menjaga akses, sedangkan penutup botol menjaga isi. Hubungannya fungsi benda.',
+      'Laporan sporadis muncul sesekali. Frasa penjelas membantu menemukan makna kata.',
+      'Sebagian peserta membawa gitar. Semua pembawa gitar tampil. Jadi sebagian peserta tampil.',
+      'Jika X tepat sebelum Y dan Z mendahului X, susunan tiga orang itu Z, X, Y.',
+      '32, 16, 19, 9,5, 12,5 mengikuti operasi bagi dua lalu tambah tiga.',
+      'Dua orang membuat 20 unit dalam 10 menit. Jika satu berhenti setelah 5 menit, hasilnya 10 + 5 = 15.',
+      'Dari 20 orang, 3 tidak mengikuti kelas apa pun dan 10 mengikuti A. Peserta B saja ada 17 − 10 = 7.',
+      'Dua bola putih dan satu hitam. Peluang beda warna tanpa pengembalian = 2/3 × 1/2 + 1/3 × 2/2 = 2/3.',
+      'Jika lulus maka mendapat sertifikat, jika bersertifikat maka terdaftar. Tidak terdaftar berarti tidak lulus.',
+      'Dari utara putar 45° searah jarum jam menjadi timur laut. Cermin vertikal mengubahnya ke barat laut.',
+      'Lima data rata-rata 20. Koreksi 18 menjadi 13 menurunkan total 5 dan rata-rata menjadi 19.',
+      'Jika dua tas sekarang sama berat setelah 3 kg dipindahkan, selisih awalnya 6 kg.'
+    ],
+    checking: [
+      'H0K-51A berbeda dari HOK-51A karena angka nol berganti huruf O.',
+      'Pada 124/142 dan 553/553 ada satu pasangan tidak sama.',
+      'Urutan 21, 22, 22, 24 memiliki pengulangan 22 dan celah 23.',
+      'Untuk awalan M, jumlah angka 8 dan akhir V, kode M35V lolos semua syarat.',
+      'Selisih 30 − 25 dan 12 − 15 memberi hasil bersih 5 − 3 = 2.',
+      '09.50 sampai 10.20 berlangsung 10 + 20 = 30 menit.',
+      'Tanggal 17-08-2025 menjadi 2025/08/17 dalam format tahun/bulan/hari.',
+      'Untuk 6531, jumlah 15 memberi digit pemeriksa 5. Kode lengkapnya 65315.',
+      'Total A di atas 5 untuk A/4, A/7, B/8 adalah 7 karena hanya satu baris lolos.',
+      'Jam yang lebih cepat 3 menit menunjukkan 00.02 saat waktu sebenarnya 23.59 hari sebelumnya.',
+      '125 dan 152 berbeda di posisi kedua serta ketiga. Dua digit berbeda walau hanya sekali ditukar.',
+      'A2B, A2C, A10A sudah terurut secara huruf, nilai bilangan dan huruf akhir.'
+    ],
+    consistency: [
+      'Klaim semua paket Senin tiba dibantah satu paket Senin yang hilang, bukan oleh paket Selasa.',
+      'Masuk hanya bila punya tiket berarti orang yang masuk memiliki tiket. Pemilik tiket bisa tidak masuk.',
+      'Sebelum pukul 10.00 dipenuhi oleh 09.59. Tepat 10.00 berada di luar syarat.',
+      'Untuk menilai aturan khusus kendaraan berat, periksa dulu kategori kendaraan tersebut.',
+      'Larangan menilai usulan sendiri tetap dipatuhi bila penulis A hanya menilai usulan B milik rekan.',
+      'Daftar kehadiran tidak cukup untuk menilai apakah peserta bertanya saat rapat.',
+      'Jika 9 dari 10 peserta pasti hadir, yang absen paling banyak satu meski catatan terakhir belum masuk.',
+      'Tidak semua kotak berisi pena dan buku berarti ada kotak tanpa pena, tanpa buku, atau tanpa keduanya.'
+    ],
+    response: [
+      'Rekap sementara 6 dari 8 cabang dapat dikirim bila diberi label cakupan dan waktu pembaruan.',
+      'Dua anggota menulis tanggal berbeda. Periksa surat undangan bersama sebelum menerbitkan agenda.',
+      'Sebelum pulang, tutup akses digital dan kembalikan berkas pinjaman ke tempat penyimpanan.',
+      'Dua rapat wajib bertabrakan. Sampaikan opsi perwakilan kepada pejabat yang mengatur jadwal.',
+      'Saat melatih rumus, gunakan angka berbeda lalu minta peserta menghitung kasusnya secara mandiri.',
+      'Setelah jeda, telusuri kembali kode produk yang sempat tertukar dengan daftar induk.',
+      'Jika izin hanya mencakup satu cabang, bagikan ringkasan cabang itu tanpa data cabang lain.',
+      'Jika dua versi agenda beredar, minta keputusan penyelenggara lalu bagikan satu versi terkonfirmasi.'
+    ]
+  };
+  window.registerCPNSQuestions({
+    packId: 'psikotes_bpkp_terapan', bucket,
+    questions: Object.entries(applied).flatMap(([group, rows]) =>
+      rows.map((row, i) => {
+        const item = make(...row);
+        const q = buildQuestion(item, group, 5, i);
+        q.studyHint = { rule: q.sub, example: appliedExamples[group][i], start: item.trick };
+        return q;
+      }))
+  });
 })();
