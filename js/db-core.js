@@ -31,7 +31,7 @@
     return value;
   }
   const key = q => identity(q).key;
-  const pattern = q => identity(q).pattern;
+  const pattern = q => q.casePattern ? 'prioritas:' + q.casePattern : identity(q).pattern;
   const resolve = id => aliases.get(id) || id;
   const valid = q => q && typeof q.q === 'string' && q.q.trim() && Array.isArray(q.options)
     && q.options.length >= 2 && q.options.length <= 5

@@ -342,3 +342,23 @@
   });
   window.registerCPNSQuestions({ packId: 'skb-auditor-kasus', bucket: 'SKB_AUDITOR', questions });
 })();
+
+// Kasus uji batas khusus untuk pengulangan setelah soal metode pengawasan.
+(() => {
+  const source = 'SKB-AUD-CAT-metode-X0002';
+  const item = window.MASTER_DB.SKB_AUDITOR.find(q => q.id === source);
+  if (!item) return;
+  const reviewFamily = item.reviewFamily = 'audit-uji-batas';
+  window.registerCPNSQuestions({ bucket: 'SKB_AUDITOR', packId: 'audit-uji-batas', questions: [
+    ['Sistem membayar Rp20.000 per jam dengan plafon Rp100.000 per hari. Auditor ingin membedakan perhitungan yang mematuhi batas dari perhitungan yang mengabaikannya. Masukan mana yang paling informatif?',
+      ['1 jam', '4 jam', '5 jam', '6 jam', '0 jam'], 3,
+      'Pada 5 jam kedua rumus sama-sama menghasilkan Rp100.000. Pada 6 jam rumus tanpa batas memberi Rp120.000, sedangkan sistem yang sesuai tetap memberi Rp100.000.'],
+    ['Diskon sistem adalah 10% dari pesanan, paling banyak Rp30.000. Data uji mana yang menghasilkan diskon berbeda jika batas maksimum gagal diterapkan?',
+      ['Rp300.000', 'Rp325.000', 'Rp275.000', 'Rp250.000', 'Rp225.000'], 1,
+      'Batas tercapai pada Rp300.000. Pesanan Rp325.000 seharusnya mendapat Rp30.000. Tanpa pembatasan nilai diskonnya Rp32.500.']
+  ].map(([q,options,ans,explanation], i) => ({
+    id: 'AUD-ULANG-BATAS-' + (i+1), examType: item.examType, category: item.category, sub: item.sub,
+    reviewFamily, reviewFor: source, reviewOnly: true, fam: reviewFamily, q, options, ans, explanation,
+    trick: 'Cari masukan yang melewati batas, lalu bandingkan dua hasil yang diharapkan.'
+  })) });
+})();

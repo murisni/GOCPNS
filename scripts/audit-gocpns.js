@@ -1,0 +1,249 @@
+// node scripts/audit-gocpns.js [--review] [--csv] [--check]
+// Audit lokal bank bawaan. Tanpa akun, berkas progres, atau akses jaringan.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const noop = () => {};
+const storage = new Map();
+const ctx = vm.createContext({
+  console, addEventListener: noop, setTimeout: noop, clearTimeout: noop,
+  TextEncoder, TextDecoder, atob, btoa,
+  location: { hash: '#/materi', origin: 'http://localhost', protocol: 'http:' },
+  history: {}, navigator: {},
+  localStorage: {
+    getItem: k => storage.get(k) ?? null,
+    setItem: (k, v) => storage.set(k, v),
+    removeItem: k => storage.delete(k)
+  },
+  document: {
+    querySelector: () => null, getElementById: () => null, addEventListener: noop,
+    createElement: () => ({}), head: { appendChild: noop }, body: { appendChild: noop },
+    documentElement: { classList: { toggle: noop, add: noop, remove: noop }, setAttribute: noop }
+  }
+});
+ctx.window = ctx;
+// Sama dengan test-skd-lessons.js, hentikan sebelum perutean halaman.
+for (const [, filename] of read('index.html').matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)) {
+  const source = read(filename);
+  if (filename === 'js/app.js') {
+    assert.match(source, /\binit\(\);\s*$/);
+    vm.runInContext(source.replace(/\binit\(\);\s*$/, 'indexBuckets();'), ctx, { filename });
+    break;
+  }
+  vm.runInContext(source, ctx, { filename });
+}
+const app = vm.runInContext('({activeBank, bankTotal, interleaveTryoutPool, packsFor, findPack, ' +
+  'preparePack, prepareMeasureCycle, seen, seenKeys, seenPatterns, seenBefore, unseenInSession, ' +
+  'questions, kisi2026, reviewAlternate, materiForQuestion, feedbackHtml, orderQuestionOptions, ' +
+  'PSI_TRYOUT_SETS, skbPsikotesAuditorPack, planQIndex})', ctx);
+const testDate = Date.UTC(2026, 11, 21, 4); // 21 Desember, 12.00 WITA
+const skd = ['SKD_TWK', 'SKD_TIU', 'SKD_TKP'];
+const findings = new Map();
+const count = (list, test) => list.filter(test).length;
+const frequency = list => {
+  const out = {};
+  for (const item of list) out[item] = (out[item] || 0) + 1;
+  return out;
+};
+const letters = 'ABCDE';
+const prefix = /^(?:jawaban\s*:\s*([A-E])\b|([A-E])(?:\.(?:\s|$)|$))/i;
+const normalize = text => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const strip = text => text.replace(/^[A-E][.)]\s*/, '').trim();
+const review = process.argv.includes('--review');
+function permutations(items) {
+  return !items.length ? [[]] : items.flatMap(x =>
+    permutations(items.filter(y => y !== x)).map(rest => [x, ...rest]));
+}
+const orders = permutations([0, 1, 2, 3, 4]);
+let orderTests = 0;
+function expose(q) {
+  // markSeen tanpa menulis ulang seluruh riwayat setiap kali pindah soal.
+  app.seen.add(app.questions.resolve(q.id));
+  app.seenKeys.add(app.questions.key(q));
+  app.seenPatterns.add(app.questions.pattern(q));
+}
+function resetSeen() {
+  app.seen.clear();
+  app.seenKeys.clear();
+  app.seenPatterns.clear();
+}
+function checkReview(q, flags) {
+  // Satu peserta baru per soal. Anggap uji ulang pertama dijawab benar.
+  expose(q);
+  const day = 86400000;
+  const first = app.reviewAlternate({ id: q.id, due: testDate + day });
+  if (!first) flags.push('tanpa-variasi-1');
+  else {
+    expose(first);
+    const second = app.reviewAlternate({ id: q.id, due: testDate + 8 * day });
+    if (!second) flags.push('hanya-satu-variasi');
+  }
+  resetSeen();
+}
+function inspect(q, bucket) {
+  const flags = [];
+  if (q.options.length === 5) {
+    for (const order of orders) {
+      const rotated = app.orderQuestionOptions(q, order);
+      assert.equal(order[rotated.ans], q.ans, q.id);
+      assert.ok(order.every((old, i) => rotated.scores[i] === q.scores[old] &&
+        strip(rotated.options[i]) === strip(q.options[old])), q.id);
+      orderTests++;
+    }
+  }
+  const exp = q.explanation.trim();
+  const match = exp.match(prefix);
+  if (match && (match[1] || match[2]).toUpperCase() !== letters[q.ans]) flags.push('cek-huruf');
+  if (/^[A-E]\.?$/i.test(exp)) flags.push('hanya-huruf');
+  if (/^Tindakan skor 5\s*—/.test(exp) &&
+      normalize(exp.replace(/^Tindakan skor 5\s*—/, '')) === normalize(strip(q.options[q.ans]))) {
+    flags.push('mengulang-opsi');
+  }
+  const skill = app.kisi2026.skill(q, bucket);
+  if (['berhitung', 'cerita'].includes(skill) && /^(?:padanan kata|lawan kata)\b|>\s*</i.test(q.q)) {
+    flags.push('kosakata-numerik');
+  }
+  if (!q.trick.trim()) flags.push('cara-cepat-kosong');
+  if (!app.materiForQuestion(q)) flags.push('tanpa-tautan-materi');
+  const html = app.feedbackHtml(q, (q.ans + 1) % q.options.length);
+  if (q.source === app.kisi2026.skdSource && html.includes('Rujukan JDIH LKPP')) flags.push('label-sumber');
+  if (review) checkReview(q, flags);
+  findings.set(q.id, {
+    bucket, skill, flags, positions: [], sourceLink: /href="https:/.test(html),
+    explicit: Boolean(match?.[1]), hots: q.level === 'HOTS'
+  });
+}
+
+const summary = { active: app.bankTotal(), buckets: {}, review };
+for (const bucket of [...skd, 'SKB_AUDITOR', 'PSIKOTES_AUDITOR']) {
+  const active = app.activeBank(bucket);
+  const candidates = skd.includes(bucket) ? app.interleaveTryoutPool(bucket) : active;
+  for (const q of candidates) inspect(q, bucket);
+  const rows = candidates.map(q => findings.get(q.id));
+  summary.buckets[bucket] = {
+    active: active.length, candidates: candidates.length,
+    structuralErrors: count(active, q => !app.questions.valid(q) || q.options.length !== 5 ||
+      !q.explanation.trim() || (bucket !== 'PSIKOTES_AUDITOR' &&
+      q.scores.slice().sort().join('') !== (bucket === 'SKD_TKP' ? '12345' : '00005'))),
+    packs: bucket === 'PSIKOTES_AUDITOR' ? app.PSI_TRYOUT_SETS.map(app.skbPsikotesAuditorPack)
+      .filter(pack => pack.questions.length).length : app.packsFor(bucket).length,
+    skills: frequency(rows.map(r => r.skill || 'lainnya')),
+    hots: count(rows, r => r.hots),
+    explicit: count(rows, r => r.explicit),
+    explicitConflict: count(rows, r => r.explicit && r.flags.includes('cek-huruf')),
+    bareConflict: count(rows, r => r.flags.includes('hanya-huruf') && r.flags.includes('cek-huruf')),
+    sourceLinks: count(rows, r => r.sourceLink), flags: frequency(rows.flatMap(r => r.flags))
+  };
+}
+
+// Uji bias panjang. Bila seri, gunakan nilai harapan dari pilihan terpanjang.
+function longestScore(q) {
+  const sizes = q.options.map(s => strip(s).length);
+  const top = Math.max(...sizes);
+  const scores = q.scores.filter((_, i) => sizes[i] === top);
+  return scores.reduce((sum, v) => sum + v, 0) / scores.length;
+}
+const measurement = app.prepareMeasureCycle(testDate);
+const index = app.planQIndex();
+summary.measure = measurement.state ? {
+  unique: new Set(Object.values(measurement.state.forms).flat()).size,
+  days: Object.entries(measurement.state.forms).map(([day, ids]) => ({
+    day, count: ids.length, inCandidates: count(ids, id => findings.has(id)),
+    flagsInCandidates: frequency(ids.flatMap(id => findings.get(id)?.flags || [])),
+    tkpLongest: ids.map(id => index.get(id)).filter(q => q.category === 'TKP')
+      .reduce((n, q) => n + longestScore(q), 0)
+  }))
+} : measurement.missing;
+const full = app.packsFor('SKD_FULL');
+const runs = [];
+let firstShortage = null;
+for (const { key } of full) {
+  // Bangun ulang daftar seperti saat menekan Mulai. Seluruh butir dianggap dibuka.
+  const pack = app.preparePack(app.findPack(key));
+  const qs = pack.questions;
+  assert.equal(pack.minutes, 100);
+  assert.equal(new Set(qs.map(q => q.id)).size, 110);
+  assert.deepEqual(frequency(qs.map(q => q.category)), { TWK: 30, TIU: 35, TKP: 45 });
+  const score = qs.filter(q => q.category === 'TKP').reduce((n, q) => n + longestScore(q), 0);
+  runs.push({
+    key, repeated: count(qs, app.seenBefore), novel: count(app.unseenInSession(qs), Boolean),
+    labels: new Set(qs.map(q => findings.get(q.id).skill)).size,
+    vocabulary: count(qs, q => findings.get(q.id).flags.includes('kosakata-numerik')),
+    tkpShortest: qs.filter(q => q.category === 'TKP').reduce((n,q) => n + ctx.CPNSProgress.optionShape(q).short, 0),
+    tkpLongest: score
+  });
+  qs.forEach((q, i) => {
+    findings.get(q.id).positions.push('P' + pack.no + '-N' + (i + 1));
+    expose(q);
+  });
+  if (!firstShortage) {
+    const { missing } = app.prepareMeasureCycle(testDate);
+    if (missing?.length) firstShortage = { after: pack.no, missing };
+  }
+}
+summary.full = {
+  runs, unique: app.seen.size, firstShortage,
+  tkpShortestMean: runs.reduce((n,r) => n + r.tkpShortest, 0) / runs.length,
+  tkpLongestMean: runs.reduce((n, r) => n + r.tkpLongest, 0) / runs.length,
+  tkpLongestAtLeast166: count(runs, r => r.tkpLongest >= 166)
+};
+resetSeen();
+summary.auditor = [];
+for (let attempt = 1; attempt <= 3; attempt++) {
+  const pack = app.preparePack(app.findPack('SKBFULL-SKB_AUDITOR'));
+  summary.auditor.push({
+    attempt, size: pack.questions.length, minutes: pack.minutes,
+    repeated: count(pack.questions, app.seenBefore),
+    novel: count(app.unseenInSession(pack.questions), Boolean)
+  });
+  pack.questions.forEach(expose);
+}
+
+const rows = [...findings].filter(([, r]) => r.flags.length);
+summary.flagged = rows.length;
+summary.orderTests = orderTests;
+function report() {
+  if (process.argv.includes('--check')) {
+    for (const [bucket, stats] of Object.entries(summary.buckets)) {
+      assert.equal(stats.structuralErrors, 0, bucket);
+    }
+    assert.ok(full.length >= 23);
+    assert.equal(summary.measure.unique, 330);
+    assert.equal(summary.full.unique, full.length * 110, 'ID soal berulang dalam simulasi berurutan');
+    assert.ok(runs.every(r => r.labels === 21 && r.tkpLongest < 166 && r.tkpShortest < 166));
+    assert.ok(runs.slice(0,4).every(r => r.novel === 110), 'Pola berulang di empat paket awal');
+    assert.ok(Object.values(summary.transfer).every(Boolean));
+    assert.equal(summary.flagged, 0, JSON.stringify(rows.slice(0, 5)));
+  }
+  if (!process.argv.includes('--csv')) {
+    console.log(JSON.stringify(summary, null, 2));
+    return;
+  }
+  console.log('id,kelompok,tipe,indikator,paket_dan_nomor_simulasi');
+  for (const [id, r] of rows) {
+    console.log([id, r.bucket, r.skill, r.flags.join(' '), r.positions.join(' ')]
+      .map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(','));
+  }
+  console.error(JSON.stringify(summary, null, 2));
+}
+
+// Uji kode pindah perangkat hanya dengan progres sintetis di Map lokal.
+async function checkTransfer() {
+  const { logKey, measureKey, reviewKey } = ctx.CPNSProgress;
+  const sample = {
+    [logKey]: [{ at: testDate, type: 'ukur' }],
+    [measureKey]: measurement.state || { at: testDate },
+    [reviewKey]: { 'SKD-TIU-EB-273': { id: 'SKD-TIU-EB-273', stage: 0, attempts: 0, at: testDate, reason: 'baca', score: 0, due: testDate + 86400000 } }
+  };
+  for (const [key, value] of Object.entries(sample)) storage.set(key, JSON.stringify(value));
+  const decoded = await ctx.Auth._fromCode(await ctx.Auth._toCode(false));
+  summary.transfer = Object.fromEntries(Object.entries(sample).map(([key, value]) =>
+    [key, JSON.stringify(decoded[key]) === JSON.stringify(value)]));
+}
+checkTransfer().then(report).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

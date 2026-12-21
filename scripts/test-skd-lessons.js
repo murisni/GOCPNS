@@ -45,7 +45,9 @@ for (const filename of scripts) {
     vm.runInContext(source.replace(/\binit\(\);\s*$/, 'indexBuckets();'), context, { filename });
     break;
   }
-  vm.runInContext(source, context, { filename });
+  // Akses fungsi gabung hanya di VM uji, tanpa memuat sesi asli.
+  const testSource = filename === 'js/auth.js' ? source.replace('window.Auth = {', 'window.Auth = { testMerge: merge,') : source;
+  vm.runInContext(testSource, context, { filename });
 }
 
 vm.runInContext(`
@@ -608,6 +610,38 @@ vm.runInContext(`
     }
   }
   const index = planQIndex();
+  const prioritas = [...candidates.values()].filter(q => q.casePattern);
+  assert.equal(prioritas.length, 576);
+  assert.equal(new Set(prioritas.map(questions.pattern)).size, 72);
+  for (const q of prioritas) {
+    assert.doesNotMatch([q.q,...q.options,q.explanation,q.trick].join(' '), /@\\w+/, q.id);
+    assert.equal(q.reasons.length, 5);
+    const rotated = orderQuestionOptions(q, [3, 0, 4, 1, 2]);
+    const picked = rotated.scores.indexOf(4);
+    const { comparison: html, guide, explanation } = skdStudy.feedback(rotated, picked);
+    assert.ok(html.includes('Pilihanmu · ' + LETTERS[picked] + ' (+4)'), q.id);
+    assert.ok(html.includes('Opsi terbaik · ' + LETTERS[rotated.ans] + ' (+5)'), q.id);
+    assert.ok(guide.includes('Untuk soal sejenis') && guide.includes('Contoh lain'), q.id);
+    assert.ok(explanation.includes('Lihat 3 opsi lainnya'), q.id);
+    assert.ok(!explanation.includes('Skor 4 —') && !explanation.includes('Skor 5 —'), q.id);
+    for (const score of [1, 2, 3]) {
+      const letter = LETTERS[rotated.scores.indexOf(score)];
+      assert.ok(explanation.includes('Skor ' + score + ' — <b>Opsi ' + letter + '.</b>'), q.id);
+      assert.ok(explanation.includes(escText(q.reasons[q.scores.indexOf(score)])), q.id);
+    }
+    assert.ok(html.includes(escText(q.reasons[q.scores.indexOf(4)])), q.id);
+    assert.ok(html.includes(escText(q.reasons[q.ans])), q.id);
+  }
+  for (const id of ['SKD-TIU-EB-69','SKD-TIU-EB-298','SKD-TKP-EB-343','SKD-TKP-EB-568','SKD-TWK-EB-409']) {
+    assert.ok(index.has(id) && !isActiveQuestion(index.get(id)) && !isPlanningSkdQuestion(index.get(id)), id);
+  }
+  const andi = orderQuestionOptions(index.get('SKD-TIU-EB-79'), [4,3,2,1,0]);
+  assert.equal(andi.ans, 1);
+  assert.match(feedbackHtml(andi,0), /membalik implikasi/);
+  assert.match(feedbackHtml(andi,0), /Cara cepat[\\s\\S]*Untuk soal sejenis[\\s\\S]*Pembahasan[\\s\\S]*membalik implikasi/);
+  assert.doesNotMatch(feedbackHtml(andi,andi.ans), /Pilihanmu ·|Untuk soal sejenis/);
+  assert.doesNotMatch(feedbackHtml(andi,null,true), /Pilihanmu ·/);
+  assert.doesNotMatch(feedbackHtml(andi,0), /Jawaban: E/);
   for (const [id, action] of [[432, /nomor laporan/], [119, /antrean verifikasi/], [128, /kepala unit/],
       [249, /dua jam/], [266, /kebutuhan akses/], [483, /progres dan tenggat/]]) {
     const q = index.get('SKD-TKP-EB-' + id);
@@ -811,6 +845,16 @@ vm.runInContext(`
   for (const filter of ['ALL', 'TWK', 'TIU', 'TKP']) {
     App.setMateriGroup(filter);
     assert.ok(topics.every(t => !displayed(t)), filter);
+  }
+  // Sesi lima soal yang tersimpan tetap bisa dibuka lewat draf.
+  for (const selected of ['TWK', 'TIU', 'TKP']) {
+    for (const [skill, , main] of skdStudy.syllabus[selected]) {
+      assert.ok(MATERI.some(t => t.id === main && t.group === selected), main);
+      const key = 'FOKUS-' + selected + '-' + skill;
+      const drill = findPack(key);
+      assert.equal(drill.questions.length, 5, key);
+      assert.ok(drill.questions.every(q => kisi2026.skill(q, 'SKD_' + selected) === skill), key);
+    }
   }
   assert.ok(planPoolTopics({ test: 'SKD' }).every(t => !t.theme || t.theme === 'Pola TIU'));
   assert.ok(rkGlobalTopics('TWK').every(t => !t.theme));
@@ -1284,7 +1328,14 @@ vm.runInContext(String.raw`
   try {
     let rendered = '';
     shell = (_, html) => { rendered = html; };
+    renderTryout();
+    assert.equal(rendered.split('class="ui-choice-card"').length - 1, 2);
+    assert.ok(rendered.includes('href="#/skd"'));
+    const skbPath = activeSkbBucket() ? '#/skb/' + activeSkbBucket() : '#/profil';
+    assert.ok(rendered.includes('href="' + skbPath + '"'));
     renderHome();
+    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 9);
+    assert.deepEqual(NAV_MAIN.map(item => item[1]), ['Beranda', 'Materi', 'Tryout', 'Planning']);
     assert.match(rendered, /href="#\/planning">Ukur skor awal/);
     renderPlanning();
     assert.match(rendered, /Siapkan tes/);
@@ -1357,6 +1408,17 @@ vm.runInContext(String.raw`
     recordMeasuredResult(exam, { ...summary, total: 550 });
     assert.equal(measureState().results[1].score, 5);
     assert.equal(measureState().results[1].empty, 109);
+    const mk = progressTools.measureKey, rk = progressTools.reviewKey;
+    const restored = Auth.testMerge({ [mk]: measureState() }, {});
+    assert.equal(restored[mk].results[1].score, 5);
+    const firstAttempt = restored[mk].attempts[1];
+    const outdated = { ...measureState(), results: {}, attempts: {} };
+    const merged = Auth.testMerge({ [mk]: outdated }, restored);
+    assert.deepEqual(merged[mk].attempts[1], firstAttempt);
+    assert.equal(merged[mk].results[1].score, 5);
+    assert.equal(Auth.testMerge({ [mk]: { ...outdated, forms: {} } }, restored)[mk].results[1].score, 5);
+    assert.equal(Auth.testMerge({ [mk]: { ...outdated, at: now } }, restored)[mk].at, now);
+    assert.ok(!Auth.testMerge(restored, { cpns_daily_log_reset_at: now })[mk]);
     const originalJalur = studyJalur;
     try {
       studyJalur = 'KHUSUS';
@@ -1405,6 +1467,12 @@ vm.runInContext(String.raw`
     recordSkillReviewResult({ pack: { skillReview: review.id, reviewDue: review.due }, novel: [true] }, { answered: 1, total: 5, max: 5 }, now);
     const stageTwo = skillReviews()[review.id];
     assert.equal(stageTwo.stage, 1);
+    const fromPhone = { [rk]: { [review.id]: review } };
+    const fromLaptop = { [rk]: { [review.id]: stageTwo } };
+    for (const combined of [Auth.testMerge(fromPhone,fromLaptop), Auth.testMerge(fromLaptop,fromPhone)]) {
+      assert.equal(combined[rk][review.id].stage, 1);
+      assert.equal(combined[rk][review.id].due, stageTwo.due);
+    }
     assert.equal(progressTools.calendarDay(now, stageTwo.due), 8);
     recordSkillReviewResult({ pack: { skillReview: review.id, reviewDue: review.due }, novel: [true] }, { answered: 1, total: 5, max: 5 }, now);
     assert.equal(skillReviews()[review.id].stage, 1);

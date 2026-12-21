@@ -73,7 +73,7 @@ function prepareMeasureCycle(at = Date.now()) {
     const bucket = 'SKD_' + c;
     const dedicated = (BANK[bucket] || []).filter(q => q.measureOnly && questions.valid(q) && !inMeasureBank(q) && kisi2026.inScope(q, bucket));
     const general = advancedSkdPool(bucket).filter(q => !q.tiuPatternTryout);
-    return [c, dedicated.concat(general).filter(isPlanningSkdQuestion)];
+    return [c, dedicated.concat(general).filter(q => !q.casePattern && isPlanningSkdQuestion(q))];
   }));
   const built = progressTools.measuredForms({
     pools, excluded, pattern: questions.pattern,
@@ -237,7 +237,7 @@ async function openMeasureDay(day) {
     toast('Paket sudah berubah atau pernah terbuka. Siapkan siklus baru untuk pengukuran.');
     renderPlanning();
   };
-  if (m.edition !== progressTools.edition || qs.length !== 110 || measureStamp(qs) !== m.stamps[day] || wasExposed()) return invalidate();
+  if (m.edition !== progressTools.edition || qs.length !== 110 || qs.some(q => q.pendingReview) || measureStamp(qs) !== m.stamps[day] || wasExposed()) return invalidate();
   const ok = await ask({ title: 'Mulai tes mandiri Hari ' + day + '?', text: 'Waktu 100 menit tetap berjalan saat halaman ditutup atau ditinggalkan.', ok: 'Mulai sekarang' });
   if (!ok || measureState() !== m || m.attempts[day] || m.results[day]) return;
   if (wasExposed()) return invalidate();
@@ -283,37 +283,54 @@ function scheduleSkillReview(q, reason, score, at = Date.now()) {
   const updated = old && old.stage < 2
     ? { ...old, reason, score, at }
     : { id, reason, score, at, due: nextReview(0, at), stage: 0, attempts: 0 };
+  if (!reviewAlternate(updated)) return null;
   data[id] = updated;
   store.set(progressTools.reviewKey, Object.fromEntries(Object.entries(data).sort(([, a], [, b]) => b.at - a.at).slice(0, 90)));
   return updated;
 }
+// Simpan hanya metadata statis. Reservasi, riwayat, dan draf diperiksa saat memilih.
+const reviewTags = new WeakMap();
+function reviewTag(q, bucket) {
+  if (!reviewTags.has(q)) {
+    const hint = window.studyHintFor(q, q.category);
+    reviewTags.set(q, { skill: kisi2026.skill(q, bucket), kind: hint.kind, rule: hint.rule });
+  }
+  return reviewTags.get(q);
+}
 function reviewAlternate(entry) {
   const source = planQIndex().get(questions.resolve(entry.id));
   if (!source) return null;
+  const seed = entry.id + ':' + entry.due;
+  const reserved = new Set(reservedFinalKeys());
+  const available = q => q.id !== source.id && !q.pendingReview && !inMeasureBank(q) &&
+    !reserved.has(questions.key(q)) && !seenBefore(q);
   const authored = source.materiId && MATERI.find(t => t.id === source.materiId)?.reviewQuestions;
   if (authored) {
-    const fresh = authored.filter(q => q.fam === source.fam && q.id !== source.id && !seenBefore(q));
-    return shuffle(fresh, entry.id + ':' + entry.due)[0] || null;
+    const fresh = authored.filter(q => q.fam === source.fam && available(q));
+    if (fresh.length) return shuffle(fresh, seed)[0];
   }
-  const bucket = reviewBucket(source, { group: '' });
+  const bucket = bucketOfId[source.id] === 'PSIKOTES_AUDITOR' ? 'PSIKOTES_AUDITOR' : reviewBucket(source, {group: ''});
   if (!bucket) return null;
-  const fingerprint = questions.pattern(source);
-  const hint = window.studyHintFor(source, source.category);
-  const dedicated = (BANK[bucket] || []).filter(q => q.reviewOnly && !inMeasureBank(q));
-  const ordinary = activeBank(bucket).concat(dedicated).filter(q => questions.valid(q) && q.id !== source.id &&
-    questions.pattern(q) !== fingerprint && !seenBefore(q) && !seenPatterns.has(questions.pattern(q)));
-  const srcSkill = kisi2026.skill(source, bucket);
-  const score = q => {
-    if (srcSkill && kisi2026.skill(q, bucket) !== srcSkill) return 0;
-    const other = window.studyHintFor(q, q.category);
-    const sameHint = hint.kind && hint.kind === other.kind;
-    const sameFamily = source.fam && q.fam === source.fam;
-    const sameSub = source.sub && source.sub !== 'Umum' && q.sub === source.sub;
-    if (sameHint) return 4 + Number(!!sameFamily) + Number(!!sameSub);
-    return sameFamily && sameSub && hint.rule === other.rule ? 2 : 0;
-  };
-  const matched = ordinary.map(q => ({ q, score: score(q) })).filter(item => item.score > 0);
-  return shuffle(matched, entry.id + ':' + entry.due).sort((a, b) => b.score - a.score)[0]?.q || null;
+  const tag = reviewTag(source, bucket), fingerprint = questions.pattern(source);
+  let best = 0, matched = [];
+  for (const q of BANK[bucket] || []) {
+    if (q.reviewOnly ? q.reviewFor && q.reviewFor !== source.id : !isActiveQuestion(q)) continue;
+    const other = reviewTag(q, bucket);
+    if (tag.skill && other.skill !== tag.skill) continue;
+    const family = !!source.fam && source.fam === q.fam;
+    const sub = source.sub && source.sub !== 'Umum' && q.sub === source.sub;
+    const hint = tag.kind && tag.kind === other.kind;
+    if (q.reviewOnly && !q.reviewFor && !hint) continue;
+    if (source.reviewFamily && source.reviewFamily !== q.reviewFamily) continue;
+    if (!tag.skill && !sub && !family && !hint) continue;
+    if (bucket === 'PSIKOTES_AUDITOR' && !sub) continue;
+    const rank = q.reviewOnly ? 30 : (family ? 8 : 0) + (hint ? 6 : 0) + (sub ? 3 : 0) + (tag.rule === other.rule ? 2 : 0) + 1;
+    if (rank < best || !available(q) || !questions.valid(q) ||
+        questions.pattern(q) === fingerprint || seenPatterns.has(questions.pattern(q))) continue;
+    if (rank > best) { best = rank; matched = []; }
+    matched.push(q);
+  }
+  return shuffle(matched, seed)[0] || null;
 }
 function recordSkillReviewResult(curExam, result, at = Date.now()) {
   const id = curExam.pack.skillReview;
@@ -341,12 +358,13 @@ function paintSkillReviews() {
   const rows = entries.map(e => {
     const q = planQIndex().get(questions.resolve(e.id));
     const title = q?.sub || 'Soal yang pernah ditinjau';
-    const state = e.stage === 2 ? 'Sudah tepat dua kali pada soal berbeda' : dueForReview(e) ? 'Siap diuji' : 'Uji kembali ' + reviewDates.format(e.due);
+    const ready = dueForReview(e) && !!q && (activeExamSummary(s => s.pack.key === 'ULANG-' + e.id + '-' + e.due) || reviewAlternate(e));
+    const state = e.stage === 2 ? 'Sudah tepat dua kali pada soal berbeda' : dueForReview(e) ? (ready ? 'Siap diuji' : 'Variasi baru belum tersedia') : 'Uji kembali ' + reviewDates.format(e.due);
     return `<li><div><strong>${esc(title)}</strong><span>${esc(progressTools.labels[e.reason] || '')} · ${esc(state)}</span></div>
-      ${dueForReview(e) && q ? `<button class="btn btn-primary btn-sm" data-review-id="${esc(e.id)}" onclick="App.startSkillReview(this.dataset.reviewId)">Uji sekarang</button>` : ''}</li>`;
+      ${ready ? `<button class="btn btn-primary btn-sm" data-review-id="${esc(e.id)}" onclick="App.startSkillReview(this.dataset.reviewId)">Uji sekarang</button>` : ''}</li>`;
   });
   d.innerHTML = `<div class="modal-box study-progress-modal">
-    <header class="study-progress-title"><div><h2 id="skill-reviews-title">Uji ulang kelemahan</h2><p>Uji dengan soal berbeda setelah jeda satu hari, lalu tujuh hari.</p></div>
+    <header class="study-progress-title"><div><h2 id="skill-reviews-title">Uji ulang kelemahan</h2><p>Uji kompetensi yang sama setelah satu hari, lalu tujuh hari. Pola soal bisa berbeda.</p></div>
     <form method="dialog"><button class="btn btn-sm btn-ghost" aria-label="Tutup jadwal uji ulang">×</button></form></header>
     ${rows.length ? `<ul class="study-progress-list">${rows.join('')}</ul>` : '<p class="study-progress-empty">Pilih penyebab kesalahan dari pembahasan soal untuk menambah jadwal.</p>'}
   </div><form method="dialog" class="modal-backdrop"><button aria-label="Tutup">Tutup</button></form>`;
@@ -429,7 +447,7 @@ function openSkillFeedback(id) {
   d.querySelector('#skill-feedback-form').onsubmit = event => {
     event.preventDefault();
     const saved = scheduleSkillReview(q, d.querySelector('#skill-error-reason').value, score);
-    if (!saved) return;
+    if (!saved) return toast('Variasi baru untuk kompetensi ini belum tersedia. Pelajari kembali materi pada pembahasan.');
     d.close();
     toast('Uji ulang tercatat untuk ' + reviewDates.format(saved.due) + '.');
   };

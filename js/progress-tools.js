@@ -140,6 +140,6 @@
   }
   window.CPNSProgress = {
     days, minutes, edition, logKey, measureKey, reviewKey, labels, blueprint,
-    dateKey, dateOffset, calendarDay, optionShape, measuredForms, mergeDaily
+    dateKey, dateOffset, calendarDay, optionShape, isMeasureCandidate, measuredForms, mergeDaily
   };
 })();

@@ -1,4 +1,4 @@
-/* v37 — Pengingat belajar TIU & TWK (notifikasi). Dimuat setelah app.js.
+/* v37 — Pengingat belajar (notifikasi). Dimuat setelah app.js.
    Cara kerja: izin diminta lewat tombol; jadwal dicek berdasarkan jam sebenarnya selama web/PWA terbuka
    (tab terbuka atau aplikasi terpasang masih berjalan). Web statis tanpa server tidak bisa mengirim notifikasi saat browser ditutup total. */
 (function () {
@@ -10,13 +10,15 @@
   var S = load(), timer = null;
   function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 
-  /* ---------- isi pesan: merotasi TIU, TWK, SKB (sesuai target profil), & Planning ---------- */
+  /* ---------- isi pesan: merotasi TIU, TWK, TKP, SKB (sesuai target profil), & Planning ---------- */
   function readJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function buildMsg() {
     var tgt = readJson('cpns_target_v1') || {};
     var plan = readJson('cpns_plan_v1');
-    var slot = S.n % 4;
-    if (slot === 3 && plan && plan.days) {
+    var groups = ['TIU', 'TWK', 'TKP'];
+    if (tgt.bucket && (!plan || plan.test !== 'SKD')) groups.push('SKB');
+    var slot = S.n % (groups.length + (plan && plan.days ? 1 : 0));
+    if (slot === groups.length && plan && plan.days) {
       return {
         title: 'Cek jadwal Planning ' + plan.days + ' hari! 📅',
         body: 'Pastikan target belajar & tryout adaptif hari ini tuntas agar nilai tembus 500++.',
@@ -24,7 +26,7 @@
         grp: 'PLAN'
       };
     }
-    var grp = slot === 0 ? 'TIU' : slot === 1 ? 'TWK' : 'SKB';
+    var grp = groups[slot];
     var skbCat = tgt.bucket ? String(tgt.bucket).replace(/^SKB_/, '') : '';
     var topics = (window.MATERI || []).filter(function (t) {
       if (t.hidden || !t.tips || !t.tips.length) return false;
@@ -39,6 +41,7 @@
     if (tip.length > 130) tip = tip.slice(0, 127).replace(/\s+\S*$/, '') + '…';
     var title = grp === 'TIU' ? 'AYO belajar rumus TIU! 🧮'
       : grp === 'TWK' ? 'AYO belajar TWK HOTS! 🇮🇩'
+      : grp === 'TKP' ? 'Latih penilaian situasi TKP'
       : 'AYO kuasai SKB ' + (skbCat || 'Formasi') + '! 🎯';
     var fallbackUrl = grp === 'SKB' ? (tgt.bucket ? '#/skb/' + tgt.bucket : '#/skb') : '#/';
     return {
@@ -90,7 +93,7 @@
     var warn = perm === 'denied' ? '<p class="ntf-warn">Notifikasi sedang diblokir di browser. Buka pengaturan situs (ikon gembok di address bar) dan izinkan Notifikasi, lalu buka dialog ini lagi.</p>'
       : perm === 'unsupported' ? '<p class="ntf-warn">Browser ini belum mendukung notifikasi web. Di iPhone, pasang web ke Layar Utama dulu (iOS 16.4 ke atas).</p>' : '';
     el.innerHTML = '<div class="ntf-box"><div class="ntf-ic">🔔</div><h2 class="ntf-h">Pengingat belajar SKD, SKB &amp; Planning</h2>' +
-      '<p class="ntf-p">Mau diingatkan belajar? Notifikasi bergantian untuk <b>TIU</b>, <b>TWK</b>, <b>SKB bidang targetmu</b>, dan <b>jadwal Planning</b> akan muncul otomatis. Pilih jarak waktunya:</p>' +
+      '<p class="ntf-p">Mau diingatkan belajar? Notifikasi bergantian untuk <b>TIU</b>, <b>TWK</b>, <b>TKP</b>, <b>SKB bidang targetmu</b>, dan <b>jadwal Planning</b> akan muncul otomatis. Pilih jarak waktunya:</p>' +
       '<div class="ntf-chips">' + chips + '</div>' + warn +
       '<p class="ntf-note">Pengingat berjalan selama web/aplikasi ini masih terbuka di browser. Jika browser ditutup total, pengingat berhenti.</p>' +
       '<div class="ntf-act"><button type="button" class="ntf-btn ntf-main" id="ntf-on"' + (perm === 'unsupported' || perm === 'denied' ? ' disabled' : '') + '>' + (S.on ? 'Simpan' : 'Aktifkan') + '</button>' +
@@ -104,7 +107,7 @@
     el.querySelector('#ntf-on').onclick = function () {
       S.asked = Date.now(); S.mins = sel;
       var done = function (p) {
-        if (p === 'granted') { S.on = true; S.next = Date.now() + S.mins * 60000; save(S); start(); close(); toast({ title: 'Pengingat aktif ✅', body: 'Kamu akan diingatkan belajar TIU & TWK setiap ' + S.mins + ' menit.', url: '#/' }); }
+        if (p === 'granted') { S.on = true; S.next = Date.now() + S.mins * 60000; save(S); start(); close(); toast({ title: 'Pengingat aktif ✅', body: 'Kamu akan diingatkan belajar setiap ' + S.mins + ' menit.', url: '#/' }); }
         else { save(S); open(false); }
       };
       var r = Notification.requestPermission(function (p) { done(p); });

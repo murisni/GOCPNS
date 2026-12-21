@@ -91,7 +91,7 @@
     summary: 'Lacak arah, posisi, warna, dan jumlah secara terpisah pada tiga jenis soal resmi.',
     sections: [
       page('Serial gambar',
-        '<p>Dalam kisi-kisi resmi <strong>KepmenPANRB 674/2026</strong>, soal <strong>Serial Gambar</strong> menempatkan 3 hingga 5 panel berurutan dan meminta Anda menentukan konfigurasi langkah berikutnya. Jangan pernah mencoba menghafalkan keseluruhan isi panel sekaligus! Pecah pemindaian memakai metode <strong>Filter Atribut Tunggal</strong>:</p>'
+        '<p>Di latihan <strong>Serial Gambar</strong> ini, amati 3 hingga 5 panel berurutan untuk menentukan langkah berikutnya. Jumlah panel adalah contoh latihan GOCPNS. Pecah pemindaian memakai metode <strong>Filter Atribut Tunggal</strong>:</p>'
         + figSerialSvg
         + '<table class="table table-sm"><thead><tr><th>Urutan Cek Atribut</th><th>Hal yang Diamati</th><th>Trik Eliminasi Cepat di Opsi A–E</th></tr></thead><tbody>'
         + '<tr><td><strong>1. Bentuk &amp; Jumlah Sisi</strong></td><td>Bertambah +1 sisi (segitiga → segiempat → segilima), berkurang −1, atau tetap.</td><td>Coret segera opsi yang bentuk luar atau jumlah sisinya melenceng!</td></tr>'

@@ -10,6 +10,7 @@
     'cpns_wrong_qids_v1', 'cpns_jalur_v1', 'cpns_interview_notes_v1', 'cpns_pauli_best_v1',
     'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1',
     'cpns_trik_progress_v1',
+    window.CPNSProgress.measureKey, window.CPNSProgress.reviewKey,
     window.CPNSProgress.logKey, 'cpns_daily_log_reset_at'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -27,6 +28,68 @@
     let j = {}; try { j = await r.json(); } catch (e) { throw new Error('Server akun tidak merespons dengan benar. Periksa alamat Worker di js/auth.js.'); }
     if (!r.ok) throw new Error(j.error || 'Terjadi kesalahan.');
     return j;
+  }
+
+  const time = value => Number.isSafeInteger(value) && value > 0 && value < 8640000000000000;
+  const inRange = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+  function checkedMeasure(m, reset) {
+    const { days, edition, minutes } = window.CPNSProgress;
+    if (!dict(m) || !time(m.at) || m.at <= reset || m.edition !== edition ||
+        !dict(m.forms) || !dict(m.stamps) || !dict(m.attempts) || !dict(m.results) ||
+        !Array.isArray(m.patterns) || m.patterns.length !== days.length * 110 ||
+        !m.patterns.every(n => inRange(n, 0xffffffff))) return null;
+    const state = { at: m.at, edition, forms: {}, stamps: {}, patterns: m.patterns, attempts: {}, results: {} };
+    for (const day of days) {
+      const ids = m.forms[day], stamp = m.stamps[day], attempt = m.attempts[day], result = m.results[day];
+      if (!Array.isArray(ids) || ids.length !== 110 || !ids.every(id => typeof id === 'string' && id.length && id.length < 250) ||
+          typeof stamp !== 'string' || !/^\d{1,10}$/.test(stamp)) return null;
+      state.forms[day] = ids;
+      state.stamps[day] = stamp;
+      if (attempt != null) {
+        if (!time(attempt.at) || attempt.deadline !== attempt.at + minutes * 60000) return null;
+        state.attempts[day] = { at: attempt.at, deadline: attempt.deadline };
+      }
+      if (result == null) continue;
+      if (!time(result.at)) return null;
+      if (result.invalid === true) { state.results[day] = { invalid: true, at: result.at }; continue; }
+      const { at, score, max, seconds, empty, parts } = result;
+      if (!attempt || max !== 550 || !inRange(empty,110) || !inRange(seconds, minutes * 60) ||
+          !dict(parts) || !inRange(parts.TWK,150) || !inRange(parts.TIU,175) || !inRange(parts.TKP,225) ||
+          parts.TWK + parts.TIU + parts.TKP !== score) return null;
+      state.results[day] = { at, score, max, seconds, empty, parts: { TWK: parts.TWK, TIU: parts.TIU, TKP: parts.TKP } };
+    }
+    return new Set(Object.values(state.forms).flat()).size === days.length * 110 ? state : null;
+  }
+
+  function mergeStudy(a, b, out, reset) {
+    const { reviewKey, measureKey, labels, days } = window.CPNSProgress;
+    const reviews = new Map();
+    for (const source of [b, a]) {
+      if (!dict(source[reviewKey])) continue;
+      for (const [id, e] of records(source[reviewKey])) {
+        if (!dict(e) || e.id !== id || !time(e.at) || e.at <= reset || !Object.hasOwn(labels, e.reason) ||
+            !inRange(e.stage,2) || (e.stage < 2 && !time(e.due)) || (e.score != null && !inRange(e.score,5)) ||
+            !inRange(e.attempts, 100000) || (reviews.get(id)?.at || 0) >= e.at) continue;
+        reviews.set(id, { id, reason: e.reason, score: e.score, at: e.at, stage: e.stage, attempts: e.attempts,
+          due: e.stage < 2 ? e.due : null, ...(inRange(e.last,5) ? {last: e.last} : {}) });
+      }
+    }
+    if (reviews.size || reset) out[reviewKey] = Object.fromEntries([...reviews].sort((x,y) => y[1].at - x[1].at).slice(0,90));
+    const incoming = checkedMeasure(a[measureKey], reset), local = checkedMeasure(b[measureKey], reset);
+    if (!incoming && !local) {
+      if (reset && b[measureKey]?.at <= reset) out[measureKey] = null;
+      return;
+    }
+    const cycle = !local || incoming?.at > local.at ? incoming : local;
+    // Hanya gabung hasil untuk paket identik. Jangan membuka kembali kesempatan yang sudah dipakai.
+    if (incoming && local && incoming.at === local.at && days.every(day =>
+        incoming.stamps[day] === local.stamps[day] && incoming.forms[day].every((id,i) => id === local.forms[day][i]))) {
+      for (const day of days) {
+        if (!local.attempts[day] && incoming.attempts[day]) cycle.attempts[day] = incoming.attempts[day];
+        if (!local.results[day] && incoming.results[day]) cycle.results[day] = incoming.results[day];
+      }
+    }
+    out[measureKey] = cycle;
   }
 
   /* gabung dua data progres tanpa menghilangkan apa pun */
@@ -134,6 +197,7 @@
     };
     const logKey = window.CPNSProgress.logKey;
     const resetLogAt = Math.max(Number(a.cpns_daily_log_reset_at) || 0, Number(b.cpns_daily_log_reset_at) || 0);
+    mergeStudy(a,b,out,resetLogAt);
     if (resetLogAt || Array.isArray(a[logKey]) || Array.isArray(b[logKey])) {
       out.cpns_daily_log_reset_at = resetLogAt;
       out[logKey] = window.CPNSProgress.mergeDaily(a[logKey], b[logKey]).filter(event => event.at > resetLogAt);
@@ -236,7 +300,7 @@
   function restore(data) {
     const before = snapshot(), merged = merge(data, before), written = [];
     for (const key of KEYS.concat(EXTRA_KEYS)) {
-      if (merged[key] == null) continue;
+      if (merged[key] == null && !(key === window.CPNSProgress.measureKey && Object.hasOwn(merged,key))) continue;
       if (!wr(key, merged[key])) {
         for (const restored of written) del(restored);
         for (const restored of written) if (Object.hasOwn(before, restored)) wr(restored, before[restored]);
@@ -556,7 +620,7 @@
     d.innerHTML = `
       <div class="modal-box max-w-sm">
         <h3 id="profile-backup-title" class="text-center text-lg font-extrabold">${fromOnboard ? 'Pulihkan progres belajar' : 'Pindahkan progres'}</h3>
-        <p class="mt-1 text-center text-sm text-base-content/70">Buka file cadangan atau tempel kode progres. Cadangan berisi progres saat disalin dan akan digabung dengan progres di perangkat ini.</p>
+        <p class="mt-1 text-center text-sm text-base-content/70">Buka file cadangan atau tempel kode progres. Cadangan menggabungkan riwayat, jadwal uji ulang, dan siklus pengukuran terbaru. Selesaikan tes sebelum berpindah perangkat karena draf ujian hanya tersimpan di perangkat asal.</p>
         <div class="mt-4 flex flex-wrap gap-2">
           ${fromOnboard ? '' : '<button type="button" id="bk-download" class="btn btn-outline flex-1">Unduh file progres</button>'}
           <button type="button" id="bk-open-file" class="btn btn-primary flex-1">Buka file cadangan</button>

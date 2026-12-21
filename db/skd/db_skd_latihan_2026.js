@@ -103,7 +103,7 @@
   const tiu = [
     {
       id: 'SKD-TIU-X9701', topicId: 'tiu-silogisme-kasus-v25', sub: 'Verbal - Silogisme',
-      q: 'Setiap dokumen yang ditayangkan sudah disunting. Setiap dokumen yang disunting telah diperiksa identitasnya atau mendapat pengecualian tertulis. Sebagian laporan baru gagal pemeriksaan identitas dan tidak mendapat pengecualian tertulis. Kesimpulan yang pasti benar adalah…',
+      q: 'Setiap dokumen yang ditayangkan sudah disunting. Setiap dokumen yang disunting telah lolos pemeriksaan identitas atau mendapat pengecualian tertulis. Sebagian laporan baru gagal pemeriksaan identitas dan tidak mendapat pengecualian tertulis. Kesimpulan yang pasti benar adalah…',
       options: ['Semua laporan baru tidak dapat ditayangkan.', 'Semua dokumen yang diperiksa identitasnya sudah ditayangkan.', 'Sebagian laporan baru tidak ditayangkan.', 'Sebagian dokumen yang ditayangkan tidak disunting.', 'Sebagian laporan baru tetap mendapat pengecualian tertulis.'],
       ans: 2, trick: 'Telusuri syarat dari akibat ke awal ketika kedua alternatif gagal.',
       explanation: 'Dokumen yang gagal pemeriksaan dan tidak mendapat pengecualian tidak memenuhi syarat untuk disunting. Karena penyuntingan adalah syarat tayang, laporan yang dimaksud pada premis ketiga tidak ditayangkan.'

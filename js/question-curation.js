@@ -67,6 +67,10 @@
     for (const [bucket, list] of Object.entries(bank)) {
       const templates = new Map();
       for (const q of list) {
+        if (q.pendingReview) {
+          archive.set(q.id, q.pendingReview);
+          continue;
+        }
         // Contoh dan soal wajib merupakan bagian dari progres bab.
         if (workshopOwners.has(q.id) || q.hotsBatch === 'skd-latihan-2026') continue;
         if (!valid(q) || !String(q.explanation || '').trim()) {
