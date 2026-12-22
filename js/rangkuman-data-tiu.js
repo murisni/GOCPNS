@@ -399,6 +399,28 @@
               a: '4/5',
               fast: '(1 − 1/2) + (1/2 − 1/3) + (1/3 − 1/4) + (1/4 − 1/5) = 1 − 1/5 = <b>4/5</b>.'
             }
+          },
+          {
+            type: 'card',
+            span: 2,
+            accent: 'gold',
+            title: '8 Jurus Hitung Cepat TIU (Ringkas &amp; Mudah Dipahami)',
+            badge: 'Praktis',
+            badgeTone: 'hot',
+            table: {
+              headers: ['Jurus', 'Pola', 'Cara Cepat', 'Contoh'],
+              rows: [
+                ['<b>1. Akar dalam Akar</b>', '<code>√(a ± 2√b)</code>', 'Cari 2 angka yang jika ditambah = <i>a</i> dan dikali = <i>b</i>, lalu beri tanda akar pada keduanya (tanda ikut soal; angka besar di depan untuk tanda −).', '<code>√(12 + 2√35) = √7 + √5</code>'],
+                ['<b>2. Akar Tak Terhingga</b>', '<code>√(n ± √(n ± …))</code>', 'Cari 2 angka berurutan yang hasil kalinya = <i>n</i>. Tanda <b>+</b> ambil angka besar, tanda <b>−</b> ambil angka kecil.', '<code>√(20 − √(20 − …))</code> (4×5) = <b>4</b>'],
+                ['<b>3. Pangkat Kembar</b>', 'Penjumlahan berulang pangkat sama', 'Hitung jumlah suku yang sama lalu ubah ke perkalian. Kali: pangkat ditambah. Bagi: pangkat dikurangi.', '<code>(3⁵⁰ + 3⁵⁰ + 3⁵⁰) ÷ 3⁴⁸ = (3¹ × 3⁵⁰) ÷ 3⁴⁸ = 3³ = 27</code>'],
+                ['<b>4. Selisih Kuadrat</b>', '<code>a² − b²</code>', 'Tidak perlu dikuadratkan satu per satu. Pecah menjadi <code>(a + b)(a − b)</code>.', '<code>120² − 119² = (239)(1) = 239</code>'],
+                ['<b>5. Masukkan ke Dalam Akar (P vs Q)</b>', '<code>a√b</code> vs angka lain', 'Masukkan angka di luar akar ke dalam akar dengan dikuadratkan: <code>a√b = √(a² × b)</code>, lalu bandingkan.', '<code>5√6</code> vs <code>6</code> → <code>√(25×6)</code> vs <code>√36</code> → <code>√150 &gt; √36</code>'],
+                ['<b>6. Deret Pasangan</b>', '<code>(1−2)+(3−4)+…+(99−100)</code>', 'Hitung hasil 1 pasangan kurung, lalu kalikan banyaknya pasangan (angka terakhir ÷ 2).', '<code>50 pasang × (−1) = −50</code>'],
+                ['<b>7. Angka Kembar Selisih 1</b>', '<code>n² − (n−1)(n+1)</code>', 'Bilangan tengah kuadrat dikurang (kiri × kanan) selalu = <b>1</b> (kalau dibalik jadi <b>−1</b>).', '<code>2027² − (2026 × 2028) = 1</code>'],
+                ['<b>8. Perkalian Pecahan Berantai</b>', '<code>(1−1/2)×(1−1/3)×…×(1−1/n)</code>', 'Ubah ke pecahan biasa (<code>1/2 × 2/3 × … × (n−1)/n</code>). Angka tengah saling coret, sisa pembilang depan per penyebut belakang.', '<code>(1−1/2)×…×(1−1/50) = 1/50</code>']
+              ]
+            },
+            core: 'Untuk soal gabungan perbandingan <b>P vs Q</b>, bereskan tiap bagian dengan jurus di atas satu per satu, lalu tutup dengan <b>Jurus 5</b> (masukkan angka luar ke dalam akar) agar tidak perlu menebak desimal.'
           }
         ]
       },

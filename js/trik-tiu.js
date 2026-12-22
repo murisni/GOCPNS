@@ -227,6 +227,31 @@
       [`Setiap 12,5% adalah seperdelapan bagian. Membagi ${integer(m1)} dan ${m2} oleh 8 menghasilkan bilangan bulat kecil (${m1 / 8} dan ${m2 / 8}).`, `Pembagian dengan setengah menggandakan ${k3} menjadi ${t3}, sehingga hasil bersihnya ${integer(answer)}.`]);
   });
 
+  set(fractions, 'perkalian-domino', 'Perkalian pecahan berantai', {
+    summary: '(1 − 1/2)(1 − 1/3)…(1 − 1/n) → angka tengah saling coret, sisa pembilang awal per penyebut akhir',
+    rumus: `(1 − ${frac(1, 'k')})(1 − ${frac(1, 'k+1')})…(1 − ${frac(1, 'n')}) = ${frac('k − 1', 'n')}`,
+    trikInti: 'Ubah tiap kurung menjadi pecahan biasa lalu coret angka tengah secara menyilang. Jika mulai dari (1 − 1/2) sampai (1 − 1/n), langsung ambil 1/n.',
+    jebakan: 'Menghitung semua pecahan satu per satu dari kiri ke kanan, padahal hampir semua angkanya langsung tercoret.'
+  }, i => {
+    const start = i % 2 === 0 ? 2 : 3 + ((i >> 1) % 4);
+    const n = start === 2 ? 15 + 5 * (i >> 1) : 18 + 6 * (i >> 1) + start;
+    const answer = rational(start - 1, n);
+    const s1 = start, s2 = start + 1;
+    const expr = `(1 − ${frac(1, s1)}) × (1 − ${frac(1, s2)}) × … × (1 − ${frac(1, n)})`;
+    const expanded = `${frac(s1 - 1, s1)} × ${frac(s2 - 1, s2)} × … × ${frac(n - 1, n)}`;
+    const distractors = uniqueRationals(answer, [
+      rational(start, n),
+      rational(start - 1, n - 1),
+      rational(1, n),
+      rational(start - 1, n + 1),
+      rational(n - 1, n)
+    ]);
+    return result(`Hitung nilai ${expr}.`, answer, distractors,
+      [`Ubah jadi pecahan biasa: ${expanded}. Angka tengah (${s1} sampai ${n - 1}) saling mencoret menyilang.`, `Tersisa angka atas paling kiri (${start - 1}) per angka bawah paling kanan (${n}), yaitu ${display(answer)}.`],
+      [`Setiap faktor (1 − 1/m) sama dengan (m − 1)/m. Setelah dikalikan beruntun, pembilang dan penyebut yang sama saling habis.`, `Hasil akhirnya ${frac(start - 1, n)}, disederhanakan menjadi ${display(answer)}.`],
+      [`Bayangkan barisan domino yang saling menjatuhkan: penyebut pecahan depan langsung dicoret pembilang pecahan berikutnya.`, `Yang selamat hanya ujung paling kiri di atas (${start - 1}) dan ujung paling kanan di bawah (${n}).`]);
+  });
+
   /* ========================================================================
      2. PERKALIAN DAN PEMBAGIAN (8 set × 16 = 128 soal)
      ======================================================================== */
@@ -389,11 +414,11 @@
       [`Tanyakan bilangan mana yang jika dikalikan dengan dirinya memberi ${c}. Jawabannya ${k}.`, `Setelah dimasukkan, bilangan yang kuadratnya ${h * h} adalah ${h}; yang kuadratnya ${r * r} adalah ${r}. Terakhir kurangi dua.`]);
   });
 
-  set(roots, 'akar-dua-bentuk', 'Pecah akar bersarang menjadi dua akar', {
-    summary: '√((m+n) + 2√(mn)) = √m + √n · cari dua angka berjumlah depan & berproduk dalam',
-    rumus: `√(m + n + 2√(mn)) = √m + √n`,
-    trikInti: 'Pastikan koefisien di depan akar dalam adalah 2. Cari dua bilangan yang jika dijumlahkan = angka depan dan jika dikalikan = isi akar dalam.',
-    jebakan: 'Lupa bahwa rumus mensyaratkan angka 2 tepat di depan akar bagian dalam.'
+  set(roots, 'akar-dua-bentuk', 'Akar dalam akar (tanda tambah)', {
+    summary: '√(a + 2√b) = √m + √n · cari 2 angka: ditambah = a, dikali = b',
+    rumus: `√(a + 2√b) = √m + √n (dengan m + n = a dan m × n = b)`,
+    trikInti: 'Pastikan ada angka 2 di depan akar dalam. Cari dua angka yang ditambah = angka depan dan dikali = isi akar dalam, lalu beri tanda akar keduanya. Contoh: √(12 + 2√35) = √7 + √5.',
+    jebakan: 'Lupa mengecek angka 2 di depan akar bagian dalam sebelum mencari pasangan angkanya.'
   }, i => {
     const a = [2, 3, 5, 6][i % 4], b = [7, 10, 11, 13][Math.floor(i / 4)];
     const correct = `√${a} + √${b}`;
@@ -404,10 +429,10 @@
       [`Luaskan bayangan persegi bersisi √${a} + √${b}. Luas dua persegi kecilnya ${a} dan ${b}, dan dua petak silang masing-masing berluas √${a * b}.`, `Luas tersebut tepat sama dengan isi akar. Panjang sisinya adalah ${correct}.`]);
   });
 
-  set(roots, 'akar-selisih', 'Akar bersarang dengan tanda kurang', {
-    summary: '√((m+n) − 2√(mn)) = √besar − √kecil (tidak pernah negatif)',
-    rumus: `√(m + n − 2√(mn)) = √m − √n dengan m > n`,
-    trikInti: 'Setelah menemukan pasangan bilangan m dan n, wajib letakkan akar yang lebih besar di depan karena akar kuadrat utama tidak boleh negatif.',
+  set(roots, 'akar-selisih', 'Akar dalam akar (tanda kurang)', {
+    summary: '√(a − 2√b) = √besar − √kecil · cari 2 angka: ditambah = a, dikali = b',
+    rumus: `√(a − 2√b) = √m − √n (dengan m + n = a, m × n = b, dan m > n)`,
+    trikInti: 'Cari dua angka yang ditambah = angka depan dan dikali = isi akar dalam. Pakai tanda kurang dan wajib taruh angka yang lebih besar di depan agar hasilnya tidak negatif. Contoh: √(12 − 2√35) = √7 − √5.',
     jebakan: 'Menulis √kecil − √besar yang bernilai negatif.'
   }, i => {
     const a = [2, 3, 5, 6][i % 4], b = [7, 10, 11, 13][Math.floor(i / 4)];
@@ -500,11 +525,68 @@
       [`Berbeda dari kuadrat, pangkat tiga tiap angka 0–9 menghasilkan digit akhir yang unik semua.`, `Cukup hafal dua pasangan yang bertukar tempat (2↔8 dan 3↔7) untuk langsung membaca hasil ${n} tanpa coba-coba.`]);
   });
 
-  set(roots, 'pangkat-sekutu', 'Faktorkan pangkat sekutu bilangan besar', {
-    summary: 'Tarik pangkat terkecil keluar kurung agar angka ribuan langsung tercoret',
-    rumus: `aⁿ − aⁿ⁻² = aⁿ⁻²(a² − 1) · aⁿ + aⁿ⁻¹ = aⁿ⁻¹(a + 1)`,
-    trikInti: 'Jika melihat pangkat tahun (misal 2^2025 − 2^2023), keluarkan pangkat terkecilnya sebagai faktor sekutu sehingga isi kurung langsung menyederhanakan penyebut.',
-    jebakan: 'Mengira a^2025 − a^2023 = a^2 (mengurangkan pangkat pada operasi pengurangan).'
+  set(roots, 'akar-tak-terhingga', 'Akar tak terhingga', {
+    summary: '√(n ± √(n ± …)): cari 2 angka berurutan yang dikali = n (+ besar, − kecil)',
+    rumus: `n = k(k + 1) ⇒ tanda + hasil k + 1 · tanda − hasil k`,
+    trikInti: 'Jangan bingung dengan titik-titik tak terhingga! Cari dua angka berurutan yang hasil kalinya n. Jika tandanya +, ambil yang besar; jika tandanya −, ambil yang kecil. Contoh: √(20 − √(20 − …)) (4 × 5, tanda −) = 4.',
+    jebakan: 'Salah memilih angka besar saat tandanya kurang (−), atau mencari dua faktor yang tidak berurutan.'
+  }, i => {
+    const k = 2 + Math.floor(i / 2);
+    const isPlus = i % 2 === 0;
+    const n = k * (k + 1);
+    const sign = isPlus ? '+' : '−';
+    const answer = isPlus ? k + 1 : k;
+    const other = isPlus ? k : k + 1;
+    const expr = `√(${n} ${sign} √(${n} ${sign} √(${n} ${sign} …)))`;
+    const distractors = uniqueInts(answer, [other, n, answer + 2, Math.max(1, answer - 1)], 1);
+    return result(`Tentukan nilai dari ${expr}.`, answer, distractors,
+      [`Cari dua angka berurutan yang dikali = ${n}, yaitu ${k} dan ${k + 1}.`, `Karena tandanya ${sign}, ambil yang lebih ${isPlus ? 'besar' : 'kecil'}, yaitu ${answer}.`],
+      [`Misalkan hasilnya x > 0, maka x = √(${n} ${sign} x) ⇒ x² ${isPlus ? '−' : '+'} x − ${n} = 0.`, `Faktorkan menjadi (x − ${answer})(x + ${other}) = 0. Karena nilai akar selalu positif, diperoleh x = ${answer}.`],
+      [`Pola di dalam akar mengulang dirinya sendiri tanpa ujung.`, `Mengganti bagian yang berulang dengan x membuat soal berubah menjadi persamaan sederhana dengan dua faktor berurutan ${k} × ${k + 1} = ${n}.`]);
+  });
+
+  set(roots, 'rumah-akar', 'Memasukkan angka ke dalam akar (P vs Q)', {
+    summary: 'Masukkan angka luar ke dalam akar dengan dikuadratkan: a√b = √(a² × b)',
+    rumus: `a√b = √(a² × b) · bandingkan isi akar saat kedua nilai positif`,
+    trikInti: 'Agar mudah dibandingkan tanpa kalkulator, masukkan angka di luar akar ke dalam tanda akar dengan cara dikuadratkan, lalu bandingkan langsung angkanya. Contoh: 5√6 vs 6 → √(25 × 6) vs √36 → √150 > √36.',
+    jebakan: 'Lupa mengkuadratkan angka luar saat dimasukkan ke dalam akar (mengira 5√6 = √30).'
+  }, i => {
+    const opts = ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Hubungan P dan Q tidak dapat ditentukan'];
+    const cases = [
+      ['5√6', '6', 150, 36, 0],
+      ['4√3', '7', 48, 49, 1],
+      ['3√5', '6', 45, 36, 0],
+      ['6√2', '2√18', 72, 72, 2],
+      ['5√2', '8', 50, 64, 1],
+      ['7', '3√6', 49, 54, 1],
+      ['4√5', '9', 80, 81, 1],
+      ['3√8', '6√2', 72, 72, 2],
+      ['5√3', '8', 75, 64, 0],
+      ['10', '4√6', 100, 96, 0],
+      ['2√11', '7', 44, 49, 1],
+      ['3√7', '8', 63, 64, 1],
+      ['6√3', '10', 108, 100, 0],
+      ['4√7', '11', 112, 121, 1],
+      ['5√5', '11', 125, 121, 0],
+      ['4√12', '8√3', 192, 192, 2]
+    ];
+    const [pText, qText, pIn, qIn, ansIdx] = cases[i];
+    const cmp = pIn === qIn ? '=' : pIn > qIn ? '>' : '<';
+    const explainSide = (txt, inside) => txt.includes('√')
+      ? `${txt} = √(${txt.split('√')[0]}² × ${txt.split('√')[1]}) = √${inside}`
+      : `${txt} = √${inside}`;
+    return result(`Diketahui P = ${pText} dan Q = ${qText}. Manakah hubungan yang benar antara P dan Q?`,
+      opts[ansIdx], opts.filter((_, idx) => idx !== ansIdx),
+      [`Masukkan angka luar ke dalam akar (dikuadratkan): P = ${explainSide(pText, pIn)} dan Q = ${explainSide(qText, qIn)}.`, `Bandingkan isi akarnya: √${pIn} ${cmp} √${qIn}, jadi ${opts[ansIdx]}.`],
+      [`Gunakan aturan a√b = √(a² × b) untuk a, b > 0, sehingga P² = ${pIn} dan Q² = ${qIn}.`, `Karena ${pIn} ${cmp} ${qIn} dan keduanya positif, maka ${opts[ansIdx]}.`],
+      [`Sulit menebak nilai desimal akar di luar kepala.`, `Mengubah keduanya ke bentuk satu akar utuh membuat kita cukup membandingkan dua bilangan bulat biasa: ${pIn} dan ${qIn}.`]);
+  });
+
+  set(roots, 'pangkat-sekutu', 'Penjumlahan dan pembagian pangkat kembar', {
+    summary: 'Suku kembar dijumlahkan → hitung berapa buah lalu kali; dibagi → kurangi pangkat',
+    rumus: `aⁿ + aⁿ + … (a kali) = a¹ × aⁿ = aⁿ⁺¹ · aⁿ − aⁿ⁻² = aⁿ⁻²(a² − 1)`,
+    trikInti: 'Jika angka berpangkat kembar dijumlahkan, hitung ada berapa buah lalu ubah jadi perkalian (basis sama: kali = pangkat ditambah, bagi = pangkat dikurangi). Contoh: (3⁵⁰ + 3⁵⁰ + 3⁵⁰) ÷ 3⁴⁸ = (3¹ × 3⁵⁰) ÷ 3⁴⁸ = 3⁵¹ ÷ 3⁴⁸ = 3³ = 27. Bila selisih pangkatnya berbeda, tarik pangkat terkecil keluar kurung.',
+    jebakan: 'Mengira 3⁵⁰ + 3⁵⁰ + 3⁵⁰ = 9⁵⁰ atau mengurangkan pangkat saat operasi pengurangan (a²⁰²⁵ − a²⁰²³ ≠ a²).'
   }, i => {
     const b = 2 + (i % 3), n = 2020 + i, isMinus = i % 2 === 0;
     const x = isMinus ? n - 2 : n - 1;
@@ -541,9 +623,9 @@
      ======================================================================== */
   const algebra = 'Aljabar hitung cepat';
   set(algebra, 'selisih-kuadrat-besar', 'Selisih kuadrat dua bilangan besar', {
-    summary: 'a² − b² = (a + b)(a − b) · jangan kuadratkan satu per satu',
+    summary: 'a² − b² = (a + b)(a − b) · tidak perlu dikuadratkan satu per satu',
     rumus: `a² − b² = (a + b)(a − b)`,
-    trikInti: 'Jumlahkan kedua angka, lalu kalikan dengan selisihnya. Jauh lebih cepat daripada menghitung kuadrat ribuan dua kali.',
+    trikInti: 'Tidak perlu menghitung kuadratnya satu per satu. Cukup kalikan hasil jumlah dengan hasil selisihnya. Contoh: 120² − 119² = (120 + 119)(120 − 119) = 239 × 1 = 239.',
     jebakan: 'Mengira a² − b² = (a − b)².'
   }, i => {
     const a = 1016 + 14 * i, d = 9 + i, b = a - d, sum = a + b, answer = sum * d;
@@ -568,11 +650,11 @@
       [`Dua bilangan berjumlah ${sum}. Bayangkan dipisah sama rata terlebih dahulu, masing-masing ${frac(sum, 2)}.`, `Agar salah satunya lebih besar ${d}, pindahkan setengah selisih dari bagian kecil ke bagian besar. Bagian besar menjadi ${a}.`]);
   });
 
-  set(algebra, 'titik-tengah', 'Bandingkan hasil kali dengan titik tengah sama', {
-    summary: '(n−a)(n+a) − (n−b)(n+b) = b² − a² · pusat n² langsung habis',
-    rumus: `(n − a)(n + a) − (n − b)(n + b) = b² − a²`,
-    trikInti: 'Jika kedua pasangan bilangan punya titik tengah n yang sama, coret saja n² karena saling menghapus; tinggal hitung b² − a².',
-    jebakan: 'Terbalik urutan tanda menjadi a² − b² sehingga tanda positif/negatifnya salah.'
+  set(algebra, 'titik-tengah', 'Angka kembar selisih 1 & titik tengah sama', {
+    summary: 'n² − (n−1)(n+1) = 1 · dibalik jadi −1 · umum: (n−a)(n+a) − (n−b)(n+b) = b² − a²',
+    rumus: `n² − (n − 1)(n + 1) = 1 · (n − 1)(n + 1) − n² = −1`,
+    trikInti: 'Jika angka tengah dikuadratkan lalu dikurangi hasil kali angka kiri dan kanannya (selisih 1), hasilnya selalu 1 (jika posisinya dibalik hasilnya −1). Contoh: 2027² − (2026 × 2028) = 1. Untuk jarak a dan b berbeda, cukup hitung b² − a².',
+    jebakan: 'Terbalik urutan tanda sehingga salah positif/negatif.'
   }, i => {
     const n = 270 + 17 * i, a = 8 + i, b = 3 + i % 4, answer = b * b - a * a;
     return result(`Tentukan (${n - a} × ${n + a}) − (${n - b} × ${n + b}).`, answer,
@@ -709,6 +791,27 @@
       logic = [`Membagi ${m} dengan seper-${d} berarti menanyakan ada berapa potongan berukuran 1/${d} di dalam ${m}, yaitu ${d} kali lipat.`, `Nilai itu langsung bisa dibandingkan terhadap pengali ${d2} tanpa menghitung penuh.`];
     }
     return result(q, opts[ansIdx], opts.filter((_, j) => j !== ansIdx), fast, formula, logic);
+  });
+
+  set(algebra, 'deret-pasangan', 'Deret penjumlahan berpasangan', {
+    summary: 'Hitung hasil 1 pasangan lalu kali jumlah pasang (angka terakhir ÷ 2)',
+    rumus: `(1 − 2) + (3 − 4) + … + ((2p − 1) − 2p) = p × (−1) = −p`,
+    trikInti: 'Jangan jumlahkan satu per satu dari depan sampai belakang! Hitung hasil satu pasangan kurung, lalu kalikan dengan banyaknya pasangan (angka terakhir ÷ 2). Contoh: (1 − 2) + (3 − 4) + … + (99 − 100) = 50 pasang × (−1) = −50.',
+    jebakan: 'Mengalikan isi satu pasang dengan angka terakhir (100), bukan jumlah pasangnya (50), atau salah tanda plus/minus.'
+  }, i => {
+    const p = 20 + 5 * i;
+    const last = 2 * p;
+    const flipped = i % 2 === 1;
+    const answer = flipped ? p : -p;
+    const expr = flipped
+      ? `(2 − 1) + (4 − 3) + … + (${last} − ${last - 1})`
+      : `(1 − 2) + (3 − 4) + … + (${last - 1} − ${last})`;
+    const pairVal = flipped ? 1 : -1;
+    const distractors = uniqueInts(answer, [-answer, flipped ? last : -last, answer + 1, answer - 1], 2);
+    return result(`Tentukan hasil dari ${expr}.`, answer, distractors,
+      [`Hitung satu pasangan: ${flipped ? '2 − 1 = +1' : '1 − 2 = −1'}. Banyaknya pasangan = ${last} ÷ 2 = ${p} pasang.`, `Kalikan: ${p} × (${flipped ? '+1' : '−1'}) = ${answer}.`],
+      [`Ada ${last} bilangan berurutan yang dibagi menjadi ${last} ÷ 2 = ${p} pasangan bernilai sama (${flipped ? '+1' : '−1'}).`, `Jumlah total = ${p} × (${pairVal}) = ${answer}.`],
+      [`Setiap pasangan dua angka menghasilkan selisih yang persis sama.`, `Karena dua angka digabung menjadi satu pasang, banyaknya pasangan cukup separuh dari angka terakhir (${last} ÷ 2 = ${p}).`]);
   });
 
   /* ========================================================================

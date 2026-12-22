@@ -27,7 +27,9 @@
     ['tiu-tipe-baru-v36', ['SKD-TIU-X0605', 'SKD-TIU-X0644']],
     ['tiu-analitis-kecukupan-v38', ['SKD-TIU-X3904']],
     ['tiu-numerik-terapan-v38', ['SKD-TIU-X3805', 'SKD-TIU-X3842']],
-    ['tiu-logika-bersyarat-v38', ['SKD-TIU-X8003', 'SKD-TIU-X8004']]
+    ['tiu-logika-bersyarat-v38', ['SKD-TIU-X8003', 'SKD-TIU-X8004']],
+    ['tiu-pecahan-persen-kasus-v25', ['SKD-TIU-HC01', 'SKD-TIU-HC02', 'SKD-TIU-HC03', 'SKD-TIU-HC04']],
+    ['tiu-perbandingan-kuantitatif-kasus-v25', ['SKD-TIU-HC05', 'SKD-TIU-HC06', 'SKD-TIU-HC07', 'SKD-TIU-HC08', 'SKD-TIU-HC09', 'SKD-TIU-HC10']]
   ].flatMap(([topic, ids]) => ids.map(id => [id, topic])));
 
   const topicCorrections = new Map([

@@ -1612,8 +1612,8 @@ vm.runInContext(String.raw`
 (() => {
   const { sets } = CPNSTrikTiu;
   const all = sets.flatMap(set => set.questions);
-  assert.equal(sets.length, 49);
-  assert.equal(all.length, 824);
+  assert.equal(sets.length, 53);
+  assert.equal(all.length, 888);
   const deret = sets.find(set => set.id === 'pola-deret');
   assert.equal(deret.questions.filter(q => q.sequenceTable).length, 48);
   assert.equal(new Set(all.map(questions.key)).size, all.length);
@@ -1661,8 +1661,8 @@ vm.runInContext(String.raw`
     assert.equal(location.hash, suffix);
     route();
     assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
-    assert.match(markup, /824 soal verbal, numerik, dan figural/);
-    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 49);
+    assert.match(markup, /888 soal verbal, numerik, dan figural/);
+    assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 53);
     assert.match(markup, /App\.openStart\('SKD_ULTRA_TIU-1'\)[^>]*>Tryout TIU 35 soal/);
     const timed = findPack('SKD_ULTRA_TIU-1');
     assert.equal(timed.minutes, 35);
@@ -1866,7 +1866,7 @@ vm.runInContext(String.raw`
   }
 })()
 `, context, { filename: 'test-trik-tiu' });
-console.log('TRIK TIU: 49 materi (824 soal), panduan figural, tiga cara pembahasan, progres, dan ulangi soal salah lolos.');
+console.log('TRIK TIU: 53 materi (888 soal), panduan figural, tiga cara pembahasan, progres, dan ulangi soal salah lolos.');
 
 console.log('TRIK TWK: 216 soal, peta hafalan UUD, pembahasan setelah memilih, progres, dan ulang soal salah lolos.');
 
