@@ -1,0 +1,93 @@
+/* Kartu topik dan ringkasan latihan */
+.tiu-index-wrap { max-width: 100%; margin-block: .8rem; overflow-x: auto; }
+.tiu-index-table { width: 100%; max-width: 32rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tiu-index-table :is(th,td) {
+  text-align: center; padding: .45rem .32rem; white-space: nowrap;
+  color: var(--ui-ink); border: 1px solid var(--ui-line); font-size: .9rem;
+}
+.tiu-index-table th { background: var(--ui-soft); }
+.mv-group { margin-block: 1.6rem; }
+.mv-group h2 { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; color: var(--ui-ink); font-weight: 800; font-size: 1.05rem; }
+.mv-group h2 span { padding: .08rem .48rem; border-radius: 1rem; background: var(--ui-soft); font-size: .78rem; }
+.mv-group h2::after { content: ""; flex: 1; height: 1px; background: var(--ui-line); }
+.lx-path .lx-step .lx-sub { margin-top: .22rem; font-size: .75rem; color: var(--ui-muted); }
+.study-topic-card > .study-topic {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: .95rem 1rem; height: 100%; color: var(--ui-ink);
+}
+.study-topic[data-progress="started"] {
+  --topic-bg: #e8f3fd; --topic-line: #aacbe5; --topic-accent: #245f89;
+}
+.study-topic[data-progress="done"] {
+  --topic-bg: #fae8ee; --topic-line: #deb1bf; --topic-accent: #8d3d58;
+}
+html.dark .study-topic[data-progress="started"] {
+  --topic-bg: #233746; --topic-line: #4e7798; --topic-accent: #bae1ff;
+}
+html.dark .study-topic[data-progress="done"] {
+  --topic-bg: #3d2b36; --topic-line: #8e586e; --topic-accent: #f8c5d7;
+}
+.study-topic:is([data-progress="started"], [data-progress="done"]) {
+  background-color: var(--topic-bg); border-color: var(--topic-line);
+}
+.study-topic:is([data-progress="started"], [data-progress="done"]) .lx-fill { background: var(--topic-accent); }
+.materi-status-badge {
+  display: inline-flex; align-items: center; gap: .25rem; padding: .13rem .48rem;
+  border: 1px solid var(--topic-line); border-radius: 9999px; background: var(--ui-panel);
+  color: var(--topic-accent); font-size: .68rem; font-weight: 800;
+}
+.mv-badges { padding-inline-end: 2.2rem; min-height: 1.5rem; }
+.mv-title { display: block; font-size: 1.04rem; font-weight: 800; line-height: 1.35; text-wrap: pretty; }
+.mv-pair {
+  display: grid; grid-template-columns: minmax(0,1fr) clamp(4.6rem,32%,7rem);
+  align-items: center; gap: .65rem; margin-block: .42rem; flex: 1;
+}
+.mv-pair > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mv-art { display: block; width: 100%; pointer-events: none; align-self: center; }
+.mv-spot { aspect-ratio: 1; background: no-repeat var(--mx) var(--my) / 400% 400%; }
+.mv-skd { background-image: url("../img/materi-skd.png"); }
+.mv-skb { background-image: url("../img/materi-skb.png"); }
+.mv-math {
+  background: linear-gradient(150deg, #f6f4ff, #ebe7ff);
+  border-radius: 1rem; border: 1px solid #ded7fb; box-shadow: 0 3px 0 #45337820;
+}
+.mv-math svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: no-preference) and (hover:hover) {
+  .mv-art { transition: transform .2s ease-out; }
+  .study-topic:hover .mv-art, .trik-set-card:hover .mv-art { transform: translateY(-2px) scale(1.04); }
+}
+@media (max-width: 400px) {
+  .study-topic-card > .study-topic { padding: .85rem; }
+  .mv-title { font-size: .96rem; }
+}
+/* Contoh visual pada buku TIU */
+.lx-book-page:has(.tv-case) > h2 { font-size: clamp(1.2rem, 3vw, 1.68rem); border: 0; margin-bottom: 1rem; padding: 0; }
+.tv-case {
+  background: var(--ui-soft); border: 1px solid var(--ui-line); border-radius: 1rem;
+  padding: clamp(.75rem, 2vw, 1.2rem); margin: 0 0 1.6rem; color: var(--ui-ink);
+  line-height: 1.5; font-family: inherit;
+}
+.tv-head { color: var(--ui-focus); font-size: .75rem; letter-spacing: .075em; font-weight: 800; text-transform: uppercase; }
+.tv-case .tv-question { font-size: 1.03rem; font-weight: 700; margin: .35rem 0 .8rem; line-height: 1.45; }
+.tv-illustration {
+  background: radial-gradient(#e4e5f4 .8px,transparent 1px) 0 0 / 14px 14px, #fcfbff;
+  padding: .65rem .4rem; border: 1px solid #e3dff4; border-radius: .8rem;
+}
+.tv-graphic { display: block; width: 100%; max-width: 27rem; height: auto; margin: auto; font-family: system-ui,sans-serif; text-anchor: middle; font-weight: 700; }
+.tv-ways { min-width: 0; position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; margin: .9rem 0 0; border: none; padding: 0; }
+.tv-ways legend, .tv-ways input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tv-ways label {
+  grid-row: 1; font-size: .86rem; cursor: pointer; font-weight: 750; text-align: center;
+  background: var(--ui-panel); border-radius: .65rem; border: 1px solid var(--ui-line);
+  display: grid; align-items: center; padding: .55rem .15rem; min-height: 44px;
+}
+.tv-ways input:checked + label { color: #fff; background: #28553e; border-color: #28553e; }
+html.dark .tv-ways input:checked + label { color: #14382c; background: #a6e7cf; border-color: #a6e7cf; }
+.tv-ways input:focus-visible + label { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.tv-ways p { display: none; grid-row: 2; grid-column: 1 / -1; margin: .4rem .1rem 0; font-size: .97rem; }
+.tv-ways input:checked + label + p { display: block; }
+@media (max-width: 480px) {
+  .lx-book-page:has(.tv-case) { padding: .9rem; }
+  .tv-case { margin-inline: -.4rem; }
+  .tv-ways label { font-size: .78rem; }
+}

@@ -14,8 +14,14 @@
     return answers(q, format(correct), distractors.map(format), ...steps);
   }
 
-  function sequenceTableHtml(rows) {
+  function sequenceTableHtml(rows, horizontal = false) {
     if (!rows?.length) return '';
+    if (horizontal) {
+      return `<div class="tiu-index-wrap"><table class="tiu-index-table" aria-label="Tabel suku dan nilai">
+        <tbody>${['Suku ke-', 'Nilai'].map((label, i) =>
+          `<tr><th scope="row">${label}</th>${rows.map(row => `<td>${escape(format(row[i] ?? '?'))}</td>`).join('')}</tr>`
+        ).join('')}</tbody></table></div>`;
+    }
     return `<table class="tiu-sequence-table" aria-label="Tabel suku dan nilai">
       <thead><tr><th scope="col">Suku ke-</th><th scope="col">Nilai</th></tr></thead>
       <tbody>${rows.map(([index, value]) => `<tr><td>${escape(format(index ?? '?'))}</td><td>${escape(format(value ?? '?'))}</td></tr>`).join('')}</tbody>
@@ -28,7 +34,7 @@
       const kind = 'tiu-pola-' + slug + '-' + name;
       const hint = variant(3);
       const studyHint = { kind, rule, formula, example: hint.q, steps: hint.steps, figure: hint.svg,
-        ...(hint.sequenceTable ? { sequenceTable: hint.sequenceTable } : {}) };
+        ...(hint.sequenceTable ? { sequenceTable: hint.sequenceTable, horizontal: hint.horizontal } : {}) };
       const make = (i, data = variant(i)) => {
         const options = [...new Set([data.correct, ...data.distractors])];
         if (options.length !== 5) throw new Error('Pola TIU membutuhkan lima opsi unik: ' + kind + ' #' + i);
@@ -38,7 +44,7 @@
         return {
           id: `TIU-POLA-${slug}-${name}-${i}`, category: 'TIU', examType: 'SKD', sub: questionSub, fam: kind,
           materiId: topicId, q: data.q, svg: data.svg, options: ordered, ans,
-          ...(data.sequenceTable ? { sequenceTable: data.sequenceTable, level: 'HOTS' } : {}),
+          ...(data.sequenceTable ? { sequenceTable: data.sequenceTable, horizontal: data.horizontal, level: 'HOTS' } : {}),
           scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '), solutionSteps: data.steps,
           studyHint
         };
@@ -54,7 +60,7 @@
       title: pattern.title,
       html: `<p>${escape(pattern.cue)}</p>${pattern.formula ? `<p><strong>Aturan</strong> ${escape(pattern.formula)}</p>` : ''}` +
         `<h3>Langkah pada contoh</h3><p>${escape(pattern.example.q).replace(/\n/g, '<br>')}</p>` +
-        sequenceTableHtml(pattern.example.sequenceTable) +
+        sequenceTableHtml(pattern.example.sequenceTable, pattern.example.horizontal) +
         (pattern.example.svg ? `<figure class="study-figural">${pattern.example.svg}</figure>` : '') +
         `<ol>${pattern.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
     }));

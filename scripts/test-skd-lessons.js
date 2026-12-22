@@ -52,6 +52,51 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
+  const books = MATERI.filter(t => t.group === 'TIU');
+  const cases = new Set();
+  let pages = 0;
+  for (const topic of MATERI) {
+    assert.doesNotMatch(topic.title, /ultra[- ]?hots/i, topic.id);
+    assert.match(MateriVisual.card(topic), /mv-art mv-(spot|math)/, topic.id);
+  }
+  for (const [key, theme] of Object.entries(TRIK_THEMES)) {
+    for (const set of theme.sets) {
+      const art = MateriVisual.card(set, key === 'TRIK_TIU' ? 'TIU' : 'TWK');
+      assert.match(art, /mv-art mv-(spot|math)/, set.id);
+      assert.doesNotMatch(art, /undefined|NaN/, set.id);
+    }
+  }
+  const core = MATERI.filter(coreLesson);
+  const grouped = orderedCoreTopics(core).flatMap(([,items]) => items);
+  assert.equal(new Set(grouped).size, core.length);
+  for (const t of core) {
+    assert.deepEqual(materiSiblings(t), grouped.filter(item => item.group === t.group));
+    assert.ok(topicPracticeLabel(t).startsWith(lessonSteps(t).slice(1).reduce((n,s) => n+s.quiz.length,0)+' soal latihan'));
+  }
+  for (const t of books) {
+    const seenInBook = new Set();
+    for (const [i, chapter] of lessonBookPages({t}).entries()) {
+      const html = TiuVisual.page(t.id,i);
+      const key = html.match(/data-case="([^"]+)"/)?.[1];
+      const label = t.id + ' / ' + chapter.title;
+      assert.ok(key && !seenInBook.has(key), label);
+      seenInBook.add(key);
+      cases.add(key);
+      assert.match(html, /<svg class="tv-graphic" role="img" aria-label="[^"]+"/, label);
+      assert.doesNotMatch(html, /NaN|undefined|Infinity/, label);
+      for (const way of ['Cara cepat','Rumus','Logika']) assert.ok(html.includes('>'+way+'</label><p>'), label);
+      pages++;
+    }
+  }
+  assert.match(TiuVisual.page('tiu-6pola-deret-angka-v80',0), /27.*38/);
+  assert.match(TiuVisual.page('pola-tiu-deret',8), /−10/);
+  assert.match(TiuVisual.page('pola-tiu-matriks',0), /segitiga dan persegi/);
+  console.log('Kartu visual:', MATERI.length, 'topik. TIU:', books.length, 'buku,', pages, 'halaman,', cases.size, 'kasus berbeda.');
+})();
+`, context);
+
+vm.runInContext(`
+(() => {
   const topics = MATERI.filter(topic => !topic.theme && ['TWK', 'TIU', 'TKP'].includes(topic.group));
   const originalShell = shell, originalTarget = studyTarget, originalUi = { ...ui };
   let rendered = '';
@@ -1063,10 +1108,50 @@ vm.runInContext(`
 
 vm.runInContext(String.raw`
 (() => {
+  const originalShell = shell, originalUi = { ...ui }, originalStore = lessonStore, originalHash = location.hash;
+  let html = '';
+  shell = (_, markup) => { html = markup; };
+  lessonStore = {};
+  const topic = id => MATERI.find(t => t.id === id);
+  const done = topic('pola-tiu-suku-n');
+  const started = topic('pola-tiu-hasil-bagi');
+  const fresh = topic('pola-tiu-hasil-kali');
+  const book = topic('pola-tiu-berhitung');
+  const entry = t => lessonStore[lessonKey(t)] = { done: {} };
+  const completedEntry = entry(done);
+  lessonSteps(done).forEach((_, i) => { completedEntry.done[i] = 1; });
+  entry(started).done[0] = 1;
+  entry(book).lastStep = 0;
+  const cards = () => Array.from(html.matchAll(/href="#\/materi\/([^"]+)" data-progress="([^"]+)"/g), match => match.slice(1));
+  try {
+    location.hash = '#/materi/skd'; route();
+    App.setMateriGroup('TIU');
+    const tableIds = new Set([done.id, started.id, fresh.id]);
+    const tableCards = () => cards().filter(([id]) => tableIds.has(id));
+    assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
+    assert.doesNotMatch(html, /id="materi-status"|Status belajar/);
+    assert.match(html, /1 dari \d+ topik selesai/);
+    App.setMateriGroup('ALL');
+    assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
+    location.hash = '#/materi/pola-tiu'; route();
+    assert.ok(cards().some(([id, status]) => id === book.id && status === 'started'));
+    const patternCards = cards();
+    assert.ok(patternCards.findIndex(([id]) => id === fresh.id) < patternCards.findIndex(([id]) => id === book.id));
+  } finally {
+    shell = originalShell;
+    Object.assign(ui, originalUi);
+    lessonStore = originalStore;
+    location.hash = originalHash;
+  }
+})()
+`, context, { filename: 'test-urutan-progres-materi' });
+
+vm.runInContext(String.raw`
+(() => {
   const topics = MATERI.filter(t => t.theme === 'Pola TIU');
   const blueprint = progressTools.blueprint.TIU;
-  assert.equal(topics.length, 12);
-  assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 95);
+  assert.equal(topics.length, 15);
+  assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 110);
   const originalShell = shell;
   let html = '';
   shell = (_, markup) => { html = markup; };
@@ -1074,8 +1159,22 @@ vm.runInContext(String.raw`
   const ids = new Set();
   const content = new Set();
   const authored = activeBank('SKD_TIU').filter(q => q.tiuPatternTryout);
-  assert.equal(authored.length, 95);
+  assert.equal(authored.length, 110);
+  const newIds = ['pola-tiu-suku-n','pola-tiu-hasil-bagi','pola-tiu-hasil-kali'];
   try {
+    location.hash = '#/materi/skd'; route();
+    for (const filter of ['ALL', 'TIU', 'TWK', 'TKP']) {
+      App.setMateriGroup(filter);
+      const headings = Array.from(html.matchAll(/<section class="mv-group"><h2>(TWK|TIU|TKP) · /g), match => match[1]);
+      const order = headings.filter((group, index) => group !== headings[index - 1]);
+      assert.deepEqual(order, filter === 'ALL' ? ['TWK', 'TIU', 'TKP'] : [filter]);
+      const tableSection = html.match(/<section class="mv-group"><h2>TIU · Tabel dan operasi setara [\s\S]*?<\/section>/)?.[0];
+      for (const id of newIds) {
+        const cards = html.split('href="#/materi/' + id + '"').length - 1;
+        assert.equal(cards, ['ALL', 'TIU'].includes(filter) ? 1 : 0, filter + ' · ' + id);
+        if (cards) assert.ok(tableSection?.includes('href="#/materi/' + id + '"'), filter + ' · ' + id);
+      }
+    }
     location.hash = '#/materi/pola-tiu'; route();
     assert.match(html, /Materi Pola TIU/);
     assert.match(html, /pola-tiu-Verbal[\s\S]+pola-tiu-Numerik[\s\S]+pola-tiu-Figural/);
@@ -1094,7 +1193,7 @@ vm.runInContext(String.raw`
       assert.deepEqual(planLessonPool(topic), topic.planningQuestions);
       assert.deepEqual(new Set(topic.planningQuestions.map(q => q.fam)), new Set(forTryout.map(q => q.fam)));
       for (const [i, step] of topic.patterns.entries()) {
-        const count = step.example.sequenceTable ? 6 : 2;
+        const count = step.example.sequenceTable || newIds.includes(topic.id) ? 6 : 2;
         assert.equal(lessonPlan(topic)[i + 1].length, count);
         assert.equal(step.quiz.length, count);
         pool.push(step.example, ...step.quiz);
@@ -1112,6 +1211,29 @@ vm.runInContext(String.raw`
         }
       }
       for (const q of pool) {
+        if (newIds.includes(topic.id)) {
+          assert.equal(q.solutionSteps.length, 3);
+          assert.ok(q.explanation.includes('Cara cepat') && q.explanation.includes('Rumus') && q.explanation.includes('Logika'));
+          if (q.sequenceTable) {
+            const [[a,u],[b,v]] = q.sequenceTable;
+            const [n] = q.sequenceTable.find(([,x]) => x === null);
+            let expected = u + (n-a)*(v-u)/(b-a);
+            if (q.fam.endsWith('pengali')) {
+              expected = u;
+              for(let k=a+1;k<=n;k++) expected *= k;
+            }
+            assert.equal(q.options[q.ans], expected.toLocaleString('id-ID'), q.id);
+            const layout = q.horizontal ? 'tiu-index-table' : 'tiu-sequence-table';
+            assert.ok(escQ(q).includes(layout) && questionHint(q,'TIU').includes(layout));
+          } else if (q.options.some(s => s.includes('='))) {
+            const valid = q.options.map(s => {
+              const [a,b,c,d] = s.match(/[0-9]+/g).map(Number);
+              return s.includes(':') ? a*d === b*c : a*b === c*d;
+            });
+            assert.equal(valid.filter(Boolean).length,1,q.id);
+            assert.ok(valid[q.ans],q.id);
+          }
+        }
         const skill = kisi2026.skill(q, 'SKD_TIU');
         assert.ok(skill && Object.hasOwn(blueprint, skill), q.id);
         skillCounts[skill] = (skillCounts[skill] || 0) + 1;
@@ -1234,7 +1356,7 @@ vm.runInContext(String.raw`
   }
 })()
 `, context, { filename: 'test-pola-tiu' });
-console.log('Pola TIU: 12 buku, 95 pola dan 48 soal baru berbentuk tabel di Deret Angka. Contoh, Hint, pembahasan, dan draf latihan lolos.');
+console.log('Pola TIU: 15 buku, 110 pola, tabel suku ke-n, kesetaraan hasil bagi dan hasil kali. Contoh, Hint, pembahasan, dan draf latihan lolos.');
 
 vm.runInContext(String.raw`
 (() => {
