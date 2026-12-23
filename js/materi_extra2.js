@@ -357,7 +357,7 @@
         ['Persen "dibalik"', '8% dari 50 = 50% dari 8 = 4 (a% dari b = b% dari a)'],
         ['Persen ke pecahan', '37,5% × 640 = 3/8 × 640 = 240; 75% × 360 = 270'],
         ['Deret pecahan teleskopik 1/(n(n+1)) = 1/n − 1/(n+1)', '1/2+1/6+1/12+1/20+1/30 = 1−1/6 = 5/6 → 60×P = <b>50</b>'],
-        ['Pangkat: a^(m+n)=aᵐ·aⁿ', '3^(x+2) − 3ˣ = 3ˣ(9−1) = 8·3ˣ = 216 → 3ˣ=27 → x=3 → x²+2x = <b>15</b>'],
+        ['Pangkat: aᵐ⁺ⁿ = aᵐ·aⁿ', '3ˣ⁺² − 3ˣ = 3ˣ(9−1) = 8·3ˣ = 216 → 3ˣ=27 → x=3 → x²+2x = <b>15</b>'],
         ['Urutan operasi', 'Kurung → pangkat/akar → × ÷ → + −']
       ]) + ul(['<b>Mencari dari persen:</b> bila 40% suatu bilangan = 56 → 10% = 14 → 15% = <b>21</b>.',
         '<b>Pecahan:</b> bila 3/8 bilangan = 45 → 1/8 = 15 → 5/6 × 120 = <b>100</b>. a/b + b/a = (a²+b²)/ab → 4/6 + 6/4 = 13/6.',
@@ -797,7 +797,7 @@
         ['Quick sort', 'O(n log n)', 'O(n²)'], ['Heap sort', 'O(n log n)', 'O(n log n)']
       ]) + ul(['Urutan pertumbuhan: O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!).',
         'Rekursi butuh <b>kasus dasar</b>; faktorial n! = n × (n−1)!; Fibonacci naif O(2ⁿ).',
-        'Pohon biner dengan tinggi h (akar h=0) memuat paling banyak 2^(h+1) − 1 node.'])
+        'Pohon biner dengan tinggi h (akar h=0) memuat paling banyak 2<sup>h+1</sup> − 1 node.'])
     },
     {
       title: 'OOP: Empat Pilar & Konsep',

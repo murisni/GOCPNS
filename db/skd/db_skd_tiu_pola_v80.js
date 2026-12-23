@@ -275,13 +275,13 @@ window.registerCPNSQuestions({
         'E. (49, 343)'
       ],
       ans: 1, scores: [0, 5, 0, 0, 0],
-      trick: 'Pasangan (n^2, n^3) untuk n = 2, 3, 4, 5, 6 -> untuk n=6 adalah (6^2, 6^3) = (36, 216).',
-      explanation: 'Posisi ganjil adalah deret kuadrat 2^2=4, 3^2=9, 4^2=16, 5^2=25 -> X = 6^2 = 36. Posisi genap adalah deret kubik 2^3=8, 3^3=27, 4^3=64, 5^3=125 -> Y = 6^3 = 216.'
+      trick: 'Pasangan (n², n³) untuk n = 2, 3, 4, 5, 6 -> untuk n=6 adalah (6², 6³) = (36, 216).',
+      explanation: 'Posisi ganjil adalah deret kuadrat 2²=4, 3²=9, 4²=16, 5²=25 -> X = 6² = 36. Posisi genap adalah deret kubik 2³=8, 3³=27, 4³=64, 5³=125 -> Y = 6³ = 216.'
     },
     {
       id: 'SKD-TIU-V8018', examType: 'SKD', category: 'TIU', sub: 'Numerik - Deret Angka',
       materi: '6 Pola Deret Angka', fam: 'v80-deret-pangkat-prima', level: 'HOTS',
-      q: 'Perhatikan deret pangkat tiga yang digeser satu satuan (n^3 - 1): 0, 7, 26, 63, 124, X. Apabila Anda juga mengenal deret kubik murni 1, 8, 27, 64, 125, ..., nilai X adalah...',
+      q: 'Perhatikan deret pangkat tiga yang digeser satu satuan (n³ - 1): 0, 7, 26, 63, 124, X. Apabila Anda juga mengenal deret kubik murni 1, 8, 27, 64, 125, ..., nilai X adalah...',
       options: [
         'A. 199',
         'B. 214',
@@ -290,8 +290,8 @@ window.registerCPNSQuestions({
         'E. 217'
       ],
       ans: 2, scores: [0, 0, 5, 0, 0],
-      trick: 'Tambahkan 1 ke semua suku: 1, 8, 27, 64, 125 -> jelas 1^3..5^3! Maka suku ke-6 = 6^3 - 1 = 216 - 1 = 215.',
-      explanation: 'Dengan mengenali jangkar pangkat tiga (1, 8, 27, 64, 125, 216), terlihat tiap suku adalah n^3 - 1: 1^3-1=0, 2^3-1=7, 3^3-1=26, 4^3-1=63, 5^3-1=124. Maka X = 6^3 - 1 = 216 - 1 = 215.'
+      trick: 'Tambahkan 1 ke semua suku: 1, 8, 27, 64, 125 -> jelas 1³..5³! Maka suku ke-6 = 6³ - 1 = 216 - 1 = 215.',
+      explanation: 'Dengan mengenali jangkar pangkat tiga (1, 8, 27, 64, 125, 216), terlihat tiap suku adalah n³ - 1: 1³-1=0, 2³-1=7, 3³-1=26, 4³-1=63, 5³-1=124. Maka X = 6³ - 1 = 216 - 1 = 215.'
     },
     {
       id: 'SKD-TIU-V8019', examType: 'SKD', category: 'TIU', sub: 'Numerik - Deret Angka',

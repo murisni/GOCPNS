@@ -373,7 +373,7 @@
             bullets: [
               '<code>aᵐ × aⁿ = aᵐ⁺ⁿ</code> &nbsp;|&nbsp; <code>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</code>',
               '<code>(aᵐ)ⁿ = aᵐˣⁿ</code> (pangkat <b>DIKALI</b>)',
-              '<b>Menara pangkat</b> <code>a^(mⁿ)</code>: hitung dari <b>ATAS</b>! Contoh: <code>2^(3²) = 2⁹ = 512</code> ≠ <code>(2³)² = 2⁶ = 64</code>.',
+              '<b>Menara pangkat</b> <code>a<sup>mⁿ</sup></code>: hitung dari <b>ATAS</b>! Contoh: <code>2<sup>3²</sup> = 2⁹ = 512</code> ≠ <code>(2³)² = 2⁶ = 64</code>.',
               '<code>a⁻ⁿ = 1/aⁿ</code> (a ≠ 0, ambil kebalikan)',
               '<code>√(a² − b²) = √((a−b)(a+b))</code> — jalan pintas hitung besar!',
               '<b>Dua akar:</b> <code>√(m+n ± 2√(mn)) = √m ± √n</code> (m ≥ n ≥ 0).'

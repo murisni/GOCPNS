@@ -12,7 +12,9 @@ const esc = s => escText(s)
   /* v25: penanda pecahan ⟦pembilang|penyebut⟧ (dibuat js/patches_v25.js) ditampilkan bertingkat */
   .replace(/\u27E6([^|\u27E7]*)\|([^\u27E7]*)\u27E7/g, '<span class="frac"><span class="fn">$1</span><span class="fd">$2</span></span>');
 
-const quantitativeText = (value, group) => group === 'TIU' ? window.TiuFractions.text(value) : esc(value);
+const quantitativeText = (value, group) => group === 'TIU'
+  ? window.TiuFractions.text(value)
+  : window.TiuFractions.sup(esc(value), text => text);
 const questionText = (q, value = q.q) => quantitativeText(value, q.category);
 
 // v21: dukungan gambar (SVG) pada soal figural. Opsi berformat "A. IMG:<svg ...>"; soal memakai properti q.img (string svg).
@@ -8929,8 +8931,8 @@ window.registerCPNSQuestions({
       options: ["A. 30", "B. 62", "C. 64", "D. 126", "E. 254"],
       ans: 1,                              // index jawaban benar (0 = A)
       scores: [0, 5, 0, 0, 0],             // TKP: isi skor 1-5 untuk tiap opsi
-      trick: "Host = 2^n - 2, /26 punya 6 bit host => 64 - 2 = 62.",
-      explanation: "Netmask /26 = 255.255.255.192 → 2^6 - 2 = 62 host."
+      trick: "Host = 2ⁿ − 2, /26 punya 6 bit host => 64 − 2 = 62.",
+      explanation: "Netmask /26 = 255.255.255.192 → 2⁶ − 2 = 62 host."
     }
   ]
 });

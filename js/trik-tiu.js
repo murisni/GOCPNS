@@ -5,6 +5,8 @@
   const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
   const integer = n => Number(n).toLocaleString('id-ID');
   const frac = (a, b) => `⟦${a}|${b}⟧`;
+  const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', '(': '⁽', ')': '⁾', x: 'ˣ', n: 'ⁿ' };
+  const sup = value => String(value).replace(/./g, ch => supMap[ch] || ch);
   const rational = (a, b) => {
     const d = gcd(a, b) * Math.sign(b);
     return [a / d, b / d];
@@ -390,9 +392,9 @@
     const u1 = unit(b1, e1), u2 = unit(b2, e2), r1 = (e1 % 4) || 4, r2 = (e2 % 4) || 4;
     const answer = (u1 + u2) % 10;
     const distractors = uniqueInts(answer, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== answer).slice(i % 5, (i % 5) + 4), 1);
-    return result(`Berapa angka satuan (digit terakhir) dari ${b1}^${e1} + ${b2}^${e2}?`, answer, distractors,
-      [`Ambil hanya satuan basis (${b1 % 10} dan ${b2 % 10}) lalu bagi pangkatnya dengan 4: sisa efektifnya ${r1} dan ${r2}.`, `Satuan ${b1 % 10}^${r1} = ${u1}, satuan ${b2 % 10}^${r2} = ${u2}. Jumlah ${u1} + ${u2} berujung ${answer}.`],
-      [`Pola satuan digit {2, 3, 7, 8} berulang setiap 4 pangkat.`, `Karena ${e1} mod 4 → ${r1} (${b1 % 10}^${r1} ≡ ${u1} mod 10) dan ${e2} mod 4 → ${r2} (${b2 % 10}^${r2} ≡ ${u2} mod 10), digit terakhir jumlahnya (${u1} + ${u2}) mod 10 = ${answer}.`],
+    return result(`Berapa angka satuan (digit terakhir) dari ${b1}${sup(e1)} + ${b2}${sup(e2)}?`, answer, distractors,
+      [`Ambil hanya satuan basis (${b1 % 10} dan ${b2 % 10}) lalu bagi pangkatnya dengan 4: sisa efektifnya ${r1} dan ${r2}.`, `Satuan ${b1 % 10}${sup(r1)} = ${u1}, satuan ${b2 % 10}${sup(r2)} = ${u2}. Jumlah ${u1} + ${u2} berujung ${answer}.`],
+      [`Pola satuan digit {2, 3, 7, 8} berulang setiap 4 pangkat.`, `Karena ${e1} mod 4 → ${r1} (${b1 % 10}${sup(r1)} ≡ ${u1} mod 10) dan ${e2} mod 4 → ${r2} (${b2 % 10}${sup(r2)} ≡ ${u2} mod 10), digit terakhir jumlahnya (${u1} + ${u2}) mod 10 = ${answer}.`],
       [`Perkalian berulang hanya memengaruhi digit paling kanan oleh digit paling kanan sebelumnya.`, `Setiap 4 kali pengalian membawa satuan kembali ke siklus awal, sehingga posisi di siklus langsung terbaca dari sisa bagi 4.`]);
   });
 
@@ -590,14 +592,14 @@
   }, i => {
     const b = 2 + (i % 3), n = 2020 + i, isMinus = i % 2 === 0;
     const x = isMinus ? n - 2 : n - 1;
-    const numExpr = isMinus ? `${b}^${n} − ${b}^${n - 2}` : `${b}^${n} + ${b}^${n - 1}`;
+    const numExpr = isMinus ? `${b}${sup(n)} − ${b}${sup(n - 2)}` : `${b}${sup(n)} + ${b}${sup(n - 1)}`;
     const denVal = isMinus ? b * b - 1 : b + 1;
     const inner = isMinus ? `${b}² − 1` : `${b} + 1`;
     const distractors = uniqueInts(x, [x - 1, x + 1, x + 2, isMinus ? 2 : 1], 1);
-    return result(`Jika ${frac(numExpr, denVal)} = ${b}^x, tentukan nilai x.`, x, distractors,
-      [`Keluarkan pangkat terkecil ${b}^${x}: pembilang menjadi ${b}^${x} × (${inner}) = ${b}^${x} × ${denVal}.`, `Coret ${denVal} dengan penyebut sehingga tersisa ${b}^${x} = ${b}^x, jadi x = ${x}.`],
-      [`Faktorkan suku eksponen: ${numExpr} = ${b}^${x}(${inner}).`, `Substitusi (${inner}) = ${denVal}, lalu bagi dengan ${denVal} untuk memperoleh ${b}^x = ${b}^${x} ⇒ x = ${x}.`],
-      [`Pada penjumlahan atau pengurangan bilangan berpangkat, pangkatnya tidak boleh langsung dikurang.`, `Mengeluarkan ${b}^${x} mengubah selisih/jumlah raksasa menjadi kelipatan bulat dari ${denVal} yang persis habis dibagi penyebut.`]);
+    return result(`Jika ${frac(numExpr, denVal)} = ${b}ˣ, tentukan nilai x.`, x, distractors,
+      [`Keluarkan pangkat terkecil ${b}${sup(x)}: pembilang menjadi ${b}${sup(x)} × (${inner}) = ${b}${sup(x)} × ${denVal}.`, `Coret ${denVal} dengan penyebut sehingga tersisa ${b}${sup(x)} = ${b}ˣ, jadi x = ${x}.`],
+      [`Faktorkan suku eksponen: ${numExpr} = ${b}${sup(x)}(${inner}).`, `Substitusi (${inner}) = ${denVal}, lalu bagi dengan ${denVal} untuk memperoleh ${b}ˣ = ${b}${sup(x)} ⇒ x = ${x}.`],
+      [`Pada penjumlahan atau pengurangan bilangan berpangkat, pangkatnya tidak boleh langsung dikurang.`, `Mengeluarkan ${b}${sup(x)} mengubah selisih/jumlah raksasa menjadi kelipatan bulat dari ${denVal} yang persis habis dibagi penyebut.`]);
   });
 
   set(roots, 'persamaan-eksponen', 'Persamaan eksponen dengan menyamakan basis', {
@@ -612,9 +614,9 @@
     const a = 1 + (i % 5);
     const x = (3 * m) / 2 - a;
     const distractors = uniqueInts(x, [x + a, x - 1, x + 2, m - a], 1);
-    return result(`Jika ${b2}^(x + ${a}) = ${b3}^${m}, tentukan nilai x.`, x, distractors,
+    return result(`Jika ${b2}ˣ⁺${sup(a)} = ${b3}${sup(m)}, tentukan nilai x.`, x, distractors,
       [`Samakan basis ke ${b}: ${b2} = ${b}² dan ${b3} = ${b}³, sehingga pangkat menjadi 2(x + ${a}) = 3 × ${m} = ${3 * m}.`, `Bagi 2: x + ${a} = ${(3 * m) / 2}, maka x = ${x}.`],
-      [`Gunakan (bᵐ)ⁿ = bᵐⁿ: ${b}^(2x + ${2 * a}) = ${b}^${3 * m}.`, `Samakan eksponennya: 2x + ${2 * a} = ${3 * m} ⇒ 2x = ${2 * x} ⇒ x = ${x}.`],
+      [`Gunakan (bᵐ)ⁿ = bᵐⁿ: ${b}²ˣ⁺${sup(2 * a)} = ${b}${sup(3 * m)}.`, `Samakan eksponennya: 2x + ${2 * a} = ${3 * m} ⇒ 2x = ${2 * x} ⇒ x = ${x}.`],
       [`Setiap langkah pangkat di ${b3} setara satu setengah langkah di ${b2}.`, `${m} langkah di ${b3} menyamai ${(3 * m) / 2} langkah di ${b2}; kurangi pergeseran +${a} untuk mendapat x = ${x}.`]);
   });
 

@@ -288,7 +288,7 @@
       'C. 62 dan 14 IP host',
       'D. 30 dan 14 IP host',
       'E. 126 dan 62 IP host'
-    ], 1, 'Rumus host valid = 2^(32 - prefix) - 2! /26 (sisa 6 bit): 2^6 - 2 = 62; /27 (sisa 5 bit): 2^5 - 2 = 30!', 'Dua alamat dicadangkan pada tiap subnet IPv4 yaitu Network ID (pertama) dan Broadcast Address (terakhir), sehingga /26 menyediakan 62 host dan /27 menyediakan 30 host.', SVG_PRAKOM_SUBNET],
+    ], 1, 'Rumus host valid = 2^(32 - prefix) - 2! /26 (sisa 6 bit): 2⁶ - 2 = 62; /27 (sisa 5 bit): 2⁵ - 2 = 30!', 'Dua alamat dicadangkan pada tiap subnet IPv4 yaitu Network ID (pertama) dan Broadcast Address (terakhir), sehingga /26 menyediakan 62 host dan /27 menyediakan 30 host.', SVG_PRAKOM_SUBNET],
     ['Keamanan Informasi & Siber', 'prk-exp-svg-zerotrust-db-02', 'Berdasarkan topologi segmentasi di bawah, apabila penyerang berhasil mengeksploitasi celah Upload pada satu container web di DMZ /28, aturan Firewall / Network Policy paling sesuai prinsip Least-Privilege Zero Trust untuk melindungi DB Tier /27 adalah...', [
       'A. Mengizinkan koneksi langsung dari DMZ /28 dan internet publik ke port 5432 DB Tier asal memakai password panjang',
       'B. Memblokir seluruh akses langsung dari DMZ/internet ke DB Tier; hanya mengizinkan App Tier /26 yang sudah terautentikasi mengakses port spesifik 5432 DB Tier dengan mTLS/enkripsi in-transit',

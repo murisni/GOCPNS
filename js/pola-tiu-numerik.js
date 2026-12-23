@@ -39,9 +39,10 @@
         `Kalikan pecahan dengan (${k} + √${d})/(${k} + √${d}).`, `Penyebut menjadi ${k}² − ${d} = ${top}. Faktor ${top} habis dicoret, menyisakan ${k} + √${d}.`);
     }],
     ['pangkat-sama', 'Samakan basis pada kedua ruas', 'Pecah bilangan menjadi pangkat dari basis yang sama agar hubungan eksponennya terlihat.', 'Jika a > 0 dan a ≠ 1, aᵘ = aᵛ ⇒ u = v.', i => {
+      const sup = v => String(v).replace(/[0-9]/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
       const b=i%2===0?2:3, x=i+2, k=2+i%3, p=x+2*k;
-      return number(`Jika ${b}ˣ × (${b*b})^${k} = ${b}^${p}, berapa x?`, x, [x-1,x+1,p,p+2],
-        `${b*b} = ${b}², jadi (${b*b})^${k} = ${b}^${2*k}.`, `Ruas kiri menjadi ${b}^(x + ${2*k}), sehingga x + ${2*k} = ${p} dan x = ${x}.`);
+      return number(`Jika ${b}ˣ × (${b*b})${sup(k)} = ${b}${sup(p)}, berapa x?`, x, [x-1,x+1,p,p+2],
+        `${b*b} = ${b}², jadi (${b*b})${sup(k)} = ${b}${sup(2*k)}.`, `Ruas kiri menjadi ${b}ˣ⁺${sup(2*k)}, sehingga x + ${2*k} = ${p} dan x = ${x}.`);
     }],
     ['selisih-kuadrat', 'Setarakan hasil kali lewat titik tengah', 'Cari dua faktor yang berjarak sama dari sebuah nilai tengah. Ubah hasil kalinya menjadi selisih dua kuadrat.', '(n − d)(n + d) = n² − d².', i => {
       const n=37+3*i, d=2+i;

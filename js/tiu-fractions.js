@@ -116,8 +116,49 @@
     return { start, end };
   }
 
+  function matchBalanced(text, openIdx) {
+    let depth = 0;
+    for (let i = openIdx; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')') {
+        depth--;
+        if (depth === 0) return i;
+      }
+    }
+    return -1;
+  }
+
+  function superscripts(value, encode) {
+    const text = String(value ?? '');
+    if (!text.includes('^') || /\bXOR\b/i.test(text)) return encode(text);
+    const baseRe = /([0-9A-Za-z⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵇᵐⁿˣ⁾\)\]])$/;
+    let out = '', pos = 0, i = 0;
+    while (i < text.length) {
+      if (text[i] !== '^') { i++; continue; }
+      const before = text.slice(pos, i);
+      const prevChar = before.slice(-1);
+      if (!prevChar || /\s/.test(prevChar) || !baseRe.test(prevChar)) { i++; continue; }
+      let exp = '', end = i + 1;
+      if (text[end] === '(') {
+        const close = matchBalanced(text, end);
+        if (close > end + 1) {
+          exp = text.slice(end + 1, close);
+          end = close + 1;
+        }
+      } else {
+        const m = text.slice(end).match(/^(?:[0-9]+(?:\.[0-9]+)?|[A-Za-z](?:\([A-Za-z0-9+\-−]+\))?|[⁰¹²³⁴⁵⁶⁷⁸⁹ᵃᵇᵐⁿˣ]+)/);
+        if (m) { exp = m[0]; end += exp.length; }
+      }
+      if (!exp || /^\s|\s$/.test(exp)) { i++; continue; }
+      out += encode(before) + '<sup>' + superscripts(exp, encode) + '</sup>';
+      pos = end;
+      i = end;
+    }
+    return out + encode(text.slice(pos));
+  }
+
   function render(text, encode, depth = 0) {
-    if (!/[/⁄∕⟦¼½¾⅐-⅞↉]/.test(text) || depth >= 24) return encode(text);
+    if (!/[/⁄∕⟦¼½¾⅐-⅞↉]/.test(text) || depth >= 24) return superscripts(text, encode);
     const protect = [...text.matchAll(protectedText)].map(m => [m.index, m.index + m[0].length]);
     const tagged = fractionMarkers(text);
     // Older TIU questions also use a tight ASCII x between two numbers for
@@ -152,10 +193,10 @@
       let start = 0, out = '';
       for (const match of value.matchAll(/[¼½¾⅐-⅞↉]/g)) {
         const [top, bottom] = glyphs[match[0]].split('/');
-        out += encode(value.slice(start, match.index)) + fraction(top, bottom, top + ' per ' + bottom);
+        out += superscripts(value.slice(start, match.index), encode) + fraction(top, bottom, top + ' per ' + bottom);
         start = match.index + 1;
       }
-      return out + encode(value.slice(start));
+      return out + superscripts(value.slice(start), encode);
     };
     const part = operandText => render(normalizedDigits(operandText), encode, depth + 1);
     let from = 0, result = '';
@@ -176,6 +217,7 @@
 
   window.TiuFractions = {
     text: value => render(String(value ?? ''), escape),
+    sup: (value, encode = escape) => superscripts(String(value ?? ''), encode),
     // Trusted lesson HTML is already escaped at its source. Keep links, code
     // and figures intact while formatting their surrounding prose.
     html: value => String(value ?? '').split(/(<(?:svg|code|pre|script|style|math)\b[^>]*>[\s\S]*?<\/(?:svg|code|pre|script|style|math)\s*>|<!--[^]*?-->|<\/?[A-Za-z](?:"[^"]*"|'[^']*'|[^"'<>])*?>)/gi)

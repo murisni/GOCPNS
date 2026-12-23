@@ -318,11 +318,11 @@
       group: 'TIU',
       materi: 'Pangkat, Menara & Akar',
       title: 'TIU 03 · Pangkat, Menara Pangkat, Akar &amp; Selisih Kuadrat',
-      desc: 'Pohon visual perbedaan (2³)² vs 2^(3²), rumus dua akar, rasionalisasi sekawan, persamaan basis & banding pangkat besar.',
+      desc: 'Pohon visual perbedaan (2³)² vs menara pangkat 2 pangkat 3², rumus dua akar, rasionalisasi sekawan, persamaan basis &amp; banding pangkat besar.',
       filename: 'GOCPNS-TIU-03-Pangkat-Menara-Akar',
       svg: () => {
         const body = `
-          ${card(44, 174, 1102, 266, '#7c3aed', 'BEDA KRUSIAL: PANGKAT MEMANGKAT (aᵐ)ⁿ  vs  MENARA PANGKAT a^(mⁿ)',
+          ${card(44, 174, 1102, 266, '#7c3aed', 'BEDA KRUSIAL: PANGKAT MEMANGKAT (aᵐ)ⁿ  vs  MENARA PANGKAT aᵐⁿ',
             `<rect x="70" y="232" width="490" height="186" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
              <text x="315" y="264" text-anchor="middle" fill="#075985" font-size="18" font-weight="900">PANGKAT MEMANGKAT:  (2³)²</text>
              <text x="315" y="294" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Ada tanda kurung → PANGKAT DIKALI</text>
@@ -330,7 +330,7 @@
              <text x="315" y="388" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">✕ Salah kalau dijumlah (2⁵ = 32)!</text>
 
              <rect x="630" y="232" width="490" height="186" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
-             <text x="875" y="264" text-anchor="middle" fill="#92400e" font-size="18" font-weight="900">MENARA PANGKAT:  2^(3²)</text>
+             <text x="875" y="264" text-anchor="middle" fill="#92400e" font-size="18" font-weight="900">MENARA PANGKAT:  2<tspan font-size="12" dy="-7">3²</tspan><tspan dy="7"></tspan></text>
              <text x="875" y="294" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Tanpa kurung → HITUNG DARI ATAS!</text>
              ${pill(685, 314, 380, 42, '#fff', '#d97706', '3² = 9 dulu  ⇒  2⁹ = 512', '#b45309', 18)}
              <text x="875" y="388" text-anchor="middle" fill="#15803d" font-size="12.5" font-weight="800">✓ Hasilnya 8× lebih besar dari (2³)²!</text>`, { bg: '#faf5ff' })}
@@ -344,7 +344,7 @@
                 ['(aᵐ)ⁿ = aᵐˣⁿ', 'Pangkat ber-kurung → kali'],
                 ['a⁰ = 1  (a ≠ 0)', 'Semua tak-nol pangkat 0 = 1'],
                 ['a⁻ⁿ = 1 / aⁿ', 'Kebalikan! (2⁻⁶ = 1/64, BUKAN −64)'],
-                ['a^(m/n) = (ⁿ√a)ᵐ', 'Bawah = akar · Atas = pangkat'],
+                ['aᵐ⁄ⁿ = (ⁿ√a)ᵐ', 'Bawah = akar · Atas = pangkat'],
                 ['(−a)² vs −a²', '(−3)² = +9  |  −3² = −9 (hati-hati!)']
               ], { headH: 28, rowH: 34, headBg: '#3730a3', altBg: '#eef2ff', fz: 11.8 })
             + trapBar(64, 770, 500, 32, '⚠ Pangkat negatif = pecahan positif, BUKAN minus!'), { bg: '#eef2ff' })}
@@ -372,9 +372,9 @@
                <text x="314" y="1020" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="800">FPB(30, 20) = 10  →  P = (2³)¹⁰ = 8¹⁰   |   Q = (3²)¹⁰ = 9¹⁰</text>
                <text x="314" y="1042" text-anchor="middle" fill="#14532d" font-size="14" font-weight="900">8 &lt; 9  ⇒  P &lt; Q ✓ (selesai 4 detik!)</text>`
             + qaBox(64, 1066, 500, 120,
-              ['Jika 9^(x+1) = 27², berapa nilai x?'],
+              ['Jika 9ˣ⁺¹ = 27², berapa nilai x?'],
               'x = 2',
-              ['Samakan basis prima 3: (3²)^(x+1) = (3³)² → 3^(2x+2) = 3⁶.', '2x + 2 = 6 → 2x = 4 → x = 2 ✓']), { bg: '#f0f9ff' })}
+              ['Samakan basis prima 3: (3²)ˣ⁺¹ = (3³)² → 3²ˣ⁺² = 3⁶.', '2x + 2 = 6 → 2x = 4 → x = 2 ✓']), { bg: '#f0f9ff' })}
 
           ${card(606, 836, 540, 366, '#be123c', 'TRIK ALJABAR &amp; SELISIH KUADRAT',
             formulaBar(626, 890, 500, 42, '(n − d)(n + d)  =  n² − d²', '#be123c', '#ffe4e6', '#881337', 16.5)
@@ -403,7 +403,7 @@
               '▸ Ingat! Bilangan GANJIL atau GENAP berurutan berselisih 2 (n, n+2, n+4), bukan 1!'
             ], { fz: 13.8, lh: 30, fw: 700 }), { bg: '#f1f5f9' })}
         `;
-        return frame('#7c3aed', '#4c1d95', 'POSTER MATERI TIU · 03 DARI 11', 'PANGKAT, MENARA PANGKAT &amp; AKAR', 'Pembeda (aᵐ)ⁿ vs a^(mⁿ), hukum eksponen, dua akar, rasionalisasi, FPB pangkat &amp; bentuk n+1', 'TIU · 03/11', body);
+        return frame('#7c3aed', '#4c1d95', 'POSTER MATERI TIU · 03 DARI 11', 'PANGKAT, MENARA PANGKAT &amp; AKAR', 'Pembeda (aᵐ)ⁿ vs menara pangkat aᵐⁿ, hukum eksponen, dua akar, rasionalisasi, FPB pangkat &amp; bentuk n+1', 'TIU · 03/11', body);
       }
     },
 

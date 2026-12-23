@@ -382,8 +382,8 @@
         q: 'Jika P adalah suku ke-7 dari deret Fibonacci 1, 2, 3, 5, 8, 13, P dan Q adalah suku ke-6 dari deret pangkat kuadrat 4, 9, 16, 25, 36, Q, berapakah nilai Q - P?',
         options: ['A. 24', 'B. 28', 'C. 30', 'D. 36', 'E. 43'],
         ans: 1,
-        trick: 'P = 8 + 13 = 21 (Fibonacci); Q = 7^2 = 49 (pola 2^2..7^2). Jadi Q - P = 49 - 21 = 28.',
-        explanation: 'Pada deret Fibonacci P = 8 + 13 = 21. Pada deret pangkat kuadrat (2^2, 3^2, 4^2, 5^2, 6^2, 7^2), Q = 7^2 = 49. Maka Q - P = 49 - 21 = 28.'
+        trick: 'P = 8 + 13 = 21 (Fibonacci); Q = 7² = 49 (pola 2²..7²). Jadi Q − P = 49 − 21 = 28.',
+        explanation: 'Pada deret Fibonacci P = 8 + 13 = 21. Pada deret pangkat kuadrat (2², 3², 4², 5², 6², 7²), Q = 7² = 49. Maka Q − P = 49 − 21 = 28.'
       }
     ]
   };

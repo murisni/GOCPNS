@@ -504,7 +504,7 @@ window.registerCPNSQuestions({
       "sub": "Numerik - Perbandingan Kuantitatif",
       "fam": "perbandingan-tiga-data",
       "level": "HOTS",
-      "q": "Diketahui P = (2^10) / (4^4), Q = 3^3 - 11, dan R = √256. Hubungan P, Q, dan R yang tepat adalah ....",
+      "q": "Diketahui P = (2¹⁰) / (4⁴), Q = 3³ - 11, dan R = √256. Hubungan P, Q, dan R yang tepat adalah ....",
       "options": [
         "P = Q = R",
         "Q < P < R",
@@ -521,7 +521,7 @@ window.registerCPNSQuestions({
         5
       ],
       "trick": "Sederhanakan ketiganya ke satu bentuk/satuan yang sama (pecahan, desimal, atau pembagian/perkalian setara) agar langsung terlihat urutan atau kesamaannya!",
-      "explanation": "P = 2^10 / 2^8 = 4; Q = 27 - 11 = 16; R = 16. Maka P < Q = R."
+      "explanation": "P = 2¹⁰ / 2⁸ = 4; Q = 27 - 11 = 16; R = 16. Maka P < Q = R."
     },
     {
       "id": "SKD-TIU-EB-P3-11",

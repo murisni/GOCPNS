@@ -378,7 +378,7 @@
         '10.42.16.0 sampai 10.42.23.255 (broadcast 10.42.23.255)',
         '10.42.0.0 sampai 10.42.31.255 (broadcast 10.42.31.255)'
       ], 1,
-      '/22 = 4 blok /24 (2^(24-22) = 4 pada oktet ke-3): 16, 17, 18, 19.',
+      '/22 = 4 blok /24 (2²⁴⁻²² = 4 pada oktet ke-3): 16, 17, 18, 19.',
       'Prefiks /22 berarti netmask 255.255.252.0 (blok ukuran 4 di oktet ke-3). Mulai 10.42.16.0 hingga 10.42.19.255 (1.022 host usable).'
     ],
     [
