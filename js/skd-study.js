@@ -136,6 +136,11 @@ const skdStudy = (() => {
       explanation = compared.length
         ? `<details class="ui-hint"><summary>Lihat ${rest.length} opsi lainnya</summary><div class="ui-hint-panel space-y-1.5">${rest.join('')}</div></details>`
         : rest.join('');
+    } else if (q.tiuExtraGroup && q.solutionSteps?.length) {
+      explanation = q.solutionSteps.map(step => {
+        const [label, ...body] = formatOptionReferences(q, step).split(' — ');
+        return `<p><b>${escText(label)}</b> · ${questionText(q, body.join(' — '))}</p>`;
+      }).join('');
     } else {
       explanation = lines.length > 1 ? lines.map(line => `<p>${questionText(q, line)}</p>`).join('') : questionText(q, text);
     }

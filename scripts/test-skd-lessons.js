@@ -52,7 +52,7 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
-  const books = MATERI.filter(t => t.group === 'TIU');
+  const books = MATERI.filter(t => t.group === 'TIU' && !t.tiuExtension);
   const cases = new Set();
   let pages = 0;
   for (const topic of MATERI) {
@@ -94,6 +94,75 @@ vm.runInContext(`
   console.log('Kartu visual:', MATERI.length, 'topik. TIU:', books.length, 'buku,', pages, 'halaman,', cases.size, 'kasus berbeda.');
 })();
 `, context);
+
+vm.runInContext(String.raw`
+(() => {
+  const topics = MATERI.filter(t => t.tiuExtension);
+  assert.equal(topics.length, 6);
+  const pool = activeBank('TIU_PENGAYAAN');
+  assert.equal(pool.length, 210);
+  const regular = packsFor('SKD_FULL');
+  const full = tiuEnrichmentPacks('SKD_FULL', regular);
+  const solo = tiuEnrichmentPacks('SKD_TIU');
+  assert.equal(full.length, 5);
+  assert.equal(solo.length, 5);
+  const extraIds = new Set(pool.map(q => q.id));
+  const usedExtra = [...full, ...solo].flatMap(p => p.questions.filter(q => extraIds.has(q.id)));
+  assert.equal(usedExtra.length, 210);
+  assert.equal(new Set(usedExtra.map(q => q.id)).size, 210);
+  assert.ok(regular.every(p => p.questions.every(q => !extraIds.has(q.id))));
+  assert.ok(solo.every(p => p.questions.length === 35 && p.minutes === 35));
+  for (const pack of full) {
+    assert.equal(pack.minutes, 100);
+    assert.equal(pack.questions.filter(q => extraIds.has(q.id)).length, 7);
+    for (const [category,count] of Object.entries(FULL_MIX)) {
+      assert.equal(pack.questions.filter(q => q.category === category).length, count);
+    }
+    for (const [type,count] of Object.entries(TIU_MIX)) {
+      assert.equal(pack.questions.filter(q => tiuType(q) === type).length, count);
+    }
+  }
+  for (const pack of [...full, ...solo]) {
+    assert.ok(pack.noHistory && pack.preserveMix);
+    assert.deepEqual(findPack(pack.key).questions.map(q => q.id), pack.questions.map(q => q.id));
+    assert.equal(new Set(pack.questions.map(questions.key)).size, pack.questions.length);
+  }
+  const plannerTopics = planPoolTopics({ test: 'SKD' });
+  const materialQuestions = topics.flatMap(t => {
+    assert.equal(lessonPlan(t).flat().length, 40, t.id);
+    assert.equal(materiPracticePool(t).length, 5, t.id);
+    assert.equal(plannerTopics.includes(t), !t.tiuEnrichment, t.id);
+    return [...t.patterns.flatMap(p => [p.example, ...p.quiz]), ...t.questions, ...t.reviewQuestions];
+  });
+  for (const q of [...pool, ...materialQuestions]) {
+    assert.ok(questions.valid(q) && q.solutionSteps.length === 3, q.id);
+    assert.equal(materiForQuestion(q).id, q.materiId, q.id);
+    const shuffled = orderQuestionOptions(q, [2,4,0,3,1]);
+    assert.equal(shuffled.options[shuffled.ans].replace(/^[A-E]\. /, ''), q.options[q.ans], q.id);
+    if (q.svg) assert.match(questionHint(q, 'TIU'), /data-figural-diagram/, q.id);
+  }
+  for (const q of pool.filter(q => q.fam.endsWith('-kertas'))) {
+    assert.match(q.svg, /stroke-dasharray/);
+    const numberOfFolds = [...q.svg.matchAll(/stroke-dasharray/g)].length;
+    const correct = q.options[q.ans];
+    assert.equal([...correct.matchAll(/<circle /g)].length, 2 ** numberOfFolds, q.id);
+  }
+  const originalShell = shell, originalTab = ui.skdTab;
+  let html = '';
+  shell = (_, markup) => { html = markup; };
+  try {
+    for (const group of ['SKD_FULL','SKD_TIU']) {
+      App.setSkdTab(group);
+      assert.match(html, /Pengayaan TIU · 5 paket/);
+      assert.ok(html.includes(group + '_PENGAYAAN-5'), group);
+    }
+  } finally {
+    shell = originalShell;
+    ui.skdTab = originalTab;
+  }
+  console.log('Pengayaan TIU: 6 materi, 240 latihan, 30 soal tes, 210 varian pada 10 paket, dan skor terpisah.');
+})();
+`, context, { filename: 'test-pengayaan-tiu' });
 
 vm.runInContext(`
 (() => {
@@ -1148,7 +1217,7 @@ vm.runInContext(String.raw`
 
 vm.runInContext(String.raw`
 (() => {
-  const topics = MATERI.filter(t => t.theme === 'Pola TIU');
+  const topics = MATERI.filter(t => t.theme === 'Pola TIU' && !t.tiuExtension);
   const blueprint = progressTools.blueprint.TIU;
   assert.equal(topics.length, 15);
   assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 110);
@@ -1158,7 +1227,7 @@ vm.runInContext(String.raw`
   const skillCounts = {};
   const ids = new Set();
   const content = new Set();
-  const authored = activeBank('SKD_TIU').filter(q => q.tiuPatternTryout);
+  const authored = activeBank('SKD_TIU').filter(q => q.tiuPatternTryout && !q.tiuExtraGroup);
   assert.equal(authored.length, 110);
   const newIds = ['pola-tiu-suku-n','pola-tiu-hasil-bagi','pola-tiu-hasil-kali'];
   try {

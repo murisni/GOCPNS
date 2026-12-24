@@ -1,9 +1,10 @@
 /* Service worker GOCPNS — agar bisa dipasang & dibuka offline.
    Strategi: jaringan dulu (selalu dapat versi terbaru), cadangan dari cache saat offline.
    Naikkan VERSI jika menambah/mengganti file agar cache lama dibersihkan. */
-const VERSI = 'cat-cpns-v156';
+const VERSI = 'cat-cpns-v157';
 const INTI = [
   './js/pola-tiu-tabel-setara.js',
+  './js/pola-tiu-terapan.js', './js/pola-tiu-hubungan.js', './js/pola-tiu-peluang.js', './js/pola-tiu-spasial.js',
   './js/materi-visual.js', './js/tiu-visual.js', './css/materi-visual.css', './img/materi-skd.png', './img/materi-skb.png',
   './db/skd/twk-terapan.js', './db/skd/kasus-prioritas.js', './db/skd/revisi-skd.js', './js/skd-study.js',
   './', './index.html', './manifest.webmanifest',

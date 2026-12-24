@@ -4,6 +4,7 @@
   const green = '#36634b';
   const line = '#82958a';
   const fill = '#e6f1e8';
+  const hintFigures = new Set();
   const titleText = text => text.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]);
 
   function diagram(w, h, title, inner) {
@@ -70,7 +71,9 @@
           : label(panelX + width / 2, y + height / 2, '?'));
       }).join('');
     }).join('');
-    return diagram(Math.max(...rows.map(rowWidth)), gap + rows.length * (height + gap), title, body);
+    const panel = diagram(Math.max(...rows.map(rowWidth)), gap + rows.length * (height + gap), title, body);
+    hintFigures.add(panel);
+    return panel;
   }
 
   const panelChoice = panel => 'IMG:' + panelDiagram([[panel]]);
@@ -346,7 +349,7 @@
     if (/figural.*analogi|analogi.*figural/i.test(title)) return lessons.analogy.example;
     return /figural|soal gambar/i.test(title) ? lessons.serial.example : '';
   }
-  const hintFigures = new Set(Object.values(lessons).map(visual => visual.example));
+  Object.values(lessons).forEach(visual => hintFigures.add(visual.example));
   function patternBoard(title, rows, paired = false) {
     const size = 54;
     const space = paired ? 22 : 6;
@@ -368,6 +371,24 @@
     hintFigures.add(board);
     return board;
   }
+  function gridDiagram(title, columns, rows, cells, folds = []) {
+    const size = Math.min(32, Math.floor(300 / Math.max(columns, rows)));
+    const width = columns * size, height = rows * size;
+    const squares = cells.map(({ col, row, caption, marked, shade }) => {
+      const x = col * size + 4, y = row * size + 4;
+      const shape = box(x, y, size, size, shade);
+      if (marked) return shape + dot(x + size / 2, y + size / 2, true);
+      return caption ? shape + label(x + size / 2, y + size / 2, titleText(String(caption))) : shape;
+    }).join('');
+    const axes = folds.map(([direction, index]) => {
+      const pos = 4 + index * size;
+      const points = direction === 'x' ? `M${pos} 4v${height}` : `M4 ${pos}h${width}`;
+      return `<path d="${points}" stroke="${green}" stroke-dasharray="4 3"/>`;
+    }).join('');
+    const grid = diagram(width + 8, height + 8, title, squares + axes);
+    hintFigures.add(grid);
+    return grid;
+  }
   const trustedHintFigure = figure => hintFigures.has(figure) ? figure : undefined;
-  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure, patternBoard, panelDiagram, panelChoice };
+  window.TiuFigural = { lessons, hintFor, referenceFor, trustedHintFigure, patternBoard, panelDiagram, panelChoice, gridDiagram };
 })();

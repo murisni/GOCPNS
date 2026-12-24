@@ -13,6 +13,7 @@
   function number(q, correct, distractors, ...steps) {
     return answers(q, format(correct), distractors.map(format), ...steps);
   }
+  const ways = (fast, rule, reasoning) => [`Cara cepat — ${fast}`, `Rumus / aturan — ${rule}`, `Logika — ${reasoning}`];
 
   function sequenceTableHtml(rows, horizontal = false) {
     if (!rows?.length) return '';
@@ -28,7 +29,7 @@
     </table>`;
   }
 
-  function add(group, slug, title, sub, entries, { finalPatternCount = entries.length } = {}) {
+  function add(group, slug, title, sub, entries, { finalPatternCount = entries.length, extension = false, enrichment = false } = {}) {
     const topicId = 'pola-tiu-' + slug;
     const patterns = entries.map(([name, title, rule, formula, variant, questionSub = sub, quizSize = 2], index) => {
       const kind = 'tiu-pola-' + slug + '-' + name;
@@ -46,6 +47,8 @@
           materiId: topicId, q: data.q, svg: data.svg, options: ordered, ans,
           ...(data.sequenceTable ? { sequenceTable: data.sequenceTable, horizontal: data.horizontal, level: 'HOTS' } : {}),
           scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '), solutionSteps: data.steps,
+          ...(extension ? { tiuExtraGroup: group, trick: data.steps[0].replace(/^Cara cepat — /, '') } : {}),
+          ...(enrichment ? { tiuEnrichment: true } : {}),
           studyHint
         };
       };
@@ -53,7 +56,8 @@
       const quiz = [make(1), make(2), ...Array.from({ length: quizSize - 2 }, (_, i) => make(9 + i))];
       return { kind: 'core', title, cue: rule, formula, example: make(0, worked), steps: worked.steps, quiz,
         final: make(4), retests: [5, 6].map(i => ({ ...make(i), reviewOnly: true })),
-        planning: { ...make(7), tiuPatternPlanning: true }, tryout: { ...make(8), tiuPatternTryout: true } };
+        planning: { ...make(7), tiuPatternPlanning: true }, tryout: { ...make(8), tiuPatternTryout: true },
+        extra: extension ? Array.from({ length: 7 }, (_, round) => make(16 + round)) : [] };
     });
     const test = Array.from({ length: 5 }, (_, i) => patterns[Math.round(i * (finalPatternCount - 1) / 4)].final);
     const sections = patterns.map(pattern => ({
@@ -66,17 +70,19 @@
     }));
     window.MATERI.push({
       id: topicId, title, group: 'TIU', theme, patternGroup: group, assessment: true,
-      summary: `${patterns.length} pola · ${patterns.every(pattern => pattern.quiz.length === 2)
+      summary: `${enrichment ? 'Pengayaan · ' : ''}${patterns.length} pola · ${patterns.every(pattern => pattern.quiz.length === 2)
         ? '2 soal latihan tiap pola' : patterns.reduce((total, pattern) => total + pattern.quiz.length, 0) + ' soal latihan'}`,
       subPatterns: patterns.map(pattern => pattern.title),
+      ...(extension ? { tiuExtension: true, tiuEnrichment: enrichment } : {}),
       edition, lessonEdition: edition, buckets: [], sections,
       patterns: patterns.map(({ title, cue, kind, example, quiz }) => ({ title, cue, kind, example, quiz, independentHint: true })),
       reviewQuestions: patterns.flatMap(pattern => pattern.retests),
-      planningQuestions: patterns.map(pattern => pattern.planning),
+      ...(enrichment ? {} : { planningQuestions: patterns.map(pattern => pattern.planning) }),
       questions: test
     });
-    window.registerCPNSQuestions({ packId: topicId + '-tryout', bucket: 'SKD_TIU', questions: patterns.map(pattern => pattern.tryout) });
+    if (!enrichment) window.registerCPNSQuestions({ packId: topicId + '-tryout', bucket: 'SKD_TIU', questions: patterns.map(pattern => pattern.tryout) });
+    if (extension) window.registerCPNSQuestions({ packId: topicId + '-tambahan', bucket: 'TIU_PENGAYAAN', questions: patterns.flatMap(pattern => pattern.extra) });
   }
 
-  window.CPNSTiuPola = { add, answers, number, sequenceTableHtml };
+  window.CPNSTiuPola = { add, answers, number, ways, sequenceTableHtml };
 })();

@@ -244,7 +244,7 @@ const bankTotal = () => Object.keys(BANK).reduce((total, bucket) => total + bank
 const bankLen = bucket => activeBank(bucket).length;
 const activeBank = bucket => (BANK[bucket] || []).filter(isActiveQuestion);
 const isActiveQuestion = q => Boolean(q && !q.measureOnly && !q.reviewOnly && !archivedQuestions.has(q.id) && !inMeasureBank(q) &&
-  kisi2026.inScope(q, bucketOfId[q.id] || (SKD_GROUPS['SKD_' + q.category] ? 'SKD_' + q.category : '')));
+  (q.tiuEnrichment || kisi2026.inScope(q, bucketOfId[q.id] || (SKD_GROUPS['SKD_' + q.category] ? 'SKD_' + q.category : ''))));
 
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) {
@@ -263,6 +263,7 @@ function shuffle(arr, seedStr) {
 }
 /* Urutan tetap (acak berbiji) supaya isi "Paket 1, 2, 3…" selalu sama setiap dibuka. */
 const orderCache = {};
+const isAddedTiuPattern = q => q.tiuPatternTryout && q.tiuExtraGroup;
 function ordered(bucket) {
   const key = bucket + ':' + (BANK[bucket] || []).length;
   if (!orderCache[key]) {
@@ -271,7 +272,7 @@ function ordered(bucket) {
        sehingga isi Paket lama tidak berubah dan progres "selesai" tetap valid. */
     const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     const isNew = q => /-N\d{4}$/.test(q.id);
-    const isLate = q => /-X\d{4}$/.test(q.id);   /* soal v24: ditaruh paling belakang agar isi paket lama tidak bergeser */
+    const isLate = q => /-X\d{4}$/.test(q.id) || isAddedTiuPattern(q);
     const base = arr.filter(q => !isNew(q) && !isLate(q)).sort(byId);
     const added = arr.filter(q => isNew(q)).sort(byId);
     const late = arr.filter(isLate).sort(byId);
@@ -281,7 +282,8 @@ function ordered(bucket) {
 }
 // Prioritaskan HOTS dan gambar, lalu sebarkan antar paket berturut-turut.
 function interleaveTryoutPool(bucket) {
-  const pool = advancedSkdPool(bucket).filter(q => q.hotsBatch !== SKD_2026_BATCH);
+  const advanced = advancedSkdPool(bucket);
+  const pool = advanced.filter(q => q.hotsBatch !== SKD_2026_BATCH && !isAddedTiuPattern(q));
   const isLongVisual = q => isV60Question(q) || hasQuestionVisual(q) || q.hotsBatch === 'kisi2026-v120' || String(q.q || '').length >= 280;
   const isPriority = q => q.level === 'HOTS' || isLongVisual(q);
   const longMain = shuffle(pool.filter(isLongVisual), 'tryout-longhots:' + bucket);
@@ -302,7 +304,7 @@ function interleaveTryoutPool(bucket) {
   for (let i = 0; i < Math.max(Math.ceil(main.length / 3), rest.length); i++) {
     out.push(...main.slice(i * 3, i * 3 + 3), ...rest.slice(i, i + 1));
   }
-  return out;
+  return out.concat(advanced.filter(isAddedTiuPattern));
 }
 const bucketOfId = {};
 function indexBuckets() { Object.entries(BANK).forEach(([b, arr]) => arr.forEach(q => { bucketOfId[q.id] = b; })); }
@@ -311,7 +313,7 @@ const CAT_SIZE = 30;   // soal per paket latihan TWK / TIU / TKP
 const SKB_SIZE = 20;   // soal per paket SKB
 const FULL_MIX = { TWK: 30, TIU: 35, TKP: 45 };
 const TIU_MIX = { Verbal: 10, Numerik: 17, Figural: 8 }; // Komposisi latihan GOCPNS.
-const tiuType = q => q.category === 'TIU' && kisi2026.subtest(q);
+const tiuType = q => q.category === 'TIU' && (q.tiuExtraGroup || kisi2026.subtest(q));
 const PASSING = { TWK: 65, TIU: 80, TKP: 166 };
 const SKD_SECTION_TARGETS = { TWK: 140, TIU: 160, TKP: 205 };
 const SKD_TARGET = Object.values(SKD_SECTION_TARGETS).reduce((total, score) => total + score, 0);
@@ -835,6 +837,39 @@ function preparePack(pack) {
   return { ...pack, questions: selected, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
 }
 
+function tiuEnrichmentPacks(group, regularPacks) {
+  if (group !== 'SKD_FULL' && group !== 'SKD_TIU') return [];
+  const families = new Map();
+  for (const q of activeBank('TIU_PENGAYAAN')) {
+    if (!families.has(q.fam)) families.set(q.fam, []);
+    families.get(q.fam).push(q);
+  }
+  // Ambil satu dari setiap pola per putaran, baru gunakan variasi berikutnya.
+  const variants = [...families.values()];
+  const pool = Array.from({ length: Math.max(0, ...variants.map(list => list.length)) }, (_, round) =>
+    shuffle(variants.flatMap(list => list[round] ? [list[round]] : []), 'pengayaan-tiu-' + round)).flat();
+  const tiuSize = FULL_MIX.TIU, extraSize = 7;
+  const count = Math.floor(pool.length / (tiuSize + extraSize));
+  const soloCount = count * tiuSize;
+  const full = group === 'SKD_FULL';
+  const bases = full ? (regularPacks || packsFor('SKD_FULL')) : [];
+  const sets = full ? chunk(pool.slice(soloCount), extraSize) : chunk(pool.slice(0, soloCount), tiuSize);
+  return sets.slice(0, full ? Math.min(count, bases.length) : count).map((extra, i) => {
+    let questions = extra;
+    if (full) {
+      const base = bases[Math.floor(i * bases.length / count)];
+      const replacements = Object.fromEntries(Object.keys(TIU_MIX).map(type => [type, extra.filter(q => tiuType(q) === type)]));
+      questions = base.questions.map(q => q.category === 'TIU' ? replacements[tiuType(q)]?.shift() || q : q);
+    }
+    return {
+      key: group + '_PENGAYAAN-' + (i + 1), group, no: i + 1, kind: full ? 'FULL' : 'CAT', mode: 'SKD',
+      title: (full ? 'SKD Lengkap + Pengayaan TIU' : 'Tryout Pengayaan TIU') + ' ' + (i + 1),
+      compose: full ? '30 TWK · 35 TIU (7 soal pengayaan) · 45 TKP' : '35 soal pengayaan · verbal, numerik, dan figural',
+      minutes: full ? 100 : 35, preserveMix: true, noHistory: true, questions
+    };
+  });
+}
+
 const TRIK_THEMES = {
   TRIK_TIU: {
     name: 'TRIK TIU', route: 'trik-tiu', sets: window.CPNSTrikTiu.sets,
@@ -984,6 +1019,8 @@ function findPack(key) {
   if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
   if (ULTRA_KEY_TO_GROUP[key]) return skdUltraPack(ULTRA_KEY_TO_GROUP[key]);
+  const enrichment = /^(SKD_FULL|SKD_TIU)_PENGAYAAN-[1-9]\d*$/.exec(key);
+  if (enrichment) return tiuEnrichmentPacks(enrichment[1]).find(p => p.key === key) || null;
   const i = key.lastIndexOf('-');
   const group = key.slice(0, i);
   return packsFor(group).find(p => p.key === key) || null;
@@ -2669,6 +2706,7 @@ function renderSkd() {
   }).join('');
   const g = SKD_GROUPS[ui.skdTab];
   const packs = packsFor(ui.skdTab);
+  const enrichment = tiuEnrichmentPacks(ui.skdTab, packs);
   const nDone = packs.filter(p => results[p.key]).length;
   const pct = packs.length ? Math.round(nDone / packs.length * 100) : 0;
   const skdCat = ui.skdTab === 'SKD_FULL' ? 'FULL' : ui.skdTab.replace('SKD_', '');
@@ -2723,6 +2761,11 @@ function renderSkd() {
       ${skdRkRow}
     </div>
     ${hotsCard}
+    ${enrichment.length ? `<details class="study-guide mb-4">
+      <summary>Pengayaan TIU · ${enrichment.length} paket</summary>
+      <p>Latihan lanjutan yang mencakup tipe tambahan di luar daftar kompetensi resmi. Hasil paket ini tersimpan terpisah dari tren tryout reguler.</p>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">${enrichment.map(packCard).join('')}</div>
+    </details>` : ''}
     ${packs.length
       ? `<div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">${packs.map(packCard).join('')}</div>`
       : `<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Bank soal untuk bagian ini belum tersedia.</div>`}
@@ -3285,8 +3328,8 @@ function renderMateri(id) {
   }
 
   if (isSkd && ['ALL', 'TIU'].includes(ui.materiGroup)) {
-    const tableTopics = MATERI.filter(t => ['pola-tiu-suku-n', 'pola-tiu-hasil-bagi', 'pola-tiu-hasil-kali'].includes(t.id));
-    list = list.concat(tableTopics);
+    const selectedPatterns = MATERI.filter(t => t.tiuExtension || ['pola-tiu-suku-n', 'pola-tiu-hasil-bagi', 'pola-tiu-hasil-kali'].includes(t.id));
+    list = list.concat(selectedPatterns);
   }
   const progressById = new Map(list.map(t => {
     const progress = lessonProgress(t);
@@ -4676,7 +4719,7 @@ function lessonPaintBook(el, L) {
   if (changed) el.querySelector('#lx-book-heading')?.focus?.({ preventScroll: true });
 }
 function lessonChapterContent(t, st) {
-  const figure = t.group === 'TIU' ? window.TiuFigural.referenceFor(st.title) : '';
+  const figure = t.group === 'TIU' && !t.tiuExtension ? window.TiuFigural.referenceFor(st.title) : '';
   const diagram = figure ? `<figure class="study-figural">${figure}</figure>` : '';
   const content = st.kind === 'tips'
     ? `<ol class="rk-tips">${st.tips.map((x, n) => `<li><span class="rk-n">${n + 1}</span><span class="min-w-0 flex-1">${t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol>`
@@ -5728,7 +5771,7 @@ function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
 }
 
 function isPlanningSkdQuestion(q) {
-  return !archivedQuestions.has(q.id);
+  return !q.tiuEnrichment && !archivedQuestions.has(q.id);
 }
 
 function planLessonPool(t) {

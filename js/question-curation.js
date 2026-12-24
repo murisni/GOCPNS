@@ -83,6 +83,8 @@
           archive.set(q.id, retiredExamples.get(q.id));
           continue;
         }
+        // Paket pengayaan memakai varian terpisah untuk setiap sesi.
+        if (bucket === 'TIU_PENGAYAAN') continue;
         if (bucket === 'SKD_TKP' && bestOptionStandsOut(q)) {
           archive.set(q.id, 'panjang-opsi');
           continue;
