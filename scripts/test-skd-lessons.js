@@ -962,9 +962,17 @@ vm.runInContext(`
 
   location.hash = '#/materi/skd';
   route();
+  const topicLinks = () => Array.from(rendered.matchAll(/href="#\\/materi\\/([^"]+)" data-progress=/g), m => decodeURIComponent(m[1]));
   for (const filter of ['ALL', 'TWK', 'TIU', 'TKP']) {
     App.setMateriGroup(filter);
-    assert.ok(topics.every(t => !displayed(t)), filter);
+    const expected = MATERI.filter(t => filter === 'ALL' ? t.group !== 'SKB' : t.group === filter).map(t => t.id);
+    assert.deepEqual(topicLinks().sort(), expected.sort(), filter);
+    assert.equal((rendered.match(/class="materi-collection-filter"/g) || []).length, 1);
+    for (const [group, theme] of Object.entries(TRIK_THEMES)) {
+      const calls = rendered.matchAll(/App\\.startTrik\\('(TRIK_TIU|TRIK_TWK)','([^']+)'\\)/g);
+      const sets = Array.from(calls).filter(m => m[1] === group).map(m => m[2]);
+      assert.deepEqual(sets.sort(), filter === 'ALL' || group === 'TRIK_' + filter ? theme.sets.map(s => s.id).sort() : []);
+    }
   }
   // Sesi lima soal yang tersimpan tetap bisa dibuka lewat draf.
   for (const selected of ['TWK', 'TIU', 'TKP']) {
@@ -1140,7 +1148,7 @@ vm.runInContext(`
   assert.ok(rendered.includes('Materi E-BOOK'));
   const akPos = rendered.indexOf('AKURAT!');
   const ebPos = rendered.indexOf('E-BOOK');
-  assert.ok(akPos >= 0 && ebPos > akPos, 'chip E-BOOK tampil tepat di samping AKURAT!');
+  assert.ok(akPos >= 0 && ebPos > akPos, 'E-BOOK tampil setelah AKURAT! di pilihan koleksi');
 
   for (const topic of ebookTopics) {
     assert.ok(topic.sections.length >= 2, topic.id + ' minimal 2 subbab');
@@ -1205,7 +1213,7 @@ vm.runInContext(String.raw`
     const tableCards = () => cards().filter(([id]) => tableIds.has(id));
     assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
     assert.doesNotMatch(html, /id="materi-status"|Status belajar/);
-    assert.match(html, /1 dari \d+ topik selesai/);
+    assert.match(html, /1 dari \d+ materi dan set latihan selesai/);
     App.setMateriGroup('ALL');
     assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
     location.hash = '#/materi/pola-tiu'; route();
@@ -1243,7 +1251,7 @@ vm.runInContext(String.raw`
       const headings = Array.from(html.matchAll(/<section class="mv-group"><h2>(TWK|TIU|TKP) · /g), match => match[1]);
       const order = headings.filter((group, index) => group !== headings[index - 1]);
       assert.deepEqual(order, filter === 'ALL' ? ['TWK', 'TIU', 'TKP'] : [filter]);
-      const tableSection = html.match(/<section class="mv-group"><h2>TIU · Tabel dan operasi setara [\s\S]*?<\/section>/)?.[0];
+      const tableSection = html.match(/<section class="mv-group materi-collection"><h2>Pola TIU [\s\S]*?<\/section>/)?.[0];
       for (const id of newIds) {
         const cards = html.split('href="#/materi/' + id + '"').length - 1;
         assert.equal(cards, ['ALL', 'TIU'].includes(filter) ? 1 : 0, filter + ' · ' + id);
@@ -1736,7 +1744,7 @@ vm.runInContext(String.raw`
     App.setMateriGroup('TRIK TIU');
     assert.equal(location.hash, suffix);
     route();
-    assert.match(markup, /App\.setMateriGroup\('E-BOOK'\)[^>]*>E-BOOK<\/button><button[^>]*App\.setMateriGroup\('TRIK TIU'\)[^>]*>TRIK TIU<\/button>/);
+    assert.match(markup, /<option value="E-BOOK">E-BOOK<\/option>\s*<option value="TRIK TIU" selected>TRIK TIU<\/option>/);
     assert.match(markup, /888 soal verbal, numerik, dan figural/);
     assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 53);
     assert.match(markup, /App\.openStart\('SKD_ULTRA_TIU-1'\)[^>]*>Tryout TIU 35 soal/);

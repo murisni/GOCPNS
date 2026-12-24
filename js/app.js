@@ -3157,7 +3157,7 @@ function openTrikAllGuides(group, query = '') {
 function renderTrikSets(key, { catalog = false, drafts = activeExamSummaries() } = {}) {
   const { name, sets, summary, methods, featuredGuideId } = TRIK_THEMES[key];
   const cat = key === 'TRIK_TWK' ? 'TWK' : 'TIU';
-  const ts = trikThemeStats(key);
+  const ts = catalog ? null : trikThemeStats(key);
   if (!catalog && ui.trikFilter === 'WEAK' && !ts.weakSets) ui.trikFilter = 'ALL';
   const setList = sets.map(set => ({ set, st: trikSetStats(key, set) })).filter(({ st }) => {
     if (catalog) return true;
@@ -3427,8 +3427,9 @@ function renderMateri(id) {
   }).join('');
 
   const totalTopics = list.length + catalogTrik.reduce((total, key) => total + TRIK_THEMES[key].sets.length, 0);
+  const progressLabel = catalogTrik.length ? 'materi dan set latihan selesai' : 'topik selesai';
   const sum = totalTopics
-    ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${totalTopics} topik selesai</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / totalTopics * 100)}%"></div></div></div></div>`
+    ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${totalTopics} ${progressLabel}</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / totalTopics * 100)}%"></div></div></div></div>`
     : '';
 
   const skbSubtitle = actBucket ? esc(pref.role || actMeta.name) : '';
