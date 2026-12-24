@@ -182,6 +182,12 @@ vm.runInContext(`
   draftStore.set(EXAM_DRAFT_KEY, latestSkd);
   draftStore.set(EXAM_DRAFTS_KEY, Object.fromEntries([olderSkd, latestSkd, auditDraft, otherSkbDraft].map(s => [s.pack.key, s])));
   const resumeKeys = () => [...new Set(Array.from(rendered.matchAll(/data-pack-key="([^"]+)"/g), m => m[1]))];
+  renderTryout();
+  assert.equal((rendered.match(/id="tryout-sessions"/g) || []).length, 1);
+  assert.ok(rendered.includes('<details id="tryout-sessions" class="ui-tryout-sessions">'));
+  assert.ok(rendered.lastIndexOf('class="ui-choice-card"') < rendered.indexOf('id="tryout-sessions"'));
+  assert.match(rendered, /ui-tryout-sessions-count">4 sesi/);
+  assert.deepEqual(resumeKeys(), [latestSkd, otherSkbDraft, auditDraft, olderSkd].map(d => d.pack.key));
   App.setMateriTab('SKD');
   assert.deepEqual(resumeKeys(), [latestSkd.pack.key]);
   App.setMateriTab('SKB');
@@ -1521,6 +1527,7 @@ vm.runInContext(String.raw`
     shell = (_, html) => { rendered = html; };
     renderTryout();
     assert.equal(rendered.split('class="ui-choice-card"').length - 1, 2);
+    assert.ok(!rendered.includes('id="tryout-sessions"'));
     assert.ok(rendered.includes('href="#/skd"'));
     const skbPath = activeSkbBucket() ? '#/skb/' + activeSkbBucket() : '#/profil';
     assert.ok(rendered.includes('href="' + skbPath + '"'));

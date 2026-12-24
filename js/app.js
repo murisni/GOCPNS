@@ -2317,23 +2317,42 @@ function resumeCard({ cls, tone, glyph, label, title, description, actions }) {
     </div>`;
 }
 
+function examResumeCard(s, cls = '', grouped = false) {
+  const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
+  const parts = [`${s.handled} dari ${s.total} soal ditangani`];
+  if (s.dk) parts.push(`${s.dk} tidak tahu`);
+  if (s.remaining != null) parts.push(`sisa ${fmtClock(s.remaining)}`);
+  else if (s.elapsed) parts.push(`waktu ${fmtClock(s.elapsed)}`);
+  const key = escText(s.pack.key);
+  return resumeCard({
+    cls,
+    tone: 'exam', glyph: 'clock', label: grouped ? `Progres ${pct}%` : `Sesi belum selesai · ${pct}%`, title: s.pack.title,
+    description: parts.join(' · '),
+    actions: `<button type="button" class="study-resume-primary" data-pack-key="${key}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>
+      <button type="button" data-pack-key="${key}" onclick="App.discardExamDraftPrompt(this.dataset.packKey)">Buang</button>`
+  });
+}
+
 function renderExamResumeCard(filterFn = null, cls = 'mb-4', limit = Infinity) {
   const list = activeExamSummaries(filterFn).slice(0, limit);
-  return list.map((s, idx) => {
-    const pct = s.total ? Math.round((s.handled / s.total) * 100) : 0;
-    const parts = [`${s.handled} dari ${s.total} soal ditangani`];
-    if (s.dk) parts.push(`${s.dk} tidak tahu`);
-    if (s.remaining != null) parts.push(`sisa ${fmtClock(s.remaining)}`);
-    else if (s.elapsed) parts.push(`waktu ${fmtClock(s.elapsed)}`);
-    const key = escText(s.pack.key);
-    return resumeCard({
-      cls: idx === list.length - 1 ? cls : 'mb-2.5',
-      tone: 'exam', glyph: 'clock', label: `Sesi belum selesai · ${pct}%`, title: s.pack.title,
-      description: parts.join(' · '),
-      actions: `<button type="button" class="study-resume-primary" data-pack-key="${key}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>
-        <button type="button" data-pack-key="${key}" onclick="App.discardExamDraftPrompt(this.dataset.packKey)">Buang</button>`
-    });
-  }).join('');
+  return list.map((s, idx) => examResumeCard(s, idx === list.length - 1 ? cls : 'mb-2.5')).join('');
+}
+
+function renderTryoutSessions() {
+  const sessions = activeExamSummaries();
+  if (!sessions.length) return '';
+  // Pertahankan daftar terbuka setelah satu sesi dibuang.
+  const open = $('#tryout-sessions')?.open ? ' open' : '';
+  return `
+    <details id="tryout-sessions" class="ui-tryout-sessions"${open}>
+      <summary>
+        <span class="ui-tryout-sessions-icon" aria-hidden="true">${icon('clock', 'h-5 w-5')}</span>
+        <span class="ui-tryout-sessions-title">Sesi belum selesai</span>
+        <span class="ui-tryout-sessions-count">${fmtNum(sessions.length)} sesi</span>
+        <span class="ui-tryout-sessions-caret" aria-hidden="true"></span>
+      </summary>
+      <ul class="ui-tryout-sessions-list">${sessions.map(s => `<li>${examResumeCard(s, '', true)}</li>`).join('')}</ul>
+    </details>`;
 }
 
 function renderRkResumeCard(cls = 'mb-3') {
@@ -2649,19 +2668,21 @@ function renderTryout() {
   const b = activeSkbBucket();
   const skdTotal = bankLen('SKD_TWK') + bankLen('SKD_TIU') + bankLen('SKD_TKP');
   const options = [
-    { key: 'SKD', label: 'Kompetensi dasar', desc: `TWK, TIU, TKP · ${fmtNum(skdTotal)} soal`, href: '#/skd', ic: 'clipboard' },
-    { key: 'SKB', label: 'Kompetensi bidang', desc: b ? `${skbMeta(b).short} · ${fmtNum(bankLen(b))} soal` : 'Pilih formasi untuk membuka paket', href: b ? '#/skb/' + b : '#/profil', ic: 'briefcase' }
+    { key: 'SKD', label: 'Kompetensi dasar', desc: `TWK, TIU, TKP · ${fmtNum(skdTotal)} soal`, href: '#/skd' },
+    { key: 'SKB', label: 'Kompetensi bidang', desc: b ? `${skbMeta(b).short} · ${fmtNum(bankLen(b))} soal` : 'Pilih formasi untuk membuka paket', href: b ? '#/skb/' + b : '#/profil' }
   ];
   shell('tryout', `
     ${pageHead('Tryout')}
-    ${renderExamResumeCard()}
     <div class="ui-choice-grid">${options.map(o => `
       <a class="ui-choice-card" href="${o.href}">
-        <span class="ui-topic-icon">${icon(o.ic, 'h-6 w-6')}</span>
-        <h2>${o.key}</h2>
-        <strong>${o.label}</strong>
-        <p>${esc(o.desc)}</p>
+        <div class="ui-choice-copy">
+          <h2>${o.key}</h2>
+          <strong>${o.label}</strong>
+          <p>${esc(o.desc)}</p>
+        </div>
+        <span class="ui-choice-art" data-kind="${o.key}" aria-hidden="true"></span>
       </a>`).join('')}</div>
+    ${renderTryoutSessions()}
   `);
 }
 
@@ -3133,12 +3154,13 @@ function openTrikAllGuides(group, query = '') {
   if (!d.open) d.showModal();
 }
 
-function renderTrikSets(key) {
+function renderTrikSets(key, { catalog = false, drafts = activeExamSummaries() } = {}) {
   const { name, sets, summary, methods, featuredGuideId } = TRIK_THEMES[key];
   const cat = key === 'TRIK_TWK' ? 'TWK' : 'TIU';
   const ts = trikThemeStats(key);
-  if (ui.trikFilter === 'WEAK' && !ts.weakSets) ui.trikFilter = 'ALL';
+  if (!catalog && ui.trikFilter === 'WEAK' && !ts.weakSets) ui.trikFilter = 'ALL';
   const setList = sets.map(set => ({ set, st: trikSetStats(key, set) })).filter(({ st }) => {
+    if (catalog) return true;
     if (ui.trikFilter === 'WEAK') return st.wrong > 0;
     if (ui.trikFilter === 'UNFIN') return !st.mastered;
     if (ui.trikFilter === 'DONE') return st.mastered;
@@ -3148,7 +3170,7 @@ function renderTrikSets(key) {
   const hasGuides = sets.some(s => s.guide);
   const featuredGuide = sets.find(s => s.id === featuredGuideId && s.guide);
   const fBtn = (id, label, warn = false) => `<button type="button" class="rkg-pill ${ui.trikFilter === id ? (warn ? 'on tkp' : 'on twk') : ''}" onclick="App.setTrikFilter('${id}')">${esc(label)}</button>`;
-  return `<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+  const header = catalog ? '' : `<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-lg font-extrabold text-neutral">${name}</h2>
         <p class="text-sm text-base-content/70">${ts.totalQ} ${summary}. Jawab soal untuk langsung membuka ${methods[0]}, ${methods[1]}, dan ${methods[2]}.</p>
@@ -3177,12 +3199,13 @@ function renderTrikSets(key) {
       ${fBtn('WEAK', `⚠ Kelemahan (${ts.weakSets})`, true)}
       ${fBtn('UNFIN', `Belum Tuntas (${ts.unfinSets})`)}
       ${fBtn('DONE', `✓ Tuntas (${ts.doneSets})`)}
-    </div>
-    ${groups.length ? groups.map(group => `<section class="mb-5">
+    </div>`;
+  const draftByKey = new Map(drafts.map(draft => [draft.pack.key, draft]));
+  const cards = groups.length ? groups.map(group => `<section class="mb-5">
       <h3 class="mb-2.5 text-sm font-extrabold text-neutral">${esc(group)}</h3>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${setList.filter(x => x.set.group === group).map(({ set, st }) => {
         const last = results[key + '-' + set.id]?.last;
-        const draft = activeExamSummary(s => s.pack?.key === key + '-' + set.id);
+        const draft = draftByKey.get(key + '-' + set.id);
         const cardCls = st.wrong > 0 ? 'materi-card-weak' : st.mastered ? 'trik-card-done' : '';
         const statusBadge = st.wrong > 0
           ? `<span class="materi-weak-badge">⚠ Kelemahan · ${st.wrong} salah</span>`
@@ -3209,7 +3232,8 @@ function renderTrikSets(key) {
           </div>
         </article>`;
       }).join('')}</div>
-    </section>`).join('') : '<div class="rkg-empty">Tidak ada materi di filter ini.</div>'}`;
+    </section>`).join('') : '<div class="rkg-empty">Tidak ada materi di filter ini.</div>';
+  return header + cards;
 }
 
 function orderedCoreTopics(topics) {
@@ -3252,34 +3276,19 @@ function renderMateri(id) {
   const pref = targetPreference();
 
   const weakMap = weakMateriMap();
-  const isEbook = isSkd && ui.materiGroup === 'E-BOOK';
-  const isTiuPatterns = isSkd && ui.materiGroup === 'Pola TIU';
-  const trikTheme = isSkd && Object.keys(TRIK_THEMES).find(key => TRIK_THEMES[key].name === ui.materiGroup);
-  const isThemed = isSkd && Boolean(materiThemeRoute(ui.materiGroup));
-  const skdAll = MATERI.filter(t => isThemed
-    ? t.theme === ui.materiGroup || (isEbook && t.theme === 'Pola TIU')
-    : t.group !== 'SKB' && !t.theme);
+  const skdAll = MATERI.filter(t => t.group !== 'SKB');
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
-  const resumeTopicIds = new Set((isSkd ? skdAll : skbAll).map(t => t.id));
-  const inMateriTab = ({ pack }) => {
-    if (trikTheme) return pack.group === trikTheme;
-    if (pack.group !== 'MATERI' || typeof pack.key !== 'string' || !pack.key.startsWith('MATERI-')) return false;
-    const topicId = pack.key.slice('MATERI-'.length);
-    return resumeTopicIds.has(RETIRED_SKD_TOPICS.get(topicId) || topicId);
-  };
-  const weakSkdN = MATERI.filter(t => t.group !== 'SKB' && !t.theme && weakMap.has(t.id)).length;
+  const weakSkdN = skdAll.filter(t => weakMap.has(t.id)).length;
   const weakSkbN = skbAll.filter(t => weakMap.has(t.id)).length;
 
   const skdChipsData = [
     { id: 'ALL', name: 'Semua SKD' },
     { id: 'TWK', name: 'TWK' },
     { id: 'TIU', name: 'TIU' },
-    { id: 'Pola TIU', name: 'Pola TIU' },
-    { id: 'TKP', name: 'TKP' },
-    { id: 'AKURAT!', name: 'AKURAT!' },
-    { id: 'E-BOOK', name: 'E-BOOK' },
-    ...Object.values(TRIK_THEMES).map(({ name }) => ({ id: name, name }))
-  ].concat(weakSkdN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkdN})` }] : []);
+    { id: 'TKP', name: 'TKP' }
+  ];
+  const bookThemes = ['Pola TIU', 'AKURAT!', 'E-BOOK'];
+  const collections = bookThemes.concat(Object.values(TRIK_THEMES).map(t => t.name));
 
   const skbChipsData = actBucket
     ? [{ id: actCat, name: `🎯 Semua Materi ${actMeta.short} (${skbAll.length})` }]
@@ -3307,18 +3316,25 @@ function renderMateri(id) {
     if (actCat && ui.materiSkbGroup !== 'WEAK') ui.materiSkbGroup = actCat;
     if ((ui.materiSkbGroup === 'WEAK' && !weakSkbN) || ui.materiSkbGroup === 'UNFIN') ui.materiSkbGroup = actCat || 'ALL';
   }
+  const skdGroup = ui.materiGroup;
+  const isEbook = isSkd && skdGroup === 'E-BOOK';
+  const isTiuPatterns = isSkd && skdGroup === 'Pola TIU';
+  const isThemed = isSkd && Boolean(materiThemeRoute(skdGroup));
+  const trikKeys = Object.keys(TRIK_THEMES);
+  const trikTheme = isSkd && trikKeys.find(key => TRIK_THEMES[key].name === skdGroup);
+  const catalogTrik = isSkd && !isThemed ? trikKeys.filter(key => skdGroup === 'ALL' || key === 'TRIK_' + skdGroup) : [];
 
   const chipCls = on => `shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-b-4 px-4 py-2 text-xs font-extrabold transition active:translate-y-[2px] active:border-b-2 ${on ? 'border-primary bg-sky-50 text-primary' : 'border-slate-200 bg-white text-slate-600'}`;
   const chips = isSkd
-    ? skdChipsData.map(g => `<button type="button" ${ui.materiGroup === g.id ? 'data-on="1"' : ''} class="${chipCls(ui.materiGroup === g.id)}" onclick="App.setMateriGroup('${g.id}')">${esc(g.name)}</button>`).join('')
+    ? skdChipsData.map(g => `<button type="button" aria-pressed="${skdGroup === g.id}" class="${chipCls(skdGroup === g.id)}" onclick="App.setMateriGroup('${g.id}')">${esc(g.name)}</button>`).join('')
     : skbChipsData.map(g => `<button type="button" ${ui.materiSkbGroup === g.id ? 'data-on="1"' : ''} class="${chipCls(ui.materiSkbGroup === g.id)}" onclick="App.setMateriSkbGroup('${g.id}')">${esc(g.name)}</button>`).join('')
       + (actBucket ? `<a href="#/profil" class="shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-dashed border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:border-primary hover:text-primary">Ganti Formasi →</a>` : '');
 
   let list = [];
   if (isSkd) {
-    list = isThemed || ui.materiGroup === 'ALL' ? skdAll
-      : ui.materiGroup === 'WEAK' ? skdAll.filter(t => weakMap.has(t.id))
-      : skdAll.filter(t => t.group === ui.materiGroup);
+    if (isThemed) list = skdAll.filter(t => t.theme === skdGroup || (isEbook && t.theme === 'Pola TIU'));
+    else if (skdGroup === 'WEAK') list = skdAll.filter(t => weakMap.has(t.id));
+    else list = skdGroup === 'ALL' ? skdAll : skdAll.filter(t => t.group === skdGroup);
   } else {
     const group = ui.materiSkbGroup;
     list = group === 'WEAK' ? skbAll.filter(t => weakMap.has(t.id))
@@ -3327,10 +3343,13 @@ function renderMateri(id) {
     if (group === 'AUDITOR') prioritizeAuditorGuide(list);
   }
 
-  if (isSkd && ['ALL', 'TIU'].includes(ui.materiGroup)) {
-    const selectedPatterns = MATERI.filter(t => t.tiuExtension || ['pola-tiu-suku-n', 'pola-tiu-hasil-bagi', 'pola-tiu-hasil-kali'].includes(t.id));
-    list = list.concat(selectedPatterns);
-  }
+  const resumeTopicIds = new Set((isSkd ? list : skbAll).map(t => t.id));
+  const inMateriTab = ({ pack }) => {
+    if ((trikTheme && pack.group === trikTheme) || catalogTrik.includes(pack.group)) return true;
+    if (pack.group !== 'MATERI' || typeof pack.key !== 'string' || !pack.key.startsWith('MATERI-')) return false;
+    const topicId = pack.key.slice('MATERI-'.length);
+    return resumeTopicIds.has(RETIRED_SKD_TOPICS.get(topicId) || topicId);
+  };
   const progressById = new Map(list.map(t => {
     const progress = lessonProgress(t);
     const entry = lessonEntry(t);
@@ -3339,7 +3358,8 @@ function renderMateri(id) {
     const status = done ? 'DONE' : started ? 'STARTED' : 'NEW';
     return [t.id, { progress, status }];
   }));
-  const nDone = [...progressById.values()].filter(({ status }) => status === 'DONE').length;
+  const nDone = [...progressById.values()].filter(({ status }) => status === 'DONE').length
+    + catalogTrik.reduce((total, key) => total + trikThemeStats(key).doneSets, 0);
   const topicCard = t => {
     const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
     const { progress: pr, status } = progressById.get(t.id);
@@ -3367,8 +3387,23 @@ function renderMateri(id) {
     const ordered = [...topics].sort((a, b) => started(a) - started(b));
     return `<div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">${ordered.map(topicCard).join('')}</div>`;
   };
-  const sections = isTiuPatterns ? ['Verbal', 'Numerik', 'Figural'].map(name => [name, name])
-    : [['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP'], ['SKD', 'Tes gabungan']];
+  const tiuSections = ['Verbal', 'Numerik', 'Figural'].map(name => [name, name]);
+  const skdSections = [['TWK', 'TWK'], ['TIU', 'TIU'], ['TKP', 'TKP'], ['SKD', 'Tes gabungan']];
+  const sections = isTiuPatterns ? tiuSections : skdSections;
+  const groupedCards = (groups) => groups.map(([name, topics]) =>
+    `<section class="mv-group"><h2>${esc(name)} <span>${topics.length}</span></h2>${topicGrid(topics)}</section>`).join('');
+  const catalogSection = (name, count, body) =>
+    `<section class="mv-group materi-collection"><h2>${esc(name)} <span>${count}</span></h2>${body}</section>`;
+  const bookCatalog = () => bookThemes.map(theme => {
+    const topics = list.filter(t => t.theme === theme);
+    if (!topics.length) return '';
+    const byPattern = theme === 'Pola TIU';
+    const groups = (byPattern ? tiuSections : skdSections).map(([group, label]) => {
+      const entries = topics.filter(t => (byPattern ? t.patternGroup : t.group) === group);
+      return entries.length ? `<h3 class="mb-2 mt-4 text-sm font-extrabold">${esc(label)}</h3>${topicGrid(entries)}` : '';
+    }).join('');
+    return catalogSection(theme, topics.length, groups);
+  }).join('');
   const cards = isThemed
     ? sections.map(([group, label]) => {
         const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
@@ -3383,10 +3418,15 @@ function renderMateri(id) {
           ${grid}
         </section>` : '';
       }).join('')
-    : (isSkd ? orderedCoreTopics(list) : MateriVisual.groups(list)).map(([name, topics]) =>
-        `<section class="mv-group"><h2>${esc(name)} <span>${topics.length}</span></h2>${topicGrid(topics)}</section>`).join('');
+    : isSkd ? groupedCards(orderedCoreTopics(list.filter(t => !t.theme))) + bookCatalog()
+    : groupedCards(MateriVisual.groups(list));
+  const drafts = catalogTrik.length ? activeExamSummaries() : [];
+  const trikCatalog = catalogTrik.map(key => {
+    const { name, sets } = TRIK_THEMES[key];
+    return catalogSection(name, sets.length, renderTrikSets(key, { catalog: true, drafts }));
+  }).join('');
 
-  const totalTopics = list.length;
+  const totalTopics = list.length + catalogTrik.reduce((total, key) => total + TRIK_THEMES[key].sets.length, 0);
   const sum = totalTopics
     ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${totalTopics} topik selesai</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / totalTopics * 100)}%"></div></div></div></div>`
     : '';
@@ -3398,6 +3438,17 @@ function renderMateri(id) {
          <a href="#/profil" class="btn btn-xs btn-warning font-bold">Pilih Formasi</a>
        </div>`
     : '';
+  const collectionFilter = `
+    <label class="materi-collection-filter">
+      <span>Koleksi dan progres</span>
+      <select onchange="App.setMateriGroup(this.value)">
+        <option value="ALL">Semua koleksi</option>
+        <optgroup label="Koleksi">
+          ${collections.map(name => `<option value="${escText(name)}"${skdGroup === name ? ' selected' : ''}>${escText(name)}</option>`).join('')}
+        </optgroup>
+        ${weakSkdN ? `<option value="WEAK"${skdGroup === 'WEAK' ? ' selected' : ''}>Kelemahan (${weakSkdN})</option>` : ''}
+      </select>
+    </label>`;
 
   shell('materi', `
     ${breadcrumb([['#/', 'Beranda'], [null, isSkd ? 'Materi SKD' : `Materi SKB${actMeta ? ' · ' + esc(actMeta.short) : ''}`]])}
@@ -3417,18 +3468,19 @@ function renderMateri(id) {
 
     ${skbPickAlert}
     ${renderExamResumeCard(inMateriTab, 'mb-4', 1)}
-    <!-- Sub-filter Chip (bisa digeser ke samping) -->
-    <div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>
+    ${isSkd ? `<div class="materi-skd-filters">
+      <div class="materi-subtests" role="group" aria-label="Subtes SKD">${chips}</div>
+      ${collectionFilter}
+    </div>` : `<div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>`}
     ${isThemed && !trikTheme ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isTiuPatterns ? 'Pelajari aturan, lihat contoh, lalu latih setiap pola sebelum tes akhir.' : isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
-    ${isSkd && ui.materiGroup === 'TIU' ? '<a class="btn btn-outline btn-sm mb-3" href="#/materi/pola-tiu">Buka Pola TIU</a>' : ''}
     ${sum}
-    ${isSkd && ui.materiGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
-      <summary>Urutan belajar 5–30 hari</summary>
-      <p><b>Hari 1–5</b> · Pilih satu topik TWK, TIU, dan TKP setiap hari. Coba jelaskan cara berpikirnya tanpa melihat contoh.</p>
-      <p><b>Hari 6–14</b> · Latihan dengan waktu. Buka Bank Salah keesokan hari dan beberapa hari sesudahnya. Fokus pada soal yang salah atau lambat.</p>
-      <p><b>Hari 15–30</b> · Kerjakan Tryout campuran, lalu fokus pada dua kelemahan terbesar. Gunakan Pendalaman dan HOTS setelah dasar mulai lancar.</p>
+    ${isSkd && skdGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
+      <summary>Urutan belajar</summary>
+      <p><b>Mulai dari materi inti</b> · Ikuti satu subtes per hari lewat Planning.</p>
+      <p><b>Latih kelemahan</b> · Gunakan Pola TIU untuk tipe soal yang sering salah dan TRIK untuk melatih cara jawab setelah menguasai dasarnya.</p>
+      <p><b>Tambah variasi</b> · Pilih latihan AKURAT! atau E-BOOK pada topik yang sedang dipelajari, lalu ukur hasilnya dengan tryout campuran.</p>
     </details>` : ''}
-    ${trikTheme ? renderTrikSets(trikTheme) : cards || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
+    ${trikTheme ? renderTrikSets(trikTheme) : (cards + trikCatalog) || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
   `);
   const cb = $('#materi-chips'), on = cb && cb.querySelector('[data-on]');
   if (on) cb.scrollLeft = Math.max(0, on.offsetLeft - (cb.clientWidth - on.offsetWidth) / 2);
@@ -8822,7 +8874,12 @@ const App = {
     clearExamDraft(packKey || null);
     if (exam && !exam.finished && (!packKey || exam.pack?.key === packKey)) exam = null;
     toast('Sesi tersimpan dibuang.');
-    if (location.hash === '#/ujian') go('#/'); else route();
+    if (location.hash === '#/ujian') go('#/');
+    else {
+      const fromTryoutSessions = Boolean($('#tryout-sessions')?.open);
+      route();
+      if (fromTryoutSessions) ($('#tryout-sessions > summary') || $('.ui-choice-card'))?.focus();
+    }
   },
   resumeLessonDraft() {
     const lr = activeLessonResume();

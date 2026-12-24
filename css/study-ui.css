@@ -277,11 +277,49 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 .ui-row-next { font-size: 1.25rem; color: var(--ui-muted); }
 .ui-result-details summary { min-height: 2.75rem; padding: .7rem .85rem; cursor: pointer; font-size: .9rem; font-weight: 720; }
 .ui-choice-grid { display: grid; gap: .8rem; }
-.ui-choice-card { display: block; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-panel); }
-.ui-choice-card h2 { margin-top: .9rem; font-size: 1.65rem; font-weight: 850; letter-spacing: -.04em; }
+.ui-choice-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(5.25rem, 34%, 10rem);
+  gap: .5rem; align-items: center; min-height: clamp(8.4rem, 16vw, 12rem);
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-panel);
+}
+.ui-choice-copy { overflow-wrap: anywhere; }
+.ui-choice-card h2 { font-size: clamp(1.65rem, 3vw, 2.15rem); font-weight: 850; letter-spacing: -.04em; }
 .ui-choice-card p { margin-top: .2rem; color: var(--ui-muted); font-size: .9375rem; }
+.ui-choice-art {
+  display: block; aspect-ratio: 1; width: 100%;
+  background: url("../img/tryout-icons.png") no-repeat left center / 200% 100%;
+}
+.ui-choice-art[data-kind="SKB"] { background-position: right center; }
 @media (min-width: 640px) { .ui-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (hover: hover) { .ui-choice-card:hover { color: var(--ui-ink); background: var(--ui-soft); } }
+
+.ui-tryout-sessions {
+  margin-top: 1rem;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius); background: var(--ui-panel); color: var(--ui-ink);
+}
+.ui-tryout-sessions > summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+  padding: .7rem .9rem; border-radius: inherit; cursor: pointer; list-style: none;
+}
+.ui-tryout-sessions > summary::-webkit-details-marker { display: none; }
+.ui-tryout-sessions > summary:hover { background: var(--ui-soft); }
+.ui-tryout-sessions-icon {
+  display: grid; place-items: center; flex: none;
+  width: 2.25rem; height: 2.25rem; border-radius: .65rem;
+  background: var(--ui-sand); color: var(--ui-amber);
+}
+.ui-tryout-sessions-title { flex: 1; font-size: .95rem; font-weight: 800; }
+.ui-tryout-sessions-count {
+  padding: .14rem .55rem; border-radius: 1rem; background: var(--ui-soft); color: var(--ui-ink);
+  font-size: .75rem; font-weight: 750; white-space: nowrap;
+}
+.ui-tryout-sessions-caret {
+  width: .52rem; height: .52rem; margin: -.2rem .2rem 0;
+  border: solid var(--ui-muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.ui-tryout-sessions[open] .ui-tryout-sessions-caret { margin-top: .22rem; transform: rotate(225deg); }
+.ui-tryout-sessions-list { display: grid; gap: .5rem; padding: 0 .65rem .65rem; }
 
 .study-page-head {
   display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap;
@@ -588,6 +626,25 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
   border-radius: .65rem; background: var(--ui-panel); color: var(--ui-ink);
 }
 .ui-materi-tabs button[aria-pressed="true"] { background: var(--ui-soft); border-color: var(--ui-focus); }
+.materi-skd-filters {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .65rem 1rem; margin-bottom: .9rem;
+}
+.materi-subtests { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.materi-subtests button { min-height: 2.5rem; padding-inline: .7rem; }
+.materi-collection-filter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem;
+  font-size: .8rem; font-weight: 750; color: var(--ui-muted);
+}
+.materi-collection-filter select {
+  min-height: 2.5rem; max-width: 100%; padding: .3rem .6rem;
+  border: 1px solid var(--ui-line); border-radius: .7rem;
+  background: var(--ui-panel); color: var(--ui-ink); cursor: pointer;
+}
+.materi-collection-filter select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.materi-collection {
+  border-top: 1px solid var(--ui-line); margin-top: 2rem; padding-top: 1rem;
+}
 .ui-planning { max-width: 49rem; }
 @media (min-width: 960px) { .ui-planning { margin-inline: auto; } }
 .ui-pl-empty { text-align: left; padding: 1rem; }
