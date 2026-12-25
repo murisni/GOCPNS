@@ -8,17 +8,17 @@
     tone: 'tiu',
     kicker: 'RANGKUMAN VISUAL SKD · TIU',
     title: 'Rangkuman Pintar TIU: Atlas Lengkap Semua Pola Deret, Rumus & Cara Cepat',
-    desc: 'Seluruh tipe dan pola deret angka, deret tabel, kotak angka, serta deret huruf dirangkum dalam satu tempat — lengkap dengan rumus inti, soal akurat, dan cara menjawab cepat 10 detik. Cocok dicetak untuk tempel dinding!',
+    desc: 'Seluruh tipe dan pola deret angka, deret tabel, dan kotak angka dirangkum dalam satu tempat — lengkap dengan rumus inti, soal akurat, dan cara menjawab cepat 10 detik sesuai KepmenPANRB 674/2026.',
     banner: 'img/rangkuman/banner-tiu.jpg',
-    bannerAlt: 'Ilustrasi konsep kuantitatif TIU: grafik pecahan, stopwatch, bus berpapasan, diagram Venn, jaring kubus, dan timbangan',
-    stats: ['18+ Pola Deret Lengkap', '12 Rumus Soal Cerita', 'Diagram SVG Presisi', 'Siap Cetak Poster A4'],
+    bannerAlt: 'Ilustrasi konsep kuantitatif TIU: grafik pecahan, stopwatch, bus berpapasan, diagram Venn, matriks, dan timbangan',
+    stats: ['18+ Pola Deret Angka', '12 Rumus Soal Cerita', 'Diagram SVG Presisi', 'Siap Cetak Poster A4'],
     sections: [
-      /* 1. ATLAS LENGKAP DERET ANGKA, TABEL, KOTAK & HURUF */
+      /* 1. ATLAS LENGKAP DERET ANGKA, TABEL & KOTAK */
       {
         id: 'tiu-deret-atlas',
         num: '1',
-        title: 'Atlas Lengkap Seluruh Tipe & Pola Deret Angka, Tabel & Huruf',
-        subtitle: 'Jangan ada satu pola pun yang terlewat! Mulai dari cek 10 detik sampai deret tabel indeks lompat & kotak angka.',
+        title: 'Atlas Lengkap Seluruh Tipe & Pola Deret Angka, Tabel & Kotak',
+        subtitle: 'Jangan ada satu pola angka pun yang terlewat! Deret huruf dipisahkan ke menu Non Kisi-Kisi.',
         cols: 2,
         blocks: [
           {
@@ -269,24 +269,14 @@
               fast: 'Selisih: +2, +3, +5, +7 (bilangan prima!). Prima berikut +11 → 27 + 11 = 38.'
             }
           },
-          /* --- Tipe 17: Deret Huruf --- */
+          /* --- Catatan Deret Huruf (Non Kisi-Kisi) --- */
           {
             type: 'card',
             accent: 'tiu',
-            title: 'Pola 16 · Deret Huruf (Ubah ke Angka A=1 … Z=26!)',
-            badge: 'Kunci 5 Detik',
+            title: 'Catatan Pemisahan · Deret Huruf (Non Kisi-Kisi)',
+            badge: 'Terpisah',
             badgeTone: 'hot',
-            core: 'Tulis jangkar alfabet di kertas buram: <b>E = 5 · J = 10 · O = 15 · T = 20 · Y = 25 (EJOTY!)</b>. Setelah Z balik ke A (mod 26).',
-            bullets: [
-              '<b>Konstan:</b> A, C, E, G → (+2) → I.',
-              '<b>Bertingkat:</b> B(2), D(4), G(7), K(11) → +2,+3,+4,+5 → P(16).',
-              '<b>Selang-seling:</b> A, Z, B, Y, C → X (pasangan depan-belakang A-Z, B-Y, C-X!).'
-            ],
-            qa: {
-              q: 'Lengkapi: C, F, J, O, …',
-              a: 'U',
-              fast: 'Ubah ke angka: 3, 6, 10, 15 → beda +3, +4, +5 → berikut +6 = 21. Dari T=20 maju 1 → <b>U</b>!'
-            }
+            core: 'Sesuai <b>KepmenPANRB 674/2026</b>, fokus resmi numerik ialah <b>Deret Angka</b>. Materi dan latihan Deret Huruf (EJOTY) dipisahkan ke menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>).'
           },
 
           /* --- Tipe 17: KOTAK ANGKA & SEGITIGA ANGKA --- */
@@ -467,12 +457,12 @@
         ]
       },
 
-      /* 4. PERBANDINGAN KUANTITATIF, VENN, PELUANG */
+      /* 4. PERBANDINGAN KUANTITATIF & DIAGRAM VENN */
       {
         id: 'tiu-kuantitatif-peluang',
         num: '4',
-        title: 'Perbandingan Kuantitatif (P vs Q), Diagram Venn, Permutasi &amp; Peluang',
-        subtitle: 'Kapan pakai Permutasi vs Kombinasi, dan rumus "Tepat Dua" di Diagram Venn!',
+        title: 'Perbandingan Kuantitatif (2–3 Data) &amp; Diagram Venn',
+        subtitle: 'Trik uji angka P vs Q / P, Q, R serta rumus "Tepat Dua" di Diagram Venn (Permutasi/Kombinasi/Peluang dipisahkan ke Non Kisi-Kisi).',
         cols: 2,
         blocks: [
           {
@@ -483,21 +473,8 @@
           {
             type: 'card',
             accent: 'tiu',
-            title: 'Permutasi vs Kombinasi &amp; Peluang',
-            table: {
-              headers: ['Konsep', 'Ciri', 'Rumus'],
-              rows: [
-                ['<b>Permutasi (P)</b>', 'Urutan <b>PENTING</b> (ketua-sekretaris, juara 1-2-3, kode PIN)', '<code>n! ÷ (n−r)!</code>'],
-                ['<b>Kombinasi (C)</b>', 'Urutan <b>TIDAK penting</b> (panitia, jabat tangan, ambil bola)', '<code>n! ÷ (r!(n−r)!)</code>'],
-                ['<b>Siklis (meja bundar)</b>', 'Duduk melingkar sebanyak n orang', '<code>(n − 1)!</code>'],
-                ['<b>Peluang (P(A))</b>', 'Untuk hasil yang sama mungkin', '<code>n(A) ÷ n(S)</code>']
-              ]
-            },
-            qa: {
-              q: 'Dari 5 calon akan dipilih 2 orang menjadi Ketua dan Wakil Ketua. Berapa susunan mungkin?',
-              a: '20 susunan',
-              fast: 'Ada jabatan berbeda → urutan penting → <b>Permutasi</b>: 5 × 4 = <b>20</b>. (Jika hanya "2 anggota panitia" → Kombinasi: 20 ÷ 2 = 10).'
-            }
+            title: 'Catatan Pemisahan · Peluang, Permutasi &amp; Kombinasi',
+            core: 'Latihan <b>Permutasi, Kombinasi, Peluang</b> serta <b>Kecukupan Data</b> (Pernyataan 1 &amp; 2) dipisahkan ke menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>) sesuai KepmenPANRB 674/2026.'
           },
           {
             type: 'card',
@@ -536,8 +513,8 @@
       {
         id: 'tiu-verbal-figural',
         num: '5',
-        title: 'Verbal (Analogi, Silogisme, Analitis, Induktif) &amp; Figural',
-        subtitle: 'Trik logika tanpa salah tafsir + checklist 5 poin gambar & jaring-jaring kubus!',
+        title: 'Verbal (Silogisme, Induktif, Analitis) &amp; Figural (Serial, Analogi Gambar, Matriks)',
+        subtitle: 'Trik logika tanpa salah tafsir + checklist 5 poin gambar & matriks 3×3 sesuai KepmenPANRB 674/2026!',
         cols: 2,
         blocks: [
           {
@@ -562,11 +539,11 @@
           {
             type: 'card',
             accent: 'tiu',
-            title: 'Analogi, Penalaran Analitis &amp; Induktif',
+            title: 'Penalaran Analitis &amp; Penalaran Induktif',
             bullets: [
-              '<b>Analogi (Padanan):</b> buat <b>1 kalimat jembatan spesifik</b> + jaga urutan (kiri→kanan) & jenis kata! (Contoh: <i>"<b>Guru</b> bekerja di <b>sekolah</b>"</i> → <i>"<b>Dokter</b> bekerja di <b>rumah sakit</b>"</i>).',
               '<b>Analitis (Urutan/Meja):</b> tulis simbol posisi <code>1 2 3 4 5</code>. Taruh syarat yang <b>pasti</b> dulu, lalu pasang blok pasangan (mis. A sebelah B), baru eliminasi opsi yang melanggar.',
-              '<b>Induktif:</b> pilih simpulan yang <b>paling kuat didukung data</b> — hindari kata ekstrem <i>"semua / pasti / selalu"</i> jika bukti hanya sebagian!'
+              '<b>Induktif:</b> pilih simpulan yang <b>paling kuat didukung data</b> — hindari kata ekstrem <i>"semua / pasti / selalu"</i> jika bukti hanya sebagian!',
+              '<b>Catatan Pemisahan:</b> latihan <b>Analogi Kata/Kalimat</b> (<code>A : B = C : ...</code>) dipisahkan ke menu <b>Non Kisi-Kisi</b>.'
             ],
             qa: {
               q: 'Semua peserta membawa kartu. Sebagian peserta membawa payung. Simpulan yang sah?',
@@ -578,17 +555,11 @@
             type: 'card',
             span: 2,
             accent: 'tiu',
-            title: 'Figural (Serial, Analogi, Matriks 3×3) &amp; Jaring-Jaring Kubus',
-            svgDiagram: 'tiuKubusFigural',
+            title: 'Figural Resmi: Serial, Analogi Gambar &amp; Matriks 3×3',
             bullets: [
               '<b>Checklist 5 Hal (urut dari paling mudah):</b> <b>(1) Jumlah elemen</b> → <b>(2) Warna/arsiran</b> (hitam↔putih) → <b>(3) Rotasi</b> (45°/90°/180° searah atau lawan jarum jam) → <b>(4) Pencerminan</b> (kiri↔kanan / atas↔bawah) → <b>(5) Matriks XOR</b> (elemen sama hilang, berbeda tetap muncul!).',
-              '<b>Trik Dadu / Jaring Kubus:</b> sisi yang <b>dipisahkan 1 kotak lurus</b> pasti <b>berhadapan</b> (tidak pernah bersebelahan!). Jadi kalau dua sisi berhadapan terlihat bersama di kubus 3D → <b>pasti SALAH</b>!'
-            ],
-            qa: {
-              q: 'Pada jaring kubus berbentuk salib (4 kotak vertikal: A–B–C–D, sayap kiri E dan kanan F menempel di B). Sisi mana yang berhadapan?',
-              a: 'A↔C, B↔D, dan E↔F',
-              fast: 'Lompati 1 kotak lurus! A (lompat B) ↔ C; B (lompat C) ↔ D; sisa sayap kiri-kanan E ↔ F.'
-            }
+              '<b>Catatan Pemisahan:</b> materi dan poster <b>Jaring-Jaring Kubus, Dadu, Lipatan Kertas, dan Odd One Out</b> dipisahkan ke menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>).'
+            ]
           }
         ]
       }

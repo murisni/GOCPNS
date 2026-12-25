@@ -8,7 +8,7 @@
   const skd = '<a href="#/skd">Paket SKD</a>';
   const skb = '<a href="#/skb/SKB_PRAKOM">Paket SKB Prakom</a>';
   const practice = '<p>Nomor paket dan skor terbaik tetap tercatat. Saat membuka paket, aplikasi mendahulukan soal yang belum pernah ditampilkan. Untuk meninjau sesi terakhir, gunakan <b>Tinjau pembahasan</b> di hasil tryout.</p>';
-  const panrb = 'https://jdih.menpan.go.id/dokumen-hukum/keputusan-menteri-pendayagunaan-aparatur-negara-dan-reformasi-birokrasi-nomor-321-tahun-2024-tentang-1851';
+  const panrb = 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf';
   const prakom = 'https://www.bkn.go.id/wp-content/uploads/2024/11/5457_Materi-Pokok-SKB-dengan-CAT-Pengadaan-CPNS-TA-2024.pdf';
 
   guide.sections[0].html = `<p>Mulai dengan satu tryout untuk mengukur skor, waktu per bagian, dan topik terlemah. Gunakan tabel ini untuk memilih apa yang dikejar selama tujuh hari.</p>`
@@ -16,11 +16,11 @@
       ['TWK', '140/150', '28 benar dari 30 soal'],
       ['TIU', '160/175', '32 benar dari 35 soal'],
       ['TKP', '205/225', 'Rata-rata sekitar 4,56 poin dari 45 soal'],
-      ['SKD total', '505/550', '110 soal dalam 100 menit, acuan CPNS 2024'],
+      ['SKD total', '505/550', '110 soal dalam 100 menit, KepmenPANRB 674/2026'],
       ['SKB Prakom', '90% nilai latihan', '18/20 benar pada paket reguler atau 27/30 pada Try Out Planning']
     ])
     + `<p>Enam area SKB Prakom Ahli Pertama adalah IT Enterprise, manajemen layanan TI, pengelolaan data, risiko TI, infrastruktur TI, serta sistem informasi dan multimedia. Cek pengumuman instansi yang kamu lamar untuk jenjang jabatan, komponen SKB, dan ketentuan seleksi.</p>
-       <p>Per 22 November 2026, penelusuran publik belum menemukan butir ujian resmi baru untuk SKD umum atau SKB Prakom Ahli Pertama. Paket GOCPNS memuat latihan orisinal. Rujukan: <a href="${panrb}" target="_blank" rel="noopener">KepmenPANRB 321/2024</a>, <a href="${prakom}" target="_blank" rel="noopener">materi pokok SKB CAT 2024, butir 404</a>, <a href="https://cat.bkn.go.id/" target="_blank" rel="noopener">simulasi CAT BKN</a>, dan <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN</a>.</p>`;
+       <p>Paket GOCPNS memuat latihan orisinal yang diselaraskan dengan kisi-kisi resmi. Rujukan: <a href="${panrb}" target="_blank" rel="noopener">KepmenPANRB 674/2026</a>, <a href="${prakom}" target="_blank" rel="noopener">materi pokok SKB CAT 2024 sementara (butir 404)</a>, <a href="https://cat.bkn.go.id/" target="_blank" rel="noopener">simulasi CAT BKN</a>, dan <a href="https://sscasn.bkn.go.id/" target="_blank" rel="noopener">SSCASN</a>.</p>`;
 
   guide.sections[1].html = table(['Hari', 'SKD', 'SKB Prakom'], [
     ['1 · Ukur posisi awal', 'Kerjakan satu tryout lengkap 100 menit dengan pembahasan instan dimatikan. Catat skor per bagian dan jenis kesalahan.', 'Kerjakan satu paket 20 soal. Tandai dua area teknis dengan hasil terendah.'],
@@ -42,9 +42,8 @@
       ['Kerja bersama', 'Pakai KPK durasi sebagai total satuan kerja, lalu jumlahkan laju per satuan waktu.', '12 dan 18 jam → total 36 unit, laju gabungan 5 unit/jam. Pisahkan fase jika pekerja keluar.'],
       ['Kecepatan rata-rata', 'Gunakan 2ab/(a+b) untuk dua jarak sama tanpa berhenti. Untuk kasus lain, pakai jarak total ÷ waktu total.', '40 dan 60 km/jam pada dua jarak sama → 48 km/jam.'],
       ['Rata-rata berubah', 'Jumlah nilai gabungan = jumlah nilai lama + jumlah nilai tambahan. Jika ukuran kelompok berbeda, pakai rata-rata berbobot.', '18 orang × 72, lalu 20 orang × 73,5 → dua orang tambahan menyumbang 174 poin.'],
-      ['Selisih kuadrat', 'a² − b² = (a − b)(a + b).', '96² − 84² = 12 × 180 = 2.160.'],
-      ['Minimal satu kejadian', 'Peluang = 1 − peluang tidak ada yang terjadi. Perbarui penyebut jika pengambilan tanpa pengembalian.', 'P(≥1 merah) = 1 − (5/8 × 4/7) = 9/14.']
-    ]) + `<p>Gunakan <a href="#/planning">Planning</a> untuk menjadwalkan salah satu jalur latihan. Panduan ini memberi urutan gabungan SKD dan SKB untuk tujuh hari yang sama.</p>`;
+      ['Selisih kuadrat', 'a² − b² = (a − b)(a + b).', '96² − 84² = 12 × 180 = 2.160.']
+    ]) + `<p>Gunakan <a href="#/planning">Planning</a> untuk menjadwalkan salah satu jalur latihan. Panduan ini memberi urutan gabungan SKD dan SKB untuk tujuh hari yang sama. Latihan peluang/kombinatorika dipisahkan ke menu <a href="#/non-kisi">Non Kisi-Kisi</a>.</p>`;
 
   guide.tips = [
     'Setelah tryout, kelompokkan kesalahan menjadi <b>konsep, hitung, baca soal, atau waktu</b>. Pilih teknik perbaikan sesuai penyebabnya.',

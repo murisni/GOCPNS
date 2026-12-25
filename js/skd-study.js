@@ -40,7 +40,7 @@ const skdStudy = (() => {
     analitis: 'Buat satu tabel posisi. Masukkan syarat paling ketat lebih dulu lalu uji setiap pilihan terhadap semua syarat.',
     berhitung: 'Taksir besar dan tanda hasil sebelum menghitung. Samakan bentuk bilangan lalu cek operasi kebalikannya.',
     deret: 'Tulis selisih atau rasio antarangka. Jika berubah-ubah, pisahkan posisi ganjil dan genap lalu cek dua langkah sebelumnya.',
-    perbandingan: 'Samakan satuan P dan Q. Untuk kecukupan data, tutup pernyataan kedua, uji yang pertama, lalu tukar. Cari hasil yang berlawanan.',
+    perbandingan: 'Samakan satuan P dan Q (atau P, Q, R). Uji nilai positif, pecahan 0 < x < 1, nol, dan negatif jika variabel tidak dibatasi.',
     cerita: 'Tulis apa yang ditanya beserta satuannya. Ubah kalimat ke persamaan lalu masukkan hasil ke kondisi awal.',
     serial: 'Ikuti satu atribut per putaran, misalnya arah, letak lalu jumlah. Uji perubahan pada dua perpindahan berturut-turut.',
     'analogi-gambar': 'Catat perubahan pasangan pertama dan bagian yang tetap. Terapkan perubahan yang persis sama ke gambar ketiga.',
@@ -108,32 +108,73 @@ const skdStudy = (() => {
     const text = formatOptionReferences(q, q.explanation);
     const lines = graded ? text.split('\n') : [];
     const rubric = lines.map(line => line.match(/^Skor ([1-5]) — (.+)$/));
+    const scoreReasons = new Map();
+    if (graded) {
+      // Sebagian buku lama menulis alasan langsung sesudah skor atau huruf opsi.
+      // Baca dari naskah asli supaya huruf dalam rubrik tetap menunjuk ke opsi aslinya.
+      const matchesScore = (letter, score) => {
+        const original = LETTERS.indexOf(letter.toUpperCase());
+        return q.scores[q._letterMap?.[original] ?? original] === score;
+      };
+      const saveReason = (score, reason) => {
+        const value = reason.trim().replace(/[,;.]$/, '');
+        if (value.length >= 12 && !scoreReasons.has(score)) scoreReasons.set(score, formatOptionReferences(q, value));
+      };
+      const rank = /(?:^|[\n.;]\s*)(?:Skor ([1-5])\s*(?:[:—–-]\s*)?|([A-E])\s*\(([1-5])\)\s*:?\s*)(.*?)(?=[\n.;]\s*(?:skor [1-5]\b|[A-E]\s*\([1-5]\))|$)/gis;
+      for (const match of (q.explanation || '').matchAll(rank)) {
+        const [, numbered, fromOption, fromScore, body] = match;
+        const score = Number(numbered || fromScore);
+        const bracket = body.match(/^([A-E])\s*\((.+)\)\.?\s*$/s);
+        const letter = fromOption || bracket?.[1];
+        if (!letter || matchesScore(letter, score)) saveReason(score, bracket?.[2] || body);
+      }
+      const contrasted = (q.explanation || '').match(/\b(?:berbeda dari|sedangkan|sementara)\s+(?:opsi|skor)\s+4\s+(?:yang\s+)?([^.)\n]+?)(?=\s+atau opsi [1-5]\b|[.)\n]|$)/i);
+      if (contrasted) saveReason(4, contrasted[1]);
+    }
     const complete = rubric.length === 5 && rubric.every(Boolean) &&
       new Set(rubric.map(m => m[1])).size === 5 && new Set(q.scores).size === 5;
     const show = nextStep[skill] && (skipped || chosen !== q.ans);
     const picked = Number.isInteger(chosen) && !skipped;
     const compared = show ? (picked ? [chosen, q.ans] : [q.ans]) : [];
 
-    function choice(index) {
-      const score = q.scores[index];
-      const title = index !== q.ans ? 'Pilihanmu' : graded ? 'Opsi terbaik' : 'Jawaban benar';
+    function reasonFor(index) {
       // _letterMap memetakan posisi asli ke posisi yang sudah diacak.
       const original = q._letterMap ? q._letterMap.indexOf(index) : index;
       const reason = q.reasons?.[original];
-      const why = reason ? formatOptionReferences(q, reason) : rubric.find(m => Number(m?.[1]) === score)?.[2];
+      return reason ? formatOptionReferences(q, reason) : scoreReasons.get(q.scores[index]);
+    }
+    function choice(index) {
+      const score = q.scores[index];
+      const title = index !== q.ans ? 'Pilihanmu' : graded ? 'Opsi terbaik' : 'Jawaban benar';
+      const why = reasonFor(index);
       return `<div class="mt-1.5"><b>${title} · ${LETTERS[index]}${graded ? ' (+' + score + ')' : ''}</b> ${escO(q.options[index], q)}
         ${why ? `<p>${questionText(q, why)}</p>` : ''}</div>`;
     }
 
+    const scorePair = graded && [4,5].every(score => q.scores.filter(s => s === score).length === 1) ? [4,5] : [];
+    const pairIndices = scorePair.map(score => q.scores.indexOf(score));
+    const contrast = scorePair.length ? `<section class="tkp-contrast" aria-label="Perbedaan skor 4 dan 5">
+      <h4>Perbedaan skor 4 dan 5</h4>
+      ${pairIndices.map(index => {
+        const score = q.scores[index], why = reasonFor(index);
+        return `<div class="tkp-contrast-row" data-score="${score}">
+          <strong>${index === q.ans ? 'Opsi terbaik' : index === chosen && !skipped ? 'Pilihanmu' : 'Alternatif'} · ${LETTERS[index]} (+${score})</strong>
+          <p>${escO(q.options[index], q)}</p>
+          ${why ? `<p class="tkp-contrast-reason">${questionText(q, why)}</p>` : ''}
+        </div>`;
+      }).join('')}
+      ${q.scoreContrast ? `<p><b>Pembeda dalam kasus ini</b> · ${questionText(q, formatOptionReferences(q, q.scoreContrast))}</p>` :
+        pairIndices.some(index => !reasonFor(index)) ? '<p>Alasan terperinci untuk pasangan ini belum tersedia. Gunakan Lapor soal jika pembeda masih meragukan.</p>' : ''}
+    </section>` : '';
     let explanation;
     if (complete) {
       // Dua opsi yang sudah dibahas di atas tidak perlu muncul dua kali.
       const rest = rubric.flatMap(([, score, reason]) => {
         const index = q.scores.indexOf(Number(score));
-        if (compared.includes(index)) return [];
+        if (compared.includes(index) || pairIndices.includes(index)) return [];
         return [`<p>Skor ${score} — <b>Opsi ${LETTERS[index]}.</b> ${questionText(q, reason)}</p>`];
       });
-      explanation = compared.length
+      explanation = rest.length && (compared.length || contrast)
         ? `<details class="ui-hint"><summary>Lihat ${rest.length} opsi lainnya</summary><div class="ui-hint-panel space-y-1.5">${rest.join('')}</div></details>`
         : rest.join('');
     } else if (q.tiuExtraGroup && q.solutionSteps?.length) {
@@ -142,9 +183,13 @@ const skdStudy = (() => {
         return `<p><b>${escText(label)}</b> · ${questionText(q, body.join(' — '))}</p>`;
       }).join('');
     } else {
-      explanation = lines.length > 1 ? lines.map(line => `<p>${questionText(q, line)}</p>`).join('') : questionText(q, text);
+      const full = lines.length > 1 ? lines.map(line => `<p>${questionText(q, line)}</p>`).join('') : questionText(q, text);
+      explanation = contrast && scoreReasons.has(4) && scoreReasons.has(5)
+        ? `<details class="ui-hint"><summary>Baca pembahasan lengkap</summary><div class="ui-hint-panel space-y-1.5">${full}</div></details>`
+        : full;
     }
-    return { comparison: compared.map(choice).join(''), guide: show ? guidance(q, skill) : '', explanation };
+    return { comparison: compared.filter(index => !pairIndices.includes(index)).map(choice).join('') + contrast,
+      guide: show ? guidance(q, skill) : '', explanation };
   }
   return { lesson, drill, feedback, syllabus };
 })();

@@ -22,6 +22,10 @@
     ...(window.GOCPNS_POSTERS_TWK || []),
     ...(window.GOCPNS_POSTERS_TKP || [])
   ];
+  const findAnyPoster = id => [
+    ...getAllPosters(),
+    ...(window.GOCPNS_POSTERS_NON_KISI || [])
+  ].find(p => p.id === id);
 
   const state = {
     mode: 'visual',          // 'visual' | 'posters' | 'legacy'
@@ -490,7 +494,8 @@
               <button type="button" class="rkv-pbtn" onclick="window.GocpnsRangkuman.printSinglePoster('${p.id}')">🖨️ Cetak</button>
             </div>
           </div>`).join('')}
-      </div>`;
+      </div>
+      ${(window.GOCPNS_POSTERS_NON_KISI || []).length ? `<p class="mt-4 text-center text-xs text-slate-600">Poster di luar kisi-kisi resmi (Analogi Kata, Deret Huruf, Peluang, Kubus/Odd One Out, Kecukupan Data) dipisahkan ke <a href="#/non-kisi" class="font-bold text-primary underline">Non Kisi-Kisi →</a></p>` : ''}`;
   }
 
   function renderModeBar(grp) {
@@ -630,7 +635,7 @@
   }
 
   async function downloadPosterPng(posterId) {
-    const p = getAllPosters().find(x => x.id === posterId); if (!p) return;
+    const p = findAnyPoster(posterId); if (!p) return;
     notify('Menyiapkan PNG 3508 × 4961 px…');
     try {
       const canvas = await svgToCanvas(p.svg(), PNG_WIDTH, PNG_HEIGHT);
@@ -740,7 +745,7 @@
   }
 
   function zoomPoster(posterId) {
-    const p = getAllPosters().find(x => x.id === posterId); if (!p) return;
+    const p = findAnyPoster(posterId); if (!p) return;
     let dlg = document.getElementById('dlg-rk-zoom');
     if (!dlg) {
       dlg = document.createElement('dialog');
@@ -955,7 +960,7 @@
       return downloadStandaloneHtml(state.exportTarget, state.exportLayout);
     },
     downloadPosterPdf(id) {
-      const p = getAllPosters().find(x => x.id === id);
+      const p = findAnyPoster(id);
       if (p) downloadPostersAsPdf([p], p.filename + '.pdf');
     },
     downloadGroupPdf(grp) {
@@ -969,7 +974,7 @@
     downloadPosterPng,
     zoomPoster,
     printSinglePoster(id) {
-      const p = getAllPosters().find(x => x.id === id);
+      const p = findAnyPoster(id);
       if (p) printHtmlContent(`<div class="rkv-poster-page">${p.svg()}</div>`, 'normal');
     },
     printTarget(target, layout) {

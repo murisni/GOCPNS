@@ -1119,15 +1119,15 @@
       id: 'LQ-TIUSTR-2-2', level: 'HOTS',
       q: 'Manakah kelompok tiga tipe soal TIU berikut yang paling tepat diprioritaskan pada Putaran 1 (target 30–60 detik per nomor) sebagai lumbung poin tercepat?',
       options: [
-        'A. Deret angka/huruf, Analogi kalimat jembatan, dan Perbandingan kuantitatif sederhana (X vs Y)',
+        'A. Deret angka, Berhitung cepat, dan Perbandingan kuantitatif sederhana (P vs Q)',
         'B. Logika analitis jadwal 6 hari, Soal cerita menyusul dua kali istirahat, dan Kombinatorika bersyarat',
         'C. Analitis meja bundar 8 kursi, Peluang 3 kotak berurutan tanpa pengembalian, dan Figural matriks 3 aturan',
         'D. Soal cerita dua kelas ditambah mutasi bertahap, Silogisme 4 premis De Morgan, dan Analitis posisi gedung',
         'E. Soal cerita debit 3 keran bocor simultan, Permutasi siklis berpasangan, dan Analogi wacana panjang'
       ],
       ans: 0,
-      trick: 'Lumbung Putaran 1 (30–60 dtk): deret, analogi/padanan, perbandingan kuantitatif ringkas, berhitung cepat.',
-      explanation: 'Deret, analogi, dan perbandingan kuantitatif ringkas berwaktu rata-rata 30–60 detik, jauh lebih cepat dibanding analitis kompleks atau cerita multi-tahap.'
+      trick: 'Lumbung Putaran 1 (30–60 dtk): deret angka, berhitung cepat, dan perbandingan kuantitatif ringkas.',
+      explanation: 'Deret angka, berhitung cepat, dan perbandingan kuantitatif ringkas berwaktu rata-rata 30–60 detik, jauh lebih cepat dibanding analitis kompleks atau cerita multi-tahap.'
     },
     {
       id: 'LQ-TIUSTR-2-3', level: 'HOTS',
@@ -1595,7 +1595,7 @@
         'A. Argumen X adalah penalaran deduktif (kepastian logis berdasar premis), sedangkan Y adalah penalaran induktif (generalisasi data empiris)',
         'B. Argumen X bersifat probabilistik berpeluang salah meski premis benar, sedangkan Argumen Y dijamin pasti benar 100%',
         'C. Argumen X wajib menggambar diagram korelasi sebab-akibat semu, sedangkan Argumen Y dilarang memakai sampel populasi',
-        'D. Keduanya bukan bagian komponen Penalaran Verbal maupun Numerik dalam kisi-kisi TIU KepmenPANRB No. 321/2024',
+        'D. Keduanya bukan bagian komponen Penalaran Verbal maupun Numerik dalam kisi-kisi TIU KepmenPANRB No. 674/2026',
         'E. Argumen X merupakan kesalahan berpikir post hoc, sedangkan Argumen Y pasti valid walau sampel hanya 2 instansi terpilih'
       ],
       ans: 0,

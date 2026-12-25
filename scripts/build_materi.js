@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const materiGroups = [
-  { id: 'TWK', name: 'TWK', full: 'Tes Wawasan Kebangsaan', desc: 'Pilar negara, nasionalisme, integritas, dan bahasa Indonesia.' },
+  { id: 'TWK', name: 'TWK', full: 'Tes Wawasan Kebangsaan', desc: 'Nasionalisme, integritas, bela negara, empat konsensus kebangsaan, dan bahasa Indonesia.' },
   { id: 'TIU', name: 'TIU', full: 'Tes Intelegensia Umum', desc: 'Penalaran verbal, numerik rumus kilat, dan logika figural.' },
   { id: 'TKP', name: 'TKP', full: 'Tes Karakteristik Pribadi', desc: 'Pola mindset memilih jawaban skor 5 di enam pilar BerAKHLAK.' },
   { id: 'SKB', name: 'SKB', full: 'Seleksi Kompetensi Bidang', desc: 'Kisi-kisi teknis formasi: Prakom, Tenaga Kesehatan, Hukum, Keuangan, Pendidikan.' }
@@ -547,8 +547,8 @@ const materi = [
   {
     id: 'deret-angka',
     group: 'TIU',
-    title: 'Deret Angka & Huruf (Pola Cepat)',
-    summary: 'Metode mendeteksi pola 1 tingkat, 2 tingkat, selang-seling (loncat 1 / loncat 2), dan konversi deret huruf.',
+    title: 'Deret Angka (Pola Cepat)',
+    summary: 'Metode mendeteksi pola 1 tingkat, 2 tingkat, dan selang-seling (loncat 1 / loncat 2). Catatan deret huruf dipisahkan ke #/non-kisi.',
     buckets: ['SKD_TIU'],
     subs: ['Numerik - Deret Angka'],
     sections: [
@@ -565,16 +565,13 @@ const materi = [
           </li>
           <li><b>Langkah 2: Deret Fibonacci</b>.
             Tiap suku adalah hasil penjumlahan 2 suku sebelumnya: $1, 2, 3, 5, 8, 13, 21, \dots$</li>
-          <li><b>Langkah 3: Deret Huruf</b>.
-            Konversikan huruf ke angka urut alfabet: $A=1, B=2, C=3, \dots, Z=26$.
-            Hafalkan patokan 5 angka: <b>E = 5, J = 10, O = 15, T = 20, Y = 25</b> (Jembatan keledai: <i>EJOTY</i>).
-          </li>
+          <li><b>Catatan Kisi-Kisi (KepmenPANRB 674/2026):</b> Deret Huruf (termasuk EJOTY) berada di luar kisi-kisi resmi Numerik (Deret Angka) dan dipisahkan ke menu <code>#/non-kisi</code>.</li>
         </ol>`
       }
     ],
     tips: [
-      'Jika deret memiliki lebih dari 7 suku, <b>90% kemungkinannya adalah deret larik 2 atau larik 3</b> (loncat 1 atau loncat 2 angka).',
-      'Gunakan jembatan keledai <b>EJOTY (5, 10, 15, 20, 25)</b> untuk menghitung posisi huruf tanpa perlu mengeja dari A.'
+      'Jika deret memiliki lebih dari 7 suku, <b>periksa kemungkinan deret larik 2 atau larik 3</b> (loncat 1 atau loncat 2 angka).',
+      'Fokus resmi SKD 2026 adalah <b>Deret Angka</b>; latihan deret huruf dipisahkan ke menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>).'
     ]
   },
 
@@ -582,10 +579,10 @@ const materi = [
   {
     id: 'analogi',
     group: 'TIU',
-    title: 'Analogi (Verbal)',
-    summary: 'Hubungan kata, fungsi, asosiasi, sebab-akibat, dan trik membuat kalimat jembatan.',
-    buckets: ['SKD_TIU'],
-    subs: ['Verbal - Analogi'],
+    title: '[Non Kisi-Kisi] Analogi (Verbal)',
+    summary: 'Arsip di luar kisi-kisi resmi KepmenPANRB 674/2026 (dipisahkan ke #/non-kisi): hubungan kata, fungsi, asosiasi, dan kalimat jembatan.',
+    buckets: [],
+    subs: [],
     sections: [
       {
         title: 'Trik Membuat Kalimat Jembatan yang Spesifik',

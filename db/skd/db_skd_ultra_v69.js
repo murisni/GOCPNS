@@ -1,6 +1,6 @@
 /* ==========================================================================
    BANK SOAL SKD ULTRA-HOTS v69 (18 SOAL BARU: 6 TWK PENALARAN + 12 TKP WACANA PANJANG)
-   Standar CAT BKN Terkini (KepmenPANRB No. 321 Tahun 2024):
+   Standar CAT BKN Terkini (KepmenPANRB No. 674 Tahun 2026):
    - 6 TWK HOTS Wacana Penalaran (SKD-TWK-X6901..X6906): Integritas, Konstitusi,
      Bela Negara Siber, Nasionalisme Pembangunan & EYD V.
    - 12 TKP HOTS Wacana Panjang 530–780 karakter (SKD-TKP-X6901..X6912):

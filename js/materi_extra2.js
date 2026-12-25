@@ -296,9 +296,9 @@
     }
   ], ['Latih menggambar <b>Venn</b> dua lingkaran untuk 9 pola tabel pertama.', 'Ekuivalen dengan "Jika p maka q" hanya <b>kontraposisi</b> dan <b>¬p ∨ q</b>.', 'Ingkaran implikasi = <b>p dan ¬q</b>.']));
 
-  add('deret-angka', M('TIU', 'tiu-deret-lengkap', 'Deret Angka & Deret Huruf: 15 Pola Baku',
-    'Beda tetap, rasio tetap, bertingkat, Fibonacci, kuadrat/kubus, ×a+b, dua larik, deret huruf (A=1…Z=26) dan pasangan huruf-angka.',
-    ['Numerik - Deret Angka', 'Numerik - Deret Huruf'], [
+  add('deret-angka', M('TIU', 'tiu-deret-lengkap', 'Deret Angka: 15 Pola Baku',
+    'Beda tetap, rasio tetap, bertingkat, Fibonacci, kuadrat/kubus, ×a+b, dan dua larik (deret huruf dipisahkan ke menu Non Kisi-Kisi).',
+    ['Numerik - Deret Angka'], [
     {
       title: 'Cara Cek 10 Detik & Pola Angka',
       html: ul(['<b>Langkah:</b> (1) hitung <b>selisih</b> antarsuku; (2) bila selisih tak tetap, cek <b>rasio</b>; (3) cek selisih tingkat 2; (4) cek <b>dua larik</b> (suku ganjil &amp; genap terpisah); (5) cek pola kuadrat/kubus/prima/Fibonacci.']) +
@@ -321,17 +321,10 @@
         ]) + note('Jika selisih pertama tidak jelas, turunkan <b>dua tingkat</b>. Kalau rasio mendekati 2 tetapi ada konstanta, curigai <b>×2 ± c</b>.')
     },
     {
-      title: 'Deret Huruf & Pasangan Huruf-Angka',
-      html: tbl(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'], [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']]) +
-        tbl(['N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'], [['14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26']]) +
-        ul(['<b>Langkah:</b> ubah huruf ke angka → cari pola beda → ubah balik. Setelah Z lanjut ke A (modulus 26).',
-          'Contoh: B, D, G, K, P → 2, 4, 7, 11, 16 (selisih 2,3,4,5,<b>6</b>) → 22 = <b>V</b>.',
-          'Contoh: A, C, F, J, O → 1, 3, 6, 10, 15 (selisih 2,3,4,5) → 21 = <b>U</b>, lalu +7 = 28 − 26 = 2 = <b>B</b>.',
-          'Contoh mundur: Z, X, U, Q, L → 26, 24, 21, 17, 12 (selisih −2,−3,−4,−5) → 12 − 6 = 6 = <b>F</b>.',
-          'Pasangan: AZ, BY, CX, DW → huruf pertama maju, kedua mundur → <b>EV</b>. Huruf-angka: B2, D4, F6, H8 → <b>J10</b>.',
-          'Dua larik huruf: A, Z, C, X, E, V → larik 1 (A, C, E: +2), larik 2 (Z, X, V: −2) → G, T.'])
+      title: '[Non Kisi-Kisi] Deret Huruf & Pasangan Huruf-Angka',
+      html: note('Deret huruf dan pasangan huruf-angka dipisahkan ke menu <a href="#/non-kisi">Non Kisi-Kisi</a> sesuai kisi-kisi resmi KepmenPANRB 674/2026 (fokus resmi numerik: Deret Angka).')
     }
-  ], ['Selalu cek <b>selisih → selisih tingkat 2 → rasio → dua larik</b>.', 'Hafal <b>A=1 … Z=26</b> dengan titik jangkar: E=5, J=10, O=15, T=20, Y=25.', 'Kuadrat 1–15: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225.']));
+  ], ['Selalu cek <b>selisih → selisih tingkat 2 → rasio → dua larik</b>.', 'Fokus resmi KepmenPANRB 674/2026 adalah <b>Deret Angka</b>.', 'Kuadrat 1–15: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225.']));
 
   add('perbandingan-kuantitatif', M('TIU', 'tiu-berhitung-cepat', 'Berhitung Cepat: Persen, Pecahan, Kuadrat, Perbandingan Kuantitatif',
     'Tabel pecahan–persen, trik perkalian, selisih kuadrat, pangkat, diskon bertingkat, dan cara membandingkan X dan Y tanpa menghitung penuh.',
@@ -452,8 +445,8 @@
     }
   ], ['Buat <b>kalimat jembatan spesifik</b> sebelum melihat opsi.', 'Cek <b>kelas kata</b> dan <b>arah</b> hubungan.', 'Antonim ≠ negasi; sinonim ≠ asosiasi.']));
 
-  add('figural-analitis', M('TIU', 'tiu-figural-lengkap', 'Figural: Serial, Matriks, Analogi Gambar, Jaring-Jaring Kubus',
-    'Transformasi (putar, cermin, geser, tambah/kurang), kaidah matriks 3×3, dan jaring-jaring kubus — dituliskan dalam kata.',
+  add('figural-analitis', M('TIU', 'tiu-figural-lengkap', 'Figural: Serial, Matriks, Analogi Gambar',
+    'Transformasi (putar, cermin, geser, tambah/kurang) dan kaidah matriks 3×3 sesuai kisi-kisi resmi KepmenPANRB 674/2026.',
     ['Figural'], [
     {
       title: 'Pola Transformasi',
@@ -465,17 +458,13 @@
         ['Perubahan warna', 'Isi hitam ↔ putih bergantian'],
         ['Kombinasi', 'Dua aturan jalan bersamaan: putar + tambah, dll.']
       ]) + ul(['<b>Matriks 3×3:</b> cari aturan <b>baris</b> (kolom 1 + kolom 2 = kolom 3 dengan XOR: elemen sama hilang, beda tampil) atau aturan <b>kolom/diagonal</b>.',
-        '<b>Odd one out:</b> cari ciri yang dimiliki semua kecuali satu (jumlah sisi, simetri, arsir).',
         '<b>Analogi gambar:</b> A→B dengan transformasi t; terapkan t ke C untuk mendapat D.'])
     },
     {
-      title: 'Jaring-Jaring Kubus & Dadu',
-      html: ul(['Kubus punya <b>6 sisi, 12 rusuk, 8 titik sudut</b>; ada <b>11 jaring-jaring</b> berbeda.',
-        'Sisi <b>berhadapan</b> tidak pernah bersebelahan dalam jaring-jaring; pada pola "satu baris empat persegi", sisi 1 &amp; 3 berhadapan, 2 &amp; 4 berhadapan.',
-        'Dadu standar: jumlah sisi berhadapan = <b>7</b> (1–6, 2–5, 3–4).',
-        'Pola "T" atau "salib" (4 kotak berurutan + 1 atas + 1 bawah) = jaring-jaring sah; pola 2×2 persegi <b>tidak</b> sah.'])
+      title: '[Non Kisi-Kisi] Jaring-Jaring Kubus, Dadu & Odd One Out',
+      html: note('Jaring-jaring kubus, dadu, lipatan kertas, dan <i>Odd One Out</i> dipisahkan ke menu <a href="#/non-kisi">Non Kisi-Kisi</a> sesuai kisi-kisi resmi Figural KepmenPANRB 674/2026.')
     }
-  ], ['Soal figural ini disajikan dengan deskripsi kata; baca deskripsi sebagai pola (jumlah, arah, warna).', 'Catat satu atribut per langkah, jangan menebak sekaligus.']));
+  ], ['Fokus resmi Figural: Serial, Analogi Gambar, dan Penalaran Matriks.', 'Catat satu atribut per langkah, jangan menebak sekaligus.']));
 
   /* =================================================================== TKP */
   var ladder = function (rows) {

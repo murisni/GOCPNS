@@ -337,17 +337,17 @@
     famOnly: true,
     allowLong: true,
     title: 'Disiplin PNS (PP 94/2021), Cuti, Anti-Gratifikasi & Praktik In-Basket Kemenkum',
-    summary: 'UU ASN 20/2023, kewajiban & hukuman disiplin masuk kerja PNS (PP 94/2021), jenis cuti PNS (PP 17/2020 jo. PP 11/2017), komitmen tidak pindah 5 tahun (PermenPANRB 6/2024), Pasal 12B–12C UU Tipikor, serta simulasi In-Basket & Wawancara STAR Kemenkum.',
+    summary: 'UU ASN 20/2023, kewajiban & hukuman disiplin masuk kerja PNS (PP 94/2021), jenis cuti PNS (PP 17/2020 jo. PP 11/2017), komitmen tidak pindah 5 tahun sejak diangkat sebagai CPNS (PermenPANRB 18/2026), Pasal 12B–12C UU Tipikor, serta simulasi In-Basket & Wawancara STAR Kemenkum.',
     sections: [
       {
         title: 'Manajemen ASN (UU 20/2023), Disiplin Masuk Kerja (PP 94/2021), Cuti & Aturan Pindah',
         fam: 'prk81-asn-disiplin',
-        html: '<p>Pengadministrasi Perkantoran di bagian Tata Usaha dan Umum juga sering membantu pengadminstrasian absensi, usulan cuti, dan pembinaan kepegawaian pegawai Kanwil berdasarkan <b>UU No. 20 Tahun 2023</b> (UU ASN), <b>PP No. 94 Tahun 2021</b> (Disiplin PNS), <b>PP No. 11 Tahun 2017 jo. PP No. 17 Tahun 2020</b> (Manajemen PNS), serta <b>PermenPANRB No. 6 Tahun 2024</b>:</p>'
+        html: '<p>Pengadministrasi Perkantoran di bagian Tata Usaha dan Umum juga sering membantu pengadminstrasian absensi, usulan cuti, dan pembinaan kepegawaian pegawai Kanwil berdasarkan <b>UU No. 20 Tahun 2023</b> (UU ASN), <b>PP No. 94 Tahun 2021</b> (Disiplin PNS), <b>PP No. 11 Tahun 2017 jo. PP No. 17 Tahun 2020</b> (Manajemen PNS), serta <b>PermenPANRB No. 18 Tahun 2026</b>:</p>'
           + '<table class="table table-sm"><thead><tr><th>Aturan Kepegawaian</th><th>Angka &amp; Ketentuan Kritis CAT BKN</th></tr></thead><tbody>'
           + '<tr><td><b>Tingkat Hukuman Disiplin</b><br>(PP No. 94 Tahun 2021)</td><td><b>Ringan:</b> Teguran lisan, teguran tertulis, pernyataan tidak puas secara tertulis. <b>Sedang:</b> Pemotongan tunjangan kinerja (tukin) 25% (6, 9, atau 12 bulan). <b>Berat:</b> Penurunan jabatan setingkat lebih rendah (12 bln), pembebasan jabatan menjadi pelaksana (12 bln), pemberhentian dengan hormat tidak atas permintaan sendiri sebagai PNS.</td></tr>'
           + '<tr><td><b>Bolos Kerja Tanpa Alasan Sah</b><br>(Akumulatif dalam 1 Tahun!)</td><td><b>3 hari:</b> Teguran lisan · <b>4–6 hari:</b> Teguran tertulis · <b>7–10 hari:</b> Pernyataan tidak puas tertulis · <b>11–13 hari:</b> Potong tukin 25% selama 6 bulan · <b>14–16 hari:</b> 9 bulan · <b>17–20 hari:</b> 12 bulan · <b>21–24 hari:</b> Turun jabatan · <b>25–27 hari:</b> Bebas jabatan · <b>≥ 28 hari (atau 10 hari berturut-turut!):</b> <b>Pemberhentian dengan hormat tidak atas permintaan sendiri</b>!</td></tr>'
           + '<tr><td><b>6 Jenis Cuti PNS</b><br>(PP 11/2017 jo. PP 17/2020)</td><td>(1) <b>Cuti Tahunan</b>: hak <b>12 hari kerja</b> (harus sudah bekerja terus-menerus min. 1 tahun; sisa dapat diakumulasi maks hingga 18–24 hari sesuai ketentuan); (2) <b>Cuti Besar</b> (min. masa kerja 5 th, maks 3 bln); (3) <b>Cuti Sakit</b> (>14 hari butuh tim penguji dokter); (4) <b>Cuti Melahirkan</b> (3 bulan, anak 1–3); (5) <b>Cuti Alasan Penting</b> (keluarga inti sakit keras/meninggal, menikah, maks 1 bln); (6) <b>Cuti di Luar Tanggungan Negara (CLTN)</b> (non-penghasilan, min. masa kerja 5 th).</td></tr>'
-          + '<tr><td><b>Komitmen Penempatan CPNS</b><br>(PermenPANRB 6/2024)</td><td>Pelamar yang dinyatakan lulus seleksi CPNS wajib mengabdi pada instansi/unit penempatan dan <b>tidak mengajukan pindah dengan alasan pribadi paling singkat 10 tahun</b> sejak TMT PNS (atau sesuai ketentuan pengumuman instansi mis. min. 5–10 tahun — pengajuan pindah sebelum batas dianggap <b>mengundurkan diri</b>!).</td></tr>'
+          + '<tr><td><b>Komitmen Penempatan CPNS</b><br>(PermenPANRB 18/2026)</td><td>Pelamar yang dinyatakan lulus seleksi CPNS wajib mengabdi pada instansi/unit penempatan dan <b>tidak mengajukan pindah dengan alasan pribadi paling singkat 5 tahun</b> sejak diangkat sebagai CPNS (Pasal 55 ayat 2; pelanggaran dianggap <b>mengundurkan diri</b> sesuai Pasal 55 ayat 4; berlaku pula bagi CPNS yang sudah diangkat sebelumnya sesuai Pasal 66).</td></tr>'
           + '</tbody></table>'
       },
       {
@@ -377,14 +377,14 @@
       }
     ],
     tips: [
-      '<b>Disiplin &amp; Cuti (PP 94/2021 &amp; PP 17/2020 jo. PP 11/2017):</b> Bolos ≥ 28 hari kumulatif/tahun ATAU 10 hari kerja berturut-turut = diberhentikan tidak atas permintaan sendiri! Cuti tahunan = 12 hari kerja/tahun setelah 1 tahun masa kerja. Batas pindah CPNS patuhi ketentuan instansi &amp; <b>PermenPANRB 6/2024</b>.',
+      '<b>Disiplin &amp; Cuti (PP 94/2021 &amp; PP 17/2020 jo. PP 11/2017):</b> Bolos ≥ 28 hari kumulatif/tahun ATAU 10 hari kerja berturut-turut = diberhentikan tidak atas permintaan sendiri! Cuti tahunan = 12 hari kerja/tahun setelah 1 tahun masa kerja. Batas pindah CPNS paling singkat 5 tahun sejak diangkat sebagai CPNS sesuai <b>PermenPANRB 18/2026</b>.',
       '<b>Integritas &amp; Anti-Gratifikasi:</b> Tolak uang pelicin loket/vendor; bila terlanjur diterima wajib lapor UPG/KPK ≤ 30 hari kerja (<b>Pasal 12B &amp; Pasal 12C UU 31/1999 jo. UU 20/2001</b>); konflik kepentingan mundur/deklarasi (<b>Pasal 42 UU 30/2014</b>); netral pemilu (<b>UU 20/2023</b>).',
       '<b>Praktik In-Basket:</b> Dahulukan surat berkategori <b>Amat Segera/Kilat</b> dengan tenggat jam hari itu + pelayanan kelompok rentan, baru pekerjaan rutin bertenggat panjang.'
     ],
     tipsQuiz: [
       {
         id: 'LQ-PRK81-M4-1', level: 'HOTS',
-        q: 'Seorang PNS pelaksana pada Bagian Umum tercatat tidak masuk kerja tanpa alasan sah selama 10 hari kerja berturut-turut dan juga pernah mengajukan usul pindah ke daerah asal padahal baru bekerja 2 tahun sejak TMT CPNS. Berdasarkan PP No. 94 Tahun 2021, PP No. 17 Tahun 2020 jo. PP No. 11 Tahun 2017, serta PermenPANRB No. 6 Tahun 2024, konsekuensi hukum kedua tindakan tersebut adalah...',
+        q: 'Seorang PNS pelaksana pada Bagian Umum tercatat tidak masuk kerja tanpa alasan sah selama 10 hari kerja berturut-turut dan juga pernah mengajukan usul pindah ke daerah asal padahal baru bekerja 2 tahun sejak diangkat sebagai CPNS. Berdasarkan PP No. 94 Tahun 2021, PP No. 17 Tahun 2020 jo. PP No. 11 Tahun 2017, serta PermenPANRB No. 18 Tahun 2026, konsekuensi hukum kedua tindakan tersebut adalah...',
         options: [
           'A. Bolos 10 hari berturut-turut hanya dikenai teguran lisan, sedangkan pindah setelah 2 tahun otomatis dikabulkan',
           'B. Bolos 10 hari kerja berturut-turut tanpa alasan sah dijatuhi hukuman disiplin berat (diberhentikan dengan hormat tidak atas permintaan sendiri), dan pengajuan pindah pribadi sebelum batas masa pengabdian wajib dianggap mengundurkan diri',
@@ -394,7 +394,7 @@
         ],
         ans: 1,
         trick: 'Ingat jebakan PP 94/2021: 28 hari kumulatif ATAU 10 hari kerja berturut-turut tanpa alasan sah = hukuman berat pemberhentian! Dan CPNS terikat komitmen tidak pindah instansi.',
-        explanation: 'PP 94/2021 menetapkan PNS yang tidak masuk kerja 10 hari kerja secara terus-menerus tanpa alasan sah dijatuhi pemberhentian dengan hormat tidak atas permintaan sendiri; sementara pelanggaran kontrak pengabdian minimal pelamar CPNS dianggap mengundurkan diri (PermenPANRB 6/2024).'
+        explanation: 'PP 94/2021 menetapkan PNS yang tidak masuk kerja 10 hari kerja secara terus-menerus tanpa alasan sah dijatuhi pemberhentian dengan hormat tidak atas permintaan sendiri; sementara pengajuan pindah pribadi sebelum 5 tahun sejak diangkat sebagai CPNS dianggap mengundurkan diri (PermenPANRB 18/2026 Pasal 55 ayat 2 & 4).'
       },
       {
         id: 'LQ-PRK81-M4-2', level: 'HOTS',

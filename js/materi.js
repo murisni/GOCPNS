@@ -233,8 +233,8 @@ window.MATERI = [
   {
     "id": "bahasa-negara",
     "group": "TWK",
-    "title": "Bahasa Indonesia: Ejaan, Kata Baku & Kalimat Efektif",
-    "summary": "Kamus kata baku keramat CAT BKN, rumus kalimat efektif minimal S-P, serta kaidah tanda baca sesuai EYD Edisi V.",
+    "title": "Bahasa Indonesia: Ejaan EYD V & Kalimat Efektif",
+    "summary": "Kaidah EYD Edisi V, struktur kalimat efektif minimal S-P, dan penalaran wacana (daftar kata baku lepas dipisahkan ke menu Non Kisi-Kisi).",
     "buckets": [
       "SKD_TWK"
     ],
@@ -290,8 +290,8 @@ window.MATERI = [
   {
     "id": "deret-angka",
     "group": "TIU",
-    "title": "Deret Angka & Huruf (Pola Cepat)",
-    "summary": "Metode mendeteksi pola 1 tingkat, 2 tingkat, selang-seling (loncat 1 / loncat 2), dan konversi deret huruf.",
+    "title": "Deret Angka (Pola Cepat)",
+    "summary": "Metode mendeteksi pola 1 tingkat, 2 tingkat, dan selang-seling (loncat 1 / loncat 2). Latihan deret huruf dipisahkan ke menu Non Kisi-Kisi.",
     "buckets": [
       "SKD_TIU"
     ],
@@ -301,12 +301,12 @@ window.MATERI = [
     "sections": [
       {
         "title": "Strategi Mengenali Pola Deret Angka dalam 10 Detik",
-        "html": "\n        <ol class=\"space-y-2\">\n          <li><b>Langkah 1: Periksa Naik-Turunnya Angka</b>.\n            <ul>\n              <li>Jika angka <b>selalu naik perlahan</b>: Pola penjumlahan biasa (+2, +4, +6) atau pola 2 tingkat.</li>\n              <li>Jika angka <b>melonjak tajam</b>: Pola perkalian (&times;2, &times;3) atau kuadrat (<i>n</i>²).</li>\n              <li>Jika angka <b>naik-turun berulang</b>: Pola <b>loncat selang-seling</b> (deret ganda: pisahkan indeks ganjil dan indeks genap).</li>\n            </ul>\n          </li>\n          <li><b>Langkah 2: Deret Fibonacci</b>.\n            Tiap suku adalah hasil penjumlahan 2 suku sebelumnya: 1, 2, 3, 5, 8, 13, 21, …</li>\n          <li><b>Langkah 3: Deret Huruf</b>.\n            Konversikan huruf ke angka urut alfabet: A=1, B=2, C=3, …, Z=26.\n            Hafalkan patokan 5 angka: <b>E = 5, J = 10, O = 15, T = 20, Y = 25</b> (Jembatan keledai: <i>EJOTY</i>).\n          </li>\n        </ol>"
+        "html": "\n        <ol class=\"space-y-2\">\n          <li><b>Langkah 1: Periksa Naik-Turunnya Angka</b>.\n            <ul>\n              <li>Jika angka <b>selalu naik perlahan</b>: Pola penjumlahan biasa (+2, +4, +6) atau pola 2 tingkat.</li>\n              <li>Jika angka <b>melonjak tajam</b>: Pola perkalian (&times;2, &times;3) atau kuadrat (<i>n</i>²).</li>\n              <li>Jika angka <b>naik-turun berulang</b>: Pola <b>loncat selang-seling</b> (deret ganda: pisahkan indeks ganjil dan indeks genap).</li>\n            </ul>\n          </li>\n          <li><b>Langkah 2: Deret Fibonacci</b>.\n            Tiap suku adalah hasil penjumlahan 2 suku sebelumnya: 1, 2, 3, 5, 8, 13, 21, …\n          </li>\n        </ol>"
       }
     ],
     "tips": [
       "Jika deret memiliki lebih dari 7 suku, <b>90% kemungkinannya adalah deret larik 2 atau larik 3</b> (loncat 1 atau loncat 2 angka).",
-      "Gunakan jembatan keledai <b>EJOTY (5, 10, 15, 20, 25)</b> untuk menghitung posisi huruf tanpa perlu mengeja dari A."
+      "Fokus kisi-kisi resmi KepmenPANRB 674/2026 adalah <b>Deret Angka</b>; latihan deret huruf dipisahkan ke menu <b>Non Kisi-Kisi</b>."
     ]
   },
   {

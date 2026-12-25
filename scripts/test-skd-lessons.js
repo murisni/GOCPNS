@@ -98,23 +98,31 @@ vm.runInContext(`
 vm.runInContext(String.raw`
 (() => {
   const topics = MATERI.filter(t => t.tiuExtension);
-  assert.equal(topics.length, 6);
+  const nonKisiTopics = NON_KISI_MATERI.filter(t => t.tiuExtension);
+  assert.equal(topics.length, 2);
+  assert.equal(nonKisiTopics.length, 4);
   const pool = activeBank('TIU_PENGAYAAN');
-  assert.equal(pool.length, 210);
+  assert.equal(pool.length, 70);
+  const nkPengayaan = NON_KISI_BANK.filter(q => q._origBucket === 'TIU_PENGAYAAN');
+  assert.equal(nkPengayaan.length, 140);
+  assert.ok(pool.every(q => !q.tiuEnrichment && !q.nonKisi));
+  assert.ok(nkPengayaan.every(q => q.tiuEnrichment && q.nonKisi));
   const regular = packsFor('SKD_FULL');
   const full = tiuEnrichmentPacks('SKD_FULL', regular);
   const solo = tiuEnrichmentPacks('SKD_TIU');
   assert.equal(full.length, 5);
-  assert.equal(solo.length, 5);
+  assert.equal(solo.length, 1);
   const extraIds = new Set(pool.map(q => q.id));
+  const nkIds = new Set(NON_KISI_BANK.map(q => q.id));
   const usedExtra = [...full, ...solo].flatMap(p => p.questions.filter(q => extraIds.has(q.id)));
-  assert.equal(usedExtra.length, 210);
-  assert.equal(new Set(usedExtra.map(q => q.id)).size, 210);
-  assert.ok(regular.every(p => p.questions.every(q => !extraIds.has(q.id))));
-  assert.ok(solo.every(p => p.questions.length === 35 && p.minutes === 35));
+  assert.equal(usedExtra.length, 70);
+  assert.equal(new Set(usedExtra.map(q => q.id)).size, 70);
+  assert.ok(regular.every(p => p.questions.every(q => !extraIds.has(q.id) && !nkIds.has(q.id))));
+  assert.ok(solo.every(p => p.questions.length === 35 && p.minutes === 35 && p.questions.every(q => !nkIds.has(q.id))));
   for (const pack of full) {
     assert.equal(pack.minutes, 100);
     assert.equal(pack.questions.filter(q => extraIds.has(q.id)).length, 7);
+    assert.ok(pack.questions.every(q => !nkIds.has(q.id)));
     for (const [category,count] of Object.entries(FULL_MIX)) {
       assert.equal(pack.questions.filter(q => q.category === category).length, count);
     }
@@ -128,39 +136,151 @@ vm.runInContext(String.raw`
     assert.equal(new Set(pack.questions.map(questions.key)).size, pack.questions.length);
   }
   const plannerTopics = planPoolTopics({ test: 'SKD' });
-  const materialQuestions = topics.flatMap(t => {
+  const materialQuestions = [...topics, ...nonKisiTopics].flatMap(t => {
     assert.equal(lessonPlan(t).flat().length, 40, t.id);
     assert.equal(materiPracticePool(t).length, 5, t.id);
     assert.equal(plannerTopics.includes(t), !t.tiuEnrichment, t.id);
     return [...t.patterns.flatMap(p => [p.example, ...p.quiz]), ...t.questions, ...t.reviewQuestions];
   });
-  for (const q of [...pool, ...materialQuestions]) {
+  for (const q of [...pool, ...nkPengayaan, ...materialQuestions]) {
     assert.ok(questions.valid(q) && q.solutionSteps.length === 3, q.id);
     assert.equal(materiForQuestion(q).id, q.materiId, q.id);
     const shuffled = orderQuestionOptions(q, [2,4,0,3,1]);
     assert.equal(shuffled.options[shuffled.ans].replace(/^[A-E]\. /, ''), q.options[q.ans], q.id);
     if (q.svg) assert.match(questionHint(q, 'TIU'), /data-figural-diagram/, q.id);
   }
-  for (const q of pool.filter(q => q.fam.endsWith('-kertas'))) {
+  for (const q of nkPengayaan.filter(q => q.fam.endsWith('-kertas'))) {
     assert.match(q.svg, /stroke-dasharray/);
     const numberOfFolds = [...q.svg.matchAll(/stroke-dasharray/g)].length;
     const correct = q.options[q.ans];
     assert.equal([...correct.matchAll(/<circle /g)].length, 2 ** numberOfFolds, q.id);
   }
+  // Pastikan seluruh kebocoran SKD & 70 Kecukupan Data sudah terpisah ke NON_KISI_BANK.
+  for (const id of [
+    'SKD-TWK-EB-124','SKD-TWK-EB-141','SKD-TWK-X8099','SKD-TWK-K26-BI11','SKD-TWK-X8105',
+    'SKD-TWK-0032','SKD-TWK-0242','SKD-TWK-0248','SKD-TWK-N0035','SKD-TWK-N0036','SKD-TWK-N0140','SKD-TWK-X0097',
+    'SKD-TIU-EB-145','SKD-TIU-X6014','SKD-TIU-K26-KD01','SKD-TIU-EB-KD-1'
+  ]) {
+    assert.ok(nkIds.has(id), id + ' harus berada di NON_KISI_BANK');
+    assert.ok(!activeBank('SKD_TWK').some(q => q.id === id) && !activeBank('SKD_TIU').some(q => q.id === id), id + ' tidak boleh aktif di SKD');
+  }
+  assert.equal(NON_KISI_BANK.filter(q => q.nonKisiReason === 'kecukupan-data').length, 70);
+  // Pastikan 27 label sub figural sudah bersih.
+  for (const q of activeBank('SKD_TIU')) {
+    assert.doesNotMatch(q.sub || '', /Odd One Out|Jaring-Jaring Kubus/i, q.id + ': ' + q.sub);
+  }
   const originalShell = shell, originalTab = ui.skdTab;
   let html = '';
   shell = (_, markup) => { html = markup; };
   try {
-    for (const group of ['SKD_FULL','SKD_TIU']) {
-      App.setSkdTab(group);
-      assert.match(html, /Pengayaan TIU · 5 paket/);
-      assert.ok(html.includes(group + '_PENGAYAAN-5'), group);
+    App.setSkdTab('SKD_FULL');
+    assert.match(html, /Penguatan TIU Resmi · 5 paket/);
+    assert.ok(html.includes('SKD_FULL_PENGAYAAN-5'));
+    assert.ok(html.includes('href="#/non-kisi"'));
+    App.setSkdTab('SKD_TIU');
+    assert.match(html, /Penguatan TIU Resmi · 1 paket/);
+    assert.ok(html.includes('SKD_TIU_PENGAYAAN-1'));
+    renderNonKisi();
+    assert.match(html, /Arsip Non Kisi-Kisi/);
+    assert.match(html, /Kecukupan Data \(70\)/);
+    App.setNonKisiReason('kecukupan-data');
+    assert.ok(html.includes('NON_KISI-kecukupan-data-1'));
+    App.setNonKisiTab('materi');
+    assert.ok(html.includes('pola-tiu-analogi-bahasa') && html.includes('pola-tiu-figural-spasial'));
+    App.setNonKisiTab('poster');
+    assert.ok(html.includes('tiu-analogi') && html.includes('nk-kecukupan-data'));
+    for (const pack of nonKisiPacks('ALL')) {
+      assert.ok(pack.noHistory && pack.nonKisi && pack.preserveMix, pack.key);
+      assert.deepEqual(findPack(pack.key).questions.map(q => q.id), pack.questions.map(q => q.id));
+    }
+    assert.ok(!window.GOCPNS_POSTERS_TIU.some(p => p.id === 'tiu-analogi'));
+    assert.equal(window.GOCPNS_POSTERS_TIU.length, 10);
+    // Poster resmi bernomor urut 01..10 (tanpa DARI 11 / duplikat TIU 10 / & HURUF)
+    const posterNums = window.GOCPNS_POSTERS_TIU.map(p => p.title.match(/TIU (\d{2}) ·/)?.[1]);
+    assert.deepEqual(posterNums, ['01','02','03','04','05','06','07','08','09','10']);
+    for (const p of window.GOCPNS_POSTERS_TIU) {
+      const svg = p.svg();
+      assert.doesNotMatch(svg, /DARI 11|TIU · \d+\/11|DERET ANGKA &amp; HURUF/i, p.id);
+      assert.match(svg, /DARI 10/, p.id);
+    }
+    const nkAnalogi = window.GOCPNS_POSTERS_NON_KISI.find(p => p.id === 'tiu-analogi');
+    assert.ok(nkAnalogi, 'tiu-analogi harus ada di GOCPNS_POSTERS_NON_KISI');
+    assert.match(nkAnalogi.svg(), /ARSIP NON KISI-KISI/);
+    assert.doesNotMatch(nkAnalogi.svg(), /DARI 11|TIU · 09\/11|PALING SERING KELUAR DI CAT BKN|FAVORIT CPNS/i);
+
+    // E-BOOK numerik aktif bebas pola/contoh/kuis Kecukupan Data
+    const ebookNum = findTopicById('ebook-2026-tiu-numerik');
+    assert.ok(ebookNum && !JSON.stringify(ebookNum.patterns || []).match(/Kecukupan Data|Pernyataan \(1\)/i), 'ebook-2026-tiu-numerik tidak boleh memuat pola Kecukupan Data');
+    const ebookSkd = findTopicById('ebook-skd-2026');
+    assert.ok(ebookSkd && !JSON.stringify(ebookSkd.patterns || []).match(/Kecukupan Data/i), 'ebook-skd-2026 tidak boleh menyebut Kecukupan Data');
+    for (const tid of ['twk-kisi-terbaru-v36', 'twk-ultra-v69']) {
+      const tp = findTopicById(tid);
+      assert.ok(tp && !/Pilar Negara/i.test(JSON.stringify(tp)), tid + ' bebas istilah Pilar Negara');
+    }
+    const v38 = findTopicById('tiu-analitis-kecukupan-v38');
+    assert.ok(v38 && !v38.subs.some(s => /kecukupan data/i.test(s)), 'tiu-analitis-kecukupan-v38 bebas sub Kecukupan Data');
+
+    // Pastikan menyelesaikan paket NON_KISI-* & kuis materi Non Kisi-Kisi TIDAK mencemari pelacakan resmi
+    const snapBefore = {
+      daily: JSON.stringify(store.get(progressTools.logKey, [])),
+      rev: JSON.stringify(reviews),
+      wrong: JSON.stringify(wrongMap),
+      weak: JSON.stringify(weakMateri),
+      res: JSON.stringify(results),
+      hist: JSON.stringify(examHistory),
+      seen: seen.size
+    };
+    const nkExamPack = findPack('NON_KISI-kecukupan-data-1');
+    const prevExam = exam, prevNonKisiRes = { ...nonKisiResults };
+    const prevDlg = document.getElementById('dlg-result');
+    const fakeDlg = prevDlg || Object.assign(document.createElement('dialog'), {
+      id: 'dlg-result', open: false, innerHTML: '',
+      showModal() { this.open = true; }, close() { this.open = false; }
+    });
+    if (!prevDlg) document.body.appendChild(fakeDlg);
+    try {
+      exam = {
+        pack: nkExamPack, qs: nkExamPack.questions.slice(0, 3), sessionId: 'nk-test-1',
+        fresh: [true, true, true], novel: [true, true, true],
+        answers: [(nkExamPack.questions[0].ans + 1) % 5, nkExamPack.questions[1].ans, (nkExamPack.questions[2].ans + 1) % 5],
+        doubts: [false, false, false], dontKnow: [false, false, false], struck: [[], [], []],
+        idx: 0, filter: 'ALL', strict: false, remaining: null, elapsed: 10, spent: [5, 5, 5],
+        visible: new Set([0, 1, 2]), paused: false, finished: false, instant: true, assisted: true, _trikRecorded: new Set()
+      };
+      assert.equal(reviewBucket(exam.qs[0], exam.pack), null);
+      assert.equal(materiForQuestion(exam.qs[0]), null);
+      assert.equal(materiForQuestionBest(exam.qs[0]), null);
+      const nkFb = feedbackHtml(exam.qs[0], exam.answers[0], false, false);
+      assert.doesNotMatch(nkFb, /Catat penyebab dan uji ulang/, 'feedback Non Kisi-Kisi tidak menawarkan uji ulang resmi');
+      markSeen(exam.qs[0]);
+      finishExam();
+      assert.equal(JSON.stringify(store.get(progressTools.logKey, [])), snapBefore.daily, 'dailyLog bersih');
+      assert.equal(JSON.stringify(reviews), snapBefore.rev, 'reviews bersih');
+      assert.equal(JSON.stringify(wrongMap), snapBefore.wrong, 'wrongMap bersih');
+      assert.equal(JSON.stringify(weakMateri), snapBefore.weak, 'weakMateri bersih');
+      assert.equal(JSON.stringify(results), snapBefore.res, 'results resmi bersih');
+      assert.equal(JSON.stringify(examHistory), snapBefore.hist, 'examHistory bersih');
+      assert.equal(seen.size, snapBefore.seen, 'seen bersih');
+      assert.ok(nonKisiResults['NON_KISI-kecukupan-data-1'], 'skor disimpan terpisah di nonKisiResults');
+      const nkTopic = findTopicById('pola-tiu-analogi-bahasa');
+      const nkStepQ = lessonPlan(nkTopic)[1][0];
+      recordLessonOutcome(nkTopic, nkStepQ, (nkStepQ.ans + 1) % 5, { answered: 1, correct: 0, hintUsed: false });
+      assert.equal(JSON.stringify(store.get(progressTools.logKey, [])), snapBefore.daily, 'recordLessonOutcome Non Kisi-Kisi tidak menulis dailyLog');
+      assert.equal(JSON.stringify(reviews), snapBefore.rev, 'recordLessonOutcome Non Kisi-Kisi tidak menulis reviews');
+      assert.equal(JSON.stringify(weakMateri), snapBefore.weak, 'recordLessonOutcome Non Kisi-Kisi tidak menulis weakMateri');
+    } finally {
+      exam = prevExam;
+      nonKisiResults = prevNonKisiRes;
+      store.set(NON_KISI_RESULTS_KEY, nonKisiResults);
+      if (!prevDlg) fakeDlg.remove();
     }
   } finally {
     shell = originalShell;
     ui.skdTab = originalTab;
+    ui.nonKisiTab = 'soal';
+    ui.nonKisiReason = 'ALL';
   }
-  console.log('Pengayaan TIU: 6 materi, 240 latihan, 30 soal tes, 210 varian pada 10 paket, dan skor terpisah.');
+  console.log('Penguatan TIU Resmi (2 modul, 70 varian) & Arsip Non Kisi-Kisi (4 modul, ' + NON_KISI_BANK.length + ' soal, ' + (window.GOCPNS_POSTERS_NON_KISI || []).length + ' poster) terisolasi bersih.');
 })();
 `, context, { filename: 'test-pengayaan-tiu' });
 
@@ -459,7 +579,7 @@ vm.runInContext(`
   const threeHint = questionHint(three.find(q => q.id === 'SKD-TIU-K26-P1'), 'TIU');
   assert.ok(threeHint.indexOf('Logika dulu') < threeHint.indexOf('Rumus jika perlu'));
   assert.match(threeHint, /berkas per jam/);
-  const kd = studyHintFor(three.find(q => q.id === 'SKD-TIU-EB-KD-1'), 'TIU');
+  const kd = studyHintFor(planQIndex().get('SKD-TIU-EB-KD-1'), 'TIU');
   assert.equal(kd.kind, 'data-compare', 'petunjuk kecukupan data mendahului label perbandingan tiga data');
   for (const st of hotsStepsFor('TIU')) {
     assert.ok(hotsPackByKey(st.id).questions.every(q => kisi2026.skill(q, 'SKD_TIU')));
@@ -772,7 +892,8 @@ vm.runInContext(`
     const shuffled = orderQuestionOptions(q, [4, 3, 2, 1, 0]);
     const html = feedbackHtml(shuffled, shuffled.ans);
     assert.match(shuffled.options[shuffled.ans], action);
-    assert.match(html, /<p>Skor 5 — /);
+    assert.ok(html.includes('data-score="4"') && html.includes('data-score="5"'));
+    assert.ok(html.includes('Opsi terbaik · ' + LETTERS[shuffled.ans] + ' (+5)'));
     assert.match(html, /<p>Skor 1 — /);
   }
   const hotel = index.get('SKD-TKP-EB-432');
@@ -898,7 +1019,7 @@ vm.runInContext(String.raw`
 (() => {
   const index = planQIndex();
   const normalize = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const withHints = [...index.values()].filter(q => !q.trikWays);
+  const withHints = [...index.values()].filter(q => !q.trikWays && !q.measureOnly);
   for (const q of withHints) {
     const before = JSON.stringify(q);
     const practice = practiceHintFor(q, q.category);
@@ -1540,7 +1661,8 @@ vm.runInContext(String.raw`
     const skbPath = activeSkbBucket() ? '#/skb/' + activeSkbBucket() : '#/profil';
     assert.ok(rendered.includes('href="' + skbPath + '"'));
     renderHome();
-    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 9);
+    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 10);
+    assert.ok(rendered.includes('href="#/non-kisi"') && rendered.includes('Non Kisi-Kisi'));
     assert.deepEqual(NAV_MAIN.map(item => item[1]), ['Beranda', 'Materi', 'Tryout', 'Planning']);
     assert.match(rendered, /href="#\/planning">Ukur skor awal/);
     renderPlanning();
@@ -1577,6 +1699,7 @@ vm.runInContext(String.raw`
       }
       assert.deepEqual(counts, progressTools.blueprint);
       const tkp = pack.filter(q => q.category === 'TKP');
+      for (const category of ['TWK', 'TIU', 'TKP']) assert.ok(pack.some(q => q.category === category && q.reserve2026));
       const sizeScore = tkp.reduce((sum, q) => sum + progressTools.optionShape(q).long, 0);
       assert.ok(sizeScore > 112 && sizeScore < 155, 'uji petunjuk panjang pilihan TKP: ' + sizeScore);
     }
@@ -1984,3 +2107,55 @@ vm.runInContext(`
 })()
 `, context, { filename: 'test-auditor-results' });
 console.log('Auditor BPKP · hasil 10 topik CAT, 5 paket psikotes, acak opsi dan tautan bab lulus.');
+
+vm.runInContext(String.raw`
+(() => {
+  const dateNow = Date.now;
+  let now = dateNow();
+  Date.now = () => now;
+  try {
+    const pack = findPack(AUDITOR_MEASURE_KEY);
+    assert.equal(pack.questions.length, 100);
+    assert.equal(pack.minutes, 90);
+    assert.equal(new Set(pack.questions.map(questions.pattern)).size, 100);
+    assert.equal(new Set(pack.questions.map(q => kisi2026.skill(q, 'SKB_AUDITOR'))).size, 9);
+    assert.ok(pack.questions.every(q => questions.valid(q) && !isActiveQuestion(q)));
+    location.hash = '#/skb/SKB_AUDITOR';
+    startExam(pack);
+    assert.ok(exam.strict && !exam.instant && exam.novel.every(Boolean));
+    assert.equal(exam.remaining, 5400);
+    assert.equal(exam.elapsed, 0);
+    paintQuestion();
+    assert.doesNotMatch($('#x-q').innerHTML, /class="ui-hint"|Jawaban benar/);
+    assert.match($('#x-q').innerHTML, /Lapor soal/);
+    assert.equal(auditorMeasurePack(), null);
+    saveExamDraft();
+    exam = null;
+    now += 60000;
+    assert.ok(restoreExamFromDraft({ packKey: AUDITOR_MEASURE_KEY, silentHash: true, pauseIfTimed: true }));
+    assert.equal(exam.remaining, 5340);
+    assert.equal(exam.elapsed, 60);
+    assert.equal(exam.paused, false);
+    assert.match(auditorMeasureHTML(), /Lanjutkan/);
+
+    const source = activeBank('SKD_TIU').find(q => kisi2026.skill(q, 'SKD_TIU') === 'deret' && !q.hintKind && !q.fam);
+    assert.ok(source);
+    recordDailyFocus({ pack: { group:'SKD_TIU', mode:'SKD', title:'Tryout Uji' }, qs:[source],
+      answers:[(source.ans + 1) % 5], spent:[93], sessionId:'focus-test' }, { answered:1 }, now);
+    assert.equal(focusAttempt().best.skill, 'deret');
+    const drill = dailyFocusDrill();
+    assert.ok(drill && drill.questions.length === 5);
+    assert.ok(drill.questions.every(q => kisi2026.skill(q,'SKD_TIU') === 'deret' && !seenBefore(q)));
+    recordDailyFocus({ pack: drill, qs: drill.questions, answers: drill.questions.map(q => q.ans),
+      elapsed:125, fresh:drill.questions.map(() => true) }, { answered:5, total:25 }, now);
+    assert.equal(focusAttempt().proof.right, 5);
+    assert.match(dailyFocusHTML(), /5 soal baru/);
+    assert.equal(dailyFocusDrill(), null);
+  } finally {
+    Date.now = dateNow;
+    store.del(DAILY_FOCUS_KEY);
+    clearExamDraft('__ALL__');
+    exam = null;
+  }
+})();
+`, context, { filename: 'test-cadangan-dan-fokus' });

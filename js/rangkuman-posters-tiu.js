@@ -1,6 +1,6 @@
 /* ==========================================================================
-   11 Poster Dinding Per-Materi TIU (ISO A-Series 1190 × 1684)
-   Poster #1 = MASTER ALL-IN-ONE 18 POLA DERET ANGKA, TABEL, KOTAK & HURUF!
+   10 Poster Dinding Per-Materi TIU Resmi (ISO A-Series 1190 × 1684) + 4 Poster Non Kisi-Kisi
+   Poster #1 = MASTER POLA DERET ANGKA, TABEL & KOTAK!
    ========================================================================== */
 (function () {
   const L = window.GOCPNS_POSTER_LIB;
@@ -12,9 +12,9 @@
     {
       id: 'tiu-deret-master',
       group: 'TIU',
-      materi: 'Deret Angka & Huruf',
-      title: 'TIU 01 · SUPER POSTER: Semua 18 Pola Deret Angka, Tabel, Kotak &amp; Huruf',
-      desc: 'Seluruh tipe pola deret dalam 1 poster lengkap dengan gambar panah lompatan (×3, +6, ÷3, tingkat 2, ganjil-genap, siklus, Fibonacci, tabel indeks, kotak angka & huruf EJOTY).',
+      materi: 'Deret Angka',
+      title: 'TIU 01 · SUPER POSTER: Pola Deret Angka, Tabel &amp; Kotak',
+      desc: 'Seluruh tipe pola deret angka resmi lengkap dengan gambar panah lompatan (×3, +6, ÷3, tingkat 2, ganjil-genap, siklus, Fibonacci, tabel indeks & kotak angka). Catatan Deret Huruf dipisahkan ke Non Kisi-Kisi.',
       filename: 'GOCPNS-TIU-01-Super-Poster-Deret-Angka-Lengkap',
       svg: () => {
         const colW = 362;
@@ -124,17 +124,14 @@
             'Cepat: 2 satu-satunya prima genap!'
           )}
 
-          <!-- ROW 6: Pola 16 (Huruf), 17 (Kotak dan Segitiga) -->
-          ${card(44, r6, 540, h6, '#047857', '16. Deret Huruf — Konversi ke Angka (EJOTY!)',
-            arcSeq(52, r6 + 34, 340, ['C(3)', 'F(6)', 'J(10)', 'O(15)', 'U(21)'], ['+3', '+4', '+5', '+6'], { r: 18, arcH: 24, color: '#047857', opFz: 10, numFz: 10.2 })
-            + lines(404, r6 + 52, [
-              'E = 5   J = 10',
-              'O = 15  T = 20',
-              'Y = 25  (Z = 26)',
-              '★ Setelah Z → A',
-              '★ A↔Z, B↔Y (=27)'
-            ], { fz: 11.4, lh: 17.5, color: '#064e3b', fw: 800 }),
-            { headH: 28, headFz: 12.5, bg: '#ecfdf5', sw: 2 }
+          <!-- ROW 6: Catatan Deret Huruf (Non Kisi-Kisi), 17 (Kotak dan Segitiga) -->
+          ${card(44, r6, 540, h6, '#64748b', '16. Deret Huruf — Dipisahkan (Non Kisi-Kisi)',
+            lines(64, r6 + 60, [
+              'Sesuai KepmenPANRB 674/2026, fokus resmi numerik ialah Deret Angka.',
+              'Latihan Deret Huruf &amp; EJOTY dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).',
+              'Gunakan kartu di atas untuk latihan selisih, rasio, bertingkat &amp; larik.'
+            ], { fz: 12.2, lh: 22, color: '#334155', fw: 700 }),
+            { headH: 28, headFz: 12.5, bg: '#f8fafc', sw: 2 }
           )}
           ${card(598, r6, 548, h6, '#d97706', '17. Deret Kotak 3×3, Ajaib, 4 Sudut &amp; Segitiga',
             `<g transform="translate(614, ${r6 + 38})">
@@ -208,7 +205,7 @@
               '✓ Buntu &gt; 60 detik → tandai &amp; lanjut!'
             ], { fz: 11.4, lh: 21, fw: 800 }), { headH: 28, headFz: 12.2, bg: '#f1f5f9' })}
         `;
-        return frame('#6d28d9', '#4c1d95', 'POSTER MASTER TIU · 01 DARI 11', 'SEMUA 18 POLA DERET ANGKA &amp; HURUF', 'Lengkap dengan gambar panah lompatan (×3, +6, ÷3, tingkat 2, ganjil-genap, siklus, Fibonacci, tabel &amp; kotak angka)', 'TIU · 01/11', body, 'GOCPNS Super Poster Deret · Cetak A3/A4 agar semua panah lompatan &amp; rumus terbaca jelas dari meja belajar');
+        return frame('#6d28d9', '#4c1d95', 'POSTER MASTER TIU · 01 DARI 10', 'POLA DERET ANGKA, TABEL &amp; KOTAK', 'Lengkap dengan gambar panah lompatan (×3, +6, ÷3, tingkat 2, ganjil-genap, siklus, Fibonacci, tabel &amp; kotak angka)', 'TIU · 01/10', body, 'GOCPNS Super Poster Deret · Cetak A3/A4 agar semua panah lompatan &amp; rumus terbaca jelas dari meja belajar');
       }
     },
 
@@ -308,7 +305,7 @@
             ['Ubah semua ke persen (2 angka desimal):', '▸ 3/4 = 75%    ▸ 5/7 ≈ 71,43% (500÷7)    ▸ 0,72 = 72%    ▸ 70% = 70%', 'Langsung urutkan: 70% < 71,43% < 72% < 75% → selesai 10 detik!'],
             { bg: '#f5f3ff', border: '#7c3aed', fz: 15, lh: 24 })}
         `;
-        return frame('#4338ca', '#312e81', 'POSTER MATERI TIU · 02 DARI 11', 'PECAHAN, PERSEN, DESIMAL &amp; KPK/FPB', 'Visual pie chart, tabel konversi wajib hafal, kali silang, desimal berulang &amp; teleskopik + soal cepat', 'TIU · 02/11', body);
+        return frame('#4338ca', '#312e81', 'POSTER MATERI TIU · 02 DARI 10', 'PECAHAN, PERSEN, DESIMAL &amp; KPK/FPB', 'Visual pie chart, tabel konversi wajib hafal, kali silang, desimal berulang &amp; teleskopik + soal cepat', 'TIU · 02/10', body);
       }
     },
 
@@ -403,7 +400,7 @@
               '▸ Ingat! Bilangan GANJIL atau GENAP berurutan berselisih 2 (n, n+2, n+4), bukan 1!'
             ], { fz: 13.8, lh: 30, fw: 700 }), { bg: '#f1f5f9' })}
         `;
-        return frame('#7c3aed', '#4c1d95', 'POSTER MATERI TIU · 03 DARI 11', 'PANGKAT, MENARA PANGKAT &amp; AKAR', 'Pembeda (aᵐ)ⁿ vs menara pangkat aᵐⁿ, hukum eksponen, dua akar, rasionalisasi, FPB pangkat &amp; bentuk n+1', 'TIU · 03/11', body);
+        return frame('#7c3aed', '#4c1d95', 'POSTER MATERI TIU · 03 DARI 10', 'PANGKAT, MENARA PANGKAT &amp; AKAR', 'Pembeda (aᵐ)ⁿ vs menara pangkat aᵐⁿ, hukum eksponen, dua akar, rasionalisasi, FPB pangkat &amp; bentuk n+1', 'TIU · 03/10', body);
       }
     },
 
@@ -412,8 +409,8 @@
       id: 'tiu-perbandingan',
       group: 'TIU',
       materi: 'Perbandingan Kuantitatif',
-      title: 'TIU 04 · Perbandingan Kuantitatif (P vs Q) &amp; Kecukupan Data',
-      desc: 'Trik timbangan kiri-kanan, uji 3 jenis angka (2, ½, −2), aturan balik tanda negatif & 4 kasus jebakan paling sering keluar.',
+      title: 'TIU 04 · Perbandingan Kuantitatif (P vs Q &amp; 3 Data)',
+      desc: 'Trik timbangan kiri-kanan, uji 3 jenis angka (2, ½, −2), aturan balik tanda negatif & 4 kasus jebakan. Kecukupan Data dipisahkan ke Non Kisi-Kisi.',
       filename: 'GOCPNS-TIU-04-Perbandingan-Kuantitatif',
       svg: () => {
         const body = `
@@ -473,18 +470,14 @@
             'P > Q',
             ['Keduanya positif → kuadratkan kiri &amp; kanan!', 'P² = 51   |   Q² = 7² = 49.', 'Karena 51 &gt; 49 ⇒ P &gt; Q ✓ (tanpa tarik akar!).'], { bg: '#f5f3ff', border: '#7c3aed', fz: 13.5 })}
 
-          ${card(44, 1306, 1102, 294, '#0f172a', 'KECUKUPAN DATA (PERNYATAAN 1 &amp; 2) — CHEAT SHEET PILIHAN A–E',
-            table(64, 1358, 1062, [100, 320, 642],
-              ['Opsi', 'Kondisi Kecukupan', 'Tips Cepat Agar Tidak Terjebak'],
-              [
-                ['A', 'Pernyataan (1) SAJA cukup', 'Cek (1) dulu → tutup (2)! Jika cukup, tetap wajib cek (2) siapa tahu jadi D.'],
-                ['B', 'Pernyataan (2) SAJA cukup', 'Cek (2) secara mandiri tanpa melihat angka/syarat di pernyataan (1).'],
-                ['C', '(1) &amp; (2) DIGABUNG baru cukup', 'Jangan gabungkan kalau salah satu saja sudah memberi 1 jawaban pasti!'],
-                ['D', '(1) SAJA cukup ATAU (2) SAJA cukup', 'Paling sering bikin salah karena lupa mengecek (2) setelah (1) berhasil.'],
-                ['E', '(1) &amp; (2) digabung TETAP tak cukup', 'Uji apakah dua nilai yang sah memberi jawaban berbeda.']
-              ], { headH: 28, rowH: 40, headBg: '#1e293b', altBg: '#f1f5f9', fz: 12.2, hlLast: false }), { bg: '#f8fafc' })}
+          ${card(44, 1306, 1102, 294, '#64748b', 'PEMISAHAN NON KISI-KISI · KECUKUPAN DATA (PERNYATAAN 1 &amp; 2)',
+            lines(72, 1378, [
+              '• Istilah Kecukupan Data tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026.',
+              '• Seluruh 70 butir latihan Kecukupan Data telah dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).',
+              '• Poster resmi ini berfokus pada Perbandingan Kuantitatif 2 dan 3 data (P vs Q atau P, Q, R).'
+            ], { fz: 14, lh: 34, color: '#334155', fw: 700 }), { bg: '#f8fafc' })}
         `;
-        return frame('#0284c7', '#075985', 'POSTER MATERI TIU · 04 DARI 11', 'PERBANDINGAN KUANTITATIF &amp; DATA', 'Trik coret faktor, uji 3 angka (2, ½, −2), aturan pertidaksamaan &amp; Kecukupan Data A–E', 'TIU · 04/11', body);
+        return frame('#0284c7', '#075985', 'POSTER MATERI TIU · 04 DARI 10', 'PERBANDINGAN KUANTITATIF', 'Trik coret faktor, uji 3 angka (2, ½, −2) &amp; aturan pertidaksamaan 2–3 data', 'TIU · 04/10', body);
       }
     },
 
@@ -577,7 +570,7 @@
               '4. Pipa dari setengah penuh: volume yg perlu ditambah = kapasitas ÷ 2 (bukan kapasitas penuh!).'
             ], { fz: 14, lh: 29, fw: 800 }), { bg: '#fffbeb' })}
         `;
-        return frame('#0284c7', '#075985', 'POSTER MATERI TIU · 05 DARI 11', 'JKW, PAPASAN, MENYUSUL &amp; PEKERJA', 'Segitiga J-K-W, diagram bus berpapasan/menyusul, rata-rata PP, proyek berhenti &amp; kerja bersama', 'TIU · 05/11', body);
+        return frame('#0284c7', '#075985', 'POSTER MATERI TIU · 05 DARI 10', 'JKW, PAPASAN, MENYUSUL &amp; PEKERJA', 'Segitiga J-K-W, diagram bus berpapasan/menyusul, rata-rata PP, proyek berhenti &amp; kerja bersama', 'TIU · 05/10', body);
       }
     },
 
@@ -676,7 +669,7 @@
               '▸ Mean = jumlah ÷ banyak data   ·   Median = nilai TENGAH setelah DIURUTKAN!   ·   Modus = paling sering muncul!'
             ], { fz: 13.6, lh: 30, fw: 800 }), { bg: '#f1f5f9' })}
         `;
-        return frame('#be123c', '#881337', 'POSTER MATERI TIU · 06 DARI 11', 'DISKON, CAMPURAN, USIA &amp; SKALA', 'Diskon ganda, nilai awal, larutan, rata-rata gabungan, eliminasi paket, usia, skala kuadrat &amp; geometri', 'TIU · 06/11', body);
+        return frame('#be123c', '#881337', 'POSTER MATERI TIU · 06 DARI 10', 'DISKON, CAMPURAN, USIA &amp; SKALA', 'Diskon ganda, nilai awal, larutan, rata-rata gabungan, eliminasi paket, usia, skala kuadrat &amp; geometri', 'TIU · 06/10', body);
       }
     },
 
@@ -684,9 +677,9 @@
     {
       id: 'tiu-venn-peluang',
       group: 'TIU',
-      materi: 'Venn, Permutasi, Kombinasi & Peluang',
-      title: 'TIU 07 · Diagram Venn, Permutasi, Kombinasi &amp; Peluang',
-      desc: 'Visual Venn 2 & 3 himpunan ("tepat dua"), pembeda cepat Permutasi vs Kombinasi, siklis & peluang dadu/koin/bola.',
+      materi: 'Diagram Venn',
+      title: 'TIU 07 · Diagram Venn (2 &amp; 3 Himpunan)',
+      desc: 'Visual Venn 2 & 3 himpunan ("tepat dua"). Permutasi, kombinasi, dan peluang dipisahkan ke Non Kisi-Kisi.',
       filename: 'GOCPNS-TIU-07-Venn-Permutasi-Kombinasi-Peluang',
       svg: () => {
         const body = `
@@ -724,50 +717,20 @@
               '12 orang',
               ['(7 + 6 + 5) − (3 × 2) = 18 − 6 = 12 orang ✓'], { fz: 12 }), { bg: '#f0f9ff' })}
 
-          ${card(44, 606, 1102, 344, '#6d28d9', 'POHON KEPUTUSAN KILAT: PERMUTASI vs KOMBINASI vs SIKLIS',
-            `<rect x="68" y="660" width="510" height="172" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="2.2"/>
-             <text x="323" y="690" text-anchor="middle" fill="#881337" font-size="17" font-weight="900">PERMUTASI (P) — URUTAN PENTING!</text>
-             ${pill(148, 706, 350, 38, '#fff', '#be123c', 'P(n, r) = n! ÷ (n − r)!', '#9f1239', 16)}
-             ${lines(90, 772, [
-               '▸ Kata kunci: Ketua–Sekretaris, Juara 1–2–3, PIN, sandi',
-               '▸ AB dan BA dihitung DUA susunan berbeda!',
-               '▸ Contoh cepat 5 orang → Ketua &amp; Wakil: 5 × 4 = 20 ✓'
-             ], { fz: 12.8, lh: 22, fw: 700 })}
-
-             <rect x="612" y="660" width="510" height="172" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="2.2"/>
-             <text x="867" y="690" text-anchor="middle" fill="#065f46" font-size="17" font-weight="900">KOMBINASI (C) — URUTAN BEBAS!</text>
-             ${pill(692, 706, 350, 38, '#fff', '#047857', 'C(n, r) = n! ÷ (r! · (n − r)!)', '#065f46', 16)}
-             ${lines(634, 772, [
-               '▸ Kata kunci: panitia, tim, jabat tangan, ambil bola',
-               '▸ AB dan BA dihitung SATU kelompok sama!',
-               '▸ Contoh 5 org → 2 panitia: (5×4)÷2 = 10 · Jabat tangan: C(n,2)!'
-             ], { fz: 12.8, lh: 22, fw: 700 })}
-
-             <rect x="68" y="848" width="1054" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-             <text x="90" y="882" fill="#92400e" font-size="14.5" font-weight="900">▸ SIKLIS (Duduk Melingkar):  (n − 1)!     Contoh 5 org meja bundar = 4! = 24 cara ✓</text>
-             <text x="90" y="910" fill="#78350f" font-size="13.5" font-weight="800">▸ PERMUTASI UNSUR SAMA (Anagram):  n! ÷ (a!·b!…)   Contoh "BOLA" = 4! = 24 · "MAMA" = 4! ÷ (2!·2!) = 6 cara ✓</text>`, { bg: '#faf5ff' })}
-
-          ${card(44, 970, 1102, 412, '#0369a1', 'PELUANG — DADU, KOIN, KARTU &amp; PENGAMBILAN BOLA',
-            formulaBar(64, 1024, 520, 44, 'Jika sama mungkin: P(A) = n(A) ÷ n(S)', '#0369a1', '#e0f2fe', '#075985', 16)
-            + formulaBar(606, 1024, 520, 44, 'Komplemen:  P(tidak A) = 1 − P(A)', '#be123c', '#ffe4e6', '#881337', 16)
-            + table(64, 1084, 1062, [240, 220, 602],
-              ['Percobaan', 'Ruang Sampel n(S)', 'Trik Cepat'],
-              [
-                ['1 dadu', '6  ({1,2,3,4,5,6})', 'Genap / ganjil / prima (2,3,5) = 3/6 = ½'],
-                ['2 dadu', '6 × 6 = 36', 'Jumlah 7 paling sering (6 cara → 6/36 = 1/6)!'],
-                ['1 / 2 / 3 koin', '2 / 4 / 8  (2ⁿ)', 'Min. 1 Angka pada 2 koin = 1 − P(semua G) = 1 − ¼ = ¾'],
-                ['ATAU (saling lepas)', 'P(A) + P(B)', 'Kata "ATAU" = DIJUMLAH (awas kurangi irisan jika bisa bareng!)'],
-                ['DAN (independen)', 'P(A) × P(B)', 'Jika dependen: P(A ∩ B) = P(A) × P(B setelah A).']
-              ], { headH: 28, rowH: 38, headBg: '#075985', altBg: '#e0f2fe', fz: 12 })
-            + formulaBar(64, 1316, 1062, 48, '3 merah + 2 biru, ambil 2 tanpa pengembalian · Dua merah: 3/5 × 2/4 = 3/10', '#0369a1', '#e0f2fe', '#075985', 14), { bg: '#f0f9ff' })}
-
-          ${qaBox(44, 1404, 1102, 194,
-            ['LATIHAN KILAT JABAT TANGAN:  Dalam rapat ada 8 peserta yang saling berjabat tangan tepat 1 kali. Berapa banyak jabat tangan?'],
-            '28 jabat tangan',
-            ['Urutan A salaman B = B salaman A → pakai Kombinasi C(8, 2) = n(n − 1) ÷ 2.', 'Hitung 3 detik: (8 × 7) ÷ 2 = 56 ÷ 2 = 28 ✓', 'Hafal juga untuk kawan dekat: n=5 → 10 · n=6 → 15 · n=10 → 45!'],
-            { bg: '#ecfdf5', border: '#047857', fz: 15, lh: 24 })}
+          ${card(44, 606, 1102, 776, '#64748b', 'PEMISAHAN NON KISI-KISI · PERMUTASI, KOMBINASI &amp; PELUANG',
+            lines(74, 700, [
+              '• Sesuai KepmenPANRB 674/2026, tipe Permutasi, Kombinasi, dan Peluang tersendiri',
+              '  tidak termasuk cakupan resmi SKD reguler dan dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).',
+              '• Poster resmi ini berfokus pada Diagram Venn 2 &amp; 3 Himpunan sebagai bagian Soal Cerita.',
+              '• Gunakan poster arsip di menu Non Kisi-Kisi bila ingin mempelajari P(n,r), C(n,r), dadu &amp; koin.'
+            ], { fz: 16, lh: 40, color: '#334155', fw: 700 }), { bg: '#f8fafc' })}
+          ${card(44, 1404, 1102, 194, '#047857', 'TIP CEPAT DIAGRAM VENN 3 HIMPUNAN',
+            lines(74, 1480, [
+              '1) Isi irisan terdalam (A ∩ B ∩ C) terlebih dahulu.',
+              '2) Kurangi setiap irisan dua dengan nilai tengah sebelum menjumlahkan "tepat dua".'
+            ], { fz: 16, lh: 36, color: '#064e3b', fw: 700 }), { bg: '#ecfdf5' })}
         `;
-        return frame('#047857', '#064e3b', 'POSTER MATERI TIU · 07 DARI 11', 'VENN, PERMUTASI, KOMBINASI &amp; PELUANG', 'Diagram Venn 2 &amp; 3 ("tepat dua"), pohon keputusan P vs C, siklis &amp; peluang dadu/koin/bola', 'TIU · 07/11', body);
+        return frame('#047857', '#064e3b', 'POSTER MATERI TIU · 07 DARI 10', 'DIAGRAM VENN (2 &amp; 3 HIMPUNAN)', 'Visual "tepat dua" &amp; irisan terdalam (Peluang/Kombinatorika terpisah di Non Kisi-Kisi)', 'TIU · 07/10', body);
       }
     },
 
@@ -865,7 +828,7 @@
               '✕ Salah 3 (Membawa pengetahuan pribadi):  kerjakan HANYA berdasar teks premis, meski bunyinya terasa aneh di dunia nyata!'
             ], { fz: 13.8, lh: 30, fw: 800 }), { bg: '#f1f5f9' })}
         `;
-        return frame('#4c1d95', '#2e1065', 'POSTER MATERI TIU · 08 DARI 11', 'SILOGISME &amp; LOGIKA BERSYARAT', 'Rantai P→Q→R, Ponens/Tollens, Venn Semua+Sebagian, kontraposisi, negasi &amp; 5 soal akurat', 'TIU · 08/11', body);
+        return frame('#4c1d95', '#2e1065', 'POSTER MATERI TIU · 08 DARI 10', 'SILOGISME &amp; LOGIKA BERSYARAT', 'Rantai P→Q→R, Ponens/Tollens, Venn Semua+Sebagian, kontraposisi, negasi &amp; 5 soal akurat', 'TIU · 08/10', body);
       }
     },
 
@@ -892,7 +855,7 @@
              <text x="595" y="344" text-anchor="middle" fill="#0f172a" font-size="14.5" font-weight="900">3 SYARAT WAJIB:   (1) Jembatan SPESIFIK   ·   (2) ARAH sama (Kiri → Kanan)   ·   (3) JENIS KATA sama (benda/kerja/sifat)</text>
              <text x="595" y="378" text-anchor="middle" fill="#be123c" font-size="13.5" font-weight="800">✕ Jika dua opsi terasa cocok → persempit kalimat jembatannya (mis. "alat khusus memotong" vs "alat umum")!</text>`, { bg: '#f0fdfa' })}
 
-          ${card(44, 428, 1102, 470, '#0284c7', '10 JENIS HUBUNGAN ANALOGI PALING SERING KELUAR DI CAT BKN',
+          ${card(44, 428, 1102, 470, '#0284c7', '10 JENIS HUBUNGAN ANALOGI (ARSIP NON KISI-KISI)',
             table(64, 480, 1062, [230, 390, 442],
               ['Jenis Hubungan', 'Pola Kalimat Jembatan', 'Contoh Pasangan Tepat'],
               [
@@ -925,7 +888,7 @@
             'Pendukung · Biasa/Tidak menonjol',
             ['Kendala = penghambat → lawan: pendukung/pendorong.', 'Prominen = menonjol/terkemuka → lawan: biasa.'], { bg: '#fff1f2', border: '#be123c', fz: 12.8 })}
 
-          ${card(44, 1308, 1102, 292, '#4338ca', 'DAFTAR ALAT UKUR &amp; SINONIM–ANTONIM FAVORIT CPNS',
+          ${card(44, 1308, 1102, 292, '#4338ca', 'DAFTAR ALAT UKUR &amp; SINONIM–ANTONIM (ARSIP NON KISI-KISI)',
             table(64, 1360, 1062, [530, 532],
               ['Pasangan Kata / Sinonim Penting', 'Alat Ukur &amp; Ilmuwan'],
               [
@@ -936,7 +899,7 @@
                 ['Cacah = hitung   ·   Klasik = kuno/bernilai tinggi', 'Odometer = jarak tempuh   ·   Mikrometer = ketebalan kecil']
               ], { headH: 28, rowH: 40, headBg: '#3730a3', altBg: '#eef2ff', fz: 11.8 }), { bg: '#eef2ff' })}
         `;
-        return frame('#0d9488', '#115e59', 'POSTER MATERI TIU · 09 DARI 11', 'ANALOGI &amp; PADANAN KATA', 'Trik kalimat jembatan, 10 jenis hubungan favorit BKN, arah kata, sinonim-antonim &amp; alat ukur', 'TIU · 09/11', body);
+        return frame('#475569', '#1e293b', 'ARSIP NON KISI-KISI · SKD', 'ANALOGI &amp; PADANAN KATA', 'Dipisahkan dari kisi-kisi resmi KepmenPANRB 674/2026 — latihan di menu #/non-kisi', 'NON KISI', body);
       }
     },
 
@@ -945,9 +908,9 @@
       id: 'tiu-analitis-induktif',
       group: 'TIU',
       materi: 'Analitis & Induktif',
-      title: 'TIU 10 · Penalaran Analitis (Urutan/Jadwal) &amp; Penalaran Induktif',
+      title: 'TIU 09 · Penalaran Analitis (Urutan/Jadwal) &amp; Penalaran Induktif',
       desc: 'Diagram slot posisi 1-2-3-4-5, blok pasangan, meja bundar, eliminasi cepat & aturan validitas penalaran induktif.',
-      filename: 'GOCPNS-TIU-10-Analitis-Induktif',
+      filename: 'GOCPNS-TIU-09-Analitis-Induktif',
       svg: () => {
         const body = `
           ${card(44, 174, 1102, 340, '#6d28d9', 'GAMBAR METODE SLOT POSISI (TULIS DI KERTAS CORETAN DALAM 5 DETIK!)',
@@ -1012,7 +975,7 @@
               '▸ Tips emas: bila 1 soal punya banyak pertanyaan (2–3 nomor), SIMPAN sketsa posisimu untuk dipakai ulang!'
             ], { fz: 14.5, lh: 34, fw: 800 }), { bg: '#f1f5f9' })}
         `;
-        return frame('#6d28d9', '#4c1d95', 'POSTER MATERI TIU · 10 DARI 11', 'ANALITIS &amp; PENALARAN INDUKTIF', 'Sketsa slot posisi, blok pasangan, meja bundar, eliminasi cepat &amp; uji kekuatan bukti induktif', 'TIU · 10/11', body);
+        return frame('#6d28d9', '#4c1d95', 'POSTER MATERI TIU · 09 DARI 10', 'ANALITIS &amp; PENALARAN INDUKTIF', 'Sketsa slot posisi, blok pasangan, meja bundar, eliminasi cepat &amp; uji kekuatan bukti induktif', 'TIU · 09/10', body);
       }
     },
 
@@ -1020,9 +983,9 @@
     {
       id: 'tiu-figural-kubus',
       group: 'TIU',
-      materi: 'Figural & Jaring Kubus',
-      title: 'TIU 11 · Figural (Serial, Analogi, Matriks 3×3) &amp; Jaring Kubus/Dadu',
-      desc: 'Checklist 5 elemen visual, gambar rotasi 45°/90°/180°, pencerminan, matriks XOR & pasangan sisi pada dua jaring kubus dan dadu standar.',
+      materi: 'Figural (Serial, Analogi, Matriks)',
+      title: 'TIU 10 · Figural Resmi (Serial, Analogi Gambar &amp; Matriks 3×3)',
+      desc: 'Checklist 5 elemen visual, gambar rotasi 45°/90°/180°, pencerminan & matriks XOR (jaring kubus, dadu & Odd One Out di Non Kisi-Kisi).',
       filename: 'GOCPNS-TIU-11-Figural-Matriks-Kubus',
       svg: () => {
         const body = `
@@ -1072,58 +1035,24 @@
               ], { fz: 13, lh: 34 })}
             </g>`, { bg: '#ecfdf5' })}
 
-          ${card(44, 676, 1102, 412, '#0284c7', 'DUA JARING KUBUS &amp; DADU STANDAR · LIPAT UNTUK MENCARI SISI BERHADAPAN',
-            `<!-- Jaring 1: Salib -->
-             <g transform="translate(88,742)">
-               <text x="80" y="0" text-anchor="middle" fill="#075985" font-size="14" font-weight="900">Pola 1: Salib</text>
-               <rect x="54" y="18" width="52" height="52" fill="#ffe4e6" stroke="#be123c" stroke-width="2.2"/><text x="80" y="51" text-anchor="middle" font-size="20" font-weight="900" fill="#881337">A</text>
-               <rect x="2" y="70" width="52" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="28" y="103" text-anchor="middle" font-size="20" font-weight="900" fill="#92400e">E</text>
-               <rect x="54" y="70" width="52" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/><text x="80" y="103" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">B</text>
-               <rect x="106" y="70" width="52" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="132" y="103" text-anchor="middle" font-size="20" font-weight="900" fill="#92400e">F</text>
-               <rect x="54" y="122" width="52" height="52" fill="#ffe4e6" stroke="#be123c" stroke-width="2.2"/><text x="80" y="155" text-anchor="middle" font-size="20" font-weight="900" fill="#881337">C</text>
-               <rect x="54" y="174" width="52" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/><text x="80" y="207" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">D</text>
-               <text x="80" y="254" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="900">A↔C · B↔D · E↔F</text>
-             </g>
-             <!-- Jaring 2: Tangga 2-2-2 -->
-             <g transform="translate(432,742)">
-               <text x="115" y="0" text-anchor="middle" fill="#075985" font-size="14" font-weight="900">Pola 2: Tangga (2-2-2)</text>
-               <rect x="20" y="34" width="52" height="52" fill="#ffe4e6" stroke="#be123c" stroke-width="2.2"/><text x="46" y="67" text-anchor="middle" font-size="20" font-weight="900" fill="#881337">1</text>
-               <rect x="72" y="34" width="52" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/><text x="98" y="67" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">2</text>
-               <rect x="72" y="86" width="52" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="98" y="119" text-anchor="middle" font-size="20" font-weight="900" fill="#92400e">3</text>
-               <rect x="124" y="86" width="52" height="52" fill="#ffe4e6" stroke="#be123c" stroke-width="2.2"/><text x="150" y="119" text-anchor="middle" font-size="20" font-weight="900" fill="#881337">4</text>
-               <rect x="124" y="138" width="52" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/><text x="150" y="171" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">5</text>
-               <rect x="176" y="138" width="52" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="202" y="171" text-anchor="middle" font-size="20" font-weight="900" fill="#92400e">6</text>
-               <text x="124" y="254" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="900">1↔4 · 2↔5 · 3↔6 (pola L!)</text>
-             </g>
-             <!-- Jaring 3: Dadu Standar + Eliminasi -->
-             <g transform="translate(768,742)">
-               <rect x="0" y="10" width="332" height="260" rx="12" fill="#fff" stroke="#0284c7" stroke-width="2"/>
-               <text x="166" y="42" text-anchor="middle" fill="#075985" font-size="15" font-weight="900">TRIK DADU STANDAR (JUMLAH = 7!)</text>
-               ${pill(40, 62, 252, 36, '#ffe4e6', '#be123c', '1 ↔ 6   (1 + 6 = 7)', '#881337', 15)}
-               ${pill(40, 108, 252, 36, '#dbeafe', '#1d4ed8', '2 ↔ 5   (2 + 5 = 7)', '#1e3a8a', 15)}
-               ${pill(40, 154, 252, 36, '#fef3c7', '#d97706', '3 ↔ 4   (3 + 4 = 7)', '#92400e', 15)}
-               <text x="166" y="220" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="900">Warna menandai pasangan di contoh</text>
-               <text x="166" y="242" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">Kalau tampak bareng di kubus 3D</text>
-               <text x="166" y="258" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">→ langsung CORET opsi tersebut!</text>
-             </g>`, { bg: '#f0f9ff' })}
+          ${card(44, 676, 1102, 598, '#64748b', 'PEMISAHAN NON KISI-KISI · JARING KUBUS, DADU, LIPATAN KERTAS &amp; ODD ONE OUT',
+            lines(74, 770, [
+              '• Sesuai KepmenPANRB 674/2026, cakupan resmi Figural SKD ialah:',
+              '  1) Serial Gambar   2) Analogi Gambar   3) Penalaran Matriks 3×3.',
+              '• Materi dan latihan Ketidaksamaan Gambar (Odd One Out), Jaring-Jaring Kubus,',
+              '  Dadu, dan Lipatan Kertas dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).'
+            ], { fz: 16.5, lh: 44, color: '#334155', fw: 700 }), { bg: '#f8fafc' })}
 
-          ${qaBox(44, 1110, 1102, 166,
-            ['CONTOH ELIMINASI KUBUS: Dari jaring Pola 1 (Salib: A–B–C–D vertikal, E &amp; F sayap di B), kubus mana yang TIDAK MUNGKIN terbentuk?'],
-            'Kubus yg memperlihatkan A &amp; C bersamaan (atau B &amp; D, atau E &amp; F)!',
-            ['Warna yang sama menandai sisi berhadapan pada dua jaring di atas.', 'Dua sisi berhadapan tidak terlihat bersamaan dari satu sudut pandang.'],
-            { fz: 14, lh: 24 })}
-
-          ${card(44, 1296, 1102, 304, '#d97706', 'CONTOH SOAL POLA SERIAL &amp; KETIDAKSAMAAN (ODD ONE OUT)',
-            table(64, 1348, 1062, [230, 390, 442],
-              ['Tipe Soal Figural', 'Cara Menjawab 5 Detik', 'Ciri Jebakan'],
+          ${card(44, 1296, 1102, 304, '#d97706', 'RINGKASAN 3 TIPE RESMI FIGURAL SKD 2026',
+            table(64, 1348, 1062, [250, 380, 432],
+              ['Tipe Soal Figural Resmi', 'Cara Menjawab 5 Detik', 'Ciri Jebakan'],
               [
                 ['Serial (lanjutkan kotak 5)', 'Lacak 1 elemen kecil dulu (arah panah / titik hitam) dari kotak 1 → 4.', 'Dua elemen bergerak beda kecepatan (mis. titik +1, panah +90°).'],
                 ['Analogi Gambar (A:B = C:?)', 'Tulis aturan A→B: "putar 90° + tukar warna dalam↔luar". Terapkan ke C!', 'Jangan hanya lihat bentuk besar — cek juga sudut &amp; warna garis!'],
-                ['Ketidaksamaan (1 beda)', 'Uji jumlah sudut/sisi, simetri, arah rotasi (4 searah jarum jam vs 1 terbalik!).', 'Gambar identik tapi 1 adalah HASIL CERMIN (bukan rotasi)!'],
                 ['Matriks 3×3', 'Cek baris 1 &amp; 2 dulu (jumlah, gabungan, irisan, XOR) → terapkan di baris 3.', 'Terkadang pola berlaku vertikal (kolom), bukan horizontal!']
-              ], { headH: 28, rowH: 52, headBg: '#b45309', altBg: '#fef3c7', fz: 12 }), { bg: '#fffbeb' })}
+              ], { headH: 30, rowH: 68, headBg: '#b45309', altBg: '#fef3c7', fz: 12.6 }), { bg: '#fffbeb' })}
         `;
-        return frame('#4338ca', '#312e81', 'POSTER MATERI TIU · 11 DARI 11', 'FIGURAL, MATRIKS &amp; JARING KUBUS', 'Checklist 5 hal, rotasi vs cermin, matriks XOR, 2 jaring kubus &amp; dadu standar jumlah 7', 'TIU · 11/11', body);
+        return frame('#4338ca', '#312e81', 'POSTER MATERI TIU · 10 DARI 10', 'FIGURAL RESMI &amp; MATRIKS 3×3', 'Checklist 5 hal, rotasi vs cermin, matriks XOR (Spasial Kubus/Odd One Out di Non Kisi-Kisi)', 'TIU · 10/10', body);
       }
     }
   ];
@@ -1133,5 +1062,75 @@
     return `<text x="${x}" y="${y}" fill="#0f172a" font-size="13.8" font-weight="800">${esc(txt)}</text>`;
   }
 
-  window.GOCPNS_POSTERS_TIU = TIU_POSTERS;
+  const nonKisiIds = new Set(['tiu-analogi']);
+  const official = TIU_POSTERS.filter(p => !nonKisiIds.has(p.id));
+  const nonKisi = TIU_POSTERS.filter(p => nonKisiIds.has(p.id)).map(p => ({
+    ...p,
+    group: 'NON_KISI',
+    title: p.title.replace(/^TIU \d+ · /, 'Non Kisi-Kisi · ')
+  }));
+
+  nonKisi.push(
+    {
+      id: 'nk-kecukupan-data',
+      group: 'NON_KISI',
+      materi: 'Kecukupan Data',
+      title: 'Non Kisi-Kisi · Kecukupan Data (Pernyataan 1 &amp; 2)',
+      desc: 'Ringkasan opsi A–E untuk latihan terpisah Kecukupan Data (tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026).',
+      filename: 'GOCPNS-NonKisi-Kecukupan-Data',
+      svg: () => frame('#475569', '#1e293b', 'ARSIP NON KISI-KISI · SKD', 'KECUKUPAN DATA (1 &amp; 2)', 'Dipisahkan dari Tryout reguler &amp; Planning agar belajar inti tetap akurat', 'NON KISI',
+        card(44, 280, 1102, 520, '#334155', 'CHEAT SHEET OPSI A–E KECUKUPAN DATA',
+          table(64, 340, 1062, [100, 320, 642],
+            ['Opsi', 'Kondisi Kecukupan', 'Tips Cepat'],
+            [
+              ['A', 'Pernyataan (1) SAJA cukup', 'Tutup (2) dulu. Jika (1) cukup, tetap uji (2) terpisah.'],
+              ['B', 'Pernyataan (2) SAJA cukup', 'Tutup (1) saat menguji (2) agar syarat tidak tercampur.'],
+              ['C', '(1) &amp; (2) DIGABUNG cukup', 'Dipakai hanya jika masing-masing pernyataan saja belum tunggal.'],
+              ['D', '(1) SAJA cukup DAN (2) SAJA cukup', 'Keduanya mandiri memberi keputusan tunggal.'],
+              ['E', '(1) &amp; (2) digabung TIDAK cukup', 'Ada dua nilai sah yang menghasilkan jawaban berbeda.']
+            ], { headH: 34, rowH: 76, headBg: '#1e293b', altBg: '#f1f5f9', fz: 14, hlLast: false }), { bg: '#f8fafc' })
+        + card(44, 830, 1102, 260, '#b45309', 'CATATAN KEPATUHAN REGULASI',
+          lines(74, 910, [
+            'Istilah Kecukupan Data (Pernyataan 1 &amp; 2) tidak tercantum sebagai judul terpisah dalam',
+            'ringkasan Lampiran I huruf F KepmenPANRB 674/2026 (teks byte PDF belum diparsing langsung).',
+            'Fokus numerik resmi: Berhitung, Deret Angka, Perbandingan Kuantitatif (2–3 data), Soal Cerita.'
+          ], { fz: 15, lh: 36, color: '#78350f', fw: 700 }), { bg: '#fffbeb' }))
+    },
+    {
+      id: 'nk-deret-huruf',
+      group: 'NON_KISI',
+      materi: 'Deret Huruf (EJOTY)',
+      title: 'Non Kisi-Kisi · Deret Huruf &amp; Jangkar EJOTY',
+      desc: 'Poster arsip untuk konversi huruf ke angka A=1..Z=26 (EJOTY), terpisah dari Deret Angka resmi.',
+      filename: 'GOCPNS-NonKisi-Deret-Huruf-EJOTY',
+      svg: () => frame('#475569', '#1e293b', 'ARSIP NON KISI-KISI · SKD', 'DERET HURUF (EJOTY)', 'Dipisahkan dari kisi-kisi resmi KepmenPANRB 674/2026 (fokus resmi: Deret Angka)', 'NON KISI',
+        card(44, 280, 1102, 360, '#047857', 'KONVERSI HURUF KE ANGKA (A=1 … Z=26)',
+          arcSeq(68, 356, 740, ['C(3)', 'F(6)', 'J(10)', 'O(15)', 'U(21)'], ['+3', '+4', '+5', '+6'], { r: 28, arcH: 38, color: '#047857', opFz: 15, numFz: 16 })
+          + lines(840, 380, ['E = 5   J = 10', 'O = 15  T = 20', 'Y = 25  Z = 26', 'Setelah Z → A'], { fz: 18, lh: 36, color: '#064e3b', fw: 800 }), { bg: '#ecfdf5' }))
+    },
+    {
+      id: 'nk-peluang-kubus',
+      group: 'NON_KISI',
+      materi: 'Peluang & Figural Spasial',
+      title: 'Non Kisi-Kisi · Peluang, Kombinatorika, Kubus &amp; Odd One Out',
+      desc: 'Arsip terpisah untuk Permutasi/Kombinasi/Peluang, Jaring Kubus, Dadu, Lipatan Kertas, dan Odd One Out.',
+      filename: 'GOCPNS-NonKisi-Peluang-Kubus-OddOneOut',
+      svg: () => frame('#475569', '#1e293b', 'ARSIP NON KISI-KISI · SKD', 'PELUANG &amp; SPASIAL', 'Dipisahkan dari kisi-kisi resmi KepmenPANRB 674/2026', 'NON KISI',
+        card(44, 280, 1102, 360, '#6d28d9', 'PERMUTASI vs KOMBINASI vs PELUANG',
+          lines(74, 360, [
+            '• Permutasi P(n, r) = n! ÷ (n − r)!  → urutan PENTING (jabatan, kode PIN).',
+            '• Kombinasi C(n, r) = n! ÷ (r!(n − r)!)  → urutan BEBAS (tim, jabat tangan).',
+            '• Peluang P(A) = n(A) ÷ n(S); minimal satu = 1 − P(tidak satu pun).'
+          ], { fz: 17, lh: 44, color: '#4c1d95', fw: 700 }), { bg: '#f5f3ff' })
+        + card(44, 680, 1102, 320, '#0284c7', 'JARING KUBUS, DADU &amp; ODD ONE OUT',
+          lines(74, 760, [
+            '• Jaring kubus: dua kotak dipisah 1 kotak lurus = saling berhadapan.',
+            '• Dadu standar: jumlah dua sisi berhadapan = 7 (1–6, 2–5, 3–4).',
+            '• Odd One Out: cek kiralitas cermin vs rotasi, jumlah sisi/titik, simetri.'
+          ], { fz: 17, lh: 44, color: '#075985', fw: 700 }), { bg: '#f0f9ff' }))
+    }
+  );
+
+  window.GOCPNS_POSTERS_TIU = official;
+  window.GOCPNS_POSTERS_NON_KISI = nonKisi;
 })();

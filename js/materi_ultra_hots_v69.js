@@ -33,9 +33,9 @@
           + '</ul>'
       },
       {
-        title: 'Pilar Negara: Yurisdiksi Uji Materiil MK vs MA, Nasionalisme Pembangunan & Sila ke-5',
+        title: 'Empat Konsensus Kebangsaan: Yurisdiksi Uji Materiil MK vs MA, Nasionalisme Pembangunan & Sila ke-5',
         fam: ['twk69-konstitusi', 'twk69-nasionalisme', 'twk69-pilar'],
-        html: '<p>Pahami tiga batas konseptual yang paling sering menjebak dalam soal penalaran Pilar Negara:</p>'
+        html: '<p>Pahami tiga batas konseptual yang paling sering menjebak dalam soal penalaran Empat Konsensus Kebangsaan:</p>'
           + '<table class="table table-sm"><thead><tr><th>Topik Kunci</th><th>Prinsip Penentuan Pilihan Benar</th></tr></thead><tbody>'
           + '<tr><td><b>Uji Peraturan (Pasal 24A vs Pasal 24C)</b></td><td><b>UU terhadap UUD 1945</b> → wewenang <b>Mahkamah Konstitusi</b> (Pasal 24C, final &amp; mengikat). Peraturan <b>di bawah UU</b> (PP/Perpres/Perda) terhadap UU → <b>Mahkamah Agung</b> (Pasal 24A).</td></tr>'
           + '<tr><td><b>Nasionalisme Ekonomi (Pasal 27 &amp; Pasal 33)</b></td><td>Nasionalisme Pancasila menjamin kesetaraan kedudukan dalam hukum/ekonomi (Pasal 27) &amp; pemanfaatan kekayaan daerah untuk kemakmuran bersama (Pasal 33): <b>tolak diskriminasi asal daerah/suku</b>, dorong kemitraan wajib pemberdayaan UMKM &amp; proteksi ekosistem lokal.</td></tr>'

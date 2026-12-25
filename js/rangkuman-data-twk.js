@@ -209,7 +209,7 @@
         id: 'twk-nkri-otda',
         num: '4',
         title: 'NKRI, Wilayah Laut, Bhinneka, Otonomi Daerah & Hierarki Peraturan',
-        subtitle: 'Poin-poin hafalan visual yang langsung mengunci jawaban di subtes Pilar Negara & NKRI.',
+        subtitle: 'Poin-poin hafalan visual yang langsung mengunci jawaban di subtes Empat Konsensus Kebangsaan & NKRI.',
         cols: 2,
         blocks: [
           {
@@ -371,11 +371,11 @@
           {
             type: 'card',
             accent: 'twk',
-            title: 'Checklist EYD V & Kata Baku Favorit CPNS',
+            title: 'Checklist EYD V & Kalimat Efektif',
             bullets: [
               '<b>Imbuhan vs Kata Depan "di":</b> <b>disambung</b> jika kata kerja pasif (<i>dibaca, ditulis</i>); <b>dipisah</b> jika tempat/arah/waktu (<i>di rumah, di atas, di sana</i>).',
               '<b>Huruf Kapital:</b> nama jabatan <i>diikuti nama</i> = kapital (<i>Presiden Soekarno</i>); tanpa nama = kecil (<i>seorang presiden</i>). Geografi diikuti nama = kapital (<i>Sungai Musi</i>), tapi jenis/bukan nama = kecil (<i>garam inggris, gula jawa</i>).',
-              '<b>Kata Baku Sering Keluar:</b> <i>apotek · praktik · risiko · izin · analisis · aktivitas · sistem · objek · jadwal · kualitas · nasihat · tanggung jawab · bekerja sama · terima kasih</i>.',
+              '<b>Catatan Kata Baku Lepas:</b> latihan hafalan kata baku/sinonim/antonim lepas dipisahkan ke menu <b>Non Kisi-Kisi</b>; fokus resmi ialah penerapan EYD V dan penalaran kalimat efektif.',
               '<b>Tanda Koma:</b> wajib sebelum <i>tetapi, melainkan, sedangkan</i>; tidak dipakai sebelum <i>bahwa, karena</i> (di tengah).'
             ]
           },

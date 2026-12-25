@@ -1,4 +1,4 @@
-/* Bank Soal SKD HOTS Berstandar E-book SKD CPNS 2027 & Kisi-Kisi BKN (KepmenPANRB 321/2024).
+/* Bank Soal SKD HOTS Berstandar E-book SKD CPNS 2027 & Kisi-Kisi BKN (KepmenPANRB 674/2026).
    Berisi:
    - 32 TWK HOTS Penalaran (Konstitusi/RIS/Penjelasan UUD, Pancasila Vertikal-Horizontal & Ideologi Terbuka,
      Integritas & Teladan Tokoh, Bela Negara Nirmiliter/Hilirisasi/Ruang Hidup/Soft Power, EYD V & Penalaran Teks)

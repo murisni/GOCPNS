@@ -34,6 +34,33 @@ function inMeasureBank(q) {
   if (!measureState() || !['TWK', 'TIU', 'TKP'].includes(q.category)) return false;
   return measureIds.has(questions.resolve(q.id)) || measurePatterns.has(measureFingerprint(q));
 }
+const AUDITOR_MEASURE_KEY = 'SKB-UKUR-AUDITOR-2026-1';
+const timedMeasurement = pack => Boolean(pack?.measureDay || pack?.auditorMeasure);
+
+function auditorMeasurePack() {
+  const pool = (BANK.SKB_AUDITOR || []).filter(q => q.auditorMeasureOnly && q.measureOnly && !q.pendingReview &&
+    questions.valid(q) && kisi2026.inScope(q, 'SKB_AUDITOR'));
+  const ordered = shuffle(pool, AUDITOR_MEASURE_KEY);
+  if (ordered.length !== 100 || !unseenInSession(ordered).every(Boolean) || results[AUDITOR_MEASURE_KEY]) return null;
+  return { key: AUDITOR_MEASURE_KEY, group: 'SKB_AUDITOR', skbBucket: 'SKB_AUDITOR', kind: 'SKB', mode: 'SKB',
+    title: 'Pengukuran CAT Auditor Ahli Pertama', compose: '100 soal baru · 90 menit · CAT ketat', returnHash: '#/skb/SKB_AUDITOR',
+    minutes: 90, auditorMeasure: true, forceTimed: true, preserveMix: true, questions: ordered };
+}
+
+function auditorMeasureHTML() {
+  const res = results[AUDITOR_MEASURE_KEY]?.last;
+  const draft = activeExamSummary(s => s.pack.key === AUDITOR_MEASURE_KEY);
+  const ready = !res && !draft && auditorMeasurePack();
+  return `<section class="home-skd-target mb-4" aria-label="Pengukuran CAT Auditor">
+    <div><h2>Pengukuran CAT Auditor</h2>
+      <p>${res ? `Hasil percobaan pertama · <strong>${res.score}/${res.max}</strong>` :
+        draft ? `Sesi tersimpan · ${draft.handled}/${draft.total} soal dijawab` :
+        ready ? '100 soal cadangan baru · 90 menit · tanpa Hint' : 'Cadangan untuk pengukuran sudah pernah dibuka.'}</p>
+    </div>
+    ${draft ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.resumeExamDraft('${AUDITOR_MEASURE_KEY}')">Lanjutkan</button>` :
+      ready ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.openStart('${AUDITOR_MEASURE_KEY}')">Mulai pengukuran</button>` : ''}
+  </section>`;
+}
 function measureFingerprint(q) {
   if (!measureFingerprints.has(q)) measureFingerprints.set(q, hashStr(questions.pattern(q)));
   return measureFingerprints.get(q);
@@ -94,6 +121,194 @@ function recordDaily(activity) {
   const old = store.get(progressTools.logKey, []);
   const event = { ...activity, at, id: activity.id || progressId() };
   store.set(progressTools.logKey, progressTools.mergeDaily(old, [event]));
+}
+
+const DAILY_FOCUS_KEY = 'cpns_daily_focus_v1';
+const focusAttempt = () => store.get(DAILY_FOCUS_KEY, null);
+
+function focusPattern(q) {
+  // Keluarga Pola TIU mengidentifikasi metode spesifik. Bank lama memakai
+  // jenis petunjuk yang sudah dikurasi atau kompetensi dari kisi-kisi.
+  const bucket = ['TWK', 'TIU', 'TKP'].includes(q.category) ? 'SKD_' + q.category : bucketOfId[q.id];
+  if (!bucket) return null;
+  const skill = kisi2026.skill(q, bucket);
+  if (!skill) return null;
+  const family = /^(tiu-pola-|tiu-enrich-)/.test(q.fam || '') ? q.fam : '';
+  const method = family || q.hintKind || '';
+  return { bucket, skill, family, method, key: [bucket, skill, method].join(':') };
+}
+
+function recordDailyFocus(run, result, at = Date.now()) {
+  if (run.pack.dailyFocus) {
+    const previous = focusAttempt();
+    if (previous?.session !== run.pack.dailyFocus || !result.answered) return;
+    const proof = { date: progressTools.dateKey(at), total: run.qs.length, points: result.total,
+      right: result.correct ?? run.qs.filter((q, i) => q.scores[run.answers[i]] === 5).length,
+      seconds: run.elapsed, assisted: Boolean(run.assisted || run.pauseUsed),
+      fresh: run.fresh.filter(Boolean).length };
+    store.set(DAILY_FOCUS_KEY, { ...previous, proof });
+    return;
+  }
+  const auditor = run.pack.skbBucket === 'SKB_AUDITOR' && !run.pack.psiAuditor &&
+    (run.pack.kind === 'SKB' || run.pack.planPhase === 'final');
+  const skd = run.pack.mode === 'SKD' && !run.pack.adaptive &&
+    (run.pack.measureDay || ['SKD_FULL', 'SKD_TIU', 'SKD_TWK', 'SKD_TKP'].includes(run.pack.group)) &&
+    (!run.pack.plan || run.pack.planPhase !== 'learn');
+  if ((!skd && !auditor) || !result.answered) return;
+  const groups = new Map();
+  run.qs.forEach((q, i) => {
+    const answered = Number.isInteger(run.answers[i]);
+    const dontKnow = run.dontKnow?.[i];
+    const seconds = run.spent?.[i] || 0;
+    if (!answered && !dontKnow && !seconds) return;
+    const pattern = focusPattern(q);
+    if (!pattern) return;
+    const score = answered && !dontKnow ? q.scores[run.answers[i]] : 0;
+    const slow = auditor ? seconds > 90 : isSlowSkdQuestion(q, seconds);
+    const effort = (5 - score) + (slow ? 2 : 0) + (dontKnow ? 1 : 0);
+    const current = groups.get(pattern.key) || { ...pattern, total: 0, missed: 0, slow: 0, weight: 0, worst: 0 };
+    current.total++;
+    current.missed += Number(score < 5);
+    current.slow += Number(slow);
+    current.weight += effort;
+    if (effort > current.worst) Object.assign(current, { worst: effort, question: q.id });
+    groups.set(pattern.key, current);
+  });
+  const best = [...groups.values()].filter(group => group.weight > 0)
+    .sort((a,b) => b.weight - a.weight || b.missed - a.missed || b.worst - a.worst)[0];
+  store.set(DAILY_FOCUS_KEY, { session: run.sessionId || progressId(), title: run.pack.title, at, best });
+}
+
+function dailyFocusDrill(current = focusAttempt()) {
+  const focus = current?.best;
+  if (!focus || current.proof?.date === progressTools.dateKey()) return null;
+  const source = planQIndex().get(questions.resolve(focus.question));
+  if (!source) return null;
+  const topic = materiForQuestionBest(source, focus.bucket);
+  const candidates = [...(BANK[focus.bucket] || []), ...(topic?.planningQuestions || []),
+    ...(topic?.patterns || []).flatMap(step => step.quiz)];
+  const picked = [], used = new Set(), reserved = new Set(reservedFinalKeys());
+  for (const q of shuffle(candidates, current.session + ':fokus:' + progressTools.dateKey())) {
+    if (q.id === source.id || !isActiveQuestion(q) || seenBefore(q) || !questions.valid(q)) continue;
+    const tag = focusPattern(q);
+    if (!tag || tag.bucket !== focus.bucket || tag.skill !== focus.skill ||
+      (focus.method && tag.method !== focus.method)) continue;
+    const id = questions.key(q);
+    if (used.has(id) || reserved.has(id)) continue;
+    used.add(id);
+    picked.push(q);
+    if (picked.length === 5) break;
+  }
+  if (!picked.length) return null;
+  return { key: 'HARIINI-' + current.session, dailyFocus: current.session, title: 'Fokus Hari Ini · ' + (focus.method ? source.sub : (focusLabel(focus) || source.sub)),
+    compose: picked.length + ' soal baru', kind: 'LATIHAN', mode: 'LATIHAN', group: focus.bucket,
+    questions: picked, preserveMix: true, minutes: 0, returnHash: '#/' };
+}
+
+function focusLabel(focus) {
+  return skdStudy.syllabus[focus.bucket.slice(4)]?.find(([id]) => id === focus.skill)?.[1];
+}
+
+function dailyFocusHTML() {
+  const current = focusAttempt();
+  const selected = current?.best;
+  const q = selected && planQIndex().get(questions.resolve(selected.question));
+  const topic = q && materiForQuestionBest(q, selected.bucket);
+  const pattern = selected?.family && topic?.patterns?.find(step => step.example.fam === selected.family);
+  const label = pattern?.title || (selected?.method ? q?.sub : selected && focusLabel(selected)) || q?.sub;
+  const draft = current && activeExamSummary(s => s.pack.dailyFocus === current.session);
+  const drill = q && !draft && dailyFocusDrill(current);
+  const proof = current?.proof?.date === progressTools.dateKey() ? current.proof : null;
+  return `<section class="home-skd-target daily-focus" aria-label="Fokus Hari Ini">
+    <div>
+      <h2>Fokus Hari Ini</h2>
+      ${q && label ? `<p><strong>${esc(label)}</strong> · ${esc(current.title)}</p>
+        <p>${selected.missed}/${selected.total} soal kehilangan poin${selected.slow ? ' · ' + selected.slow + ' melewati batas waktu latihan' : ''}.</p>` :
+        current ? '<p>Hasil terakhir sudah terkendali. Cek kemampuan dengan paket campuran berikutnya.</p>' :
+        '<p>Selesaikan satu tryout untuk mendapat rekomendasi latihan dari hasil Anda.</p>'}
+      ${proof ? `<p>Latihan hari ini · ${proof.points}/${proof.total * 5} poin · ${proof.right}/${proof.total} soal skor penuh · ${proof.fresh} soal baru${proof.seconds ? ' · ' + fmtClock(proof.seconds) : ''} · ${proof.assisted ? 'dengan bantuan' : 'mandiri'}</p>` : ''}
+    </div>
+    <div class="daily-focus-actions">
+      ${topic ? `<a class="btn btn-outline btn-sm" href="#/materi/${encodeURIComponent(topic.id)}">Buka materi</a>` : ''}
+      ${draft || drill ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.startDailyFocus()">${draft ? 'Lanjutkan latihan' : 'Latih ' + drill.questions.length + ' soal baru'}</button>`
+        : `<a class="btn btn-primary btn-sm" href="${proof ? '#/planning' : '#/tryout'}">${proof ? 'Buka Planning' : 'Buka Tryout'}</a>`}
+    </div>
+  </section>`;
+}
+
+function startDailyFocus() {
+  const current = focusAttempt();
+  const draft = current && activeExamSummary(s => s.pack.dailyFocus === current.session);
+  if (draft) { App.resumeExamDraft(draft.pack.key); return; }
+  const pack = dailyFocusDrill(current);
+  if (!pack) { toast('Belum ada soal baru untuk fokus ini.'); return; }
+  startExam(pack, { instant: false });
+}
+
+const QUESTION_REPORT_KEY = 'cpns_question_reports_v1';
+const questionReportTypes = {
+  ambigu: 'Soal atau opsi ambigu',
+  skor: 'Kunci, skor, atau pembahasan',
+  tampilan: 'Teks, tabel, atau gambar rusak',
+  lainnya: 'Lainnya'
+};
+const questionReports = () => store.get(QUESTION_REPORT_KEY, []);
+
+function openQuestionReport() {
+  const q = exam?.qs?.[exam.idx];
+  if (!q) return;
+  const pack = exam.pack;
+  const saved = questionReports().find(item => item.id === q.id && item.pack === pack.key);
+  const d = planDlg('dlg-question-report');
+  d.setAttribute('aria-labelledby', 'question-report-title');
+  d.innerHTML = `<div class="modal-box study-question-report">
+    <h3 id="question-report-title" class="font-extrabold text-lg">Lapor soal</h3>
+    <p class="text-sm mt-1">${esc(pack.title)} · Soal ${q.no || exam.idx + 1} · ${esc(q.id)}</p>
+    <form class="flex flex-col gap-2 mt-3">
+      <label for="question-report-type">Jenis masalah</label>
+      <select id="question-report-type" class="select select-bordered">
+        ${Object.entries(questionReportTypes).map(([key,label])=>`<option value="${key}"${saved?.type === key ? ' selected' : ''}>${esc(label)}</option>`).join('')}
+      </select>
+      <label for="question-report-note">Bagian yang perlu diperiksa</label>
+      <textarea id="question-report-note" class="textarea textarea-bordered" maxlength="500" rows="3" placeholder="Misalnya, opsi skor 4 dan 5 menyarankan tindakan yang sama.">${escText(saved?.note || '')}</textarea>
+      <p class="text-sm text-base-content/70">Tersimpan di perangkat ini. Salin laporan dari Profil saat ingin membagikannya.</p>
+      <div class="modal-action">
+        <button type="submit" class="btn btn-primary">Simpan laporan</button>
+        <button type="button" class="btn" data-close-report>Batal</button>
+      </div>
+    </form>
+  </div><form method="dialog" class="modal-backdrop"><button aria-label="Tutup">Tutup</button></form>`;
+  d.querySelector('[data-close-report]').onclick = () => d.close();
+  // Simpan urutan opsi yang dilihat agar keluhan tentang huruf tetap bisa dilacak.
+  const entry = { id: q.id, no: q.no || exam.idx + 1, pack: pack.key, title: pack.title, revision: q.revision || 0,
+    optionOrder: q.options.map((_, i) => q._letterMap ? q._letterMap.indexOf(i) : i) };
+  d.querySelector('.modal-box form').onsubmit = ev => {
+    ev.preventDefault();
+    const type = d.querySelector('#question-report-type').value;
+    if (!Object.hasOwn(questionReportTypes, type)) return;
+    const note = d.querySelector('#question-report-note').value.trim().slice(0, 500);
+    const items = questionReports().filter(item => item.id !== q.id || item.pack !== pack.key);
+    store.set(QUESTION_REPORT_KEY, [{ ...entry, type, note, at: Date.now() }, ...items].slice(0, 100));
+    d.close();
+    toast('Laporan soal tersimpan di Profil.');
+  };
+  if (!d.open) d.showModal();
+}
+
+function openQuestionReports() {
+  const rows = questionReports();
+  const d = planDlg('dlg-question-reports');
+  d.setAttribute('aria-labelledby', 'question-report-list-title');
+  d.innerHTML = `<div class="modal-box">
+    <h3 id="question-report-list-title" class="text-lg font-extrabold">Laporan soal (${rows.length})</h3>
+    <p class="text-sm my-2">${rows.length ? 'Salin catatan ini untuk dibagikan ke pengelola GOCPNS.' : 'Gunakan tombol Lapor soal pada halaman ujian.'}</p>
+    ${rows.length ? `<textarea readonly rows="9" class="textarea textarea-bordered w-full" aria-label="Isi laporan soal">${escText(rows.map(row => {
+      const order = row.optionOrder.map((original,i)=> LETTERS[i] + ' berasal dari ' + LETTERS[original]).join(', ');
+      return `${row.id} · ${row.title} · No. ${row.no} · Revisi ${row.revision}\n${questionReportTypes[row.type] || 'Lainnya'}\nUrutan tampil: ${order}${row.note ? '\n' + row.note : ''}`;
+    }).join('\n\n'))}</textarea>` : ''}
+    <div class="modal-action"><form method="dialog"><button class="btn">Tutup</button></form></div>
+  </div><form method="dialog" class="modal-backdrop"><button aria-label="Tutup">Tutup</button></form>`;
+  if (!d.open) d.showModal();
 }
 function dailyReportButton() {
   return '<button type="button" class="btn btn-outline btn-sm" onclick="App.openDailyReport()">Laporan Harian</button>';
@@ -266,7 +481,7 @@ function recordDailyExam(curExam, r) {
   const detail = ['TWK', 'TIU', 'TKP'].filter(c => r.sum[c]).map(c => c + ' ' + r.sum[c].score).join(' · ');
   recordDaily({
     id: curExam.sessionId,
-    kind: curExam.pack.measureDay ? 'ukur' : curExam.pack.skillReview ? 'ulang' : 'tes',
+    kind: timedMeasurement(curExam.pack) ? 'ukur' : curExam.pack.skillReview ? 'ulang' : 'tes',
     title: curExam.pack.title,
     detail: detail || r.answered + '/' + curExam.qs.length + ' terjawab',
     score: r.total, max: r.max, seconds: curExam.elapsed, assisted: curExam.assisted || curExam.pauseUsed

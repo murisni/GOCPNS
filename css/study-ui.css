@@ -190,6 +190,11 @@ body, html.dark body { background: var(--ui-paper) !important; color: var(--ui-i
 .home-launcher-icon[data-tone="sage"] { background: var(--ui-paper); color: var(--ui-ink); }
 .home-launcher-icon[data-tone="sky"] { background: #e2eaf0; color: #2e5163; }
 html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7d4e3; }
+.home-launcher-icon[data-tone="slate"] { background: #e9edf1; color: #3f4e5e; }
+html.dark .home-launcher-icon[data-tone="slate"] { background: #2d353e; color: #c7d2dc; }
+@media (min-width: 640px) {
+  .home-launcher-item { flex: 0 0 calc((100% - 4 * var(--column-gap)) / 5); }
+}
 .home-launcher-count {
   position: absolute; inset-block-start: -.32rem; inset-inline-end: -.32rem; min-width: 1.2rem;
   padding: .08rem .27rem; border-radius: 1rem; border: 2px solid var(--ui-panel);
@@ -645,6 +650,22 @@ html.dark .home-launcher-icon[data-tone="sky"] { background: #293c43; color: #b7
 .materi-collection {
   border-top: 1px solid var(--ui-line); margin-top: 2rem; padding-top: 1rem;
 }
+.non-kisi-banner {
+  padding: .85rem 1rem; border: 1px solid var(--ui-line); border-inline-start: 4px solid #475569;
+  border-radius: .9rem; background: var(--ui-paper); color: var(--ui-ink); font-size: .82rem; line-height: 1.5;
+}
+.non-kisi-callout {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem;
+  padding: .8rem 1rem; border: 1px dashed var(--ui-line); border-radius: 1rem;
+  background: var(--ui-panel); color: var(--ui-muted); font-size: .82rem;
+}
+.daily-focus { margin-block: .8rem 1rem; background: var(--ui-soft); }
+.daily-focus-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tkp-contrast { display: grid; gap: .55rem; margin-block: .65rem; }
+.tkp-contrast h4 { font-weight: 800; }
+.tkp-contrast-row { padding: .6rem .75rem; border: 1px solid var(--ui-line); border-radius: .6rem; }
+.tkp-contrast-row[data-score="5"] { background: var(--ui-soft); }
+.tkp-contrast-reason { margin-top: .3rem; color: var(--ui-muted); }
 .ui-planning { max-width: 49rem; }
 @media (min-width: 960px) { .ui-planning { margin-inline: auto; } }
 .ui-pl-empty { text-align: left; padding: 1rem; }

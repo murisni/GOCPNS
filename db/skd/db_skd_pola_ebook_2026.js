@@ -2918,19 +2918,19 @@
   "ebook-2026-tiu-numerik": [
     {
       "kind": "core",
-      "title": "Trik Kecukupan Data P vs Q Tanpa Terjebak Akar Ganda",
-      "cue": "Uji Pernyataan (1) sendirian lalu (2) sendirian; waspadai nilai negatif atau kelipatan tak tunggal sebelum menjawab cukup.",
+      "title": "Perbandingan Kuantitatif P vs Q Tanpa Terjebak Akar Ganda",
+      "cue": "Uji seluruh kemungkinan nilai variabel (positif, negatif, pecahan, serta kedua akar persamaan kuadrat) sebelum mengunci hubungan P dan Q.",
       "example": {
         "id": "EBOOK-POLA-EBOOK-2026-TIU-NUMERIK-1-EX",
         "category": "TIU",
-        "sub": "Trik Kecukupan Data P vs Q Tanpa Terjebak Akar Ganda",
-        "q": "Diketahui x bilangan bulat, P = 3x + 5 dan Q = 17. Pernyataan (1): x² = 16. Pernyataan (2): x adalah bilangan prima genap lebih dari 1. Untuk memutuskan apakah P > Q, pernyataan mana yang cukup?",
+        "sub": "Numerik - Perbandingan Kuantitatif",
+        "q": "Diketahui x adalah bilangan real yang memenuhi x² = 16. Jika P = 3x + 5 dan Q = 17, manakah hubungan yang benar antara kuantitas P dan Q?",
         "options": [
-          "Pernyataan (1) dan (2) tetap tidak cukup",
-          "Pernyataan (2) SAJA cukup untuk menjawab, sedangkan (1) tidak cukup",
-          "Pernyataan (1) SAJA cukup untuk menjawab, sedangkan (2) tidak cukup",
-          "DUA pernyataan BERSAMA-SAMA cukup, tetapi SATU pernyataan SAJA tidak cukup",
-          "Pernyataan (1) SAJA cukup dan (2) SAJA cukup"
+          "P > Q",
+          "Informasi yang diberikan tidak cukup untuk memutuskan salah satu dari tiga pilihan di atas",
+          "P < Q",
+          "P = Q",
+          "2P = Q"
         ],
         "ans": 1,
         "scores": [
@@ -2940,22 +2940,22 @@
           0,
           0
         ],
-        "explanation": "Dari (1): x = +4 (P=17=Q) atau x = -4 (P=-7<Q) → dua kesimpulan berbeda (tidak cukup!). Dari (2): satu-satunya prima genap adalah x=2 → P=3(2)+5=11 < Q(17), tunggal dan pasti!",
+        "explanation": "Persamaan x² = 16 menghasilkan dua akar real: x = 4 dan x = −4. Saat x = 4, P = 3(4) + 5 = 17 sehingga P = Q. Saat x = −4, P = 3(−4) + 5 = −7 sehingga P < Q. Karena dua nilai x yang sah memberi hubungan berbeda, informasi yang diberikan tidak cukup untuk memutuskan satu hubungan tunggal.",
         "materiId": "ebook-2026-tiu-numerik",
-        "chapter": "Trik Kecukupan Data P vs Q Tanpa Terjebak Akar Ganda"
+        "chapter": "Perbandingan Kuantitatif P vs Q Tanpa Terjebak Akar Ganda"
       },
       "quiz": [
         {
           "id": "EBOOK-POLA-EBOOK-2026-TIU-NUMERIK-1-QZ",
           "category": "TIU",
-          "sub": "Trik Kecukupan Data P vs Q Tanpa Terjebak Akar Ganda",
-          "q": "Pada segitiga siku-siku dengan panjang sisi tegak a cm dan alas b cm, P adalah luas segitiga tersebut dan Q = 30 cm². Pernyataan (1): a = 12 dan b = 5. Pernyataan (2): a + b = 17 dan selisih |a - b| = 7. Manakah yang benar?",
+          "sub": "Numerik - Perbandingan Kuantitatif",
+          "q": "Diketahui segitiga siku-siku dengan panjang sisi tegak a cm dan alas b cm memenuhi a + b = 17 dan |a − b| = 7. Jika P adalah luas segitiga tersebut (dalam cm²) dan Q = 30, manakah hubungan yang benar antara P dan Q?",
           "options": [
-            "Harus menggunakan (1) dan (2) secara bersama-sama",
-            "Pernyataan (1) dan (2) tidak cukup",
-            "Pernyataan (1) SAJA cukup dan Pernyataan (2) SAJA cukup untuk menjawab",
-            "Pernyataan (1) SAJA cukup, sedangkan (2) tidak cukup",
-            "Pernyataan (2) SAJA cukup, sedangkan (1) tidak cukup"
+            "P > Q",
+            "P < Q",
+            "P = Q",
+            "P = 2Q",
+            "Informasi yang diberikan tidak cukup untuk memutuskan hubungan P dan Q"
           ],
           "ans": 2,
           "scores": [
@@ -2965,9 +2965,9 @@
             0,
             0
           ],
-          "explanation": "Dari (1): P = ½×12×5 = 30 = Q (Cukup!). Dari (2): {a,b} pasti {12,5} karena jumlah 17 selisih 7 → ½×12×5 = 30 = Q (Juga cukup!). Jadi masing-masing cukup!",
+          "explanation": "Pasangan (a, b) yang memenuhi a + b = 17 dan |a − b| = 7 selalu {12, 5} (urutan alas dan tinggi tidak mengubah hasil kali). Oleh karena itu, luas segitiga P = ½ × 12 × 5 = 30, tepat sama dengan Q = 30.",
           "materiId": "ebook-2026-tiu-numerik",
-          "chapter": "Trik Kecukupan Data P vs Q Tanpa Terjebak Akar Ganda"
+          "chapter": "Perbandingan Kuantitatif P vs Q Tanpa Terjebak Akar Ganda"
         }
       ]
     },
@@ -4402,7 +4402,7 @@
             "Hanya mengulang paket tryout pertama berkali-kali agar hafal urutan abjad kuncinya sampai 100%",
             "Mengabaikan soal Figural Penalaran Matriks karena dianggap terlalu memakan waktu",
             "Mempelajari soal tanpa timer batas waktu agar tidak terbiasa dengan ritme 100 menit",
-            "Mencatat tipe subtes penyumbang salah atau kehabisan waktu (misalnya Kecukupan Data atau Antiradikalisme), mengulas materi & pola pembahasannya dulu, baru melanjutkan paket tryout berikutnya"
+            "Mencatat tipe subtes penyumbang salah atau kehabisan waktu (misalnya Perbandingan Kuantitatif atau Antiradikalisme), mengulas materi & pola pembahasannya dulu, baru melanjutkan paket tryout berikutnya"
           ],
           "ans": 4,
           "scores": [

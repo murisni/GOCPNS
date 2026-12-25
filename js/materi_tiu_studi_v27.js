@@ -594,18 +594,17 @@
           cek: 'Penulisan berurutan: suku ke-5 = 48, suku ke-6 = 96. Cocok.',
           ingat: 'Pangkatnya <b>(n − 1)</b>. Suku ke-6 berarti pangkat 5.'
         }) +
-        studi(6, 'Deret huruf dengan nomor', {
-          soal: 'C, F, I, L, ... Huruf berikutnya?',
-          kenali: 'Deret huruf. Ubah ke <b>nomor</b> (A = 1 … Z = 26).',
-          rumus: 'Huruf → nomor → cari pola → ubah kembali ke huruf.',
+        studi(6, 'Catatan pemisahan: Deret huruf (Non Kisi-Kisi)', {
+          soal: 'Di mana latihan Deret Huruf ditempatkan pada GOCPNS?',
+          kenali: 'Kisi-kisi resmi numerik KepmenPANRB 674/2026 berfokus pada <b>Deret Angka</b>.',
+          rumus: 'Gunakan menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>) untuk latihan Deret Huruf.',
           langkah: [
-            'C = 3, F = 6, I = 9, L = 12.',
-            'Naik 3 tiap langkah. Berikutnya 12 + 3 = <b>15</b>.',
-            'Nomor 15 adalah huruf <b>O</b>.'
+            'Deret huruf dan campuran huruf-angka tidak masuk Tryout reguler maupun Planning.',
+            'Fokuskan latihan deret pada selisih, rasio, bertingkat, dan larik ganda angka.'
           ],
-          jawab: '<b>O</b>',
-          cek: 'Urutan huruf: A B C D E F G H I J K L M N O → O huruf ke-15. Cocok.',
-          ingat: 'Setelah Z kembali ke A. Bila nomor melebihi 26, <b>kurangi 26</b>.'
+          jawab: '<b>Menu Non Kisi-Kisi</b>',
+          cek: 'Selaras dengan KepmenPANRB 674/2026.',
+          ingat: 'Deret angka = resmi · Deret huruf = terpisah di Non Kisi-Kisi.'
         })
     }
   ]);
@@ -661,20 +660,18 @@
   /* ============================================================ 8. FIGURAL */
   addSec('tiu-figural-kasus-v25', [
     {
-      title: 'Studi Kasus Lengkap: Dadu, Putaran & Pola',
+      title: 'Studi Kasus Lengkap: Rotasi & Pola Gambar',
       html: intro +
-        studi(1, 'Dadu: tiga sisi terlihat', {
-          soal: 'Sebuah dadu normal diletakkan di meja. Tiga sisi yang terlihat: atas = 1, depan = 2, kanan = 3. Berapa angka di sisi bawah, belakang, dan kiri?',
-          kenali: 'Soal dadu dengan beberapa sisi diketahui.',
-          rumus: 'Sisi berhadapan selalu berjumlah <b>7</b>: 1↔6, 2↔5, 3↔4.',
+        studi(1, 'Catatan pemisahan: Dadu & Jaring Kubus (Non Kisi-Kisi)', {
+          soal: 'Di mana latihan dadu, jaring-jaring kubus, dan lipatan kertas ditempatkan?',
+          kenali: 'Kisi-kisi resmi Figural KepmenPANRB 674/2026 mencakup <b>Serial, Analogi Gambar, dan Penalaran Matriks</b>.',
+          rumus: 'Gunakan menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>) untuk latihan spasial dadu/kubus/kertas.',
           langkah: [
-            'Bawah berhadapan dengan atas (1) → 7 − 1 = <b>6</b>.',
-            'Belakang berhadapan dengan depan (2) → 7 − 2 = <b>5</b>.',
-            'Kiri berhadapan dengan kanan (3) → 7 − 3 = <b>4</b>.'
+            'Fokuskan latihan inti pada rotasi, pencerminan, perubahan jumlah, dan matriks 3×3.'
           ],
-          jawab: 'Bawah <b>6</b>, belakang <b>5</b>, kiri <b>4</b>',
-          cek: 'Jumlah seluruh sisi dadu = 1 + 2 + 3 + 4 + 5 + 6 = 21. Ketiga sisi terlihat 6, ketiga sisi tersembunyi 15 (6 + 5 + 4). 6 + 15 = 21. Cocok.',
-          ingat: 'Sisi tersembunyi = <b>7 dikurangi sisi yang berhadapan</b>.'
+          jawab: '<b>Menu Non Kisi-Kisi</b>',
+          cek: 'Selaras dengan KepmenPANRB 674/2026.',
+          ingat: 'Dadu, jaring kubus, lipatan kertas, dan Odd One Out dipisahkan ke Non Kisi-Kisi.'
         }) +
         studi(2, 'Rotasi panah', {
           soal: 'Sebuah panah menunjuk ke atas. Diputar 90° searah jarum jam, lalu 90° berlawanan arah jarum jam, lalu 270° searah jarum jam. Ke mana panah menunjuk sekarang?',

@@ -217,7 +217,7 @@
       q: 'Pekerjaan Pengadministrasi Perkantoran berijazah SLTA Sederajat penuh rutinitas persuratan dan mungkin ditempatkan di Kanwil yang jauh dari tempat tinggal. Bagaimana Anda menjaga ketelitian saat tugas menumpuk dan membuktikan komitmen tidak minta pindah dini?',
       star: [
         'S & A (In-Basket): Saat tamu rentan, surat Amat Segera (Kilat) berbatas jam pagi itu, dan laporan bulanan datang bersamaan, Saya tangani cepat tamu inklusif (±3 menit), eksekusi disposisi surat Kilat lewat SRIKANDI, lalu selesaikan rekap rutin memakai Excel tervalidasi (Text @ NIK, INDEX-MATCH/COUNTIFS) dan Mail Merge.',
-        'Komitmen Pengabdian: Saya memahami ikatan mengabdi CPNS sesuai PermenPANRB 6/2024 (tidak mengajukan pindah alasan pribadi min. 10 tahun sejak TMT PNS), menjunjung BerAKHLAK UU 20/2023, dan siap melayani sepenuh hati di Kanwil penempatan.'
+        'Komitmen Pengabdian: Saya memahami ikatan mengabdi CPNS sesuai PermenPANRB 18/2026 Pasal 55 ayat (2) & (4) (tidak mengajukan pindah alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS; pelanggaran dianggap mengundurkan diri), menjunjung BerAKHLAK UU 20/2023, dan siap melayani sepenuh hati di Kanwil penempatan.'
       ],
       rubric: ['Skala prioritas In-Basket & literasi digital perkantoran kuat', 'Komitmen pengabdian jangka panjang tanpa agenda pindah dini']
     },

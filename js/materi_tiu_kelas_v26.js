@@ -483,14 +483,14 @@ window.__TIUK=(window.__TIUK||[]).concat([{"id":"tiu-k-deret","group":"TIU","tit
      3. ANALOGI, PADANAN KATA
      ================================================================= */
   var verbal = {
-    id: 'tiu-k-verbal', group: 'TIU',
-    title: 'Analogi, Padanan Kata & Kalimat: 14 Hubungan + 40 Pasang Sinonim–Antonim',
-    summary: '14 jenis hubungan analogi dengan kalimat jembatan, contoh bertahap, daftar 40 pasang sinonim–antonim baku, dan trik membuat pilihan tepat.',
-    buckets: ['SKD_TIU'], subs: ['Verbal - Analogi', 'Verbal - Padanan Kata'],
+    id: 'tiu-k-verbal', group: 'TIU', nonKisi: true,
+    title: '[Non Kisi-Kisi] Analogi, Padanan Kata & Kalimat (Arsip)',
+    summary: 'Arsip di luar kisi-kisi resmi KepmenPANRB 674/2026 (dipisahkan ke menu #/non-kisi): 14 jenis hubungan analogi dan daftar sinonim–antonim.',
+    buckets: [], subs: [],
     sections: [
       {
-        title: '1. Rumus Utama: Kalimat Jembatan',
-        html: note('<b>Analogi A : B = C : D.</b> Buat satu <b>kalimat jembatan</b> yang menghubungkan A dan B, lalu pakai kalimat yang <b>sama</b> untuk C dan D. Uji pula arah sebaliknya (B : A) untuk memastikan.') +
+        title: '1. [Non Kisi-Kisi] Catatan Pemisahan Analogi Kata',
+        html: note('<b>Pemisahan Kisi-Kisi (KepmenPANRB 674/2026):</b> Analogi kata/kalimat verbal (<code>A : B = C : ...</code>), sinonim, dan antonim lepas berada di luar kisi-kisi resmi TIU Verbal 2026 (Silogisme, Penalaran Induktif, Penalaran Analitis). Latihan arsip tersedia di menu <b>#/non-kisi</b>.') +
           ex('Contoh 1 (mudah)',
             'Dokter : Rumah Sakit = Guru : ...<br>A. Murid &nbsp; B. Sekolah &nbsp; C. Buku &nbsp; D. Pelajaran',
             ['Kalimat jembatan: "Dokter bekerja di Rumah Sakit."', 'Terapkan: "Guru bekerja di ..." → Sekolah.'],
@@ -729,7 +729,7 @@ window.__TIUK=(window.__TIUK||[]).concat([{"id":"tiu-k-deret","group":"TIU","tit
             '7 titik.')
       },
       {
-        title: '7. Odd One Out (Gambar yang Berbeda)',
+        title: '7. [Non Kisi-Kisi] Odd One Out (Gambar yang Berbeda)',
         html: note('Cari <b>sifat yang dimiliki empat gambar</b> tetapi tidak dimiliki satu gambar. Sifat umum: jumlah sisi, garis simetri, sudut siku-siku, warna, arah, jumlah titik.') +
           ex('Contoh 1 (mudah)',
             'Manakah yang berbeda: segitiga sama sisi, persegi, segi lima beraturan, segi enam beraturan, jajar genjang?',
@@ -745,7 +745,7 @@ window.__TIUK=(window.__TIUK||[]).concat([{"id":"tiu-k-deret","group":"TIU","tit
             '10.')
       },
       {
-        title: '8. Jaring-Jaring Kubus',
+        title: '8. [Non Kisi-Kisi] Jaring-Jaring Kubus',
         html: tbl(['Jenis jaring (11 yang sah)', 'Jumlah', 'Contoh baris'], [
           ['1–4–1 (baris tengah 4 persegi, 1 di atas, 1 di bawah)', '6', 'bagian atas dan bawah dapat di posisi mana saja'],
           ['2–3–1', '3', 'tangga pendek'],

@@ -8,7 +8,7 @@ Tujuan pertama adalah menemukan **poin yang sebenarnya bisa Anda rebut kembali**
 
 ## Jadwal sampai tanggal ujian
 
-Contoh di bawah memakai tanggal mulai 21 Desember 2026. Bila mulai lebih lambat, ikuti tanggal Hari 1, 15, 30 yang tampil di aplikasi. Usahakan siap pada 2 Februari karena tes dapat dijadwalkan sejak awal rentang 2–21 Februari 2027. Sesuaikan tiga hari terakhir dengan kartu ujian. [Jadwal seleksi BPKP, salinan halaman 4–5](https://rekrutmencpns.id/dokumen/2026/bpkp-pengumuman-cpns-2026.pdf#page=5).
+Contoh di bawah memakai tanggal mulai 21 Desember 2026 (perpanjangan pendaftaran s.d. **27 Desember 2026** sesuai Surat Kepala BKN No. 9002/B-KS.04.01/SD/K/2026). Bila mulai lebih lambat, ikuti tanggal Hari 1, 15, 30 yang tampil di aplikasi. Usahakan siap pada 2 Februari karena tes dapat dijadwalkan sejak awal rentang 2–21 Februari 2027. Sesuaikan tiga hari terakhir dengan kartu ujian. [Jadwal seleksi BPKP, salinan halaman 4–5](https://rekrutmencpns.id/dokumen/2026/bpkp-pengumuman-cpns-2026.pdf#page=5).
 
 | Waktu | Tugas utama | Hasil yang perlu Anda bawa ke minggu berikutnya |
 |---|---|---|

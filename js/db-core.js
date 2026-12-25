@@ -94,9 +94,10 @@
     loaded.add(packId);
     packSeq++;
 
-    const ids = new Set([...Object.values(bank).flat().map(q => q.id), ...aliases.keys()]);
+    const nkIds = (window.NON_KISI_BANK || []).map(q => q.id);
+    const ids = new Set([...Object.values(bank).flat().map(q => q.id), ...nkIds, ...aliases.keys()]);
     const buckets = new Set();
-    let added = 0;
+    let added = 0, nkAdded = 0;
     pack.questions.forEach((q, idx) => {
       if (!q || typeof q !== 'object' || ids.has(q.id)) return;
       normalize(q, packId, idx);
@@ -110,7 +111,24 @@
         bucket = q.category === 'TWK' ? 'SKD_TWK' : q.category === 'TIU' ? 'SKD_TIU' : 'SKD_TKP';
       }
       if (/^SKD_(TWK|TIU|TKP)$/.test(bucket)) q.category = bucket.slice(4);
-      if (ready && (!valid(q) || window.CPNSKisi2026?.inScope(q, bucket) === false)) return;
+      if (ready) {
+        if (!valid(q)) return;
+        if (window.CPNSKisi2026?.inScope(q, bucket) === false) {
+          const reason = window.CPNSKisi2026.nonKisiReason?.(q, bucket);
+          if (reason && bucket !== 'SKB_AUDITOR') {
+            const nk = window.NON_KISI_BANK = window.NON_KISI_BANK || [];
+            if (!nk.some(x => x.id === q.id)) {
+              q.nonKisi = true;
+              q.nonKisiReason = reason;
+              q._origBucket = bucket;
+              nk.push(q);
+              ids.add(q.id);
+              nkAdded++;
+            }
+          }
+          return;
+        }
+      }
       ids.add(q.id);
       (bank[bucket] = bank[bucket] || []).push(q);
       buckets.add(bucket);
@@ -125,7 +143,7 @@
         localStorage.setItem('cpns_custom_packs_v2', JSON.stringify(arr));
       } catch (e) { /* storage penuh/diblokir: abaikan */ }
     }
-    if (typeof window.__onDbChange === 'function') window.__onDbChange();
+    if (typeof window.__onDbChange === 'function' && (added || nkAdded)) window.__onDbChange();
     return added;
   };
 })();

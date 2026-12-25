@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MODUL MATERI BEDAH HOTS (STANDAR E-BOOK CPNS 2027 & KEPMENPANRB 321/2024)
+   MODUL MATERI BEDAH HOTS (STANDAR CPNS TA 2026 & KEPMENPANRB 674/2026)
    Disajikan agar materi sulit TWK, TIU, & TKP mudah dipahami baik di Jalur Belajar
    maupun Rangkuman Topik & Rangkuman Global.
    ========================================================================== */
@@ -54,8 +54,8 @@
     {
       id: 'twk-bedah-hots-ebook',
       group: 'TWK',
-      title: 'Bedah TWK HOTS: Empat Konsensus (Pilar Negara), Bela Negara & EYD V',
-      summary: 'Materi pendalaman berstandar soal sulit TWK (KepmenPANRB 321/2024): Empat Konsensus Kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), RIS & perubahan UUD, integritas Hatta & M. Jusuf, bela negara modern, serta KBBI & EYD Edisi V.',
+      title: 'Bedah TWK HOTS: Empat Konsensus Kebangsaan, Bela Negara & EYD V',
+      summary: 'Materi pendalaman berstandar soal sulit TWK (KepmenPANRB 674/2026): Empat Konsensus Kebangsaan (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), RIS & perubahan UUD, integritas Hatta & M. Jusuf, bela negara modern, serta KBBI & EYD Edisi V.',
       buckets: ['SKD_TWK'],
       subs: ['TWK HOTS', 'Bahasa Indonesia (EYD V', 'Moderasi Beragama'],
       sections: [
@@ -168,8 +168,7 @@
         'Interpretasi Grafik Data',
         'Tabel Debit & Waktu',
         'Ketimpangan Ganda',
-        'Proyek & Tambah Pekerja',
-        'Peluang & Kombinatorika'
+        'Proyek & Tambah Pekerja'
       ],
       sections: [
         {
@@ -240,22 +239,18 @@
             + '<div class="studi-jawab">✅ <b>JAWABAN:</b> Tidak ada komposisi tim yang memenuhi seluruh syarat.</div></div>'
         },
         {
-          title: 'Soal Cerita Lanjut: Proyek Berhenti + Tambah Jam Kerja & Peluang Kombinasi Minimal 1',
+          title: 'Soal Cerita Lanjut: Proyek Berhenti + Tambah Jam Kerja & Grafik Anggaran',
           fam: [],
-          html: '<p>Dua tipe soal cerita HOTS berikutnya sering menguras waktu jika tidak langsung memakai pendekatan <b>total beban kerja</b> atau <b>komplemen peluang</b>:</p>'
+          html: '<p>Tipe soal cerita HOTS berikut sering menguras waktu jika tidak langsung memakai pendekatan <b>total beban kerja</b> atau perbandingan basis awal:</p>'
             + '<ul>'
             + '<li><b>Proyek Berhenti + Perubahan Jam Kerja:</b> Gunakan satuan baku <b>Orang × Hari × Jam Kerja</b> (<i>man-hours</i>). Hitung dulu <i>Total Beban</i>, kurangi yang sudah dikerjakan sebelum berhenti, lalu bagi dengan sisa hari × pekerja baru × jam kerja baru.</li>'
-            + '<li><b>Peluang & Kombinatorika ("Minimal 1 Terpilih"):</b> Jangan menghitung 1-per-1 semua kasus (1 dari A, 2 dari A, 3 dari A...). Hitung <b>komplemennya</b>: <b>P(Minimal 1) = 1 − P(Tidak ada sama sekali)</b> = <b>1 − C(bukan target, k) / C(total, k)</b>!</li>'
             + '<li><b>Rasio & Interpretasi Grafik Anggaran:</b> Saat membandingkan grafik realisasi vs pagu beberapa OPD, periksa satuan sumbu-Y (miliar vs persen serapan) agar tidak tertukar antara angka tertinggi dan rasio serapan terbesar.</li>'
             + '</ul>'
-            + '<div class="studi"><div class="studi-h">📘 STUDI KASUS — Memilih Tim dengan Syarat Minimal 1 Pengawas</div>'
-            + '<div class="studi-soal"><b>SOAL:</b> Dari 5 auditor dan 3 pengawas dipilih acak tim 3 orang. Berapa peluang terpilihnya minimal 1 pengawas?</div>'
-            + '<ol class="studi-langkah"><li>Total cara memilih 3 dari 8 orang = C(8,3) = <b>56</b>.</li><li>Cara tim tanpa pengawas sama sekali (ketiganya auditor) = C(5,3) = <b>10</b>.</li><li>Peluang minimal 1 pengawas = 1 − 10/56 = 46/56 = <b>23/28</b>.</li></ol>'
-            + '<div class="studi-jawab">✅ <b>JAWABAN:</b> 23/28 (selesai 20 detik!).</div></div>'
+            + '<div class="callout">ℹ️ Latihan <b>Analogi Verbal</b> dan <b>Peluang/Kombinatorika</b> dipisahkan ke menu <b>Non Kisi-Kisi</b> (<code>#/non-kisi</code>) agar latihan inti tetap fokus pada KepmenPANRB 674/2026.</div>'
         }
       ],
       tips: [
-        'Pada analogi, kunci jawaban benar lewat <b>kesetaraan kelas kata</b> (verba harus berpasangan verba) dan <b>tingkat spesifikasi</b> relasi.',
+        'Pada soal cerita proyek terhenti, hitung sisa beban dalam satuan orang × hari × jam kerja sebelum membagi dengan tim baru.',
         'Diskon bertahap BUKAN dijumlahkan: gunakan pengali sisa <b>(1 − d₁)(1 − d₂)</b>.',
         'Pada tabel data, bedakan tajam tiga metrik: <b>margin per unit</b>, <b>rata-rata tertimbang</b> (Total ÷ Total), dan <b>persen pertumbuhan terhadap basis awal</b>.',
         'Matriks figural 3×3 paling cepat diselesaikan per elemen (rotasi/flip dulu → lalu jumlah sisi/titik), jangan menebak gambar menyeluruh sekaligus.',

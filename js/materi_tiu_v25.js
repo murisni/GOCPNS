@@ -413,9 +413,9 @@
     ]));
 
   /* =================================================================== 6. DERET */
-  list.push(T('tiu-deret-kasus-v25', 'Deret Angka & Huruf + Kasus dengan Nama Julukan',
-    'Setiap pola deret diberi julukan supaya mudah diingat: Tangga, Berlipat, Kotak, Loncat-loncat, Kelinci.',
-    ['Numerik - Deret Angka', 'Numerik - Deret Huruf'], [
+  list.push(T('tiu-deret-kasus-v25', 'Deret Angka + Kasus dengan Nama Julukan',
+    'Setiap pola deret angka diberi julukan supaya mudah diingat: Tangga, Berlipat, Kotak, Loncat-loncat, Kelinci.',
+    ['Numerik - Deret Angka'], [
       {
         title: 'Urutan Cek 10 Detik',
         html: ul([
@@ -446,76 +446,30 @@
           'Deret naik-turun tidak teratur → <b>pisahkan posisi ganjil dan genap</b>.')
       },
       {
-        title: 'Deret Huruf (A=1 … Z=26)',
-        html: tbl(['Deret', 'Cara', 'Jawaban'], [
-          ['A, C, E, G, ?', 'loncat 1 huruf (+2)', '<b>I</b>'],
-          ['B, D, G, K, ?', 'angka: 2, 4, 7, 11 → selisih +2, +3, +4 → berikutnya +5 → 16', '<b>P</b>'],
-          ['Z, X, V, T, ?', 'mundur 2 huruf', '<b>R</b>']
-        ]) + cara('Tulis dulu urutan alfabet <b>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</b> di kertas coretan, beri nomor 1–26. Setelah Z kembali ke A.')
+        title: 'Catatan Pemisahan: Deret Huruf (Non Kisi-Kisi)',
+        html: note('Pada kisi-kisi resmi <b>KepmenPANRB 674/2026</b>, subtes numerik berfokus pada <b>Deret Angka</b>. Latihan Deret Huruf (termasuk EJOTY) telah dipisahkan ke menu <a href="#/non-kisi">Non Kisi-Kisi</a> agar belajar inti tetap fokus.')
       }
     ],
     [
       'Cek berurutan: selisih tetap → rasio → selisih bertingkat → ganjil/genap terpisah → kuadrat/Fibonacci.',
       'Naik-turun tidak teratur → pisahkan posisi ganjil dan genap.',
-      'Deret huruf: ubah ke angka (A=1 … Z=26), cari polanya, ubah kembali.'
+      'Latihan Deret Huruf tersedia terpisah di menu Non Kisi-Kisi.'
     ]));
 
-  /* =================================================================== 7. ANALOGI & PADANAN */
-  list.push(T('tiu-analogi-padanan-kasus-v25', 'Analogi & Padanan Kata + Kasus Kalimat Jembatan',
-    'Cara membuat kalimat jembatan yang spesifik, 3 kasus jebakan, dan daftar sinonim-antonim yang sering keluar.',
+  /* =================================================================== 7. ANALOGI & PADANAN (RETIRED → NON KISI-KISI) */
+  list.push(T('tiu-analogi-padanan-kasus-v25', 'Analogi & Padanan Kata (Arsip Non Kisi-Kisi)',
+    'Topik ini telah dipisahkan ke menu Non Kisi-Kisi sesuai KepmenPANRB 674/2026.',
     ['Verbal - Analogi', 'Verbal - Padanan Kata'], [
       {
-        title: 'Kalimat Jembatan (Tiga Kasus)',
-        fam: 'tiu-v25-analogi-jembatan',
-        html: rumus('A + kalimat jembatan = B &nbsp;→&nbsp; C + kalimat yang sama = D') +
-          kasus('Alat dan Fungsi',
-            'palu : memukul = pisau : ?',
-            'Jembatan: "<b>alat</b> yang dipakai untuk <b>pekerjaan</b>". Pisau dipakai untuk <b>memotong</b>.',
-            'Kalimat jembatan harus <b>sama persis</b> untuk pasangan kedua.') +
-          kasus('Profesi dan Tempat',
-            'dokter : rumah sakit = guru : ?',
-            'Jembatan: "<b>orang</b> yang bekerja di <b>tempat</b>". Guru bekerja di <b>sekolah</b>.') +
-          kasus('Jebakan Pilihan yang Ikut Berhubungan',
-            'kayu : meja = besi : ? Pilihan: (a) tukang, (b) jembatan, (c) tambang.',
-            'Jembatan: "<b>bahan</b> yang diolah menjadi <b>hasil</b>". Kayu menjadi meja, besi menjadi <b>jembatan</b>.<br>Tukang dan tambang memang berhubungan dengan besi, tetapi hubungannya <b>bukan bahan → hasil</b>.',
-            'Semua pilihan terasa "nyambung" dengan kata ketiga. Yang benar hanya yang <b>memakai kalimat jembatan yang sama</b>.')
-      },
-      {
-        title: 'Jenis Hubungan yang Paling Sering Keluar',
-        fam: 'tiu-v25-analogi-hubungan',
-        html: tbl(['Hubungan', 'Contoh'], [
-          ['Alat – fungsi', 'palu : memukul'],
-          ['Profesi – tempat', 'dokter : rumah sakit'],
-          ['Sebab – akibat', 'hujan : banjir'],
-          ['Bahan – hasil', 'kayu : meja'],
-          ['Tingkatan (intensitas)', 'gerimis : hujan; hangat : panas'],
-          ['Sinonim / antonim', 'cepat : lambat (lawan)']
-        ]) + cara('Catat hubungan dulu, <b>jangan langsung melihat pilihan</b>. Pilihan sengaja dibuat mirip supaya kamu tergoda.')
-      },
-      {
-        title: 'Padanan Kata (Sinonim) & Lawan Kata (Antonim)',
-        fam: 'tiu-v25-padanan-sinonim',
-        html: tbl(['Kata', 'Sinonim', 'Antonim'], [
-          ['efektif', 'berdaya guna, tepat sasaran', 'tidak berdaya guna'],
-          ['gigih', 'tekun, ulet', 'mudah menyerah'],
-          ['mutakhir', 'terbaru, modern', 'usang, kuno'],
-          ['esensial', 'pokok, mendasar', 'tidak penting'],
-          ['implementasi', 'penerapan, pelaksanaan', '—'],
-          ['eksplisit', 'tersurat, jelas', 'implisit (tersirat)'],
-          ['optimis', 'penuh harap', 'pesimis'],
-          ['hemat', 'irit, cermat', 'boros']
-        ]) + note('Padanan kata: perhatikan <b>konotasi</b> (positif/negatif/netral). Bila ragu, coba pasang kata itu ke dalam kalimat dan pilih yang maknanya paling tidak berubah.')
+        title: 'Status Pemisahan',
+        html: note('Latihan analogi kata lepas, sinonim, dan antonim tidak termasuk kisi-kisi resmi SKD 2026. Buka menu <a href="#/non-kisi">Non Kisi-Kisi</a> jika ingin berlatih sebagai pengayaan terpisah.')
       }
     ],
-    [
-      'Buat kalimat jembatan <b>sebelum</b> melihat pilihan, lalu uji ke pasangan kedua.',
-      'Dua opsi cocok → perketat kalimat jembatan (lebih spesifik).',
-      'Padanan kata: cocokkan <b>konotasi</b> (positif/negatif), bukan hanya arti umum.'
-    ]));
+    ['Gunakan menu Non Kisi-Kisi untuk latihan analogi kata dan sinonim/antonim lepas.']));
 
   /* =================================================================== 8. FIGURAL */
-  list.push(T('tiu-figural-kasus-v25', 'Figural: Checklist Cepat + Kasus Dadu & Putar',
-    'Daftar periksa 5 hal untuk soal gambar, kasus dadu, jaring-jaring kubus, dan rotasi.',
+  list.push(T('tiu-figural-kasus-v25', 'Figural: Checklist Cepat (Serial, Analogi & Matriks)',
+    'Daftar periksa 5 hal untuk soal gambar serial, analogi transformasi, matriks 3×3, dan rotasi.',
     ['Figural'], [
       {
         title: 'Checklist 5 Hal untuk Soal Gambar',
@@ -528,24 +482,17 @@
         ]) + cara('Periksa <b>satu sifat saja</b> pada tiap putaran (mis. hanya arah), lalu coret opsi yang tidak cocok. Mengeliminasi 3 dari 5 opsi sudah cukup untuk menebak dengan aman.')
       },
       {
-        title: 'Kasus Dadu & Jaring-Jaring Kubus',
-        html: kasus('Dadu Berhadapan',
-          'Pada dadu normal, sisi atas 6. Berapa angka sisi bawah?',
-          'Jumlah dua sisi berhadapan selalu <b>7</b>: 1↔6, 2↔5, 3↔4. Sisi bawah = 7 − 6 = <b>1</b>.',
-          '<b>Berhadapan = jumlah 7</b>.') +
-          kasus('Jaring-Jaring Kubus',
-            'Pada jaring-jaring kubus berbentuk salib, dua persegi yang dipisahkan <b>tepat satu persegi</b> dalam satu baris atau kolom lurus bagaimana letaknya saat dilipat?',
-            'Keduanya menjadi <b>sisi berhadapan</b> pada kubus.',
-            'Dipisah satu kotak lurus → <b>berhadapan</b>. Bersebelahan langsung → bersebelahan di kubus.') +
-          kasus('Rotasi Berulang',
-            'Sebuah gambar diputar 90° searah jarum jam tiap langkah. Setelah 4 langkah?',
-            '4 × 90° = 360° → <b>kembali ke posisi awal</b>. Setelah 6 langkah = 6 × 90° = 540° = 360° + 180° → <b>terbalik 180°</b>.',
-            'Putaran berulang: bagi sisanya dengan 360°. Hanya sisa yang dihitung.')
+        title: 'Kasus Rotasi Berulang & Pemisahan Spasial Non Kisi-Kisi',
+        html: kasus('Rotasi Berulang',
+          'Sebuah gambar diputar 90° searah jarum jam tiap langkah. Setelah 4 langkah?',
+          '4 × 90° = 360° → <b>kembali ke posisi awal</b>. Setelah 6 langkah = 6 × 90° = 540° = 360° + 180° → <b>terbalik 180°</b>.',
+          'Putaran berulang: bagi sisanya dengan 360°. Hanya sisa yang dihitung.') +
+          note('Latihan <b>dadu, jaring-jaring kubus, lipatan kertas, dan Odd One Out</b> dipisahkan ke menu <a href="#/non-kisi">Non Kisi-Kisi</a> sesuai kisi-kisi resmi Figural KepmenPANRB 674/2026 (Serial, Analogi Gambar, Penalaran Matriks).')
       }
     ],
     [
       'Periksa satu sifat (arah, jumlah, warna, bentuk, kelompok) per putaran, coret opsi yang tidak cocok.',
-      'Dadu: sisi berhadapan berjumlah 7. Jaring-jaring: dipisah satu kotak lurus → berhadapan.',
+      'Fokus resmi Figural: Serial, Analogi Gambar, dan Penalaran Matriks (spasial kubus/lipatan di Non Kisi-Kisi).',
       'Rotasi berulang: hitung sisa dari 360°.'
     ]));
 

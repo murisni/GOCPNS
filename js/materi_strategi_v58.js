@@ -37,16 +37,9 @@
     if (!figTopic.subs.includes('Figural - Serial Gambar')) figTopic.subs.push('Figural - Serial Gambar');
     figTopic.sections.push(
       {
-        title: 'Figural Ketidaksamaan (Odd One Out): Uji Kiralitas Cermin, Sudut & Paritas Elemen',
+        title: '[Non Kisi-Kisi] Figural Ketidaksamaan (Odd One Out): Catatan Pemisahan',
         fam: ['fig58-ketidaksamaan'],
-        html: '<p>Soal <b>Ketidaksamaan Gambar</b> menampilkan lima pilihan (A–E) dan meminta Anda menunjuk <b>SATU gambar yang menyimpang</b>. Empat pengecoh yang tersisa selalu berbagi tepat satu aturan konsisten. Gunakan cek urutan tercepat ini:</p>'
-          + figSvgDemo
-          + '<table class="table table-sm"><thead><tr><th>Cek Lapis</th><th>Pola yang Paling Sering Menguji Peserta</th><th>Cara Menguncinya dalam 8 Detik</th></tr></thead><tbody>'
-          + '<tr><td><b>1. Kiralitas (Rotasi vs Cermin)</b></td><td>4 gambar huruf L/F/bendera asimetris hanya diputar 0°–270°, sedangkan 1 gambar dicerminkan terbalik.</td><td>Bayangkan Anda berjalan dari pangkal menuju ujung: apakah beloknya selalu ke kanan atau ke kiri? Yang berbelok berlawanan = <b>gambar beda</b>!</td></tr>'
-          + '<tr><td><b>2. Relasi Jumlah (Sisi vs Titik/Garis)</b></td><td>Titik dalam = jumlah sisi − 1, atau jumlah wajik = jumlah garis di bawah.</td><td>Hitung angka pada dua pilihan pertama; begitu cocok rumusnya, cek tiga sisa lainnya.</td></tr>'
-          + '<tr><td><b>3. Posisi Relatif (Kanan/Kiri Panah, Irisan)</b></td><td>Titik merah selalu di sisi kanan arah panah melaju, atau tepat di dalam irisan dua bangun.</td><td>Arahkan kepala searah kepala panah untuk melihat mana yang berada di sisi kiri menyimpang.</td></tr>'
-          + '<tr><td><b>4. Simetri Lipat & Sudut/Singgung</b></td><td>4 bersudut lancip vs 1 tumpul; 4 bersinggungan 1 titik vs 1 berpotongan 2 titik; 4 ber-simetri vs 1 segitiga sembarang.</td><td>Pisahkan properti geometris mendasar dahulu sebelum mencari hal rumit.</td></tr>'
-          + '</tbody></table>'
+        html: '<div class="callout"><b>Pemisahan Kisi-Kisi (KepmenPANRB 674/2026):</b> Subtes Ketidaksamaan Gambar (<i>Odd One Out</i>) tidak termasuk cakupan resmi Figural SKD 2026 (Serial, Analogi Gambar, Penalaran Matriks). Buka menu <a href="#/non-kisi">Non Kisi-Kisi</a> bila ingin berlatih sebagai pengayaan terpisah.</div>'
       },
       {
         title: 'Figural Analogi & Serial Dua Elemen: Lacak Per Fitur Secara Terpisah',

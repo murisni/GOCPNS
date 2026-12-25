@@ -1,6 +1,6 @@
 /* ==========================================================================
    BANK SOAL SKD ULTRA-HOTS v66 (36 SOAL BARU: 18 TIU SULIT + 18 TKP WACANA PANJANG)
-   Standar KepmenPANRB No. 321 Tahun 2024 & FR CAT BKN Terbaru:
+   Standar KepmenPANRB No. 674 Tahun 2026 & FR CAT BKN Terbaru:
    - 18 TIU HOTS (SKD-TIU-X6601..X6618):
      * 6 Analitis Urutan & Penempatan Bersyarat Berlapis
      * 6 Perbandingan Kuantitatif Domain Aljabar & Logika 3-Premis / De Morgan

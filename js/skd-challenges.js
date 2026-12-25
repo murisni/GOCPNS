@@ -270,7 +270,7 @@ window.SKD_CHALLENGES = {
       'Total awal 18 × 74 + 12 × 81 = 2304. Setelah koreksi dan penghapusan, total menjadi 2304 + 20 − 91 = 2233 untuk 29 data. Target total 30 × 77,2 = 2316. Selisih 2316 − 2233 adalah nilai peserta susulan, yaitu 83.'],
   ]);
   register('TWK', [
-    ['W01', 'Pilar Negara - UUD 1945',
+    ['W01', 'Empat Konsensus Kebangsaan - UUD 1945',
       'Peraturan pemerintah tentang izin usaha dipersoalkan karena dianggap melampaui delegasi undang-undang. Pada saat yang sama, pasal dalam undang-undang pemberi delegasi itu dianggap bertentangan dengan UUD 1945. Jalur pengujian kedua keberatan tersebut adalah…',
       ['Keduanya melalui MA karena berasal dari perkara yang sama.', 'Keduanya melalui MK karena kebijakan menyentuh hak konstitusional.', 'Peraturan pemerintah diuji di MA dan pasal undang-undang diuji di MK.', 'Peraturan pemerintah diuji di MK dan undang-undang diuji di MA.', 'Peraturan pemerintah diuji oleh DPR dan pasal undang-undang ditinjau presiden.'], 2,
       'Pisahkan dua objek pengujian. Peraturan pemerintah berada di bawah undang-undang, sehingga menurut Pasal 24A ayat (1) pengujiannya terhadap undang-undang menjadi kewenangan MA. Pengujian undang-undang terhadap UUD menjadi kewenangan MK menurut Pasal 24C ayat (1).'],

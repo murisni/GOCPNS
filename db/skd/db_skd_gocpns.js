@@ -1,4 +1,4 @@
-/* Latihan orisinal GOCPNS. Cakupan SKD mengacu pada KepmenPANRB 321/2024. */
+/* Latihan orisinal GOCPNS. Cakupan SKD mengacu pada KepmenPANRB 674/2026. */
 (function () {
   const twk = [
     ['Integritas','Audit internal menemukan selisih kecil antara berita acara dan hasil pengukuran. Penyedia meminta tim menandatangani dokumen sekarang agar pembayaran tidak terlambat. Tindakan yang mencerminkan integritas adalah…',

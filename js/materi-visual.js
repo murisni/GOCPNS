@@ -40,9 +40,11 @@ window.MateriVisual = (() => {
     ['pola-tiu-hasil-bagi','Menyamakan Hasil Pembagian','division'],
     ['pola-tiu-hasil-kali','Menyamakan Hasil Perkalian','product']
   ]);
-  section('Penguatan dan pengayaan', [
+  section('Penguatan resmi (sesuai kisi-kisi)', [
     ['pola-tiu-analitis-tiga-data','Penalaran Analitis · Tiga Variabel','table'],
-    ['pola-tiu-numerik-terapan-lanjutan','Numerik Terapan · Operasi dan Soal Cerita','triangle'],
+    ['pola-tiu-numerik-terapan-lanjutan','Numerik Terapan · Operasi dan Soal Cerita','triangle']
+  ]);
+  section('Arsip Non Kisi-Kisi', [
     ['pola-tiu-analogi-bahasa','Analogi Kata dan Kalimat','logic'],
     ['pola-tiu-deret-huruf','Deret Huruf · EJOTY','serial'],
     ['pola-tiu-peluang-kombinatorika','Permutasi, Kombinasi, dan Peluang','venn'],

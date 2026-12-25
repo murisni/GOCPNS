@@ -898,17 +898,17 @@
     ],
     [
       'Manajemen ASN, Disiplin PNS & Cuti', 'prk81-asn-disiplin', 'SKB-PRK-V8160',
-      'Pada proses verifikasi berkas pengajuan mutasi pegawai di Subbagian Kepegawaian Kanwil, ditemukan permohonan pindah ke pemerintah daerah asal dari seorang pelamar yang lulus jalur pengadaan CPNS dan baru genap 2 tahun bertugas sejak Terhitung Mulai Tanggal (TMT) PNS. Merujuk ketentuan pengadaan ASN terbaru pada PermenPANRB No. 6 Tahun 2024, dampak hukum pengajuan pindah tersebut adalah...',
+      'Pada proses verifikasi berkas pengajuan mutasi pegawai di Subbagian Kepegawaian Kanwil, ditemukan permohonan pindah ke pemerintah daerah asal dari seorang pelamar yang lulus jalur pengadaan CPNS dan baru genap 2 tahun bertugas sejak diangkat sebagai CPNS. Merujuk ketentuan pengadaan ASN terbaru pada PermenPANRB No. 18 Tahun 2026 (Pasal 55 ayat 2 & 4), dampak hukum pengajuan pindah tersebut adalah...',
       [
         'Wajib dikabulkan otomatis oleh Kepala Kanwil dalam waktu 7 hari kerja apabila pegawai bersangkutan mendapatkan surat pengantar dari RT domisili baru',
-        'Wajib mengabdi tanpa mengajukan pindah alasan pribadi min. 10 tahun sejak TMT PNS (tetap mengajukan dianggap mengundurkan diri)',
+        'Wajib mengabdi tanpa mengajukan pindah alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS (tetap mengajukan dianggap mengundurkan diri)',
         'Diizinkan pindah kapan saja setelah prajabatan asal mengganti biaya meterai pendaftaran CAT',
         'Boleh disetujui pengadministrasi lewat nota dinas internal tanpa perlu persetujuan BKN',
         'Menjadikan pegawai tersebut naik pangkat satu tingkat secara otomatis untuk mengompensasi keinginannya kembali mengabdi di daerah asal kelahiran'
       ],
       1,
-      'PermenPANRB No. 6 Tahun 2024 (pengadaan ASN): CPNS wajib mengabdi & TIDAK mengajukan pindah instansi dengan alasan pribadi paling singkat 10 tahun sejak TMT PNS -> nekat mengajukan dianggap MENGUNDURKAN DIRI!',
-      'Berdasarkan PermenPANRB No. 6 Tahun 2024 tentang Pengadaan Pegawai ASN, pelamar yang telah dinyatakan lulus wajib mengabdi pada instansi yang dilamar dan tidak mengajukan pindah instansi dengan alasan pribadi paling singkat 10 tahun sejak TMT PNS; pelanggaran ketentuan ini dianggap mengundurkan diri (Opsi {OPSI}).'
+      'PermenPANRB No. 18 Tahun 2026 (Pasal 55 ayat 2 & 4): CPNS wajib mengabdi & TIDAK mengajukan pindah instansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS -> nekat mengajukan dianggap MENGUNDURKAN DIRI!',
+      'Berdasarkan PermenPANRB No. 18 Tahun 2026 tentang Pengadaan Pegawai ASN (Pasal 55 ayat 2 & 4, serta Pasal 66), pelamar yang telah dinyatakan lulus wajib mengabdi pada instansi yang dilamar dan tidak mengajukan pindah instansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS; pelanggaran ketentuan ini dianggap mengundurkan diri (Opsi {OPSI}).'
     ],
     [
       'Manajemen ASN, Disiplin PNS & Cuti', 'prk81-asn-disiplin', 'SKB-PRK-V8161',

@@ -1,6 +1,6 @@
 /* ==========================================================================
    BANK SOAL TIU VERBAL HOTS: PENALARAN INDUKTIF (GENERALISASI, KAUSALITAS, ANALOGI INDUKTIF)
-   15 soal orisinal standar KepmenPANRB 321/2024. ID -X57xx agar urutan paket lama tetap stabil.
+   15 soal orisinal standar KepmenPANRB 674/2026. ID -X57xx agar urutan paket lama tetap stabil.
    Panjang kelima opsi diseimbangkan (anti-bias panjang) dan letak kunci tersebar merata A–E.
    ========================================================================== */
 (function () {

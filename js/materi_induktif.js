@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MODUL MATERI TIU VERBAL: PENALARAN INDUKTIF (KEPMENPANRB 321/2024 & CAT BKN)
+   MODUL MATERI TIU VERBAL: PENALARAN INDUKTIF (KEPMENPANRB 674/2026 & CAT BKN)
    Melengkapi komponen Verbal (Silogisme, Penalaran Induktif, Analitis) sesuai
    kisi-kisi terbaru agar materi, kuis langkah, dan Rangkuman TIU lengkap 100%.
    ========================================================================== */
@@ -56,7 +56,7 @@
       {
         title: 'Analogi Induktif HOTS: Kesetaraan Mekanisme Sistem & Menghindari False Analogy',
         fam: ['ind57-analogi-induktif'],
-        html: '<p>Selain analogi dua kata (`A : B = C : D`), TIU terbaru menguji <b>analogi induktif berbasis skenario</b>: membandingkan dua bidang yang sekilas tampak berbeda (mis. biologi vs keamanan siber, bendungan air vs anggaran daerah) untuk menyimpulkan hasil atau cara kerja yang sama.</p>'
+        html: '<p><b>Analogi induktif berbasis skenario</b> membandingkan dua bidang yang sekilas tampak berbeda (mis. biologi vs keamanan siber, bendungan air vs anggaran daerah) untuk menyimpulkan hasil atau cara kerja yang sama. Latihan analogi dua kata lepas (<code>A : B = C : D</code>) dipisahkan ke menu <b>Non Kisi-Kisi</b>.</p>'
           + '<table class="table table-sm"><thead><tr><th>Langkah Bedah Analogi Induktif</th><th>Penerapan Nyata</th></tr></thead><tbody>'
           + '<tr><td><b>1. Kupas Kulit Kasus, Ambil Prinsip Mesinnya</b></td><td><i>Vaksinasi</i>: mengenalkan ancaman lemah terkendali agar sistem imun kebal saat serangan nyata.<br><i>Padanan di TI SPBE</i>: <b>Penetration testing</b> (simulasi serangan terkendali guna menambal celah sebelum peretasan asli).</td></tr>'
           + '<tr><td><b>2. Cek Kesesuaian Faktor Penentu (Anti False Analogy)</b></td><td>Meniru sumur resapan dari daerah berkapur ke tanah lempung kedap air keliru karena <b>sifat daya serap tanah</b> mematahkan dasar kesamaannya.</td></tr>'

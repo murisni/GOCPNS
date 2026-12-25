@@ -57,9 +57,9 @@ window.SKD_CORE.define('TIU', [
     ['urutan', 'Urutan penting atau peran sama?', 'Tukar posisi dua orang. Jika hasil pilihan tetap dianggap sama, hitung kelompok. Jika tugasnya berubah, hitung posisi.',
       'Memilih ketua dan wakil dari tiga orang memberi 3×2 susunan. Memilih dua anggota dengan tugas sama memberi tiga pasangan.',
       ['Dari empat orang dipilih sepasang anggota tanpa jabatan. Berapa pasangan berbeda?', '6', '12', '8', 'Empat pilihan pertama dikali tiga pilihan kedua menghasilkan 12 urutan. Tiap pasangan terhitung dua kali, sehingga ada enam.'], 'Pasangan tanpa urutan dari n orang = n(n−1)/2.'],
-    ['peluang', 'Peluang: gambar jalur atau hitung lawannya', 'Buat daftar hasil sama mungkin. Untuk sedikitnya satu, hitung jalan yang tidak menghasilkan satu pun, lalu ambil sisanya.',
-      'Dua koin adil. Dari empat hasil, hanya AA tidak memuat gambar jika A berarti angka, sehingga sedikitnya satu gambar berpeluang 3/4.',
-      ['Satu dadu adil dilempar dua kali. Peluang sedikitnya sekali muncul angka 6?', '11/36', '1/6', '1/36', 'Tidak muncul 6 pada dua lemparan berpeluang (5/6)² = 25/36. Sisanya 11/36.'], 'P(sedikitnya satu) = 1 − P(tidak satu pun).']
+    ['peluang', '[Non Kisi-Kisi] Peluang: catatan pemisahan', 'Permutasi, kombinasi, dan peluang dipisahkan dari kisi-kisi resmi SKD 2026. Untuk berlatih terpisah, buka menu Non Kisi-Kisi.',
+      'Pada kisi-kisi resmi KepmenPANRB 674/2026, Soal Cerita berfokus pada rasio, laju, tabel/grafik, dan himpunan/Venn.',
+      ['Manakah tipe yang dipisahkan ke menu Non Kisi-Kisi?', 'Peluang dadu/koin/bola terpisah', 'Perbandingan rasio', 'Diagram Venn terapan', 'Peluang, permutasi, dan kombinasi terpisah ditempatkan di menu Non Kisi-Kisi.']],
   ],
   'tiu-silogisme-kasus-v25': [
     ['kelompok', 'Semua, sebagian, dan tidak ada', 'Gambar satu kelompok di dalam kelompok lain. Untuk “sebagian”, tandai satu anggota yang dijamin ada dan jangan pindahkan ke irisan yang tidak dinyatakan.',
@@ -76,9 +76,9 @@ window.SKD_CORE.define('TIU', [
     ['cek', 'Cek selisih, rasio, lalu larik', 'Tulis selisih berurutan. Jika berubah, cek rasio atau perubahan selisih. Apabila dua pola bergantian, pisahkan posisi ganjil dan genap.',
       '4, 30, 7, 25, 10, 20 memiliki posisi ganjil +3 dan genap −5. Posisi ganjil berikutnya 13.',
       ['Lanjutkan 2, 18, 5, 15, 8, 12, …', '11', '9', '15', 'Posisi ganjil 2, 5, 8 bertambah 3, sehingga berikutnya 11.']],
-    ['huruf', 'Alfabet sebagai lintasan', 'Ubah huruf menjadi posisi jika loncatannya sulit dilihat. Hitung jarak antarposisi dengan aturan yang sama.',
-      'C, F, I melompat tiga posisi setiap kali. Sesudah I ialah L.',
-      ['Lanjutkan D, H, L, P, …', 'T', 'S', 'U', 'Posisi 4, 8, 12, 16 bertambah empat. Posisi 20 adalah T.']],
+    ['huruf', '[Non Kisi-Kisi] Deret huruf: catatan pemisahan', 'Deret huruf (termasuk EJOTY) tidak termasuk kisi-kisi resmi SKD 2026. Fokus resmi numerik adalah Deret Angka; latihan deret huruf tersedia di menu Non Kisi-Kisi.',
+      'Gunakan pengecekan selisih, rasio, dan larik ganjil-genap pada deret angka.',
+      ['Apa fokus resmi subtes deret pada TIU SKD 2026?', 'Deret Angka', 'Deret Huruf EJOTY', 'Campuran huruf-angka', 'KepmenPANRB 674/2026 menetapkan Deret Angka pada kemampuan numerik.']],
     ['suku', 'Suku ke-n: hitung jumlah lompatan', 'Dari suku pertama ke suku ke-n ada n−1 perpindahan. Cek selisih tetap sebelum melompat jauh.',
       'Barisan 3, 8, 13. Untuk suku kelima, tambahkan empat lompatan lima dari tiga.',
       ['Barisan 4, 10, 16, … berapa suku ke-7?', '40', '46', '36', 'Enam lompatan masing-masing enam dari 4 memberi 40.'], 'Suku ke-n aritmetika = suku awal + (n−1) × beda.']
@@ -121,10 +121,9 @@ window.SKD_CORE.define('TIU', [
       'Dari kiri ke kanan, panah bergerak seperempat putaran searah jarum jam. Titik tetap penuh. Panel terakhir mengarah ke kiri.',
       ['Gambar mana yang melengkapi panel terakhir?', 'Panah kiri dengan titik penuh', 'Panah kiri dengan titik kosong', 'Panah atas dengan titik penuh',
         'Arah berikutnya kiri. Titik kosong dan penuh bergantian, jadi pilih titik penuh.'], undefined, tiuVisual.serial],
-    ['lipat', 'Jaring kubus: cek muka yang tidak bisa bertemu', 'Gambar muka pusat dan lipat tetangganya. Dua muka yang berlawanan tidak mungkin berbagi tepi.',
-      'Lipat baris empat kotak menjadi sisi-sisi kubus. Dari muka 1, hitung dua kotak ke kanan sampai muka 6. Saat dilipat, kedua muka itu berhadapan.',
-      ['Pada jaring kubus di gambar, pasangan sisi mana yang tidak mungkin bertetangga setelah dilipat?', 'B dan E', 'A dan B', 'D dan E',
-        'Pada baris tengah B–A–E–D, muka B dan E dipisahkan oleh satu muka, sehingga berhadapan saat baris dilipat. Pasangan A–B dan D–E berbagi sisi pada jaring.'], undefined, tiuVisual.net],
+    ['lipat', '[Non Kisi-Kisi] Jaring kubus: catatan pemisahan', 'Jaring-jaring kubus, dadu, dan lipatan kertas dipisahkan ke menu Non Kisi-Kisi sesuai kisi-kisi resmi Figural SKD 2026 (Serial, Analogi Gambar, Penalaran Matriks).',
+      'Fokuskan latihan Figural pada rotasi, cermin, perubahan jumlah, dan aturan baris/kolom matriks 3×3.',
+      ['Tiga kemampuan resmi Figural SKD 2026 ialah …', 'Serial, Analogi Gambar, Penalaran Matriks', 'Jaring kubus, dadu, lipatan kertas', 'Odd One Out saja', 'KepmenPANRB 674/2026 menguji Serial, Analogi Gambar, dan Penalaran Matriks.']],
     ['cermin', 'Bedakan cermin dari rotasi', 'Lacak arah panah sekaligus posisi titik. Terhadap sumbu vertikal, kiri dan kanan bertukar, sementara atas dan bawah tetap.',
       'Garis putus-putus adalah cermin. Panah serong kanan bawah menjadi serong kiri bawah. Titik di kiri bawah ikut pindah ke kanan bawah.',
       ['Gambar mana yang menjadi bayangan pada sisi kanan garis putus-putus?', 'Panah kiri atas dengan titik kanan bawah', 'Panah kanan bawah dengan titik kanan bawah', 'Panah kiri bawah dengan titik kiri bawah',
@@ -170,9 +169,9 @@ window.SKD_CORE.define('TIU', [
     ['tim', 'Pemilihan tim: tulis aturan sebagai panah', 'Pisahkan jika masuk dari hanya jika masuk. Jika syarat yang diperlukan dilarang, anggotanya ikut gugur.',
       'A hanya jika B. Artinya A → B. Jika B tidak boleh masuk, A juga tidak bisa.',
       ['R hanya dipilih jika S dipilih. S tidak ikut. Simpulan sah?', 'R tidak ikut', 'R pasti ikut', 'R bisa ikut tanpa S', 'S merupakan syarat yang diperlukan bagi R.']],
-    ['data', 'Kecukupan data: cari dua hasil yang berbeda', 'Tanya apa targetnya, lalu uji masing-masing pernyataan sendiri. Jika masih mungkin dua nilai target, pernyataan belum cukup.',
-      'Ingin tahu x. x + y = 7 saja belum cukup. Jika tahu juga y = 3, hasilnya unik: x = 4.',
-      ['Cari nilai a. (1) a + b = 10. (2) b = 4. Kecukupannya?', 'Keduanya bersama cukup, masing-masing tidak', 'Pernyataan (1) sendiri cukup', 'Pernyataan (2) sendiri cukup', 'Gabungkan untuk mendapatkan a = 6. Tanpa masing-masing informasi tambahan, a belum unik.']]
+    ['data', '[Non Kisi-Kisi] Kecukupan data: catatan pemisahan', 'Istilah Kecukupan Data (Pernyataan 1 & 2) tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026; seluruh 70 butirnya dipisahkan ke menu Non Kisi-Kisi.',
+      'Fokus resmi numerik ialah Berhitung, Deret Angka, Perbandingan Kuantitatif 2–3 data, dan Soal Cerita.',
+      ['Di mana latihan Kecukupan Data (Pernyataan 1 & 2) berada?', 'Menu Non Kisi-Kisi', 'Tryout SKD Reguler', 'Planning Harian', 'Dipisahkan ke menu Non Kisi-Kisi agar tidak mengganggu bank aktif resmi.']]
   ],
   'tiu-numerik-terapan-v38': [
     ['luas', 'Geometri: pecah gambar atau hitung selisih', 'Tandai bentuk yang bisa dihitung. Untuk arsiran, sering lebih cepat menghitung bentuk besar lalu mengurangi bagian kosong.',

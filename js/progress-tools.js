@@ -87,18 +87,22 @@
           }
           // Utamakan label dan rentang panjang yang sama. Dekatkan sisa butir
           // menurut panjang dan label ketika satu kelompok tidak lagi cukup.
-          available.sort(([a, xs], [b, ys]) => (skillSize.get(a) || 0) - (skillSize.get(b) || 0) || ys.length - xs.length);
+          const hasReserveRow = bin => bin.filter(({q}) => q.reserve2026).length >= forms.length;
+          available.sort(([a, xs], [b, ys]) => Number(hasReserveRow(ys)) - Number(hasReserveRow(xs)) ||
+            (skillSize.get(a) || 0) - (skillSize.get(b) || 0) || ys.length - xs.length);
           const [band, items] = available[0] || ['gabungan', leftovers];
           skillSize.set(band, (skillSize.get(band) || 0) + 1);
-          const anchor = items[0];
+          const useReserve = hasReserveRow(items);
+          const anchor = useReserve ? items.find(({q}) => q.reserve2026) : items[0];
           for (let f = 0; f < forms.length; f++) {
             const slot = (f + row) % forms.length;
             // Sebarkan petunjuk panjang opsi di setiap paket, termasuk opsi terpendek.
             const totals = tkpTotals[slot];
-            const priority = ({ shape, size, difficulty }) => {
+            const priority = ({ q, shape, size, difficulty }) => {
               const balance = shape ? Math.abs(totals.long + shape.long - 3) +
                 Math.abs(totals.short + shape.short - 3) + 0.007 * shape.gap : 0;
-              return balance + (band === 'gabungan' ? Math.abs(size - anchor.size) / 100 + (difficulty !== anchor.difficulty ? 2 : 0) : 0);
+              return balance + (useReserve && !q.reserve2026 ? 100 : 0) +
+                (band === 'gabungan' ? Math.abs(size - anchor.size) / 100 + (difficulty !== anchor.difficulty ? 2 : 0) : 0);
             };
             items.sort((a, b) => priority(a) - priority(b));
             const item = items.shift();

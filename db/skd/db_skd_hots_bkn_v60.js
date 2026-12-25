@@ -1,6 +1,6 @@
 /* ==========================================================================
    BANK SOAL SKD ULTRA-HOTS REAL-BKN v60 (55 SOAL PANJANG & TINGKAT KESULITAN TINGGI)
-   Standar KepmenPANRB No. 321 Tahun 2024 & FR CAT BKN 2024–2026:
+   Standar KepmenPANRB No. 674 Tahun 2026 & FR CAT BKN:
    - 20 TWK HOTS Wacana Panjang (720–1.050 karakter): Konstitusi, DPD, Perppu, Asas UU,
      Diskresi UU 30/2014, BPK, Keadilan Proporsional, Sila 4 vs Tirani Mayoritas, Sejarah
      Konstitusional, Integritas Tipikor/Whistleblower/Lopa-Hoegeng, Bela Negara Siber &
