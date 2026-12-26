@@ -387,9 +387,21 @@ html.dark .materi-recall-badge { background: #0c4a6e !important; border-color: #
 html.dark .pl-phase-card { background: #1e293b !important; border-color: #38bdf8 !important; color: #e2e8f0 !important; }
 html.dark .pl-final-box.ok { background: #052e16 !important; border-color: #10b981 !important; color: #d1fae5 !important; }
 html.dark #dlg-profile .pf-modal, html.dark #dlg-profile .pf-footer, html.dark #dlg-profile .pf-edit-modal { background: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
-html.dark :is(#dlg-profile, #pf-page) :is(.pf-overview, .pf-empty, .pf-skill, .pf-history, .pf-page-card) { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
-html.dark :is(#dlg-profile, #pf-page) :is(.pf-footer, .pf-history li, .pf-topic, .pf-kpis > div + div) { border-color: #334155 !important; }
-html.dark :is(#dlg-profile, #pf-page) :is(.pf-section-head p, .pf-picker label, .pf-kpis span, .pf-kpis small, .pf-card-top p, .pf-caption, .pf-footer p, .pf-history li span, .pf-history summary span, .pf-empty p, .pf-legend) { color: #94a3b8 !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-overview, .pf-empty, .pf-skill, .pf-history, .pf-page-card, .pf-to-card) { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-footer, .pf-history li, .pf-topic, .pf-kpis > div + div, .pf-to-weak, .pf-to-foot) { border-color: #334155 !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-section-head p, .pf-picker label, .pf-kpis span, .pf-kpis small, .pf-card-top p, .pf-caption, .pf-footer p, .pf-history li span, .pf-history summary span, .pf-empty p, .pf-legend, .pf-to-meta, .pf-to-weak, .pf-to-score strong small) { color: #94a3b8 !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-to-title, .pf-to-score strong, .pf-to-weak strong) { color: #f1f5f9 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-card:hover { border-color: #38bdf8 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-day { background: #064e3b !important; color: #a7f3d0 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-part { background: #0f172a !important; color: #e2e8f0 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-part.ok { background: #064e3b !important; color: #a7f3d0 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-part.low { background: #450a0a !important; color: #fecaca !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-to-delta.up, .pf-trend-up, .pf-to-part-d.up) { color: #6ee7b7 !important; }
+html.dark :is(#dlg-profile, #pf-page) :is(.pf-to-delta.down, .pf-trend-down, .pf-to-part-d.down) { color: #fca5a5 !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-badge { background: #0c4a6e !important; color: #bae6fd !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-badge.is-practice { background: #451a03 !important; color: #fde68a !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-weak-chip { background: #431407 !important; border-color: #9a3412 !important; color: #fed7aa !important; }
+html.dark :is(#dlg-profile, #pf-page) .pf-to-hint { color: #38bdf8 !important; }
 html.dark .rk-bm-btn.on { background: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }
 html.dark .rkg-empty { background: #1e293b !important; border-color: #334155 !important; color: #94a3b8 !important; }
 html.dark .bg-amber-50, html.dark .rk-why, html.dark .callout, html.dark .lx-card.tips, html.dark .studi-kunci, html.dark .ingat { background: #292524 !important; border-color: #78350f !important; color: #fde68a !important; }

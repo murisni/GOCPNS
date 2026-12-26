@@ -2159,3 +2159,102 @@ vm.runInContext(String.raw`
   }
 })();
 `, context, { filename: 'test-cadangan-dan-fokus' });
+
+elements.set('#dlg-pack-detail', { open: false, innerHTML: '', showModal() { this.open = true; } });
+vm.runInContext(String.raw`
+(() => {
+  results = {};
+  reviews = {};
+  examHistory = [];
+  studyJalur = 'UMUM';
+  const now = Date.now;
+  const date = new Date(2026, 11, 27, 12).getTime();
+  let finishedAt = date;
+  Date.now = () => finishedAt;
+  const originalPaint = paintAll;
+  paintAll = () => {};
+  try {
+    const pack = preparePack(findPack('SKD_FULL-1'));
+    location.hash = '#/skd';
+    startExam(pack, { strict: true });
+    assert.equal(exam.qs.length, 110);
+    exam.answers[0] = exam.qs[0].ans;
+    exam.visible.add(0);
+    finishExam();
+    const first = results[editionKey(pack.key, pack.edition)].last;
+    assert.equal(first.empty, 109);
+    assert.equal(first.score, 5);
+    assert.equal(first.date, date);
+    assert.ok(first.weakComplete && first.weak.length > 5);
+    assert.equal(first.weak.reduce((n, row) => n + row.empty, 0), 109);
+    assert.deepEqual([...new Set(first.weak.map(w => w.cat))].sort(), ['TIU', 'TKP', 'TWK']);
+    assert.equal(Object.values(reviews).flatMap(r => r.issues).filter(row => row.empty).length, 109);
+    const key = HISTORY_KEY;
+    const legacy = { ...examHistory[0], weak: examHistory[0].weak.slice(0, 5), weakComplete: false };
+    for (const inputs of [[legacy, examHistory[0]], [examHistory[0], legacy]]) {
+      const synced = Auth.testMerge({ [key]: [inputs[0]] }, { [key]: [inputs[1]] })[key][0];
+      assert.equal(synced.weak.reduce((n, row) => n + row.empty, 0), 109);
+    }
+    assert.match($('#dlg-result').innerHTML, /TIU · \d+ topik · 35 soal kosong/);
+    assert.match($('#dlg-result').innerHTML, /27 Des 2026/);
+    openPackDetail(pack.key);
+    const html = $('#dlg-pack-detail').innerHTML;
+    assert.match(html, /TWK · \d+ topik · 29 soal kosong/);
+    assert.match(html, /TKP · \d+ topik · 45 soal kosong/);
+    assert.doesNotMatch(html, /total minimal 311/);
+    openHistoryDetail(first.sessionId);
+    assert.match($('#dlg-pack-detail').innerHTML, /35 soal kosong/);
+
+    // Format sebelum rincian topik lengkap, seperti hasil yang sudah tersimpan di Paket 1.
+    const resultKey = editionKey(pack.key, pack.edition);
+    const storedRecord = results[resultKey];
+    const storedHistory = examHistory;
+    const legacyWeak = first.weak.slice(0, 5).map(({ sub, cat, pct, score, max }) => ({ sub, cat, pct, score, max }));
+    const legacySnap = {
+      date, score: 5, max: 550, correct: 1, wrong: 0, empty: 109, weak: legacyWeak,
+      parts: { TWK: { score: 5, max: 150 }, TIU: { score: 0, max: 175 }, TKP: { score: 0, max: 225 } }
+    };
+    results[resultKey] = { attempts: 1, last: legacySnap, best: legacySnap };
+    examHistory = [];
+    openPackDetail(pack.key);
+    const legacyHtml = $('#dlg-pack-detail').innerHTML;
+    assert.match(legacyHtml, /Soal kosong per subtes/);
+    assert.match(legacyHtml, /TWK<\/b> · 29 kosong/);
+    assert.match(legacyHtml, /TIU<\/b> · 35 kosong/);
+    assert.match(legacyHtml, /TKP<\/b> · 45 kosong/);
+    assert.match(legacyHtml, /Topik yang sempat tersimpan/);
+    assert.equal(legacySnap.weak.length, 5);
+    assert.equal(legacySkdBlankCounts({ ...legacySnap, empty: 108, wrong: 1 }, legacySnap.parts), null);
+    const partsWithAnswers = { ...legacySnap.parts, TWK: { ...legacySnap.parts.TWK, ans: 2 },
+      TIU: { ...legacySnap.parts.TIU, ans: 0 }, TKP: { ...legacySnap.parts.TKP, ans: 0 } };
+    const mixed = { ...legacySnap, empty: 108, wrong: 1 };
+    results[resultKey].last = mixed;
+    examHistory = [{ ...mixed, id: 'tryout-lama', group: 'SKD_FULL', packKey: pack.key, parts: partsWithAnswers }];
+    openPackDetail(pack.key);
+    assert.match($('#dlg-pack-detail').innerHTML, /TWK<\/b> · 28 kosong/);
+    openHistoryDetail('tryout-lama');
+    assert.match($('#dlg-pack-detail').innerHTML, /TWK<\/b> · 28 kosong/);
+    results[resultKey] = storedRecord;
+    examHistory = storedHistory;
+
+    const q = pack.questions[0];
+    assert.equal(resultWeakTopics({ bySub: { sample: { q, score:20, max:25, empty:1, wrong:0 } } }, pack)[0].empty, 1);
+
+    finishedAt += 86400000;
+    location.hash = '#/skd';
+    startExam(pack, { strict: true });
+    exam.answers[0] = exam.qs[0].ans;
+    exam.answers[1] = exam.qs[1].ans;
+    finishExam();
+    const timeline = profileProgressHTML();
+    assert.match(timeline, /28 Des 2026/);
+    assert.match(timeline, /2\/110 terjawab/);
+    assert.match(timeline, /\+5 poin/);
+  } finally {
+    paintAll = originalPaint;
+    Date.now = now;
+    clearExamDraft('__ALL__');
+    exam = null;
+  }
+})();
+`, context, { filename: 'test-rincian-tryout-kosong' });

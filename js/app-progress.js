@@ -154,13 +154,12 @@ function recordDailyFocus(run, result, at = Date.now()) {
   const skd = run.pack.mode === 'SKD' && !run.pack.adaptive &&
     (run.pack.measureDay || ['SKD_FULL', 'SKD_TIU', 'SKD_TWK', 'SKD_TKP'].includes(run.pack.group)) &&
     (!run.pack.plan || run.pack.planPhase !== 'learn');
-  if ((!skd && !auditor) || !result.answered) return;
+  if (!skd && !auditor) return;
   const groups = new Map();
   run.qs.forEach((q, i) => {
     const answered = Number.isInteger(run.answers[i]);
     const dontKnow = run.dontKnow?.[i];
     const seconds = run.spent?.[i] || 0;
-    if (!answered && !dontKnow && !seconds) return;
     const pattern = focusPattern(q);
     if (!pattern) return;
     const score = answered && !dontKnow ? q.scores[run.answers[i]] : 0;

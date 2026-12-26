@@ -115,17 +115,55 @@
     });
 
     const R = Object.create(null), review = Object.create(null);
+    const hasScoreParts = parts => dict(parts) && ['TWK', 'TIU', 'TKP', 'ALL'].some(k => dict(parts[k]) && Number.isFinite(parts[k].score));
+    const validFirstDate = x => (Number.isFinite(x?.date) && x.date > 0 && x.date <= 8.64e15) ? x.date : Infinity;
+    const resultEff = rec => rec.dateReset
+      ? Math.max(Number.isFinite(rec.resetAt) ? rec.resetAt : 0, Number.isFinite(rec.prevDate) ? rec.prevDate + 0.5 : 0)
+      : (Number.isFinite(rec.last?.date) ? rec.last.date : 0);
     for (const source of [a, b]) {
       for (const [key, next] of records(source.cpns_results_v3)) {
         if (!dict(next) || !dict(next.best)) continue;
         const last = dict(next.last) ? next.last : next.best;
+        const nextRec = {
+          attempts: Math.max(0, Number.isFinite(next.attempts) ? next.attempts : 0),
+          best: next.best,
+          last,
+          ...(dict(next.first) ? { first: next.first } : {}),
+          ...(next.dateReset ? { dateReset: true } : {}),
+          ...(next.dateReset && Number.isFinite(next.prevDate) && next.prevDate > 0 ? { prevDate: next.prevDate } : {}),
+          ...(next.dateReset && Number.isFinite(next.resetAt) && next.resetAt > 0 ? { resetAt: next.resetAt } : {})
+        };
         const prev = R[key];
-        if (!prev) { R[key] = { ...next, last }; continue; }
-        const newer = (last.date || 0) >= (prev.last.date || 0);
-        const best = next.best.score > prev.best.score || (next.best.score === prev.best.score && newer) ? next.best : prev.best;
-        R[key] = { attempts: Math.max(next.attempts || 0, prev.attempts || 0), best, last: newer ? last : prev.last };
-        const first = [prev.first, next.first].filter(dict).sort((x, y) => x.date - y.date)[0];
-        if (first) R[key].first = first;
+        if (!prev) { R[key] = nextRec; continue; }
+        const nextEff = resultEff(nextRec), prevEff = resultEff(prev);
+        const newer = nextEff > prevEff || (nextEff === prevEff && !nextRec.dateReset &&
+          (prev.dateReset || (nextRec.last.weakComplete && !prev.last.weakComplete)));
+        const winner = newer ? nextRec : prev;
+        const bestDateNext = Number.isFinite(nextRec.best.date) ? nextRec.best.date : 0;
+        const bestDatePrev = Number.isFinite(prev.best.date) ? prev.best.date : 0;
+        const nextHasParts = hasScoreParts(nextRec.best.parts), prevHasParts = hasScoreParts(prev.best.parts);
+        const best = nextRec.best.score > prev.best.score
+          || (nextRec.best.score === prev.best.score && (
+            (nextHasParts && !prevHasParts)
+            || (nextHasParts === prevHasParts && bestDateNext >= bestDatePrev)
+          ))
+          ? nextRec.best : prev.best;
+        const merged = {
+          attempts: Math.max(nextRec.attempts, prev.attempts),
+          best,
+          last: winner.last
+        };
+        if (winner.dateReset) {
+          merged.dateReset = true;
+          if (Number.isFinite(winner.prevDate) && winner.prevDate > 0) merged.prevDate = winner.prevDate;
+          if (Number.isFinite(winner.resetAt) && winner.resetAt > 0) merged.resetAt = winner.resetAt;
+        }
+        const first = [prev.first, nextRec.first].filter(dict).sort((x, y) => {
+          const dx = validFirstDate(x), dy = validFirstDate(y);
+          return dx === dy ? 0 : dx - dy;
+        })[0];
+        if (first) merged.first = first;
+        R[key] = merged;
       }
       for (const [bucket, next] of records(source.cpns_review_v1)) {
         if (!/^(?:SKD_(TWK|TIU|TKP)|SKB_[A-Z0-9_]+)$/.test(bucket) || !dict(next) || !Array.isArray(next.issues)) continue;
@@ -151,20 +189,46 @@
     }
 
     const sessions = new Map();
+    const sessionRichness = e => (e.weakComplete ? 20 : Array.isArray(e.weak) ? 4 : 0) + (e.packKey ? 2 : 0) + (e.packTitle ? 1 : 0)
+      + (Number.isFinite(e.correct) ? 1 : 0) + (Number.isFinite(e.elapsed) ? 1 : 0) + Object.keys(e.parts || {}).length;
     for (const source of [a, b]) {
       if (!Array.isArray(source.cpns_exam_history_v1)) continue;
       for (const item of source.cpns_exam_history_v1) {
-        if (!dict(item) || typeof item.id !== 'string' || !/^(?:SKD_FULL|SKB_[A-Z0-9_]+)$/.test(item.group)
+        if (!dict(item) || typeof item.id !== 'string' || !/^(?:SKD_(?:FULL|TWK|TIU|TKP)|SKB_[A-Z0-9_]+)$/.test(item.group)
           || !Number.isFinite(item.date) || item.date <= 0 || item.date > 8.64e15 || !Number.isFinite(item.max) || item.max <= 0
           || !Number.isFinite(item.score) || item.score < 0 || item.score > item.max) continue;
         const parts = Object.fromEntries(records(item.parts).filter(([name, value]) =>
-          ['TWK', 'TIU', 'TKP', 'Verbal', 'Numerik', 'Figural'].includes(name) && dict(value)
+          ['TWK', 'TIU', 'TKP', 'ALL', 'Verbal', 'Numerik', 'Figural'].includes(name) && dict(value)
           && Number.isFinite(value.score) && Number.isFinite(value.max)));
-        sessions.set(item.id, { id: item.id, date: item.date, group: item.group, score: item.score,
+        const weak = Array.isArray(item.weak) ? item.weak
+          .filter(w => dict(w) && typeof w.sub === 'string' && Number.isFinite(w.pct) && Number.isFinite(w.score) && Number.isFinite(w.max)
+            && w.max > 0 && w.score >= 0 && w.score <= w.max && w.pct >= 0 && w.pct <= 100)
+          .map(w => ({
+            sub: w.sub.slice(0, 120), pct: w.pct, score: w.score, max: w.max,
+            cat: typeof w.cat === 'string' ? w.cat.slice(0, 20) : '',
+            ...(Number.isInteger(w.empty) && w.empty >= 0 && w.empty <= w.max / 5 ? { empty: w.empty } : {}),
+            ...(Number.isInteger(w.wrong) && w.wrong >= 0 && w.wrong <= w.max / 5 ? { wrong: w.wrong } : {}),
+            ...(typeof w.materiId === 'string' ? { materiId: w.materiId.slice(0, 160) } : {})
+          }))
+          : undefined;
+        const entry = { id: item.id, date: item.date, group: item.group, score: item.score,
           max: item.max, parts, fresh: Number.isFinite(item.fresh) ? item.fresh : 0,
           lessons: Number.isFinite(item.lessons) ? item.lessons : 0, assisted: !!item.assisted,
           strict: !!item.strict, policy: item.policy === 'no-live-score-v125' ? item.policy : '',
-          novel: Number.isFinite(item.novel) ? item.novel : 0 });
+          novel: Number.isFinite(item.novel) ? item.novel : 0 };
+        if (typeof item.packKey === 'string' && item.packKey.length < 160) entry.packKey = item.packKey;
+        if (typeof item.packTitle === 'string' && item.packTitle.length < 160) entry.packTitle = item.packTitle;
+        if (weak) {
+          entry.weak = weak;
+          if (item.weakComplete && weak.length === item.weak.length &&
+              weak.every(w => Number.isInteger(w.empty))) entry.weakComplete = true;
+        }
+        if (Number.isFinite(item.correct) && item.correct >= 0) entry.correct = item.correct;
+        if (Number.isFinite(item.wrong) && item.wrong >= 0) entry.wrong = item.wrong;
+        if (Number.isFinite(item.empty) && item.empty >= 0) entry.empty = item.empty;
+        if (Number.isFinite(item.elapsed) && item.elapsed >= 0) entry.elapsed = item.elapsed;
+        const prevEntry = sessions.get(item.id);
+        if (!prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry)) sessions.set(item.id, entry);
       }
     }
 
