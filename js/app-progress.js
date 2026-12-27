@@ -220,16 +220,17 @@ function dailyFocusHTML() {
   const draft = current && activeExamSummary(s => s.pack.dailyFocus === current.session);
   const drill = q && !draft && dailyFocusDrill(current);
   const proof = current?.proof?.date === progressTools.dateKey() ? current.proof : null;
-  return `<section class="home-skd-target daily-focus" aria-label="Fokus Hari Ini">
-    <div>
-      <h2>Fokus Hari Ini</h2>
+  return `<section class="home-feature-card home-feature-focus" aria-labelledby="home-daily-focus-title" inert>
+    <div class="home-feature-copy">
+      <h2 id="home-daily-focus-title">Fokus Hari Ini</h2>
       ${q && label ? `<p><strong>${esc(label)}</strong> · ${esc(current.title)}</p>
         <p>${selected.missed}/${selected.total} soal kehilangan poin${selected.slow ? ' · ' + selected.slow + ' melewati batas waktu latihan' : ''}.</p>` :
         current ? '<p>Hasil terakhir sudah terkendali. Cek kemampuan dengan paket campuran berikutnya.</p>' :
         '<p>Selesaikan satu tryout untuk mendapat rekomendasi latihan dari hasil Anda.</p>'}
       ${proof ? `<p>Latihan hari ini · ${proof.points}/${proof.total * 5} poin · ${proof.right}/${proof.total} soal skor penuh · ${proof.fresh} soal baru${proof.seconds ? ' · ' + fmtClock(proof.seconds) : ''} · ${proof.assisted ? 'dengan bantuan' : 'mandiri'}</p>` : ''}
     </div>
-    <div class="daily-focus-actions">
+    <img class="home-feature-art" src="img/home-fokus-hari-ini.webp" width="288" height="288" alt="" draggable="false">
+    <div class="home-feature-actions">
       ${topic ? `<a class="btn btn-outline btn-sm" href="#/materi/${encodeURIComponent(topic.id)}">Buka materi</a>` : ''}
       ${draft || drill ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.startDailyFocus()">${draft ? 'Lanjutkan latihan' : 'Latih ' + drill.questions.length + ' soal baru'}</button>`
         : `<a class="btn btn-primary btn-sm" href="${proof ? '#/planning' : '#/tryout'}">${proof ? 'Buka Planning' : 'Buka Tryout'}</a>`}
@@ -358,13 +359,17 @@ function measuredTargetProgress(state) {
 }
 function homeSkdTargetHTML() {
   const state = measureState(), latest = measuredTargetProgress(state);
-  return `<section class="home-skd-target" aria-labelledby="home-skd-target-title">
-    <div>
+  return `<section class="home-feature-card" aria-labelledby="home-skd-target-title">
+    <div class="home-feature-copy">
       <h2 id="home-skd-target-title">Target SKD ${SKD_TARGET}</h2>
       <p>${latest ? `Hari ${latest.day} · <strong>${latest.result.score}/${latest.result.max}</strong>. ${latest.message}`
         : 'Ketahui skor awalmu lewat tes 110 soal baru dalam 100 menit.'}</p>
+      ${latest ? `<progress class="home-feature-progress" value="${latest.result.score}" max="${latest.result.max}" aria-label="Skor pengukuran terakhir"></progress>` : ''}
     </div>
-    <a class="btn btn-primary btn-sm" href="#/planning">${state ? 'Lihat pengukuran' : 'Ukur skor awal'}</a>
+    <img class="home-feature-art" src="img/home-target-skd.webp" width="288" height="288" alt="" draggable="false">
+    <div class="home-feature-actions">
+      <a class="btn btn-primary btn-sm" href="#/planning">${state ? 'Lihat pengukuran' : 'Ukur skor awal'}</a>
+    </div>
   </section>`;
 }
 function measureTargetHTML(state) {

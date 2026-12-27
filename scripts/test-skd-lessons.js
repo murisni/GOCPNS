@@ -2250,10 +2250,30 @@ vm.runInContext(String.raw`
     const sameTiu = { ...tiuRun, date: date + 2, max: 175, score: 140 };
     assert.equal(skdSectionSeries('TIU', [fullRun, tiuRun, sameTiu]).at(-1).score, 80);
     assert.equal(skdSectionSeries('TIU', [fullRun, tiuRun]).at(-1).score, 80);
-    assert.match(profileSectionCard('TIU', [fullRun, tiuRun]), /href="#\/kelemahan\/TIU"/);
+    const tiuCard = profileSectionCard('TIU', [fullRun, tiuRun], { open: true });
+    assert.match(tiuCard, /<details[^>]*pf-skill-dropdown[^>]* open>[\s\S]*<summary[^>]*Rincian topik TIU[\s\S]*<\/summary>[\s\S]*data-status="weak"[\s\S]*<\/details>/);
     assert.equal(skdTopicOverview('TIU', [tiuRun]).find(row => row.title === 'Silogisme dan logika').status, 'ready');
     assert.equal(skdTopicOverview('TIU', [fullRun]).find(row => row.title === 'Silogisme dan logika').status, 'weak');
     assert.ok(skdTopicOverview('TIU', [fullRun]).filter(row => row.status === 'weak').every(row => row.material));
+    const silogisme = BANK.SKD_TIU.find(q => kisi2026.skill(q, 'SKD_TIU') === 'silogisme' && !archivedQuestions.has(q.id));
+    const archivedTiu = NON_KISI_BANK.find(q => q.category === 'TIU');
+    const priorWrong = wrongMap, priorReviews = reviews;
+    try {
+      wrongMap = { [silogisme.id]: { bucket: 'SKD_TIU', lastScore: 0 }, [archivedTiu.id]: { bucket: 'SKD_TIU', lastScore: 0 } };
+      reviews = { SKD_TIU: { issues: [{ id: silogisme.id, score: 0 }] } };
+      const oldRun = { ...tiuRun, skills: undefined, weak: [{ sub: silogisme.sub, score: 5, max: 15, pct: 33, empty: 1 }] };
+      const [oldTopic] = skdTopicOverview('TIU', [oldRun]).filter(row => row.status === 'weak');
+      assert.equal(oldTopic.title, 'Silogisme dan logika');
+      assert.equal(oldTopic.legacyPct, 33);
+      assert.equal(oldTopic.savedIssues, 1);
+      assert.equal(oldTopic.pct, null);
+      const oldCard = profileSectionCard('TIU', [oldRun]);
+      assert.match(oldCard, /data-status="weak"[\s\S]*Tryout lama[\s\S]*33%[\s\S]*1 soal perlu ditinjau/);
+      assert.equal(skdTopicOverview('TIU', [oldRun, tiuRun]).find(row => row.title === oldTopic.title).status, 'ready');
+    } finally {
+      wrongMap = priorWrong;
+      reviews = priorReviews;
+    }
     const older = progressTools.trimTryoutSkills(Array.from({ length: 9 }, () => tiuRun));
     assert.equal(older.filter(run => run.skills).length, progressTools.skillWindow);
     assert.ok(canDeferTryout(pack) && !canDeferTryout({ ...pack, measureDay: 1 }));

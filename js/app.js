@@ -119,7 +119,7 @@ const RK_DRAFT_KEY = 'cpns_rk_draft_v1';
 const draftStore = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  del(k) { try { localStorage.removeItem(k); } catch (_) { } }
 };
 const THEME_KEY = 'cpns_theme_v1';
 let themeMode = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
@@ -263,7 +263,7 @@ function rng(seed) {
 function shuffle(arr, seedStr) {
   const r = seedStr == null ? Math.random : rng(hashStr(seedStr));
   const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
 /* Urutan tetap (acak berbiji) supaya isi "Paket 1, 2, 3…" selalu sama setiap dibuka. */
@@ -759,7 +759,7 @@ function distributeTiuTryoutPatterns(questions, count) {
 // paket awal sebelum memakai konteks lain dengan pola yang sama.
 function distributeTkp(pool, count) {
   if (!count) return [];
-  const parts = Array.from({length: count}, () => []);
+  const parts = Array.from({ length: count }, () => []);
   const cases = new Map(), other = [];
   for (const q of pool) {
     if (!q.casePattern) { other.push(q); continue; }
@@ -775,13 +775,13 @@ function distributeTkp(pool, count) {
     }
     for (const q of variants.flat()) parts[early + cursor++ % (count - early)].push(q);
   }
-  const ranked = other.map(q => ({q, skill: kisi2026.skill(q, 'SKD_TKP'), long: progressTools.optionShape(q).long}));
-  ranked.sort((a,b) => a.skill.localeCompare(b.skill) || a.long - b.long);
+  const ranked = other.map(q => ({ q, skill: kisi2026.skill(q, 'SKD_TKP'), long: progressTools.optionShape(q).long }));
+  ranked.sort((a, b) => a.skill.localeCompare(b.skill) || a.long - b.long);
   // Isi sampai ukuran hampir sama, dengan kompetensi dan panjang opsi tersebar.
-  const capacity = parts.map((_,i) => Math.floor(pool.length/count) + Number(i < pool.length % count));
+  const capacity = parts.map((_, i) => Math.floor(pool.length / count) + Number(i < pool.length % count));
   cursor = 0;
   const slots = new Map();
-  for (const {q, skill, long} of ranked) {
+  for (const { q, skill, long } of ranked) {
     while (parts[cursor].length >= capacity[cursor]) cursor = (cursor + 1) % count;
     if (!slots.has(skill)) slots.set(skill, []);
     slots.get(skill).push({ part: cursor, index: parts[cursor].length, long, eligible: progressTools.isMeasureCandidate(q, 'TKP') });
@@ -791,7 +791,7 @@ function distributeTkp(pool, count) {
   // Sisakan lebih banyak pilihan untuk pengukuran jika peserta memulainya
   // belakangan. Tukar soal sekompetensi dengan skor opsi terpanjang serupa.
   if (!measureState()) for (const group of slots.values()) {
-    group.sort((a,b) => a.part - b.part);
+    group.sort((a, b) => a.part - b.part);
     const later = group.filter(item => !item.eligible).reverse();
     for (const a of group) {
       if (!a.eligible) continue;
@@ -803,7 +803,7 @@ function distributeTkp(pool, count) {
       parts[b.part][b.index] = save;
     }
   }
-  return parts.map((part,i) => shuffle(part, 'tkp-paket-' + i));
+  return parts.map((part, i) => shuffle(part, 'tkp-paket-' + i));
 }
 
 function packsFor(group, { preview = false, limit = Infinity } = {}) {
@@ -1777,8 +1777,10 @@ const RETIRED_SKD_TOPICS = new Map([
 const NON_KISI_MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id) && kisi2026.isNonKisiTopic(t));
 const MATERI = ALL_MATERI.filter(t => !RETIRED_SKD_TOPICS.has(t.id) && !kisi2026.isNonKisiTopic(t));
 const findTopicById = id => ALL_MATERI.find(t => t.id === id && !RETIRED_SKD_TOPICS.has(t.id)) || null;
-const MATERI_THEME_ROUTES = { akurat: 'AKURAT!', ebook: 'E-BOOK', 'pola-tiu': 'Pola TIU',
-  ...Object.fromEntries(Object.values(TRIK_THEMES).map(({ route, name }) => [route, name])) };
+const MATERI_THEME_ROUTES = {
+  akurat: 'AKURAT!', ebook: 'E-BOOK', 'pola-tiu': 'Pola TIU',
+  ...Object.fromEntries(Object.values(TRIK_THEMES).map(({ route, name }) => [route, name]))
+};
 const materiThemeRoute = theme => Object.keys(MATERI_THEME_ROUTES).find(route => MATERI_THEME_ROUTES[route] === theme);
 const skdWorkshop = window.SKD_CHALLENGES || {};
 const workshopOwners = new Map(Object.entries(skdWorkshop).flatMap(([topicId, rows]) =>
@@ -1964,7 +1966,7 @@ function materiForQuestion(q) {
     const byFam = materiByFamily.get(q.fam)?.find(m => !m.buckets || !b || m.buckets.includes(b));
     if (byFam) return byFam;
   }
-  if (b === 'SKB_AUDITOR' && kisi2026.skill(q,b) === 'penerapan-metode') {
+  if (b === 'SKB_AUDITOR' && kisi2026.skill(q, b) === 'penerapan-metode') {
     return MATERI.find(t => t.id === 'aud-bpkp-metodologi-fraud-v62');
   }
   const mapped = skdStudy.lesson(q);
@@ -2623,7 +2625,7 @@ function openMateriSearch() {
     const shown = matches.slice(0, 20);
     status.textContent = query.length < 2 ? ''
       : !matches.length ? 'Materi tidak ditemukan. Coba kata kunci lain.'
-      : matches.length > shown.length ? `${shown.length} dari ${matches.length} materi` : `${matches.length} materi ditemukan`;
+        : matches.length > shown.length ? `${shown.length} dari ${matches.length} materi` : `${matches.length} materi ditemukan`;
     results.innerHTML = shown.map(({ topic, related }) => materiShortcut(topic, related)).join('');
   });
   input.addEventListener('keydown', event => {
@@ -2709,6 +2711,54 @@ function paintHomePanel(panel, entries) {
   }
 }
 
+function bindHomeStudyCarousel() {
+  const carousel = $('#home-study-carousel');
+  if (!carousel) return;
+  const track = $('.home-carousel-track', carousel);
+  const slides = [...track.children];
+  const dots = [...carousel.querySelectorAll('[data-home-slide]')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const hover = window.matchMedia('(hover: hover)');
+  let timer, active = 0, touching = false;
+  const count = slides.length;
+  const show = index => track.scrollTo({
+    left: ((index + count) % count) * track.clientWidth,
+    behavior: reduced.matches ? 'instant' : 'smooth'
+  });
+  const sync = () => {
+    const index = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+    if (index === active) return;
+    active = index;
+    slides.forEach((slide, i) => { slide.inert = i !== active; });
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === active)));
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (reduced.matches || !carousel.isConnected) return;
+    timer = setTimeout(() => {
+      if (reduced.matches || !carousel.isConnected) return;
+      const bounds = carousel.getBoundingClientRect();
+      if (!document.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight &&
+          !touching && !(hover.matches && track.matches(':hover')) &&
+          !track.contains(document.activeElement) && !$('dialog[open], [role="dialog"][aria-modal="true"]:not(dialog):not([hidden])')) show(active + 1);
+      schedule();
+    }, 2000);
+  };
+  const navigate = index => { show(index); schedule(); };
+  dots.forEach((dot, index) => dot.addEventListener('click', () => navigate(index)));
+  track.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    navigate(active + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  track.addEventListener('scroll', sync, { passive: true });
+  track.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  const endTouch = () => { touching = false; schedule(); };
+  track.addEventListener('touchend', endTouch, { passive: true });
+  track.addEventListener('touchcancel', endTouch, { passive: true });
+  schedule();
+}
+
 function renderHome() {
   const preferred = targetPreference();
   const target = activeSkbBucket();
@@ -2733,22 +2783,30 @@ function renderHome() {
   shell('', `
     <div class="ui-home">
       <header class="ui-home-head">
-        <h1>${preferred.name ? `Halo, ${esc(preferred.name)}` : 'Ruang belajar'}</h1>
+        <h1>${preferred.name ? `Halo, ${esc(preferred.name)}` : 'Yok, Semangat Belajar!'}</h1>
         <a class="ui-muted-link" href="#/profil">${icon('flag', 'h-4 w-4')} ${target ? esc(preferred.role || skbMeta(target).name) : 'Pilih formasi'}</a>
       </header>
-      ${homeSkdTargetHTML()}
-      ${dailyFocusHTML()}
+      <section id="home-study-carousel" class="home-carousel" aria-label="Target dan fokus belajar">
+        <div class="home-carousel-track" id="home-carousel-track" tabindex="0" aria-label="Geser kiri atau kanan untuk berpindah kartu">
+          ${homeSkdTargetHTML()}
+          ${dailyFocusHTML()}
+        </div>
+        <div class="home-carousel-controls" role="group" aria-label="Pilih kartu beranda">
+          <button type="button" data-home-slide aria-label="Target SKD" aria-current="true" aria-controls="home-carousel-track"><span></span></button>
+          <button type="button" data-home-slide aria-label="Fokus Hari Ini" aria-current="false" aria-controls="home-carousel-track"><span></span></button>
+        </div>
+      </section>
       <nav class="home-launcher" aria-label="Pintasan beranda">
         ${shortcuts.map(({ label, ic, href, action, tone, panel, count }) => {
-          const tag = href ? 'a' : 'button';
-          return `<${tag} class="home-launcher-item" ${href ? `href="${href}"` : `type="button" onclick="${action}"`}
+    const tag = href ? 'a' : 'button';
+    return `<${tag} class="home-launcher-item" ${href ? `href="${href}"` : `type="button" onclick="${action}"`}
             ${panel ? 'aria-haspopup="dialog" aria-controls="dlg-home-actions"' : ''} ${count ? `aria-label="${label}, ${count} item"` : ''}>
             <span class="home-launcher-icon" data-tone="${tone}">${icon(ic, 'h-6 w-6')}
               ${count ? `<small class="home-launcher-count" aria-hidden="true">${count > 99 ? '99+' : count}</small>` : ''}
             </span>
             <span>${label}</span>
           </${tag}>`;
-        }).join('')}
+  }).join('')}
       </nav>
       <section class="home-continue" aria-labelledby="home-continue-title">
         <h2 id="home-continue-title">Lanjut materi</h2>
@@ -2764,6 +2822,7 @@ function renderHome() {
       </dl>
     </div>
   `);
+  bindHomeStudyCarousel();
   const dialog = $('#dlg-home-actions');
   if (dialog?.open && dialog.dataset.panel === 'recent') paintHomePanel('recent', entries);
 }
@@ -2972,8 +3031,8 @@ function packCard(p, drafts) {
     <div class="ui-package-actions">
       ${showResult ? `<button type="button" class="btn ui-package-result" data-pack-key="${safeKey}" onclick="App.openPackDetail(this.dataset.packKey)">${icon('clipboard', 'h-4 w-4')} Lihat Hasil</button>` : ''}
       ${act
-        ? `<button type="button" class="btn btn-primary ui-package-resume" data-pack-key="${safeKey}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>`
-        : `<button type="button" class="btn ${showResult ? 'ui-package-retry' : 'btn-primary'}" data-pack-key="${safeKey}" onclick="App.openStart(this.dataset.packKey)">${showResult ? icon('refresh', 'h-4 w-4') + ' Ulangi' : 'Mulai'}</button>`}
+      ? `<button type="button" class="btn btn-primary ui-package-resume" data-pack-key="${safeKey}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>`
+      : `<button type="button" class="btn ${showResult ? 'ui-package-retry' : 'btn-primary'}" data-pack-key="${safeKey}" onclick="App.openStart(this.dataset.packKey)">${showResult ? icon('refresh', 'h-4 w-4') + ' Ulangi' : 'Mulai'}</button>`}
     </div>
   </article>`;
 }
@@ -3017,8 +3076,8 @@ function legacySkdBlankCounts(display, parts, recordedParts) {
   const blanks = sections.map(([cat, count]) => {
     const saved = recordedParts?.[cat];
     if (saved?.max === parts[cat].max && saved.score === parts[cat].score &&
-        Number.isInteger(saved.ans) && saved.ans >= Math.ceil(saved.score / 5) && saved.ans <= count &&
-        (cat !== 'TKP' || saved.ans <= saved.score)) return count - saved.ans;
+      Number.isInteger(saved.ans) && saved.ans >= Math.ceil(saved.score / 5) && saved.ans <= count &&
+      (cat !== 'TKP' || saved.ans <= saved.score)) return count - saved.ans;
     // Jika semua jawaban bernilai penuh, setiap 5 poin mewakili satu soal terjawab.
     return display.wrong === 0 && parts[cat].score % 5 === 0 ? count - parts[cat].score / 5 : null;
   });
@@ -3180,13 +3239,13 @@ function renderSkd() {
   const skdCat = ui.skdTab === 'SKD_FULL' ? 'FULL' : ui.skdTab.replace('SKD_', '');
   const skdRkRow = RK_GLOBAL_META[skdCat]
     ? (() => {
-        const st = rkGlobalStats(skdCat);
-        return `<div class="rkg-skd-row"><div class="min-w-0 text-xs text-slate-600"><b class="text-slate-800">Rangkuman Global ${skdCat}:</b> Gabungan seluruh ${st.count} materi (${st.parts} bagian).</div><button type="button" class="lx-sum" onclick="App.rangkumanGlobal('${skdCat}')" aria-label="Buka rangkuman global ${skdCat}">${icon('book', 'h-4 w-4')} RANGKUMAN GLOBAL ${skdCat}</button></div>`;
-      })()
+      const st = rkGlobalStats(skdCat);
+      return `<div class="rkg-skd-row"><div class="min-w-0 text-xs text-slate-600"><b class="text-slate-800">Rangkuman Global ${skdCat}:</b> Gabungan seluruh ${st.count} materi (${st.parts} bagian).</div><button type="button" class="lx-sum" onclick="App.rangkumanGlobal('${skdCat}')" aria-label="Buka rangkuman global ${skdCat}">${icon('book', 'h-4 w-4')} RANGKUMAN GLOBAL ${skdCat}</button></div>`;
+    })()
     : `<div class="rkg-skd-row"><span class="text-xs font-bold text-slate-700">Rangkuman Global SKD:</span><div class="rkg-skd-acts">${['TWK', 'TIU', 'TKP'].map(cat => {
-        const st = rkGlobalStats(cat), m = RK_GLOBAL_META[cat];
-        return `<button type="button" class="rkg-pill ${m.tone}" onclick="App.rangkumanGlobal('${cat}')">${icon(m.icon, 'h-3.5 w-3.5')} Global ${cat} <span class="opacity-75">(${st.count})</span></button>`;
-      }).join('')}</div></div>`;
+      const st = rkGlobalStats(cat), m = RK_GLOBAL_META[cat];
+      return `<button type="button" class="rkg-pill ${m.tone}" onclick="App.rangkumanGlobal('${cat}')">${icon(m.icon, 'h-3.5 w-3.5')} Global ${cat} <span class="opacity-75">(${st.count})</span></button>`;
+    }).join('')}</div></div>`;
   const hotsCard = ui.skdTab === 'SKD_FULL' ? (() => {
     const hp = skdHotsPack(), hr = results[hp.key], up = skdUltraPack('SKD_FULL'), ur = results[up.key];
     const heroSummary = (lbl, rec) => {
@@ -3235,7 +3294,7 @@ function renderSkd() {
   shell('skd', `
     ${breadcrumb([['#/', 'Beranda'], ['#/tryout', 'Tryout'], [null, 'SKD']])}
     ${pageHead('Seleksi Kompetensi Dasar (SKD)', 'Pilih jenis latihan, lalu pilih paket soal. Paket mengutamakan soal yang belum pernah kamu buka.',
-      `<a href="#/tryout" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 text-slate-700 hover:bg-slate-100 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Pilih SKD / SKB</a>`)}
+    `<a href="#/tryout" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 text-slate-700 hover:bg-slate-100 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Pilih SKD / SKB</a>`)}
     <div role="tablist" class="mb-3.5 grid w-full grid-cols-4 gap-2 sm:inline-grid sm:w-auto">${tabs}</div>
     ${renderExamResumeCard(s => s.pack.mode === 'SKD' && !s.pack.plan)}
     <div class="mb-4 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200">
@@ -3322,7 +3381,7 @@ function renderNonKisi() {
   shell('non-kisi', `
     ${breadcrumb([['#/', 'Beranda'], [null, 'Non Kisi-Kisi']])}
     ${pageHead('Arsip Non Kisi-Kisi', 'Konten di luar kisi-kisi resmi SKD CPNS TA 2026 (KepmenPANRB 674/2026). Dipisahkan sepenuhnya dari Bank Aktif, Tryout Reguler, Planning, Pengukuran, dan tren skor.',
-      `<a href="#/skd" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Kembali ke Tryout SKD</a>`)}
+    `<a href="#/skd" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Kembali ke Tryout SKD</a>`)}
     <div class="non-kisi-banner mb-4">
       <p><b>Status pemisahan:</b> Seluruh soal, modul, dan poster di halaman ini <b>tidak pernah masuk</b> ke Tryout lengkap/reguler, Planning, HOTS, Pengukuran, maupun Materi inti. Skor latihan disimpan terpisah dan ID riwayat pengguna lama tetap aman.</p>
       <p class="mt-1"><b>Catatan Kecukupan Data (Pernyataan 1 &amp; 2):</b> Istilah <i>Kecukupan Data</i> tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026 (teks byte PDF resmi belum diparsing langsung), sehingga seluruh ${counts['kecukupan-data'] || 0} butirnya ditempatkan di sini agar latihan resmi tetap akurat.</p>
@@ -3355,7 +3414,7 @@ function renderSkb(rawKey) {
     shell('skb', `
       ${breadcrumb([['#/', 'Beranda'], ['#/tryout', 'Tryout'], [null, 'Pilih Formasi SKB']])}
       ${pageHead('Pilih Formasi SKB Tujuan Terlebih Dahulu', 'Setelah memilih formasi di bawah ini, pilihan tersimpan ke Profil dan seluruh Materi, Tryout SKB & Planning langsung terfokus hanya ke bidang tersebut.',
-        `<a href="#/profil" class="btn btn-primary btn-sm rounded-xl font-bold">Buka Halaman Profil</a>`)}
+      `<a href="#/profil" class="btn btn-primary btn-sm rounded-xl font-bold">Buka Halaman Profil</a>`)}
       <div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>
     `);
     return;
@@ -3421,7 +3480,7 @@ function renderSkb(rawKey) {
     </div>
 
     ${pageHead('SKB ' + esc(m.name), (pref.role ? `Fokus Profil: <b>${esc(pref.role)}</b> · ` : '') + `${esc(m.desc)} Tersedia ${fmtNum(bankLen(key))} soal khusus bidang ini.`,
-      `<div class="hidden sm:flex flex-wrap gap-2">
+    `<div class="hidden sm:flex flex-wrap gap-2">
         <a href="#/tryout" class="btn btn-ghost btn-sm gap-1.5 text-slate-700 hover:bg-slate-100 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Pilih SKD / SKB</a>
         <a href="#/profil" class="btn btn-outline btn-sm gap-1.5 rounded-xl">🎯 Ganti Formasi</a>
       </div>`)}
@@ -3569,11 +3628,11 @@ function trikWaysHtml(q) {
   ];
   return `<div class="trik-ways-grid">
     ${q.trikWays.map((steps, i) => {
-      const m = meta[i] || meta[2];
-      const body = steps.length > 1
-        ? `<ol class="trik-way-steps">${steps.map(step => `<li>${questionText(q, step)}</li>`).join('')}</ol>`
-        : `<p class="trik-way-single">${questionText(q, steps[0])}</p>`;
-      return `<section class="trik-way-card trik-way-${m.tone}" aria-label="${esc(methods[i])}">
+    const m = meta[i] || meta[2];
+    const body = steps.length > 1
+      ? `<ol class="trik-way-steps">${steps.map(step => `<li>${questionText(q, step)}</li>`).join('')}</ol>`
+      : `<p class="trik-way-single">${questionText(q, steps[0])}</p>`;
+    return `<section class="trik-way-card trik-way-${m.tone}" aria-label="${esc(methods[i])}">
         <header class="trik-way-head">
           <span class="trik-way-icon">${icon(m.ic, 'h-4 w-4')}</span>
           <h4 class="trik-way-title">${esc(methods[i])}</h4>
@@ -3581,7 +3640,7 @@ function trikWaysHtml(q) {
         </header>
         <div class="trik-way-body">${body}</div>
       </section>`;
-    }).join('')}
+  }).join('')}
   </div>`;
 }
 
@@ -3738,7 +3797,7 @@ function renderTrikSets(key, { catalog = false, drafts = activeExamSummaries() }
       ${(ts.wrongQ > 0 || hasGuides) ? `<div class="mt-3 flex flex-wrap gap-2">
         ${ts.wrongQ > 0 ? `<button type="button" class="btn btn-warning btn-sm font-extrabold" onclick="App.startTrikAllWrong('${key}')">⚡ Ulangi Semua Salah (${ts.wrongQ} soal)</button>` : ''}
         ${featuredGuide ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikGuide('${key}','${esc(featuredGuide.id)}')">${icon('book', 'h-4 w-4')} ${esc(featuredGuide.title)}</button>`
-          : hasGuides ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikAllGuides('${key}')">📖 Buku Rumus &amp; Trik Cepat</button>` : ''}
+        : hasGuides ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openTrikAllGuides('${key}')">📖 Buku Rumus &amp; Trik Cepat</button>` : ''}
         ${key === 'TRIK_TIU' ? `<button type="button" class="btn btn-outline btn-sm font-bold" onclick="App.openStart('${ULTRA_META.SKD_TIU.key}')">Tryout TIU 35 soal</button>` : ''}
       </div>` : ''}
     </section>
@@ -3752,17 +3811,17 @@ function renderTrikSets(key, { catalog = false, drafts = activeExamSummaries() }
   const cards = groups.length ? groups.map(group => `<section class="mb-5">
       <h3 class="mb-2.5 text-sm font-extrabold text-neutral">${esc(group)}</h3>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${setList.filter(x => x.set.group === group).map(({ set, st }) => {
-        const last = results[key + '-' + set.id]?.last;
-        const draft = draftByKey.get(key + '-' + set.id);
-        const cardCls = st.wrong > 0 ? 'materi-card-weak' : st.mastered ? 'trik-card-done' : '';
-        const statusBadge = st.wrong > 0
-          ? `<span class="materi-weak-badge">⚠ Kelemahan · ${st.wrong} salah</span>`
-          : st.mastered
-            ? `<span class="trik-done-badge">✓ Tuntas ${st.total}/${st.total}</span>`
-            : st.done > 0
-              ? `<span class="trik-prog-badge">Progres ${st.done}/${st.total}</span>`
-              : `<span class="trik-new-badge">${st.total} soal</span>`;
-        return `<article class="trik-set-card ${cardCls}">
+    const last = results[key + '-' + set.id]?.last;
+    const draft = draftByKey.get(key + '-' + set.id);
+    const cardCls = st.wrong > 0 ? 'materi-card-weak' : st.mastered ? 'trik-card-done' : '';
+    const statusBadge = st.wrong > 0
+      ? `<span class="materi-weak-badge">⚠ Kelemahan · ${st.wrong} salah</span>`
+      : st.mastered
+        ? `<span class="trik-done-badge">✓ Tuntas ${st.total}/${st.total}</span>`
+        : st.done > 0
+          ? `<span class="trik-prog-badge">Progres ${st.done}/${st.total}</span>`
+          : `<span class="trik-new-badge">${st.total} soal</span>`;
+    return `<article class="trik-set-card ${cardCls}">
           <div>
             <div class="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
               ${statusBadge}
@@ -3779,7 +3838,7 @@ function renderTrikSets(key, { catalog = false, drafts = activeExamSummaries() }
             ${st.wrong > 0 ? `<button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.startTrikWrong('${key}','${esc(set.id)}')">🔁 Ulangi Salah (${st.wrong})</button>` : ''}
           </div>
         </article>`;
-      }).join('')}</div>
+  }).join('')}</div>
     </section>`).join('') : '<div class="rkg-empty">Tidak ada materi di filter ini.</div>';
   return header + cards;
 }
@@ -3841,23 +3900,23 @@ function renderMateri(id) {
 
   const skbChipsData = actBucket
     ? [{ id: actCat, name: `🎯 Semua Materi ${actMeta.short} (${skbAll.length})` }]
-        .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan ${actMeta.short} (${weakSkbN})` }] : [])
+      .concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan ${actMeta.short} (${weakSkbN})` }] : [])
     : [
-        { id: 'ALL', name: 'Semua Bidang SKB' },
-        { id: 'PRAKOM', name: 'Pranata Komputer' },
-        { id: 'HUKUM', name: 'Hukum & Pemda' },
-        { id: 'KEUANGAN', name: 'Keuangan & Pajak' },
-        { id: 'KESEHATAN', name: 'Kesehatan & SPM' },
-        { id: 'PENDIDIKAN', name: 'Pendidikan & Guru' },
-        { id: 'KEBIJAKAN', name: 'Analis Kebijakan' },
-        { id: 'SDMA', name: 'SDMA & Arsip' },
-        { id: 'AUDITOR', name: 'Auditor & PBJ' },
-        { id: 'TEKNIK', name: 'Teknik & PUPR' },
-        { id: 'STATISTIK', name: 'Statistisi & Data' },
-        { id: 'SOSIAL', name: 'Sosial & Peksos' },
-        { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' },
-        { id: 'PERKANTORAN', name: 'Adm. Perkantoran' }
-      ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
+      { id: 'ALL', name: 'Semua Bidang SKB' },
+      { id: 'PRAKOM', name: 'Pranata Komputer' },
+      { id: 'HUKUM', name: 'Hukum & Pemda' },
+      { id: 'KEUANGAN', name: 'Keuangan & Pajak' },
+      { id: 'KESEHATAN', name: 'Kesehatan & SPM' },
+      { id: 'PENDIDIKAN', name: 'Pendidikan & Guru' },
+      { id: 'KEBIJAKAN', name: 'Analis Kebijakan' },
+      { id: 'SDMA', name: 'SDMA & Arsip' },
+      { id: 'AUDITOR', name: 'Auditor & PBJ' },
+      { id: 'TEKNIK', name: 'Teknik & PUPR' },
+      { id: 'STATISTIK', name: 'Statistisi & Data' },
+      { id: 'SOSIAL', name: 'Sosial & Peksos' },
+      { id: 'INGGRIS', name: 'Bahasa Inggris Kemen' },
+      { id: 'PERKANTORAN', name: 'Adm. Perkantoran' }
+    ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
 
   if (isSkd && ui.materiGroup === 'WEAK' && !weakSkdN) ui.materiGroup = 'ALL';
   if (isSkd && ui.materiGroup === 'UNFIN') ui.materiGroup = 'ALL';
@@ -3877,7 +3936,7 @@ function renderMateri(id) {
   const chips = isSkd
     ? skdChipsData.map(g => `<button type="button" aria-pressed="${skdGroup === g.id}" class="${chipCls(skdGroup === g.id)}" onclick="App.setMateriGroup('${g.id}')">${esc(g.name)}</button>`).join('')
     : skbChipsData.map(g => `<button type="button" ${ui.materiSkbGroup === g.id ? 'data-on="1"' : ''} class="${chipCls(ui.materiSkbGroup === g.id)}" onclick="App.setMateriSkbGroup('${g.id}')">${esc(g.name)}</button>`).join('')
-      + (actBucket ? `<a href="#/profil" class="shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-dashed border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:border-primary hover:text-primary">Ganti Formasi →</a>` : '');
+    + (actBucket ? `<a href="#/profil" class="shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-dashed border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:border-primary hover:text-primary">Ganti Formasi →</a>` : '');
 
   let list = [];
   if (isSkd) {
@@ -3888,7 +3947,7 @@ function renderMateri(id) {
     const group = ui.materiSkbGroup;
     list = group === 'WEAK' ? skbAll.filter(t => weakMap.has(t.id))
       : group === 'ALL' || actCat ? skbAll
-      : skbAll.filter(t => t.skbCategory === group || t.buckets?.includes('SKB_' + group));
+        : skbAll.filter(t => t.skbCategory === group || t.buckets?.includes('SKB_' + group));
     if (group === 'AUDITOR') prioritizeAuditorGuide(list);
   }
 
@@ -3955,20 +4014,20 @@ function renderMateri(id) {
   }).join('');
   const cards = isThemed
     ? sections.map(([group, label]) => {
-        const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
-        const ebookTiu = isEbook && group === 'TIU';
-        const grid = ebookTiu ? topicGrid(topics.filter(t => t.theme === 'E-BOOK')) +
-          ['Verbal', 'Numerik', 'Figural'].map(name => {
-            const patterns = topics.filter(t => t.patternGroup === name);
-            return patterns.length ? `<h3 class="mb-2 mt-4 text-sm font-extrabold text-slate-900">Pola TIU · ${name}</h3>${topicGrid(patterns)}` : '';
-          }).join('') : topicGrid(topics);
-        return topics.length ? `<section class="mb-5" aria-labelledby="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}">
+      const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
+      const ebookTiu = isEbook && group === 'TIU';
+      const grid = ebookTiu ? topicGrid(topics.filter(t => t.theme === 'E-BOOK')) +
+        ['Verbal', 'Numerik', 'Figural'].map(name => {
+          const patterns = topics.filter(t => t.patternGroup === name);
+          return patterns.length ? `<h3 class="mb-2 mt-4 text-sm font-extrabold text-slate-900">Pola TIU · ${name}</h3>${topicGrid(patterns)}` : '';
+        }).join('') : topicGrid(topics);
+      return topics.length ? `<section class="mb-5" aria-labelledby="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}">
           <h2 id="${isTiuPatterns ? 'pola-tiu' : 'akurat'}-${group}" class="mb-2 text-sm font-extrabold text-slate-900">${label}</h2>
           ${grid}
         </section>` : '';
-      }).join('')
+    }).join('')
     : isSkd ? groupedCards(orderedCoreTopics(list.filter(t => !t.theme))) + bookCatalog()
-    : groupedCards(MateriVisual.groups(list));
+      : groupedCards(MateriVisual.groups(list));
   const drafts = catalogTrik.length ? activeExamSummaries() : [];
   const trikCatalog = catalogTrik.map(key => {
     const { name, sets } = TRIK_THEMES[key];
@@ -4200,9 +4259,9 @@ function renderProfil(scopeOverride = null) {
             <span class="pfm-rval"><span class="pfm-rnote">Kode</span><span class="pfm-chev" aria-hidden="true">›</span></span>
           </button>
           ${srv ? (u
-            ? `<button type="button" class="pfm-row" onclick="Auth.logout()"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Akun Tersambung (${esc(u)})</b><small>${st.dirty ? 'Menunggu sinkronisasi...' : 'Progres tersinkronisasi aman'}</small></span><span class="pfm-rval"><span class="pfm-rnote">Keluar</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`
-            : `<button type="button" class="pfm-row" onclick="Auth.open('masuk')"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Masuk / Daftar Akun</b><small>Sinkronkan progres lintas HP &amp; laptop</small></span><span class="pfm-rval"><span class="pfm-rnote">Masuk</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`)
-            : ''}
+      ? `<button type="button" class="pfm-row" onclick="Auth.logout()"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Akun Tersambung (${esc(u)})</b><small>${st.dirty ? 'Menunggu sinkronisasi...' : 'Progres tersinkronisasi aman'}</small></span><span class="pfm-rval"><span class="pfm-rnote">Keluar</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`
+      : `<button type="button" class="pfm-row" onclick="Auth.open('masuk')"><span class="pfm-ric sky">👤</span><span class="pfm-rbody"><b>Masuk / Daftar Akun</b><small>Sinkronkan progres lintas HP &amp; laptop</small></span><span class="pfm-rval"><span class="pfm-rnote">Masuk</span><span class="pfm-chev" aria-hidden="true">›</span></span></button>`)
+      : ''}
           <button type="button" class="pfm-row danger" onclick="App.resetProgress()">
             <span class="pfm-ric red">🗑</span>
             <span class="pfm-rbody"><b>Reset Riwayat Latihan</b><small>Hapus skor paket &amp; soal terbaca di perangkat</small></span>
@@ -4632,9 +4691,11 @@ function inlineLessonQuestions(t, st, i) {
     const ans = q.ans ?? 0;
     const category = q.category || t.group;
     let sub = q.sub || t.title;
-    const item = { ...q, id: q.id || `LQ-${t.id}-${i}-${n + 1}`, ans,
+    const item = {
+      ...q, id: q.id || `LQ-${t.id}-${i}-${n + 1}`, ans,
       scores: q.scores || (q.options || []).map((_, k) => k === ans ? 5 : 0),
-      category, sub, ...(t.theme ? { materiId: t.id } : {}) };
+      category, sub, ...(t.theme ? { materiId: t.id } : {})
+    };
     const bucket = ['TWK', 'TIU', 'TKP'].includes(category) ? 'SKD_' + category : '';
     if (bucket && !kisi2026.inScope(item, bucket) && EBOOK_STEP_PREFIX[t.id]) {
       item.sub = EBOOK_STEP_PREFIX[t.id](sub) + sub;
@@ -4834,10 +4895,10 @@ function renderMateriDetail(t) {
          <button class="lx-btn lx-green sm:flex-1" onclick="${allDone ? `App.lessonFinal('${t.id}')` : `App.lessonOpen('${t.id}',${nowIdx})`}">${icon(allDone ? 'trophy' : 'book', 'h-5 w-5')} ${allDone ? 'Tantangan 10 Soal' : (prog.done || prog.cur ? 'Lanjutkan Materi' : 'Baca Materi')}</button>
        </div>`
     : (allDone
-        ? (canPractice
-            ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
-            : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
-        : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${core ? (done[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman') : prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
+      ? (canPractice
+        ? `<button class="lx-btn lx-gold mt-4" onclick="App.lessonFinal('${t.id}')">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
+        : `<button class="lx-btn lx-gold mt-4" onclick="App.rangkuman('${t.id}')">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`)
+      : `<button class="lx-btn lx-green mt-4" onclick="App.lessonOpen('${t.id}',${nowIdx})">${icon('play', 'h-5 w-5')} ${core ? (done[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman') : prog.done || prog.cur ? 'Lanjutkan' : 'Mulai Belajar'}</button>`);
 
   const navBtn = (x, dir) => x
     ? `<a href="#/materi/${x.id}" class="btn btn-ghost h-auto min-h-12 w-full min-w-0 flex-nowrap justify-${dir === 'p' ? 'start' : 'end'} gap-2 rounded-xl border border-slate-200/90 bg-white py-2 normal-case text-slate-700">
@@ -4914,12 +4975,14 @@ function lessonOpen(id, i, opts = {}) {
   const picked = phase === 'quiz' ? (ldMatch?.picked ?? pt?.picked ?? null) : null;
   const pendingId = ldMatch?.pendingId || pt?.pendingId || null;
   const pending = (restoreCheck && pendingId) ? (idx.get(questions.resolve(pendingId)) || null) : null;
-  lesson = { t, steps, i, phase, queue, total: solved + queue.length, solved,
+  lesson = {
+    t, steps, i, phase, queue, total: solved + queue.length, solved,
     picked, checked: restoreCheck && picked !== null, ok: !!(ldMatch?.ok ?? pt?.ok), used,
     planning: opts.planning || ldMatch?.planning || null, bookDirection: opts.bookDirection || 0,
     answered: resumeQuiz ? (srcPart.answered ?? solved) : 0,
     correct: resumeQuiz ? (srcPart.correct ?? solved) : 0, pending,
-    hintUsed: !!(ldMatch?.hintUsed ?? pt?.hintUsed) };
+    hintUsed: !!(ldMatch?.hintUsed ?? pt?.hintUsed)
+  };
   if (!lessonDone(t)[i]) {
     const key = lessonKey(t);
     const stEntry = lessonStore[key] || (lessonStore[key] = { done: {} });
@@ -4987,8 +5050,8 @@ function lessonPaint(react = false) {
   if (L.phase === 'read') {
     const body = core ? lessonWorkedExample(st, L.t)
       : st.kind === 'tips'
-      ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${L.t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol></div>`
-      : `<div class="materi-body">${wrapTables(st.html, L.t.group)}</div>`;
+        ? `<div class="lx-card tips"><ol class="space-y-3">${st.tips.map((x, n) => `<li class="flex items-start gap-3 text-[0.95rem] leading-relaxed"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-xs font-black text-amber-950">${n + 1}</span><span class="min-w-0 flex-1">${L.t.group === 'TIU' ? window.TiuFractions.html(x) : x}</span></li>`).join('')}</ol></div>`
+        : `<div class="materi-body">${wrapTables(st.html, L.t.group)}</div>`;
     main = `<div class="lx-wrap">
         <span class="lx-chip ${st.kind === 'tips' ? 'tips' : ''}">${icon(st.kind === 'tips' ? 'bolt' : 'book', 'h-4 w-4')} Langkah ${L.i + 1} dari ${L.steps.length}</span>
         <h2 class="lx-title">${esc(MateriVisual.clean(st.title))}</h2>${body}</div>`;
@@ -5050,8 +5113,8 @@ function lessonPaint(react = false) {
     const canFinal = !hasNext && drillSize > 0;
     foot = `<div class="lx-foot"><div class="lx-foot-in">
         ${hasNext ? `<button class="lx-btn lx-green" onclick="App.lessonAdvance(${nextI})">Langkah berikutnya ${icon('arrowR', 'h-5 w-5')}</button>`
-                  : canFinal ? `<button class="lx-btn lx-gold" onclick="App.lessonFinalFromDone()">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
-                  : core ? '' : `<button class="lx-btn lx-gold" onclick="const tid=lesson?.t?.id; App.lessonClose(); if(tid) App.rangkuman(tid)">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`}
+        : canFinal ? `<button class="lx-btn lx-gold" onclick="App.lessonFinalFromDone()">${icon('trophy', 'h-5 w-5')} ${finalLabel}</button>`
+          : core ? '' : `<button class="lx-btn lx-gold" onclick="const tid=lesson?.t?.id; App.lessonClose(); if(tid) App.rangkuman(tid)">${icon('book', 'h-5 w-5')} Buka Rangkuman Lengkap</button>`}
         <button class="lx-btn lx-ghost" onclick="App.lessonClose()">Kembali ke jalur</button></div></div>`;
   }
 
@@ -5278,7 +5341,7 @@ function lessonBindBookControls(el) {
   }, { passive: true });
   el.addEventListener('keydown', ev => {
     if (!lessonBookIsOpen(lesson) || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.repeat ||
-        ev.target.closest('input, select, textarea, [contenteditable], .tbl-wrap')) return;
+      ev.target.closest('input, select, textarea, [contenteditable], .tbl-wrap')) return;
     if (ev.key === 'Escape') {
       ev.preventDefault();
       lessonApi.lessonBookClose();
@@ -5298,7 +5361,7 @@ function lessonPaintBook(el, L) {
   const note = st.kind === 'patterns' ? window.CPNSBankCuration.studyNotes[L.t.id] : null;
   const content = st.kind === 'patterns'
     ? `<ul class="lx-book-patterns">${L.steps.slice(1).map(step =>
-        `<li><b>${esc(MateriVisual.clean(step.title))}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}
+      `<li><b>${esc(MateriVisual.clean(step.title))}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}
         ${note ? `<li><b>${esc(note[0])}</b><p>${quantitativeText(note[1], L.t.group)}</p></li>` : ''}</ul>`
     : lessonChapterContent(L.t, st);
   const readOn = isRkRead(L.t.id, st.title);
@@ -5390,9 +5453,9 @@ function rkOpen(id, chapter, restoreScroll = 0) {
   const rkMeta = t.theme ? null : rkGlobalMetaFor(rkGrp);
   const globalCta = rkMeta
     ? (() => {
-        const st = rkGlobalStats(rkMeta.id);
-        return st.count ? `<div class="rkg-hero-cta ${rkMeta.tone} mb-3"><span class="text-xs font-bold text-slate-700">Lihat semua ${st.count} materi ${esc(rkMeta.subtitle || rkGrp)} dalam 1 rangkuman</span><button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkumanGlobal('${esc(rkMeta.id)}')">${icon(rkMeta.icon, 'h-3.5 w-3.5')} GLOBAL ${esc(rkGrp.replace('SKB_', ''))}</button></div>` : '';
-      })()
+      const st = rkGlobalStats(rkMeta.id);
+      return st.count ? `<div class="rkg-hero-cta ${rkMeta.tone} mb-3"><span class="text-xs font-bold text-slate-700">Lihat semua ${st.count} materi ${esc(rkMeta.subtitle || rkGrp)} dalam 1 rangkuman</span><button type="button" class="lx-sum lx-sum-sm" onclick="App.rangkumanGlobal('${esc(rkMeta.id)}')">${icon(rkMeta.icon, 'h-3.5 w-3.5')} GLOBAL ${esc(rkGrp.replace('SKB_', ''))}</button></div>` : '';
+    })()
     : '';
   el.innerHTML = `
     <div class="lx-top"><button type="button" class="lx-x" onclick="App.rangkumanClose()" aria-label="Tutup rangkuman">${icon('x', 'h-6 w-6')}</button>
@@ -6611,7 +6674,7 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
   });
   // Untuk bab Pola TIU, dahulukan bukti langsung dari soal bab tersebut.
   const testedPatterns = new Set(curExam.qs.filter(q => q.tiuPatternTryout).map(q => q.materiId));
-  const weakIds = curWeakFromExam.map(w => w.t.id).sort((a,b) => Number(testedPatterns.has(b)) - Number(testedPatterns.has(a)));
+  const weakIds = curWeakFromExam.map(w => w.t.id).sort((a, b) => Number(testedPatterns.has(b)) - Number(testedPatterns.has(a)));
   const dkIds = curWeakFromExam.filter(w => (w.dkCount || 0) > 0).map(w => w.t.id);
   const dkCountTotal = Array.isArray(curExam.dontKnow) ? curExam.dontKnow.filter(Boolean).length : 0;
   const testedTopics = new Map();
@@ -6621,7 +6684,7 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
     const evidence = testedTopics.get(t.id) || { topic: t, total: 0, clean: 0 };
     evidence.total++;
     if (!curExam.dontKnow?.[i] && !curExam.doubts?.[i] && q.scores[curExam.answers[i]] === 5
-        && !isSlowSkdQuestion(q, curExam.spent[i])) evidence.clean++;
+      && !isSlowSkdQuestion(q, curExam.spent[i])) evidence.clean++;
     testedTopics.set(t.id, evidence);
   });
   const curWeakSet = new Set(weakIds);
@@ -6674,8 +6737,8 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
   ])];
   const summary = allWeakTitles.length
     ? (mergedDkTotal
-        ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${allWeakTitles.slice(0, 4).join(', ')}`
-        : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
+      ? `Fokus Tidak Tau (${mergedDkTotal} soal) & kelemahan: ${allWeakTitles.slice(0, 4).join(', ')}`
+      : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
     : `Skor ${pct}% — lanjutkan penguatan dan ulasan berkala.`;
   planCfg.phases = planCfg.phases || {};
   planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, sectionScores, summary };
@@ -6805,7 +6868,7 @@ function renderPlanning() {
            <p class="mt-1 text-xs leading-relaxed">Selesaikan tes pasangannya (SKD &amp; SKB) di Hari ${curDayObj.no} agar pemetaan fase berikutnya tersusun lengkap dan seimbang.</p>
          </div>`
       : latestCp
-      ? `<div class="pl-phase-card ${scopeWeak.length || (latestCp.weakIds || []).length ? 'warn' : ''}">
+        ? `<div class="pl-phase-card ${scopeWeak.length || (latestCp.weakIds || []).length ? 'warn' : ''}">
            <div class="flex flex-wrap items-center justify-between gap-2">
              <div class="text-xs font-extrabold uppercase tracking-wide">${scopeWeak.length || (latestCp.weakIds || []).length ? `⚠ Peta Kelemahan Terdeteksi (Tes Hari ${cpDoneList[0].no})` : `✓ Hasil Tes Hari ${cpDoneList[0].no} — Terkendali`}</div>
              ${scopeWeak.length ? `<button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${scopeWeak.length})</button>` : ''}
@@ -6814,7 +6877,7 @@ function renderPlanning() {
            ${(latestCp.weakIds?.length || latestCp.masteredIds?.length) ? `<p class="mt-1 text-[0.7rem] font-semibold opacity-80">Fokus aktif: ${(latestCp.weakIds || []).length} topik prioritas · Dikuasai (Recall): ${(latestCp.masteredIds || []).length} topik</p>` : ''}
            ${latestCp.weakSubs?.length ? `<div class="mt-1.5 flex flex-wrap gap-1">${latestCp.weakSubs.slice(0, 4).map(s => `<span class="materi-weak-badge">${esc(s)}</span>`).join('')}</div>` : ''}
          </div>`
-      : `<div class="pl-phase-card">
+        : `<div class="pl-phase-card">
            <div class="text-xs font-extrabold uppercase tracking-wide text-sky-900">📌 Langkah 1: Tes Pemetaan Kelemahan</div>
            <p class="mt-1 text-xs leading-relaxed text-slate-600">Mulai dari <b>Hari 1</b> terlebih dahulu agar sistem mengetahui persis materi SKD/SKB mana yang masih lemah dan otomatis menyusun jadwal Hari 2–${days.length - 1}. <b>Jika belum tahu jawabannya, gunakan tombol merah Tidak Tau</b> — jangan asal menebak.</p>
          </div>`;
@@ -6827,8 +6890,8 @@ function renderPlanning() {
       ? `<div id="plan-final-box" class="pl-final-box ${finalWeak.length ? '' : 'ok'}">
            <div class="text-sm font-extrabold">${finalWeak.length ? `Tryout final selesai. ${scopeWeak.length} materi perlu penguatan.` : 'Tryout final selesai'}</div>
            <p class="mt-1 text-xs leading-relaxed opacity-85">${finalWeak.length
-             ? 'Jika masih ada waktu menjelang tes, tambah durasi planning agar sistem menyusun siklus perbaikan baru. Jika sudah mendekati tenggat waktu, akhiri planning — semua kelemahanmu sudah ditandai kuning di Materi & Beranda.'
-             : 'Anda bisa menambah hari penguatan akhir atau menyelesaikan planning sekarang.'}</p>
+        ? 'Jika masih ada waktu menjelang tes, tambah durasi planning agar sistem menyusun siklus perbaikan baru. Jika sudah mendekati tenggat waktu, akhiri planning — semua kelemahanmu sudah ditandai kuning di Materi & Beranda.'
+        : 'Anda bisa menambah hari penguatan akhir atau menyelesaikan planning sekarang.'}</p>
            ${finalWeak.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${finalWeak.map(w => `<button type="button" class="materi-weak-badge cursor-pointer" onclick="App.rangkuman('${esc(w.id)}')">⚠ ${esc(w.title)}${w.pct != null ? ` (${w.pct}%)` : ''}</button>`).join('')}</div>` : ''}
            <div class="mt-3 flex flex-wrap gap-2">
              ${cfg.days + 3 <= PLAN_MAX ? '<button type="button" class="btn btn-primary btn-sm" onclick="App.planExtend(3)">➕ Tambah +3 Hari</button>' : ''}
@@ -6950,8 +7013,8 @@ function planPaintSetup() {
          <a href="#/profil" onclick="$('#dlg-plan').close()" class="btn btn-xs btn-outline rounded-xl font-bold shrink-0">Ubah di Profil</a>
        </div>`
     : `<div class="pl-chips">${cats.length
-        ? cats.map(c => `<button type="button" class="pl-chip ${dr.cat === c ? 'on' : ''}" aria-pressed="${dr.cat === c}" onclick="App.planSetCat('${esc(c)}')">${esc(planCatName(c))}</button>`).join('')
-        : '<span class="text-sm text-slate-500">Belum ada materi SKB.</span>'}</div>`;
+      ? cats.map(c => `<button type="button" class="pl-chip ${dr.cat === c ? 'on' : ''}" aria-pressed="${dr.cat === c}" onclick="App.planSetCat('${esc(c)}')">${esc(planCatName(c))}</button>`).join('')
+      : '<span class="text-sm text-slate-500">Belum ada materi SKB.</span>'}</div>`;
   d.innerHTML = `
   <div class="modal-box max-w-md">
     <div class="flex items-start justify-between gap-3">
@@ -7006,8 +7069,8 @@ function planPackRow(key, title, sub, rec, tag) {
         <div class="pl-row-s" style="color:${act ? '#b45309' : rec ? '#15803d' : '#64748b'}">${esc(st)}</div>
       </div>
       ${act
-        ? `<button type="button" class="pl-go" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjut</button>`
-        : `<button type="button" class="pl-go" onclick="App.planPack('${esc(key)}')">${rec ? 'Ulangi' : 'Mulai'}</button>`}
+      ? `<button type="button" class="pl-go" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjut</button>`
+      : `<button type="button" class="pl-go" onclick="App.planPack('${esc(key)}')">${rec ? 'Ulangi' : 'Mulai'}</button>`}
     </div>`;
 }
 function planLessonLabel(t, reviewed = false) {
@@ -7034,8 +7097,8 @@ function planDayOpen(no) {
     const desc = day.kind === 'diagnostic'
       ? 'Tes pemetaan awal untuk menemukan kelemahan sub-topik Anda. Setelah selesai, jadwal belajar berikutnya langsung disesuaikan.'
       : day.kind === 'final'
-      ? 'Try Out Final untuk menguji seluruh hasil perbaikan Anda serta menentukan opsi tambah waktu atau selesai.'
-      : `Evaluasi ulang setelah belajar Hari ${day.phaseFrom}–${day.phaseTo}. Jika masih ada materi lemah, fase berikutnya fokus ke sisa kelemahan itu.`;
+        ? 'Try Out Final untuk menguji seluruh hasil perbaikan Anda serta menentukan opsi tambah waktu atau selesai.'
+        : `Evaluasi ulang setelah belajar Hari ${day.phaseFrom}–${day.phaseTo}. Jika masih ada materi lemah, fase berikutnya fokus ke sisa kelemahan itu.`;
     note = `<p class="mt-2 text-xs leading-relaxed text-slate-600">${desc}</p>${day.kind === 'diagnostic' || day.kind === 'retest' ? planDiagRuleHTML('day') : ''}`;
     if (planCfg.test === 'GABUNG') {
       const skdK = combinedKey(planCfg, day.no, 'SKD'), skbK = combinedKey(planCfg, day.no, 'SKB');
@@ -7115,8 +7178,8 @@ function planDayOpen(no) {
     cta = drillSnap
       ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft('${esc(day.drillKey)}')">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
       : firstTopic
-      ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
-      : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi latihan' : 'Kerjakan latihan hari ini'} ${icon('arrowR', 'h-4 w-4')}</button>`;
+        ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
+        : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi latihan' : 'Kerjakan latihan hari ini'} ${icon('arrowR', 'h-4 w-4')}</button>`;
   }
   const d = planDlg('dlg-plan-day');
   d.innerHTML = `
@@ -7794,7 +7857,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">${source.startsWith('https://jdih.lkpp.go.id/') ? 'Rujukan resmi · JDIH LKPP' : 'Rujukan resmi'}</a></p>` : ''}
     <div class="px-4 py-2 flex flex-wrap gap-2">
       ${!q.nonKisi && !exam?.pack?.nonKisi && (chosen === null || isDk || q.scores[chosen] < 5 || (exam?.qs?.[exam.idx]?.id === q.id && isSlowSkdQuestion(q, exam.spent[exam.idx])))
-        ? skillFeedbackButton(q) : ''}
+      ? skillFeedbackButton(q) : ''}
       ${exam?.qs?.[exam.idx]?.id === q.id ? '<button type="button" class="btn btn-outline btn-sm" onclick="App.openQuestionReport()">Lapor soal</button>' : ''}
     </div>
     ${mt ? `<div class="border-t border-base-300 bg-base-100 px-4 py-1.5"><a class="link link-primary inline-flex min-h-[2.75rem] items-center break-words text-sm font-semibold" href="${materiLink(mt, q)}" onclick="App.leaveToMateri()">Pelajari materi: ${esc(mt.title)} →</a></div>` : ''}
@@ -7868,20 +7931,20 @@ function paintQuestion(react = false) {
       <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
       ${!exam.finished && !exam.paused && chosen === null && !isDk && (!exam.strict || exam.pack.assessment) &&
-        !q.trikWays && !timedMeasurement(exam.pack) && !exam.pack.skillReview && !isPlanDiagnosticPack(exam.pack) && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
+      !q.trikWays && !timedMeasurement(exam.pack) && !exam.pack.skillReview && !isPlanDiagnosticPack(exam.pack) && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk, react) : ''}
     </div>
     <div class="xnav">
       ${nb('', 'back', 'Sebelum', 'Sebelumnya', 'App.prev()', exam.idx === 0)}
       ${exam.finished ? '' : (isDiag
-        ? nb(isDk ? 'dk on' : 'dk', 'x', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', 'App.toggleDontKnow()')
-        : nb(exam.doubts[exam.idx] ? 'warn' : '', 'flag', 'Ragu', 'Ragu', 'App.toggleDoubt()'))}
+      ? nb(isDk ? 'dk on' : 'dk', 'x', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', isDk ? 'Tidak Tau ✓' : 'Tidak Tau', 'App.toggleDontKnow()')
+      : nb(exam.doubts[exam.idx] ? 'warn' : '', 'flag', 'Ragu', 'Ragu', 'App.toggleDoubt()'))}
       ${nb('hide-lg', 'grid', 'Nomor', 'Nomor', 'App.openNums()')}
       <span class="xhint">Pintasan: A–E • ← → • ${isDiag ? 'T (tidak tau)' : 'R (ragu)'}</span>
       ${last
-        ? nb('pri', 'check', exam.finished ? 'Hasil' : 'Selesai', exam.finished ? 'Lihat hasil' : 'Selesai', exam.finished ? 'App.openResult()' : 'App.finish()')
-        : nb('pri', 'arrowR', 'Lanjut', 'Selanjutnya', 'App.next()')}
+      ? nb('pri', 'check', exam.finished ? 'Hasil' : 'Selesai', exam.finished ? 'Lihat hasil' : 'Selesai', exam.finished ? 'App.openResult()' : 'App.finish()')
+      : nb('pri', 'arrowR', 'Lanjut', 'Selanjutnya', 'App.next()')}
     </div>
     ${exam.paused && !exam.finished ? `
     <div class="absolute inset-0 z-30 grid place-items-center bg-base-100/95 backdrop-blur-md">
@@ -7936,8 +7999,8 @@ function sideHtml() {
         <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-error"></i>Salah</span>
         <span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded" style="background:#fde7b0"></i>TKP skor 1–4</span>
         ${isDiag
-          ? '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded border border-red-400 bg-red-200"></i>Tidak Tau (Fokus)</span>'
-          : '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-warning"></i>Ragu-ragu</span>'}
+      ? '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded border border-red-400 bg-red-200"></i>Tidak Tau (Fokus)</span>'
+      : '<span class="flex items-center"><i class="mr-1.5 inline-block h-3 w-3 shrink-0 rounded bg-warning"></i>Ragu-ragu</span>'}
       </div>
       <div class="flex justify-between gap-2 text-sm font-semibold text-neutral"><span>Terjawab ${ans}/${exam.qs.length}${dkCount ? ` · Tidak Tau ${dkCount}` : ''}</span>${showAssessmentScore ? `<span>Skor 5: ${right}</span>` : ''}</div>
     </div>`;
@@ -8054,7 +8117,7 @@ function weaknessQuestions(scope, number) {
 
 function issueLabel(i) {
   return [i.empty ? 'Kosong' : i.score < 5 ? (i.bucket === 'SKD_TKP' ? `TKP ${i.score}/5` : 'Salah') : '',
-    i.doubt ? 'Ragu' : '', i.slow ? `Lambat (${fmtClock(i.time)})` : ''].filter(Boolean).join(' · ');
+  i.doubt ? 'Ragu' : '', i.slow ? `Lambat (${fmtClock(i.time)})` : ''].filter(Boolean).join(' · ');
 }
 
 function reviewSummary(scope) {
@@ -8073,7 +8136,7 @@ function reviewSummary(scope) {
     <p class="text-sm text-base-content/70">${list.length} soal perlu ditinjau · ${slow.length} soal melewati batas latihan (TWK ${SKD_REVIEW_SECONDS.TWK} dtk, TIU ${SKD_REVIEW_SECONDS.TIU} dtk)</p>
     ${slowRows ? `<details class="mb-2"><summary class="cursor-pointer text-sm font-bold">Lihat soal lambat dan cara cepat</summary><ul>${slowRows}</ul></details>` : ''}
     ${scope !== 'sesi' ? `<details class="mb-2"><summary class="cursor-pointer text-sm font-bold">Lihat kelemahan yang belum dikuasai</summary><ul>${list.slice().sort((a, b) => issueWeight(b) - issueWeight(a)).map(i =>
-      `<li class="mt-1 text-sm"><b>${esc(i.sub)}</b> · ${issueLabel(i)}</li>`).join('')}</ul></details>` : ''}
+    `<li class="mt-1 text-sm"><b>${esc(i.sub)}</b> · ${issueLabel(i)}</li>`).join('')}</ul></details>` : ''}
     <button type="button" class="btn btn-primary btn-sm mt-2" onclick="App.startWeakness('${scope}')">Latih 3 kelemahan saya</button>
   </div>`;
 }
@@ -8121,16 +8184,27 @@ const isSkdHistory = run => /^SKD_(FULL|TWK|TIU|TKP)$/.test(run?.group) &&
 function skdTryoutRuns() {
   const runs = examHistory.filter(isSkdHistory);
   const signature = r => JSON.stringify([r.group, r.date, r.score, r.max]);
-  const recorded = new Set(runs.map(signature));
+  const recorded = new Map(runs.map((run, i) => [signature(run), i]));
   for (const [packKey, rec] of Object.entries(results)) {
     const group = /^(SKD_(?:FULL|TWK|TIU|TKP))-\d+$/.exec(packKey)?.[1];
     const last = rec?.last || rec?.best;
     if (!group || !last) continue;
-    const row = { ...last, date: last.date ?? (rec.dateReset ? rec.prevDate : null),
-      group, packKey, packTitle: group === 'SKD_FULL' ? 'Tryout Paket ' + packKey.split('-')[1] : packKey.slice(4).replace('-', ' Paket '), legacy: true };
-    if (!isSkdHistory(row) || recorded.has(signature(row))) continue;
+    const row = {
+      ...last, date: last.date ?? (rec.dateReset ? rec.prevDate : null),
+      group, packKey, packTitle: group === 'SKD_FULL' ? 'Tryout Paket ' + packKey.split('-')[1] : packKey.slice(4).replace('-', ' Paket '), legacy: true
+    };
+    if (!isSkdHistory(row)) continue;
+    const sig = signature(row), i = recorded.get(sig);
+    if (i !== undefined) {
+      const prior = runs[i];
+      if (Array.isArray(row.weak) && (!Array.isArray(prior.weak) ||
+        (row.weakComplete && !prior.weakComplete) || row.weak.length > prior.weak.length)) {
+        runs[i] = { ...prior, weak: row.weak, weakComplete: row.weakComplete };
+      }
+      continue;
+    }
+    recorded.set(sig, runs.length);
     runs.push(row);
-    recorded.add(signature(row));
   }
   return runs.sort((a, b) => a.date - b.date);
 }
@@ -8139,29 +8213,84 @@ function skdSectionSeries(cat, runs) {
   return runs.flatMap(run => {
     const part = run.parts?.[cat] || (run.group === 'SKD_' + cat ? run : null);
     if (!part || !(part.max > 0) || !Number.isFinite(part.score) || part.score < 0 || part.score > part.max) return [];
-    return [{ points: part.score, max: part.max, score: Math.round(part.score / part.max * 100),
+    return [{
+      points: part.score, max: part.max, score: Math.round(part.score / part.max * 100),
       detail: `${part.score}/${part.max} · ${run.group === 'SKD_FULL' ? 'SKD lengkap' : 'Khusus ' + cat}`,
-      repeated: !independentTryout(run) }];
+      repeated: !independentTryout(run)
+    }];
   }).slice(-7).map((item, i) => ({ ...item, no: i + 1 }));
 }
 
-function profileSectionCard(key, runs, selected = false) {
+function profileSectionCard(key, runs, { open = false, group = 'profile-skills' } = {}) {
   const section = PROFILE_SECTIONS[key], max = FULL_MIX[key] * 5;
   const series = skdSectionSeries(key, runs);
   const latest = series.at(-1);
   const target = Math.round(section.target / max * 100);
-  return `<a class="pf-skill pf-tone-${section.accent} pf-skill-link" href="#/kelemahan/${key}"${selected ? ' aria-current="page"' : ''}
-    onclick="$('#dlg-profile')?.close()">
-    <div class="pf-card-top">
-      <div><h4>${key}</h4><p>${section.label}</p></div>
-      ${icon('arrowR', 'h-4 w-4')}
-    </div>
-    <div class="pf-skill-score">${latest ? fmtNum(latest.score) + '%' : '—'}</div>
-    ${latest ? `<p class="pf-caption">${esc(latest.detail)} · target ${target}%</p>` : ''}
-    ${series.length ? profileChart(series, 100, target, 'Tren ' + key, true)
-      : '<div class="pf-skill-empty">Belum ada nilai tryout</div>'}
-    <span class="pf-text-btn">Lihat topik ${key}</span>
-  </a>`;
+  return `<details class="pf-skill pf-tone-${section.accent} pf-skill-dropdown" name="${group}"${open ? ' open' : ''}>
+    <summary class="pf-skill-summary" aria-label="Rincian topik ${key}">
+      <span class="pf-card-top">
+        <span><strong class="pf-skill-title">${key}</strong><span class="pf-caption block">${section.label}</span></span>
+        ${icon('arrowR', 'pf-skill-chevron h-4 w-4')}
+      </span>
+      <span class="pf-skill-score block">${latest ? fmtNum(latest.score) + '%' : '—'}</span>
+      ${latest ? `<span class="pf-caption block">${esc(latest.detail)} · target ${target}%</span>` : ''}
+      ${series.length ? profileChart(series, 100, target, 'Tren ' + key, true)
+      : '<span class="pf-skill-empty block">Belum ada nilai tryout</span>'}
+      <span class="pf-text-btn">Rincian topik ${key}</span>
+    </summary>
+    <div class="pf-skill-content">${skdTopicDetails(key, runs)}</div>
+  </details>`;
+}
+
+function skdLegacyWeaknesses(cat, runs, missing) {
+  const notes = new Map();
+  if (!missing.size) return notes;
+  const bucket = 'SKD_' + cat;
+  const name = sub => MateriVisual.clean(sub).toLowerCase().trim();
+  const summaries = runs.flatMap(run => Array.isArray(run.weak) ? run.weak.filter(row => row &&
+    (row.cat === cat || (!row.cat && run.group === bucket)) &&
+    (row.empty > 0 || row.pct < 80) && !kisi2026.NON_KISI_TOPIC_IDS.has(row.materiId)) : []);
+  if (summaries.length) {
+    const wanted = new Set(summaries.map(row => name(row.sub)));
+    const types = new Map();
+    // Rincian lama hanya menyimpan label. Gabungkan jika label menunjuk satu kompetensi aktif.
+    for (const q of BANK[bucket] || []) {
+      const label = name(q.sub);
+      if (!wanted.has(label) || q.nonKisi || archivedQuestions.has(q.id)) continue;
+      const skill = kisi2026.skill(q, bucket);
+      if (!skill) continue;
+      if (!types.has(label)) types.set(label, skill);
+      else if (types.get(label) !== skill) types.set(label, null);
+    }
+    for (const q of NON_KISI_BANK) {
+      if (q.category === cat) types.delete(name(q.sub));
+    }
+    for (const row of summaries.reverse()) {
+      const skill = types.get(name(row.sub));
+      if (!missing.has(skill) || notes.has(skill)) continue;
+      notes.set(skill, {
+        legacyLabel: row.sub, legacyEmpty: row.empty,
+        legacyPct: Number.isFinite(row.pct) ? row.pct : null
+      });
+    }
+  }
+
+  const problemIds = [
+    ...reviewIssues(bucket).filter(issue => issue.empty || issue.dontKnow || issue.score < 5).map(issue => issue.id),
+    ...Object.entries(wrongMap || {}).filter(([, item]) => item && (!item.bucket || item.bucket === bucket) && item.lastScore !== 5).map(([id]) => id)
+  ];
+  if (!problemIds.length) return notes;
+  const index = planQIndex();
+  for (const id of new Set(problemIds.map(questions.resolve))) {
+    const q = index.get(id);
+    if (!q || q.category !== cat || q.nonKisi || archivedQuestions.has(id) || kisi2026.nonKisiReason(q, bucket)) continue;
+    const skill = kisi2026.skill(q, bucket);
+    if (!missing.has(skill)) continue;
+    const note = notes.get(skill) || {};
+    note.savedIssues = (note.savedIssues || 0) + 1;
+    notes.set(skill, note);
+  }
+  return notes;
 }
 
 function skdTopicOverview(cat, runs) {
@@ -8173,50 +8302,51 @@ function skdTopicOverview(cat, runs) {
       totals.set(skill, row);
     }
   }
+  const missing = new Set(skdStudy.syllabus[cat].map(([skill]) => skill).filter(skill => !totals.has(skill)));
+  const notes = skdLegacyWeaknesses(cat, runs, missing);
   return skdStudy.syllabus[cat].map(([skill, title, ...ids]) => {
     const row = totals.get(skill);
+    const note = notes.get(skill);
     const material = ids.map(id => RETIRED_SKD_TOPICS.get(id) || id).find(id => MATERI.some(t => t.id === id && t.group === cat));
     const pct = row ? Math.round(row.score / row.max * 100) : null;
-    const status = !row ? 'unseen' : row.score / row.max < 0.8 ? 'weak' : row.max >= 25 ? 'ready' : 'sample';
-    return { ...row, title, material, pct, status };
+    const status = !row ? (note ? 'weak' : 'unseen') : row.score / row.max < 0.8 ? 'weak' : row.max >= 25 ? 'ready' : 'sample';
+    return { ...row, ...note, title, material, pct, status };
   });
+}
+
+function skdTopicDetails(cat, runs) {
+  const scope = 'SKD_' + cat;
+  const rows = skdTopicOverview(cat, runs);
+  const heading = { weak: 'Perlu diperkuat', ready: 'Cukup mahir', sample: 'Perlu lebih banyak bukti', unseen: 'Belum ada penilaian topik' };
+  const grouped = Object.entries(heading).map(([status, title]) => {
+    const items = rows.filter(row => row.status === status).sort((a, b) => (a.pct ?? a.legacyPct ?? 101) - (b.pct ?? b.legacyPct ?? 101));
+    if (!items.length) return '';
+    return `<section class="pf-insight-topics" data-status="${status}"><h5>${title}</h5>
+      <ul>${items.map(row => `<li>
+        <div><b>${esc(row.title)}</b>
+          ${row.max ? `<small>${row.pct}% · ${row.score}/${row.max} poin dari ${row.max / 5} soal${row.empty ? ` · ${row.empty} kosong` : ''}</small>` : ''}
+          ${row.legacyLabel ? `<small>Tryout lama · ${esc(row.legacyLabel)}${row.legacyPct == null ? '' : ` · ${row.legacyPct}%`}${row.legacyEmpty ? ` · ${row.legacyEmpty} kosong` : ''}</small>` : ''}
+          ${row.savedIssues ? `<small>${row.savedIssues} soal perlu ditinjau</small>` : ''}
+        </div>
+        ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}" onclick="$('#dlg-profile')?.close()">Pelajari</a>` : ''}
+      </li>`).join('')}</ul></section>`;
+  }).join('');
+  return `${grouped}
+    ${rows.some(row => row.max) ? `<p class="pf-caption mt-2">Cukup mahir berarti minimal 80% dari sedikitnya 5 soal dalam ${progressTools.skillWindow} sesi terbaru yang punya rincian.</p>` : ''}
+    <div class="pf-insight-actions">
+      <a class="btn btn-primary" href="#/skd/${cat}" onclick="$('#dlg-profile')?.close()">Buka Tryout ${cat}</a>
+      ${reviewIssues(scope).length ? `<button type="button" class="btn ui-package-result" onclick="$('#dlg-profile')?.close(); App.openReview('${scope}')">Latih soal yang perlu diulang</button>` : ''}
+    </div>`;
 }
 
 function renderSkdInsights(section = '') {
   const cat = Object.hasOwn(PROFILE_SECTIONS, section) ? section : '';
   const runs = skdTryoutRuns();
-  const detail = cat ? (() => {
-    const scope = 'SKD_' + cat;
-    const rows = skdTopicOverview(cat, runs);
-    const heading = { weak: 'Perlu diperkuat', ready: 'Cukup mahir', sample: 'Perlu lebih banyak bukti', unseen: 'Belum ada penilaian topik' };
-    const grouped = Object.entries(heading).map(([status, name]) => {
-      const items = rows.filter(row => row.status === status).sort((a, b) => a.pct - b.pct);
-      if (!items.length) return '';
-      return `<section class="pf-skill pf-insight-topics" data-status="${status}"><h3>${name}</h3>
-        <ul>${items.map(row => `<li>
-          <div><b>${esc(row.title)}</b>
-            ${row.max ? `<small>${row.pct}% · ${row.score}/${row.max} poin dari ${row.max / 5} soal${row.empty ? ` · ${row.empty} kosong` : ''}</small>` : ''}
-          </div>
-          ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}">Pelajari</a>` : ''}
-        </li>`).join('')}</ul></section>`;
-    }).join('');
-    const prior = runs.filter(run => !run.skills?.[cat] && Array.isArray(run.weak) && run.weak.some(w => w.cat === cat)).at(-1);
-    const oldRows = prior?.weak.filter(w => w.cat === cat && MATERI.some(t => t.id === w.materiId && t.group === cat));
-    return `<h2 class="mb-2 text-lg font-extrabold">${cat} · Rincian penguasaan</h2>
-      <p class="mb-3 text-sm text-base-content/75">Dari hingga ${progressTools.skillWindow} sesi terakhir dengan rincian per topik. Cukup mahir berarti meraih minimal 80% dari sedikitnya 5 soal pada topik itu.</p>
-      <div class="pf-insight-grid">${grouped}</div>
-      ${!rows.some(row => row.max) && oldRows?.length ? `<section class="pf-skill pf-insight-legacy"><h3>Catatan dari sesi sebelumnya</h3>${resultWeaknessHTML(oldRows, scope, prior.weakComplete)}</section>` : ''}
-      <div class="mt-3 flex flex-wrap gap-2">
-        <a class="btn btn-primary" href="#/skd/${cat}">Buka Tryout ${cat}</a>
-        ${reviewIssues(scope).length ? `<button type="button" class="btn ui-package-result" onclick="App.openReview('${scope}')">Latih soal yang perlu diulang</button>` : ''}
-      </div>`;
-  })() : '';
   shell('kelemahan', `
     ${breadcrumb([['#/', 'Beranda'], ['#/kelemahan', 'Kelemahan'], ...(cat ? [[null, cat]] : [])])}
     <div id="pf-insights">
       ${pageHead('Kelemahan SKD', 'Grafik menggabungkan nilai dari SKD lengkap dan tryout khusus. Persentase dihitung dari skor maksimum tiap sesi.', '<a href="#/profil/statistik" class="btn ui-package-result">Buka Profil</a>')}
-      <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, cat === key)).join('')}</div>
-      ${detail || '<p class="text-sm text-base-content/75">Pilih kartu TWK, TIU, atau TKP untuk membuka rincian topik dan materi.</p>'}
+      <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, { open: cat === key, group: 'insight-skills' })).join('')}</div>
     </div>`);
 }
 
@@ -8421,9 +8551,11 @@ function startWeakness(scope, number) {
   const bucket = reviewBucket(qs[0], {});
   const reviewScope = scope === 'sesi' ? (bucket?.startsWith('SKB_') ? bucket : 'SKD') : scope;
   const ret = location.hash && location.hash !== '#/ujian' ? location.hash : (reviewScope.startsWith('SKB_') ? '#/skb/' + reviewScope : '#/');
-  startExam({ key: 'KELEMAHAN', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW',
+  startExam({
+    key: 'KELEMAHAN', group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW',
     adaptive: true, preserveMix: true, reviewScope, returnHash: ret, noSave: true, minutes: 0, title: 'Latihan kelemahan',
-    compose: `${qs.length} soal baru dari topik prioritas`, questions: qs }, { instant: true });
+    compose: `${qs.length} soal baru dari topik prioritas`, questions: qs
+  }, { instant: true });
 }
 
 /* hasil */
@@ -8577,8 +8709,8 @@ function openResult({ animate = false } = {}) {
   } else {
     const msg = perfect ? '' : pct >= 90 ? 'Sangat baik. Tinjau pembahasan untuk soal yang masih meragukan.'
       : pct >= 80 ? 'Baik. Tinjau jawaban yang kurang tepat untuk meningkatkan hasil.'
-      : pct >= 60 ? 'Cukup baik. Pelajari pembahasan soal yang kurang tepat.'
-      : 'Pelajari materi terkait, lalu coba paket ini lagi.';
+        : pct >= 60 ? 'Cukup baik. Pelajari pembahasan soal yang kurang tepat.'
+          : 'Pelajari materi terkait, lalu coba paket ini lagi.';
     verdict = msg ? `<div role="alert" class="alert border-primary/30 bg-primary/10 text-sm"><span>${msg}</span></div>` : '';
   }
 
@@ -8672,27 +8804,27 @@ function openResult({ animate = false } = {}) {
       <p class="text-sm text-base-content/70">${split.filter(item => item.max).map(item => `${item.label} ${item.score}/${item.max} (${item.max / 5} soal)`).join(' · ')}</p>
       ${tiu.length ? `<p class="text-sm text-base-content/70">TIU · ${tiu.map(([name, item]) => `${name} ${item.score}/${item.max}`).join(' · ')}</p>` : ''}
       ${Object.keys(r.byTime).length ? (() => {
-        const rec = { TWK: '≤18m', TIU: '≥45m', TKP: '≤25m' };
-        const rows = Object.entries(r.byTime).map(([c, t]) => {
-          const avg = Math.round(t.sec / Math.max(t.n, 1));
-          return `<div class="rounded-xl border border-base-300 bg-base-200/40 px-3 py-2 text-xs"><b class="text-neutral">${c}</b> · ${fmtClock(t.sec)} <span class="text-base-content/60">(${avg} dtk/soal${full && rec[c] ? ` · ideal ${rec[c]}` : ''})</span></div>`;
-        }).join('');
-        return `<div><h4 class="mb-1.5 text-sm font-bold text-neutral">Manajemen Waktu Pengerjaan</h4><div class="grid gap-2 sm:grid-cols-3">${rows}</div></div>`;
-      })() : ''}
+      const rec = { TWK: '≤18m', TIU: '≥45m', TKP: '≤25m' };
+      const rows = Object.entries(r.byTime).map(([c, t]) => {
+        const avg = Math.round(t.sec / Math.max(t.n, 1));
+        return `<div class="rounded-xl border border-base-300 bg-base-200/40 px-3 py-2 text-xs"><b class="text-neutral">${c}</b> · ${fmtClock(t.sec)} <span class="text-base-content/60">(${avg} dtk/soal${full && rec[c] ? ` · ideal ${rec[c]}` : ''})</span></div>`;
+      }).join('');
+      return `<div><h4 class="mb-1.5 text-sm font-bold text-neutral">Manajemen Waktu Pengerjaan</h4><div class="grid gap-2 sm:grid-cols-3">${rows}</div></div>`;
+    })() : ''}
       </details>
       ${(() => {
-        if (!exam.pack.plan) return '';
-        const snap = planCfg?.phases?.[exam.pack.planDay];
-        const isFinal = exam.pack.planPhase === 'final';
-        if (exam.pack.planPhase === 'learn') {
-          return `<div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-slate-800"><b>Latihan Planning Hari ${exam.pack.planDay} selesai!</b> <button type="button" class="link link-primary font-bold ml-1" onclick="App.exitToList()">Kembali ke Planning →</button></div>`;
-        }
-        const dkTotal = isPlanDiagnosticPack(exam.pack) && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
-        const emptyOnly = Math.max(0, r.empty - dkTotal);
-        const tailNote = !isFinal && (dkTotal || emptyOnly)
-          ? ` (${dkTotal ? `${dkTotal} Tidak Tau` : ''}${dkTotal && emptyOnly ? ', ' : ''}${emptyOnly ? `${emptyOnly} kosong` : ''} otomatis masuk prioritas belajar.)`
-          : '';
-        return `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+      if (!exam.pack.plan) return '';
+      const snap = planCfg?.phases?.[exam.pack.planDay];
+      const isFinal = exam.pack.planPhase === 'final';
+      if (exam.pack.planPhase === 'learn') {
+        return `<div class="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-slate-800"><b>Latihan Planning Hari ${exam.pack.planDay} selesai!</b> <button type="button" class="link link-primary font-bold ml-1" onclick="App.exitToList()">Kembali ke Planning →</button></div>`;
+      }
+      const dkTotal = isPlanDiagnosticPack(exam.pack) && exam.dontKnow ? exam.dontKnow.filter(Boolean).length : 0;
+      const emptyOnly = Math.max(0, r.empty - dkTotal);
+      const tailNote = !isFinal && (dkTotal || emptyOnly)
+        ? ` (${dkTotal ? `${dkTotal} Tidak Tau` : ''}${dkTotal && emptyOnly ? ', ' : ''}${emptyOnly ? `${emptyOnly} kosong` : ''} otomatis masuk prioritas belajar.)`
+        : '';
+      return `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
           <b>${isFinal ? 'Try Out Final Planning Selesai!' : `Peta Kelemahan Hari ${exam.pack.planDay} Diperbarui!`}</b>
           ${snap?.summary ? `<p class="mt-1">${esc(snap.summary)}${tailNote}</p>` : ''}
           <div class="mt-2 flex flex-wrap gap-2">
@@ -8701,15 +8833,15 @@ function openResult({ animate = false } = {}) {
             ${isFinal && planCfg ? '<button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.planFinishWeakness()">✓ Sudahi Planning</button>' : ''}
           </div>
         </div>`;
-      })()}
+    })()}
       ${(() => {
-        const hs = exam.pack.hotsStep;
-        if (!hs) return '';
-        const stList = hotsStepsFor(hs.cat);
-        const curSt = stList.find(s => s.id === hs.id);
-        const nextSt = curSt ? stList[curSt.no] : null;
-        const qualified = curSt && curSt.done;
-        return `<div class="rounded-xl border ${qualified ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950'} p-3 text-xs">
+      const hs = exam.pack.hotsStep;
+      if (!hs) return '';
+      const stList = hotsStepsFor(hs.cat);
+      const curSt = stList.find(s => s.id === hs.id);
+      const nextSt = curSt ? stList[curSt.no] : null;
+      const qualified = curSt && curSt.done;
+      return `<div class="rounded-xl border ${qualified ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950'} p-3 text-xs">
           <b>${qualified ? `✓ ${esc(hs.cat)} HOTS Step ${hs.no} Tuntas!` : `⚠ ${esc(hs.cat)} HOTS Step ${hs.no} Belum Tuntas`}</b>
           <p class="mt-1">${qualified ? (nextSt ? `Skor tercatat ke Statistik Nilai HOTS &amp; <b>Step ${nextSt.no} (${nextSt.qids.length} soal · ${nextSt.minutes} mnt)</b> sekarang terbuka!` : `Seluruh Step ${esc(hs.cat)} saat ini telah tuntas dan terekam di Statistik Nilai!`) : `Jawab minimal 50% soal (${Math.max(1, Math.ceil(exam.qs.length * 0.5))} dari ${exam.qs.length} soal) agar Step ini tuntas dan membuka Step berikutnya.`}</p>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -8717,28 +8849,28 @@ function openResult({ animate = false } = {}) {
             <button type="button" class="btn btn-outline btn-xs font-bold" onclick="App.exitToList()">Lihat Jalur Step ${esc(hs.cat)}</button>
           </div>
         </div>`;
-      })()}
+    })()}
       ${(() => {
-        if (!isTrikPack(exam.pack)) return '';
-        const theme = TRIK_THEMES[exam.pack.group];
-        const setObj = exam.pack.trikSetId ? theme?.sets.find(s => s.id === exam.pack.trikSetId) : null;
-        const st = setObj ? trikSetStats(exam.pack.group, setObj) : null;
-        const ts = !setObj ? trikThemeStats(exam.pack.group) : null;
-        const wrongCount = st ? st.wrong : (ts ? ts.wrongQ : 0);
-        const doneLabel = st ? `${st.done}/${st.total} soal dikerjakan · ${st.correct} benar` : `${ts.doneQ}/${ts.totalQ} soal dikerjakan · ${ts.correctQ} benar`;
-        return `<div class="trik-result-banner ${wrongCount ? 'is-weak' : 'is-ok'}">
+      if (!isTrikPack(exam.pack)) return '';
+      const theme = TRIK_THEMES[exam.pack.group];
+      const setObj = exam.pack.trikSetId ? theme?.sets.find(s => s.id === exam.pack.trikSetId) : null;
+      const st = setObj ? trikSetStats(exam.pack.group, setObj) : null;
+      const ts = !setObj ? trikThemeStats(exam.pack.group) : null;
+      const wrongCount = st ? st.wrong : (ts ? ts.wrongQ : 0);
+      const doneLabel = st ? `${st.done}/${st.total} soal dikerjakan · ${st.correct} benar` : `${ts.doneQ}/${ts.totalQ} soal dikerjakan · ${ts.correctQ} benar`;
+      return `<div class="trik-result-banner ${wrongCount ? 'is-weak' : 'is-ok'}">
           <b>${wrongCount ? `⚠ Kelemahan ${esc(setObj ? setObj.title : theme.name)}: ${wrongCount} soal salah` : `✓ Mantap! Tidak ada soal salah tersisa`}</b>
           <p class="mt-1">Progres saat ini: ${doneLabel}${wrongCount ? ` · <b>${wrongCount} salah</b> siap diulang` : ''}.</p>
           ${wrongCount ? `<div class="mt-2"><button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.startTrikWrongFromResult()">🔁 Ulangi Yang Salah (${wrongCount} soal)</button></div>` : ''}
         </div>`;
-      })()}
+    })()}
       ${weakHtml}
       ${focusAttempt()?.session === exam.sessionId && focusAttempt()?.best ?
-        '<button type="button" class="btn btn-outline btn-sm" onclick="App.exitToList(\'#/\')">Lihat Fokus Hari Ini</button>' : ''}
+      '<button type="button" class="btn btn-outline btn-sm" onclick="App.exitToList(\'#/\')">Lihat Fokus Hari Ini</button>' : ''}
       ${reviewSummary('sesi')}
       ${exam.pack.measureDay ? `<p class="text-sm">${measurement?.invalid
-        ? 'Sesi ini tercatat di Laporan Harian. Siapkan siklus baru di Planning untuk mendapatkan skor yang bisa dibandingkan.'
-        : 'Lihat selisih ke target dan fokus belajar di Planning.'}</p>` : ''}
+      ? 'Sesi ini tercatat di Laporan Harian. Siapkan siklus baru di Planning untuk mendapatkan skor yang bisa dibandingkan.'
+      : 'Lihat selisih ke target dan fokus belajar di Planning.'}</p>` : ''}
       ${exam.pack.skillReview ? '<button class="btn btn-outline btn-sm" onclick="App.openSkillReviews()">Lihat jadwal uji ulang</button>' : ''}
       <details class="ui-result-details">
         <summary>Alat hasil</summary>
@@ -8862,9 +8994,9 @@ function ask(o) {
     const ok = $('#confirm-ok'), ca = $('#confirm-cancel');
     ok.textContent = o.ok || 'Ya'; ok.className = 'btn ' + (o.danger ? 'btn-error text-white' : 'btn-primary');
     let done = false;
-  const fin = v => { if (done) return; done = true; if (d.open) d.close(); res(v); };
-  ok.onclick = () => fin(true); ca.onclick = () => fin(false);
-  d.onclose = () => { if (!d.open) fin(false); };
+    const fin = v => { if (done) return; done = true; if (d.open) d.close(); res(v); };
+    ok.onclick = () => fin(true); ca.onclick = () => fin(false);
+    d.onclose = () => { if (!d.open) fin(false); };
     d.showModal();
   });
 }
@@ -8923,10 +9055,10 @@ function openStart(key) {
   const resetDateNotice = hasPrevDate
     ? `<div class="ui-date-reset-notice mt-3">
          <b>📅 Terakhir selesai: ${esc(packDateFmt.format(prevRes.last.date))}.</b> ${isDiag
-           ? 'Jika Anda melanjutkan konfirmasi pemetaan dan mulai mengerjakan ulang, tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'
-           : existingSame
-             ? 'Jika Anda menekan <b>Mulai Baru dari Nol</b>, progres tersimpan dan tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Lanjutkan Progres Sebelumnya</b> atau <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'
-             : 'Jika Anda menekan <b>Ulangi &amp; Reset Tanggal</b>, tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'}
+      ? 'Jika Anda melanjutkan konfirmasi pemetaan dan mulai mengerjakan ulang, tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'
+      : existingSame
+        ? 'Jika Anda menekan <b>Mulai Baru dari Nol</b>, progres tersimpan dan tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Lanjutkan Progres Sebelumnya</b> atau <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'
+        : 'Jika Anda menekan <b>Ulangi &amp; Reset Tanggal</b>, tanggal pada kartu paket ini akan direset hingga pengerjaan ulang selesai. Tekan <b>Batal</b> untuk membiarkan tanggal tetap seperti semula.'}
        </div>`
     : '';
   const draftNoticeHtml = existingSame
@@ -8936,11 +9068,11 @@ function openStart(key) {
          <button type="button" class="btn btn-warning btn-sm mt-2 w-full font-extrabold" onclick="App.resumeExamFromStart('${esc(p.key)}')">▶ Lanjutkan Progres Sebelumnya</button>
        </div>`
     : existingOther
-    ? `<div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-950">
+      ? `<div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-950">
          <b>📌 Sesi lain tersimpan:</b> ${esc(existingOther.pack.title)} (${existingOther.handled}/${existingOther.total} soal). Sesi tersebut tetap aman di daftar Lanjutkan Beranda.
          <div class="mt-1.5"><button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.resumeExamFromStart('${esc(existingOther.pack.key)}')">▶ Lanjutkan Sesi Itu</button></div>
        </div>`
-    : '';
+      : '';
   d.innerHTML = `
   <div class="modal-box max-w-md">
     <h3 class="text-xl font-extrabold text-neutral">${esc(p.title)}</h3>
@@ -8974,7 +9106,8 @@ function openStart(key) {
         <span><span class="block text-sm font-semibold text-neutral">Mode CAT BKN Ketat</span><span class="text-xs text-base-content/60">Acak urutan opsi A–E, sembunyikan skor langsung saat ujian, tanpa tombol jeda waktu.</span></span>
         <input type="checkbox" id="st-strict" class="toggle toggle-secondary shrink-0" ${defStrict ? 'checked' : ''} onchange="if(this.checked && $('#st-instant')) $('#st-instant').checked=false">
       </label>
-    </div>`; })()}
+    </div>`;
+    })()}
     <div class="modal-action act-stack">
       <button class="btn btn-ghost" onclick="$('#dlg-start').close()">Batal</button>
       ${existingSame && timedMeasurement(p) ? '' : `<button class="btn ${existingSame ? 'btn-outline' : 'btn-primary'}" data-pack-key="${escText(p.key)}" onclick="App.confirmStart(this.dataset.packKey)">${isDiag ? 'Lanjut Konfirmasi Pemetaan' : (existingSame ? 'Mulai Baru dari Nol' : hasPrevDate ? 'Ulangi & Reset Tanggal' : 'Mulai ujian')} ${icon('arrowR', 'h-4 w-4')}</button>`}
@@ -9289,7 +9422,7 @@ const App = {
     try {
       if (document.fullscreenElement) document.exitFullscreen?.();
       else document.documentElement?.requestFullscreen?.();
-    } catch (_) {}
+    } catch (_) { }
   },
   openNonCat(tab, role = null) { window.KemenSuite?.openNonCat(tab, role); },
   openCalc(skdScore, skbScore, nonCatScore) { window.KemenSuite?.openCalc(skdScore, skbScore, nonCatScore); },
@@ -9472,8 +9605,8 @@ const App = {
     const empty = exam.answers.filter((a, i) => a === null && !(isDiag && exam.dontKnow && exam.dontKnow[i])).length;
     const text = isDiag
       ? (dkCount || empty
-          ? `${dkCount ? `Ada ${dkCount} soal ditandai Tidak Tau` : ''}${dkCount && empty ? ' dan ' : ''}${empty ? `${empty} soal belum dijawab` : ''}. Materi terkait otomatis menjadi fokus utama jadwal belajar Anda.`
-          : 'Semua soal terjawab (pastikan tidak ada tebakan acak). Akhiri tes dan susun peta kelemahan + Recall sekarang?')
+        ? `${dkCount ? `Ada ${dkCount} soal ditandai Tidak Tau` : ''}${dkCount && empty ? ' dan ' : ''}${empty ? `${empty} soal belum dijawab` : ''}. Materi terkait otomatis menjadi fokus utama jadwal belajar Anda.`
+        : 'Semua soal terjawab (pastikan tidak ada tebakan acak). Akhiri tes dan susun peta kelemahan + Recall sekarang?')
       : (empty ? `Masih ada ${empty} soal yang belum dijawab. Soal kosong bernilai 0.` : 'Semua soal sudah dijawab. Lihat hasil sekarang?');
     const ok = await ask({
       title: isDiag ? 'Akhiri tes pemetaan?' : 'Akhiri ujian?',
@@ -9706,9 +9839,9 @@ const App = {
     }
     const back = exam.pack.plan ? '#/planning'
       : exam.pack.returnHash ? exam.pack.returnHash
-      : exam.pack.group === 'MATERI' ? '#/materi'
-      : exam.pack.mode === 'SKB' ? '#/skb/' + exam.pack.group
-      : exam.pack.mode === 'SKD' ? '#/skd' : '#/';
+        : exam.pack.group === 'MATERI' ? '#/materi'
+          : exam.pack.mode === 'SKB' ? '#/skb/' + exam.pack.group
+            : exam.pack.mode === 'SKD' ? '#/skd' : '#/';
     if (Object.hasOwn(SKD_GROUPS, exam.pack.group)) ui.skdTab = exam.pack.group;
     exam = null;
     toast(deferred ? 'Tryout ditunda. Pilih Lanjutkan pada kartu paket.' : 'Progres disimpan. Pilih Lanjutkan untuk kembali ke soal.');
@@ -9745,9 +9878,9 @@ const App = {
     clearExamDraft();
     const back = returnHash || (exam && exam.pack.plan ? '#/planning'
       : exam && exam.pack.returnHash ? exam.pack.returnHash
-      : exam && exam.pack.group === 'MATERI' ? '#/materi'
-      : exam && exam.pack.mode === 'SKB' ? '#/skb/' + exam.pack.group
-      : exam && exam.pack.mode === 'SKD' ? '#/skd' : '#/');
+        : exam && exam.pack.group === 'MATERI' ? '#/materi'
+          : exam && exam.pack.mode === 'SKB' ? '#/skb/' + exam.pack.group
+            : exam && exam.pack.mode === 'SKD' ? '#/skd' : '#/');
     if (exam && exam.pack.mode === 'SKD' && !exam.pack.measureDay) ui.skdTab = exam.pack.group;
     exam = null;
     go(back);
@@ -9928,7 +10061,7 @@ function init() {
   // db_skd_extra.js kini dimuat sinkron dari index.html agar langsung siap offline;
   // db_skb_extra.js tetap opsional bila pengguna menambahkan bank soal tambahan lokal.
   ['./db/skb/db_skb_extra.js'].forEach(src => {
-    const s = document.createElement('script'); s.src = src; s.async = true; s.onerror = () => {};
+    const s = document.createElement('script'); s.src = src; s.async = true; s.onerror = () => { };
     document.head.appendChild(s);
   });
   function updateBankIndex() {
