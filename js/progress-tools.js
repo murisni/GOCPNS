@@ -6,6 +6,7 @@
   const logKey = 'cpns_daily_log_v1';
   const measureKey = 'cpns_measure_v1';
   const reviewKey = 'cpns_skill_review_v1';
+  const skillWindow = 5;
   const labels = {
     konsep: 'Konsep belum kuat',
     baca: 'Salah membaca soal',
@@ -18,6 +19,19 @@
     TIU: { silogisme: 4, induktif: 3, analitis: 3, berhitung: 5, deret: 4, perbandingan: 4, cerita: 4, serial: 3, 'analogi-gambar': 2, matriks: 3 },
     TKP: { pelayanan: 8, jejaring: 8, 'sosial-budaya': 7, 'adaptasi-tik': 7, profesionalisme: 8, antiradikalisme: 7 }
   };
+  // Batasi rincian per kompetensi agar riwayat yang disinkronkan tetap ringkas.
+  function trimTryoutSkills(history) {
+    const counts = Object.create(null);
+    return history.slice().reverse().map(record => {
+      if (!record.skills) return record;
+      const { skills, ...rest } = record;
+      const recent = Object.fromEntries(Object.entries(skills).filter(([cat]) => {
+        counts[cat] = (counts[cat] || 0) + 1;
+        return counts[cat] <= skillWindow;
+      }));
+      return Object.keys(recent).length ? { ...rest, skills: recent } : rest;
+    }).reverse();
+  }
   function dateKey(value = Date.now()) {
     const d = new Date(value);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -144,6 +158,6 @@
   }
   window.CPNSProgress = {
     days, minutes, edition, logKey, measureKey, reviewKey, labels, blueprint,
-    dateKey, dateOffset, calendarDay, optionShape, isMeasureCandidate, measuredForms, mergeDaily
+    dateKey, dateOffset, calendarDay, optionShape, isMeasureCandidate, measuredForms, mergeDaily, skillWindow, trimTryoutSkills
   };
 })();

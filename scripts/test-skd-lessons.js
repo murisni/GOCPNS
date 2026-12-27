@@ -1704,7 +1704,8 @@ vm.runInContext(String.raw`
     const skbPath = activeSkbBucket() ? '#/skb/' + activeSkbBucket() : '#/profil';
     assert.ok(rendered.includes('href="' + skbPath + '"'));
     renderHome();
-    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 10);
+    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 11);
+    assert.match(rendered, /href="#\/non-kisi"[\s\S]*?<\/a>\s*<a class="home-launcher-item" href="#\/kelemahan"/);
     assert.ok(rendered.includes('href="#/non-kisi"') && rendered.includes('Non Kisi-Kisi'));
     assert.deepEqual(NAV_MAIN.map(item => item[1]), ['Beranda', 'Materi', 'Tryout', 'Planning']);
     assert.match(rendered, /href="#\/planning">Ukur skor awal/);
@@ -2230,6 +2231,7 @@ vm.runInContext(String.raw`
     assert.equal(first.date, date);
     assert.ok(first.weakComplete && first.weak.length > 5);
     assert.equal(first.weak.reduce((n, row) => n + row.empty, 0), 109);
+    assert.equal(Object.values(examHistory[0].skills.TIU).reduce((sum, row) => sum + row[2], 0), 35);
     assert.deepEqual([...new Set(first.weak.map(w => w.cat))].sort(), ['TIU', 'TKP', 'TWK']);
     assert.equal(Object.values(reviews).flatMap(r => r.issues).filter(row => row.empty).length, 109);
     const key = HISTORY_KEY;
@@ -2237,7 +2239,24 @@ vm.runInContext(String.raw`
     for (const inputs of [[legacy, examHistory[0]], [examHistory[0], legacy]]) {
       const synced = Auth.testMerge({ [key]: [inputs[0]] }, { [key]: [inputs[1]] })[key][0];
       assert.equal(synced.weak.reduce((n, row) => n + row.empty, 0), 109);
+      assert.deepEqual(synced.skills, examHistory[0].skills);
     }
+    const resultActions = $('#dlg-result').innerHTML.split('class="study-tryout-actions"')[1];
+    assert.match(resultActions, /Ulangi[\s\S]*Tinjau Pembahasan[\s\S]*Keluar/);
+    assert.doesNotMatch(resultActions, />Paket<\/button>/);
+    const fullRun = examHistory[0];
+    const tiuRun = { id: 'to-khusus-tiu', group: 'SKD_TIU', date: date + 1, max: 150, score: 120,
+      skills: { TIU: { silogisme: [25, 25, 0] } } };
+    const sameTiu = { ...tiuRun, date: date + 2, max: 175, score: 140 };
+    assert.equal(skdSectionSeries('TIU', [fullRun, tiuRun, sameTiu]).at(-1).score, 80);
+    assert.equal(skdSectionSeries('TIU', [fullRun, tiuRun]).at(-1).score, 80);
+    assert.match(profileSectionCard('TIU', [fullRun, tiuRun]), /href="#\/kelemahan\/TIU"/);
+    assert.equal(skdTopicOverview('TIU', [tiuRun]).find(row => row.title === 'Silogisme dan logika').status, 'ready');
+    assert.equal(skdTopicOverview('TIU', [fullRun]).find(row => row.title === 'Silogisme dan logika').status, 'weak');
+    assert.ok(skdTopicOverview('TIU', [fullRun]).filter(row => row.status === 'weak').every(row => row.material));
+    const older = progressTools.trimTryoutSkills(Array.from({ length: 9 }, () => tiuRun));
+    assert.equal(older.filter(run => run.skills).length, progressTools.skillWindow);
+    assert.ok(canDeferTryout(pack) && !canDeferTryout({ ...pack, measureDay: 1 }));
     assert.match($('#dlg-result').innerHTML, /TIU · \d+ topik · 35 soal kosong/);
     assert.match($('#dlg-result').innerHTML, /27 Des 2026/);
     openPackDetail(pack.key);

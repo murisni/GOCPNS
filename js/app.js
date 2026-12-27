@@ -118,7 +118,7 @@ const LESSON_DRAFT_KEY = 'cpns_lesson_draft_v1';
 const RK_DRAFT_KEY = 'cpns_rk_draft_v1';
 const draftStore = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (_) {} }
 };
 const THEME_KEY = 'cpns_theme_v1';
@@ -2252,7 +2252,7 @@ let exam = null;         // sesi ujian aktif
 let timerHandle = null;
 
 const ROUTES = {
-  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi
+  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi, kelemahan: renderSkdInsights
 };
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -2726,7 +2726,8 @@ function renderHome() {
     { label: 'Flashcard', ic: 'puzzle', tone: 'sage', action: "App.openFlashcards('UNREAD')" },
     { label: 'Bank salah', ic: 'bookmark', tone: 'sky', action: 'App.openVault()' },
     { label: 'Alat belajar', ic: 'grid', tone: 'sage', action: "App.openHomePanel('tools')", panel: true },
-    { label: 'Non Kisi-Kisi', ic: 'archive', tone: 'slate', href: '#/non-kisi', count: NON_KISI_BANK.length + NON_KISI_MATERI.length }
+    { label: 'Non Kisi-Kisi', ic: 'archive', tone: 'slate', href: '#/non-kisi', count: NON_KISI_BANK.length + NON_KISI_MATERI.length },
+    { label: 'Kelemahan', ic: 'flag', tone: 'clay', href: '#/kelemahan' }
   ];
   const saved = rkSavedSummary().saved.length;
   shell('', `
@@ -2924,6 +2925,12 @@ function packPartChips(parts, isFull, clsPrefix = 'ui-package-part', prevParts =
 function packCards(packs, drafts = examDraftsByPack()) {
   return packs.map(pack => packCard(pack, drafts)).join('');
 }
+function tryoutStartButton(pack, drafts, label, className) {
+  const draft = drafts.get(pack.key);
+  const action = draft ? 'resumeExamDraft' : 'openStart';
+  return `<button type="button" class="${className}" data-pack-key="${escText(pack.key)}" onclick="App.${action}(this.dataset.packKey)"
+    ${draft ? `aria-label="Lanjutkan ${escText(pack.title)}"` : ''}>${draft ? 'Lanjutkan · ' + draft.handled + '/' + draft.total : label}</button>`;
+}
 function packCard(p, drafts) {
   const rKey = editionKey(p.key, p.edition);
   const r = p.nonKisi ? nonKisiResults[rKey] : results[rKey];
@@ -2932,6 +2939,7 @@ function packCard(p, drafts) {
   const display = r?.last && Number.isFinite(r.last.score)
     ? r.last
     : (r?.best && Number.isFinite(r.best.score) && r.best.score >= 0 ? r.best : null);
+  const showResult = Boolean(display && !act);
   const max = display?.max || r?.best?.max || total * 5;
   const pct = display ? Math.max(0, Math.min(100, Math.round(display.score / max * 100))) : 0;
   const duration = p.minutes ? ` · ${p.minutes} menit` : '';
@@ -2950,22 +2958,22 @@ function packCard(p, drafts) {
   const showBest = Boolean(r?.best && Number.isFinite(r.best.score) && r.best.score >= 0 && display && r.best.score !== display.score);
   const bodyHtml = `
     <h3>${esc(p.title)}</h3>
-    <p>${total} soal${duration}${act ? ` · ${act.handled}/${act.total} terjawab` : ''}</p>
-    ${dateBadge}
-    ${display ? `<div class="ui-package-best">
+    <p>${total} soal${duration}</p>
+    ${act ? `<span class="ui-package-date is-reset">${act.handled}/${act.total} terjawab · soal ${act.idx + 1}${act.remaining != null ? ' · sisa ' + fmtClock(act.remaining) : ''}</span>` : dateBadge}
+    ${showResult ? `<div class="ui-package-best">
       <span>${showBest ? `Terbaru (terbaik ${r.best.score})` : 'Skor'}</span><b>${display.score}/${max}</b>
       <progress class="progress progress-primary" value="${pct}" max="100" aria-label="Persentase skor"></progress>
     </div>${partRow}<span class="ui-package-hint">Ketuk untuk lihat rincian &amp; kelemahan →</span>` : ''}`;
   return `
-  <article class="ui-package${display ? ' is-done' : ''}">
-    ${display
+  <article class="ui-package${showResult ? ' is-done' : ''}">
+    ${showResult
       ? `<button type="button" class="ui-package-head" data-pack-key="${safeKey}" onclick="App.openPackDetail(this.dataset.packKey)" aria-label="Lihat hasil ${escText(p.title)}">${bodyHtml}</button>`
       : `<div class="ui-package-head">${bodyHtml}</div>`}
     <div class="ui-package-actions">
-      ${display ? `<button type="button" class="btn btn-sm btn-ghost" data-pack-key="${safeKey}" onclick="App.openPackDetail(this.dataset.packKey)">Lihat Hasil</button>` : ''}
+      ${showResult ? `<button type="button" class="btn ui-package-result" data-pack-key="${safeKey}" onclick="App.openPackDetail(this.dataset.packKey)">${icon('clipboard', 'h-4 w-4')} Lihat Hasil</button>` : ''}
       ${act
-        ? `<button type="button" class="btn btn-sm btn-primary" data-pack-key="${safeKey}" onclick="App.resumeExamDraft(this.dataset.packKey)">Lanjutkan</button>`
-        : `<button type="button" class="btn btn-sm ${display ? 'btn-outline' : 'btn-primary'}" data-pack-key="${safeKey}" onclick="App.openStart(this.dataset.packKey)">${display ? 'Ulangi' : 'Mulai'}</button>`}
+        ? `<button type="button" class="btn btn-primary ui-package-resume" data-pack-key="${safeKey}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>`
+        : `<button type="button" class="btn ${showResult ? 'ui-package-retry' : 'btn-primary'}" data-pack-key="${safeKey}" onclick="App.openStart(this.dataset.packKey)">${showResult ? icon('refresh', 'h-4 w-4') + ' Ulangi' : 'Mulai'}</button>`}
     </div>
   </article>`;
 }
@@ -3197,10 +3205,10 @@ function renderSkd() {
           </div>
           <div class="study-card-actions">
             <button type="button" class="btn btn-sm border-0 bg-white/20 text-white" onclick="App.openAnalytics('SKD_FULL')">📈 Lihat Tren</button>
-            ${hr ? `<button type="button" class="btn btn-sm border-0 bg-white/20 text-white" data-pack-key="${escText(hp.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Hasil Visual</button>` : ''}
-            ${ur ? `<button type="button" class="btn btn-sm border-0 bg-white/20 text-white" data-pack-key="${escText(up.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Hasil Wacana</button>` : ''}
-            <button type="button" class="btn btn-sm border-0 bg-white/95 font-extrabold text-indigo-700 hover:bg-white" onclick="App.openStart('SKD_ULTRA-1')">📜 Wacana Panjang</button>
-            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('SKD_HOTS-1')">${icon('play', 'h-5 w-5')} ${hr ? 'Ulangi Tryout Visual' : 'Mulai Tryout Visual'}</button>
+            ${hr && !drafts.has(hp.key) ? `<button type="button" class="btn btn-sm ui-package-result" data-pack-key="${escText(hp.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Hasil Visual</button>` : ''}
+            ${ur && !drafts.has(up.key) ? `<button type="button" class="btn btn-sm ui-package-result" data-pack-key="${escText(up.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Hasil Wacana</button>` : ''}
+            ${tryoutStartButton(up, drafts, '📜 Wacana Panjang', 'btn btn-sm bg-white/95 font-extrabold text-indigo-700 hover:bg-white')}
+            ${tryoutStartButton(hp, drafts, icon('play', 'h-5 w-5') + (hr ? ' Ulangi Tryout Visual' : ' Mulai Tryout Visual'), 'lx-btn lx-gold sm:w-auto shrink-0 px-4')}
           </div>
         </div>
       </div>`;
@@ -3218,8 +3226,8 @@ function renderSkd() {
             <p class="mt-0.5 text-xs text-slate-600">${esc(up.compose)}${ur ? ` · Terbaru: <b class="text-indigo-700">${uLast.score}</b> (${esc(uDate)}${uBest})` : ''}</p>
           </div>
           <div class="study-card-actions">
-            ${ur ? `<button type="button" class="btn btn-sm btn-outline" data-pack-key="${escText(up.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Lihat Hasil</button>` : ''}
-            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${up.key}')">${icon('play', 'h-5 w-5')} ${ur ? 'Ulangi latihan' : 'Mulai latihan'}</button>
+            ${ur && !drafts.has(up.key) ? `<button type="button" class="btn btn-sm ui-package-result" data-pack-key="${escText(up.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Lihat Hasil</button>` : ''}
+            ${tryoutStartButton(up, drafts, icon('play', 'h-5 w-5') + (ur ? ' Ulangi latihan' : ' Mulai latihan'), 'lx-btn lx-gold sm:w-auto shrink-0 px-4')}
           </div>
         </div>
       </div>`;
@@ -3354,6 +3362,7 @@ function renderSkb(rawKey) {
   }
 
   const m = skbMeta(key), packs = packsFor(key), pref = targetPreference();
+  const drafts = examDraftsByPack();
   const fullPack = skbFullPack(key), fullRes = fullPack ? results[fullPack.key] : null;
   const nDone = packs.filter(p => results[p.key]).length;
   const pct = packs.length ? Math.round(nDone / packs.length * 100) : 0;
@@ -3373,8 +3382,8 @@ function renderSkb(rawKey) {
             ${fullRes ? `<div class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-xl bg-white/15 px-3 py-1 text-xs font-bold">Terbaru: ${fLast.score}/${fMax} (${fPct}%)${fBest} · ${esc(fDate)}</div>` : ''}
           </div>
           <div class="study-card-actions">
-            ${fullRes ? `<button type="button" class="btn btn-sm border-0 bg-white/20 text-white" data-pack-key="${escText(fullPack.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Lihat Hasil</button>` : ''}
-            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" data-pack-key="${escText(fullPack.key)}" onclick="App.openStart(this.dataset.packKey)">${icon('play', 'h-5 w-5')} ${fullRes ? 'Ulangi Simulasi Penuh' : 'Mulai Simulasi CAT'}</button>
+            ${fullRes && !drafts.has(fullPack.key) ? `<button type="button" class="btn btn-sm ui-package-result" data-pack-key="${escText(fullPack.key)}" onclick="App.openPackDetail(this.dataset.packKey)">Lihat Hasil</button>` : ''}
+            ${tryoutStartButton(fullPack, drafts, icon('play', 'h-5 w-5') + (fullRes ? ' Ulangi Simulasi Penuh' : ' Mulai Simulasi CAT'), 'lx-btn lx-gold sm:w-auto shrink-0 px-4')}
           </div>
         </div>
       </div>`;
@@ -3434,8 +3443,8 @@ function renderSkb(rawKey) {
           </div>
           <div class="study-card-actions">
             <a class="btn btn-sm btn-outline" href="#/materi/${guideId}">Buka peta belajar</a>
-            <button type="button" class="btn btn-sm btn-primary" onclick="App.openStart('${cases.key}')">Latih ${cases.questions.length} kasus CAT</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="App.openStart('${ti.key}')">Latih ${ti.questions.length} kasus TI</button>
+            ${tryoutStartButton(cases, drafts, `Latih ${cases.questions.length} kasus CAT`, 'btn btn-sm btn-primary')}
+            ${tryoutStartButton(ti, drafts, `Latih ${ti.questions.length} kasus TI`, 'btn btn-sm btn-primary')}
           </div>
         </div>
         <div class="mt-3">
@@ -3459,7 +3468,7 @@ function renderSkb(rawKey) {
             </div>
           </div>
           <div class="study-card-actions">
-            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ap.key}')">${icon('play', 'h-5 w-5')} ${ar ? 'Ulangi Paket BPKP' : `Latih ${ap.questions.length} Soal BPKP`}</button>
+            ${tryoutStartButton(ap, drafts, icon('play', 'h-5 w-5') + (ar ? ' Ulangi Paket BPKP' : ` Latih ${ap.questions.length} Soal BPKP`), 'lx-btn lx-gold sm:w-auto shrink-0 px-4')}
           </div>
         </div>
       </div>
@@ -3487,7 +3496,7 @@ function renderSkb(rawKey) {
           </div>
           <div class="flex flex-wrap gap-2">
             <a class="btn btn-sm btn-outline" href="#/materi/aud-bpkp-psikotes-v72">Materi Psikotes</a>
-            <button type="button" class="btn btn-sm btn-outline" onclick="App.openStart('${pp.key}')">Latihan Awal · ${pp.questions.length} Soal</button>
+            ${tryoutStartButton(pp, drafts, `Latihan Awal · ${pp.questions.length} Soal`, 'btn btn-sm btn-outline')}
             <button type="button" class="btn btn-sm btn-outline" onclick="App.openNonCat('psikotes', 'SKB_AUDITOR')">Refleksi kepribadian</button>
           </div>
         </div>
@@ -3512,7 +3521,7 @@ function renderSkb(rawKey) {
           </div>
           <div class="study-card-actions">
             <button type="button" class="btn btn-sm btn-outline rounded-xl font-bold" onclick="App.openNonCat('wawancara', 'SKB_PERKANTORAN')">🎙️ Lab Wawancara &amp; In-Basket</button>
-            <button type="button" class="lx-btn lx-gold sm:w-auto shrink-0 px-4" onclick="App.openStart('${ppk.key}')">${icon('play', 'h-5 w-5')} ${pkr ? 'Ulangi Paket Kemenkum' : `Latih ${ppk.questions.length} Soal`}</button>
+            ${tryoutStartButton(ppk, drafts, icon('play', 'h-5 w-5') + (pkr ? ' Ulangi Paket Kemenkum' : ` Latih ${ppk.questions.length} Soal`), 'lx-btn lx-gold sm:w-auto shrink-0 px-4')}
           </div>
         </div>
       </div>`;
@@ -3520,7 +3529,7 @@ function renderSkb(rawKey) {
     ${nonCatPanel}
     ${skbRkRow ? `<div class="mb-3">${skbRkRow}</div>` : ''}
     ${packs.length ? `<div class="mb-4 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="lx-track !h-2.5"><div class="lx-fill" style="width:${pct}%"></div></div><span class="shrink-0 text-xs font-bold text-slate-600">${nDone} dari ${packs.length} paket reguler</span></div>` : ''}
-    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">${packCards(packs)}</div>
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">${packCards(packs, drafts)}</div>
     ${firstTopic
       ? `<div class="mt-6 flex flex-wrap items-center gap-3 rounded-3xl border-2 border-b-4 border-teal-200 bg-teal-50 p-4"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-500 text-white">${icon('book', 'h-6 w-6')}</span><div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-slate-900">Belum hafal kisi-kisi ${esc(m.short)}?</div><div class="mt-0.5 text-xs text-slate-600">Baca Rangkuman Global SKB ${esc(m.short)} atau mulai langkah belajar materinya.</div></div><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-outline btn-sm rounded-xl font-bold" onclick="App.rangkumanGlobal('${esc(key)}')">Rangkuman Global</button><a class="btn btn-accent btn-sm shrink-0 rounded-xl font-bold text-white" href="#/materi/skb">Materi ${esc(m.short)}</a></div></div>` : ''}
   `);
@@ -4121,7 +4130,8 @@ function renderProfil(scopeOverride = null) {
   const name = preferred.name || usr || 'Peserta CPNS';
   const initials = Array.from(name.trim().split(/\s+/).slice(0, 2), part => Array.from(part)[0] || '').join('').toLocaleUpperCase('id') || 'GO';
   const jalur = activeJalur();
-  const scope = scopeOverride || (b && examHistory.some(r => r.group === b) ? b : 'SKD_FULL');
+  if (scopeOverride === 'statistik') ui.profilTab = 'stats';
+  const scope = scopeOverride === 'statistik' ? 'SKD_FULL' : scopeOverride || 'SKD_FULL';
   const isDark = themeMode === 'dark';
   const isInstant = !!store.get('cpns_instant', false);
   const pTab = ui.profilTab === 'stats' ? 'stats' : 'settings';
@@ -7383,13 +7393,14 @@ function saveExamDraft() {
   if (!exam || exam.finished) return;
   const snap = serializeExamDraft();
   if (!snap) return;
-  draftStore.set(EXAM_DRAFT_KEY, snap);
+  const primarySaved = draftStore.set(EXAM_DRAFT_KEY, snap);
   const map = loadExamDraftsMap();
   map[snap.pack.key] = snap;
   const sorted = Object.entries(map).sort((a, b) =>
     Number(Boolean(b[1].pack.auditorMeasure)) - Number(Boolean(a[1].pack.auditorMeasure)) ||
     (b[1].savedAt || 0) - (a[1].savedAt || 0)).slice(0, 8);
-  draftStore.set(EXAM_DRAFTS_KEY, Object.fromEntries(sorted));
+  const listSaved = draftStore.set(EXAM_DRAFTS_KEY, Object.fromEntries(sorted));
+  return primarySaved || listSaved;
 }
 function clearExamDraft(targetKey = null) {
   if (targetKey === '__ALL__') {
@@ -7423,18 +7434,12 @@ function clearExamDraftIf(pred) {
   }
 }
 function loadExamDraft(packKey = null) {
-  if (packKey) {
-    const map = loadExamDraftsMap();
-    if (map[packKey]) return map[packKey];
-  }
   const d = draftStore.get(EXAM_DRAFT_KEY, null);
-  if (!d || !d.pack || !Array.isArray(d.qs) || !d.qs.length || !Array.isArray(d.answers)) return null;
-  if (isStaleMateriAssessment(d) || (d.pack.plan && (!planCfg || (d.planCfgAt || 0) !== (planCfg.at || 0)))) {
-    clearExamDraft(d.pack.key);
-    return null;
+  if (d?.pack && Array.isArray(d.qs) && d.qs.length && Array.isArray(d.answers) && (!packKey || d.pack.key === packKey)) {
+    if (isStaleMateriAssessment(d) || (d.pack.plan && (!planCfg || (d.planCfgAt || 0) !== (planCfg.at || 0)))) clearExamDraft(d.pack.key);
+    else return d;
   }
-  if (packKey && d.pack.key !== packKey) return null;
-  return d;
+  return packKey ? loadExamDraftsMap()[packKey] || null : null;
 }
 function countHandledInState(pack, answers, dontKnow, len) {
   const isDiag = isPlanDiagnosticPack(pack);
@@ -7619,6 +7624,8 @@ function paintTimer() {
   if (p) p.innerHTML = paceHtml();
 }
 const showKey = () => exam.finished || (!exam.strict && exam.instant);
+const canDeferTryout = pack => ['SKD', 'SKB'].includes(pack.mode) &&
+  !timedMeasurement(pack) && !pack.forceTimed && !pack.psiAuditor && !pack.skillReview;
 
 function renderExam() {
   if (!exam && !restoreExamFromDraft({ pauseIfTimed: true, silentHash: true })) { go('#/'); return; }
@@ -7632,6 +7639,7 @@ function renderExam() {
           <div class="break-words text-xs leading-tight text-base-content/60" id="x-sub"></div>
         </div>
         <div id="x-timer" class="badge badge-lg shrink-0 gap-2 border-0 bg-base-200" role="timer" aria-label="Sisa waktu"></div>
+        ${!exam.finished && canDeferTryout(exam.pack) ? `<button id="x-defer" type="button" class="btn ui-exam-defer" onclick="App.deferTryout()">${icon('pause', 'h-4 w-4')} Tunda</button>` : ''}
         <button id="x-fs-btn" type="button" class="btn btn-ghost btn-sm hidden shrink-0 px-2 sm:inline-flex" onclick="App.toggleFullscreen()" aria-label="Mode fokus layar penuh" title="Mode fokus layar penuh">⛶ Fokus</button>
         <button class="btn btn-ghost btn-sm btn-square shrink-0" onclick="App.openMenu()" aria-label="Menu ujian">${icon('dots', 'h-5 w-5')}</button>
         <button class="btn btn-primary btn-sm hidden sm:inline-flex" id="x-finish" onclick="App.finish()"></button>
@@ -8089,7 +8097,7 @@ function profileChart(points, max, target, label, compact = false) {
     return `<path class="pf-gridline" d="M${left} ${at}H${right}"/>${compact ? '' : `<text x="2" y="${at + 4}">${value}</text>`}`;
   }).join('');
   const marks = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.score)}" r="${compact ? 3.2 : 4.5}" class="${p.repeated ? 'pf-mark pf-mark-repeat' : 'pf-mark'}">
-    <title>Percobaan ${p.no} · ${p.score}/${max}</title></circle>
+    <title>Percobaan ${p.no} · ${esc(p.detail || p.score + '/' + max)}</title></circle>
     ${compact ? '' : `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${p.no}</text>`}`).join('');
   return `<svg class="pf-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}: ${points.map(p => p.score).join(', ')} dari ${max}">
     ${grid}<path class="pf-goal" d="M${left} ${y(target)}H${right}"/>
@@ -8107,30 +8115,109 @@ function profileTopics(scope) {
   return [...counts.values()].sort((a, b) => b.weight - a.weight || b.count - a.count);
 }
 
-function profileSectionCard(key, attempts, priority) {
-  const section = PROFILE_SECTIONS[key], max = FULL_MIX[key] * 5, scope = 'SKD_' + key;
-  const series = attempts.flatMap(({ record, no }) => {
-    const item = record.parts?.[key];
-    return item?.max === max ? [{ score: item.score, no }] : [];
-  });
+const isSkdHistory = run => /^SKD_(FULL|TWK|TIU|TKP)$/.test(run?.group) &&
+  (!run.packKey?.startsWith('PLAN-') || run.max === 550) && validTimestamp(run.date) &&
+  run.max > 0 && Number.isFinite(run.score) && run.score >= 0 && run.score <= run.max;
+function skdTryoutRuns() {
+  const runs = examHistory.filter(isSkdHistory);
+  const signature = r => JSON.stringify([r.group, r.date, r.score, r.max]);
+  const recorded = new Set(runs.map(signature));
+  for (const [packKey, rec] of Object.entries(results)) {
+    const group = /^(SKD_(?:FULL|TWK|TIU|TKP))-\d+$/.exec(packKey)?.[1];
+    const last = rec?.last || rec?.best;
+    if (!group || !last) continue;
+    const row = { ...last, date: last.date ?? (rec.dateReset ? rec.prevDate : null),
+      group, packKey, packTitle: group === 'SKD_FULL' ? 'Tryout Paket ' + packKey.split('-')[1] : packKey.slice(4).replace('-', ' Paket '), legacy: true };
+    if (!isSkdHistory(row) || recorded.has(signature(row))) continue;
+    runs.push(row);
+    recorded.add(signature(row));
+  }
+  return runs.sort((a, b) => a.date - b.date);
+}
+
+function skdSectionSeries(cat, runs) {
+  return runs.flatMap(run => {
+    const part = run.parts?.[cat] || (run.group === 'SKD_' + cat ? run : null);
+    if (!part || !(part.max > 0) || !Number.isFinite(part.score) || part.score < 0 || part.score > part.max) return [];
+    return [{ points: part.score, max: part.max, score: Math.round(part.score / part.max * 100),
+      detail: `${part.score}/${part.max} · ${run.group === 'SKD_FULL' ? 'SKD lengkap' : 'Khusus ' + cat}`,
+      repeated: !independentTryout(run) }];
+  }).slice(-7).map((item, i) => ({ ...item, no: i + 1 }));
+}
+
+function profileSectionCard(key, runs, selected = false) {
+  const section = PROFILE_SECTIONS[key], max = FULL_MIX[key] * 5;
+  const series = skdSectionSeries(key, runs);
   const latest = series.at(-1);
-  const topics = profileTopics(scope).slice(0, 2);
-  return `<article class="pf-skill pf-tone-${section.accent}">
+  const target = Math.round(section.target / max * 100);
+  return `<a class="pf-skill pf-tone-${section.accent} pf-skill-link" href="#/kelemahan/${key}"${selected ? ' aria-current="page"' : ''}
+    onclick="$('#dlg-profile')?.close()">
     <div class="pf-card-top">
       <div><h4>${key}</h4><p>${section.label}</p></div>
-      ${priority ? '<span class="pf-priority">Prioritas latihan</span>' : ''}
+      ${icon('arrowR', 'h-4 w-4')}
     </div>
-    <div class="pf-skill-score">${latest ? fmtNum(latest.score) : '—'} <span>/ ${max}</span></div>
-    <p class="pf-caption">Target latihan ${section.target}/${max}${latest && series.length > 1
-      ? ' · ' + signedScore(latest.score - series.at(-2).score) + ' poin' : ''}</p>
-    ${series.length ? profileChart(series, max, section.target, 'Tren ' + key, true)
-      : '<div class="pf-skill-empty">Tercatat setelah tryout SKD lengkap</div>'}
-    ${topics.length ? `<div class="pf-topic">
-      <p>Topik yang perlu diperkuat</p>
-      <ul>${topics.map(topic => `<li>${esc(topic.label)}</li>`).join('')}</ul>
-      <button type="button" class="pf-text-btn" onclick="$('#dlg-profile')?.close(); App.openReview('${scope}')">Latih ${key} ${icon('arrowR', 'h-4 w-4')}</button>
-    </div>` : ''}
-  </article>`;
+    <div class="pf-skill-score">${latest ? fmtNum(latest.score) + '%' : '—'}</div>
+    ${latest ? `<p class="pf-caption">${esc(latest.detail)} · target ${target}%</p>` : ''}
+    ${series.length ? profileChart(series, 100, target, 'Tren ' + key, true)
+      : '<div class="pf-skill-empty">Belum ada nilai tryout</div>'}
+    <span class="pf-text-btn">Lihat topik ${key}</span>
+  </a>`;
+}
+
+function skdTopicOverview(cat, runs) {
+  const totals = new Map();
+  for (const run of runs.filter(r => r.skills?.[cat]).slice(-progressTools.skillWindow)) {
+    for (const [skill, [score, max, empty]] of Object.entries(run.skills[cat])) {
+      const row = totals.get(skill) || { score: 0, max: 0, empty: 0 };
+      row.score += score; row.max += max; row.empty += empty;
+      totals.set(skill, row);
+    }
+  }
+  return skdStudy.syllabus[cat].map(([skill, title, ...ids]) => {
+    const row = totals.get(skill);
+    const material = ids.map(id => RETIRED_SKD_TOPICS.get(id) || id).find(id => MATERI.some(t => t.id === id && t.group === cat));
+    const pct = row ? Math.round(row.score / row.max * 100) : null;
+    const status = !row ? 'unseen' : row.score / row.max < 0.8 ? 'weak' : row.max >= 25 ? 'ready' : 'sample';
+    return { ...row, title, material, pct, status };
+  });
+}
+
+function renderSkdInsights(section = '') {
+  const cat = Object.hasOwn(PROFILE_SECTIONS, section) ? section : '';
+  const runs = skdTryoutRuns();
+  const detail = cat ? (() => {
+    const scope = 'SKD_' + cat;
+    const rows = skdTopicOverview(cat, runs);
+    const heading = { weak: 'Perlu diperkuat', ready: 'Cukup mahir', sample: 'Perlu lebih banyak bukti', unseen: 'Belum ada penilaian topik' };
+    const grouped = Object.entries(heading).map(([status, name]) => {
+      const items = rows.filter(row => row.status === status).sort((a, b) => a.pct - b.pct);
+      if (!items.length) return '';
+      return `<section class="pf-skill pf-insight-topics" data-status="${status}"><h3>${name}</h3>
+        <ul>${items.map(row => `<li>
+          <div><b>${esc(row.title)}</b>
+            ${row.max ? `<small>${row.pct}% · ${row.score}/${row.max} poin dari ${row.max / 5} soal${row.empty ? ` · ${row.empty} kosong` : ''}</small>` : ''}
+          </div>
+          ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}">Pelajari</a>` : ''}
+        </li>`).join('')}</ul></section>`;
+    }).join('');
+    const prior = runs.filter(run => !run.skills?.[cat] && Array.isArray(run.weak) && run.weak.some(w => w.cat === cat)).at(-1);
+    const oldRows = prior?.weak.filter(w => w.cat === cat && MATERI.some(t => t.id === w.materiId && t.group === cat));
+    return `<h2 class="mb-2 text-lg font-extrabold">${cat} · Rincian penguasaan</h2>
+      <p class="mb-3 text-sm text-base-content/75">Dari hingga ${progressTools.skillWindow} sesi terakhir dengan rincian per topik. Cukup mahir berarti meraih minimal 80% dari sedikitnya 5 soal pada topik itu.</p>
+      <div class="pf-insight-grid">${grouped}</div>
+      ${!rows.some(row => row.max) && oldRows?.length ? `<section class="pf-skill pf-insight-legacy"><h3>Catatan dari sesi sebelumnya</h3>${resultWeaknessHTML(oldRows, scope, prior.weakComplete)}</section>` : ''}
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="#/skd/${cat}">Buka Tryout ${cat}</a>
+        ${reviewIssues(scope).length ? `<button type="button" class="btn ui-package-result" onclick="App.openReview('${scope}')">Latih soal yang perlu diulang</button>` : ''}
+      </div>`;
+  })() : '';
+  shell('kelemahan', `
+    ${breadcrumb([['#/', 'Beranda'], ['#/kelemahan', 'Kelemahan'], ...(cat ? [[null, cat]] : [])])}
+    <div id="pf-insights">
+      ${pageHead('Kelemahan SKD', 'Grafik menggabungkan nilai dari SKD lengkap dan tryout khusus. Persentase dihitung dari skor maksimum tiap sesi.', '<a href="#/profil/statistik" class="btn ui-package-result">Buka Profil</a>')}
+      <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, cat === key)).join('')}</div>
+      ${detail || '<p class="text-sm text-base-content/75">Pilih kartu TWK, TIU, atau TKP untuk membuka rincian topik dan materi.</p>'}
+    </div>`);
 }
 
 function signedScore(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n)); }
@@ -8220,6 +8307,7 @@ function profileProgressHTML(scope = 'SKD_FULL') {
   const selected = options.includes(scope) ? scope : 'SKD_FULL';
   scope = selected.split(':')[0];
   const isSkd = scope === 'SKD_FULL';
+  const skdRuns = isSkd ? skdTryoutRuns() : [];
   const max = isSkd ? 550 : selected === 'SKB_AUDITOR:500' ? 500 : Math.min(SKB_SIZE, bankLen(scope)) * 5;
   const target = isSkd ? SKD_TARGET : Math.ceil(max * SKB_TARGET);
   const comparable = examHistory.filter(r => r && r.group === scope && r.max === max && validTimestamp(r.date)).sort((a, b) => a.date - b.date);
@@ -8232,20 +8320,14 @@ function profileProgressHTML(scope = 'SKD_FULL') {
   const older = Object.entries(results).filter(([key, rec]) => key.startsWith(scope + '-') && rec.last?.date && rec.last.max === max)
     .map(([, rec]) => rec.last).sort((a, b) => b.date - a.date)[0];
   const fallback = !latest && !comparable.length && older;
-  const focus = Object.keys(PROFILE_SECTIONS).reduce((weakest, key) => {
-    const part = latest?.parts?.[key], maxPart = FULL_MIX[key] * 5;
-    if (!part || part.max !== maxPart) return weakest;
-    const gap = (PROFILE_SECTIONS[key].target - part.score) / part.max;
-    return gap > weakest.gap ? { key, gap } : weakest;
-  }, { key: null, gap: 0 }).key;
   const scopeName = isSkd ? 'SKD lengkap' : 'SKB ' + skbMeta(scope).short;
   const modeLabel = sessionModeInfo;
 
   const summary = `<div class="pf-section-head">
-    <div><h3 id="profile-tryout-title">Perkembangan tryout</h3><p>${isSkd ? 'SKD · TWK, TIU, dan TKP' : esc(scopeName)}</p></div>
+    <div><h3 id="profile-tryout-title">Perkembangan tryout</h3><p>${isSkd ? 'Tren skor total SKD lengkap' : esc(scopeName)}</p></div>
     <div class="pf-picker"><label for="profile-score-test">Jenis tes</label>
       <select id="profile-score-test" class="select select-bordered" onchange="App.showProfileProgress(this.value)">
-        ${options.map(key => `<option value="${esc(key)}"${key === selected ? ' selected' : ''}>${key === 'SKD_FULL' ? 'SKD lengkap' : key === 'SKB_AUDITOR:500' ? 'CAT Auditor · 100 soal' : 'SKB · ' + esc(skbMeta(key).short)}</option>`).join('')}
+        ${options.map(key => `<option value="${esc(key)}"${key === selected ? ' selected' : ''}>${key === 'SKD_FULL' ? 'SKD · Semua tryout' : key === 'SKB_AUDITOR:500' ? 'CAT Auditor · 100 soal' : 'SKB · ' + esc(skbMeta(key).short)}</option>`).join('')}
       </select>
     </div>
   </div>`;
@@ -8260,14 +8342,15 @@ function profileProgressHTML(scope = 'SKD_FULL') {
     <div class="pf-legend"><span class="pf-legend-goal">Target latihan</span><span>${isStrictChart ? `CAT Ketat dengan soal baru · ${scored.length} sesi (${comparable.length} total tercatat)` : 'Skor sesi tercatat · mode dan soal yang terjawab tersedia di riwayat'}</span></div>
   </div>` : `<div class="pf-empty">
     <span class="pf-empty-icon">${icon('trophy', 'h-6 w-6')}</span>
-    <div><strong>${fallback ? `Skor tersimpan ${older.score}/${max}` : 'Grafik menunggu tryout pertama'}</strong>
-      <p>${fallback ? 'Riwayat lama belum memuat data sesi lengkap. Buka kartu paket tryout untuk melihat rincian yang tersedia atau kerjakan ulang.' : 'Kerjakan satu paket tryout untuk mulai membandingkan nilai dan kelemahan dari waktu ke waktu.'}</p></div>
+    <div><strong>${fallback ? `Skor tersimpan ${older.score}/${max}` : isSkd ? 'Grafik skor total menunggu tryout lengkap' : 'Grafik menunggu tryout pertama'}</strong>
+      <p>${fallback ? 'Riwayat lama belum memuat data sesi lengkap. Buka kartu paket tryout untuk melihat rincian yang tersedia atau kerjakan ulang.' : isSkd ? 'Nilai tryout khusus TWK, TIU, dan TKP bisa dilihat pada kartu subtes dan riwayat di bawah.' : 'Kerjakan satu paket tryout untuk mulai membandingkan nilai dan kelemahan dari waktu ke waktu.'}</p></div>
     <a class="btn btn-primary btn-sm" href="${isSkd ? '#/skd' : '#/skb/' + esc(scope)}" onclick="$('#dlg-profile')?.close()">Buka tryout</a>
   </div>`;
 
   const skills = isSkd ? `<section class="pf-breakdown" aria-labelledby="profile-sections-title">
-    <div class="pf-section-head"><div><h3 id="profile-sections-title">Rincian SKD</h3><p>${isStrictChart ? 'Tren tiap bagian memakai percobaan SKD lengkap (CAT Ketat) yang sama.' : 'Menampilkan nilai terbaru dari sesi tryout SKD lengkap yang tercatat.'}</p></div></div>
-    <div class="pf-skills">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, shown, focus === key)).join('')}</div>
+    <div class="pf-section-head"><div><h3 id="profile-sections-title">Rincian SKD</h3><p>Nilai dari SKD lengkap dan tryout khusus ditampilkan sebagai persentase tiap subtes.</p></div>
+      <a href="#/kelemahan" class="btn ui-package-result" onclick="$('#dlg-profile')?.close()">Lihat Kelemahan</a></div>
+    <div class="pf-skills">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, skdRuns)).join('')}</div>
   </section>` : '';
   const topics = isSkd ? [] : profileTopics(scope).slice(0, 4);
   const weaknesses = !isSkd && topics.length ? `<section class="pf-skill">
@@ -8276,24 +8359,27 @@ function profileProgressHTML(scope = 'SKD_FULL') {
     <button class="pf-text-btn" type="button" onclick="$('#dlg-profile')?.close(); App.openReview('${esc(scope)}')">Latih kelemahan SKB ${icon('arrowR', 'h-4 w-4')}</button>
   </section>` : '';
 
+  const timelineRuns = isSkd ? skdRuns : comparable;
   const renderToCard = (record, idx) => {
-    const prev = idx > 0 ? comparable[idx - 1] : null;
+    const prev = timelineRuns.findLast((r, i) => i < idx && r.group === record.group && r.max === record.max);
     const diff = prev ? record.score - prev.score : null;
     const [mLbl, mCls] = modeLabel(record);
     const title = record.packTitle || `Percobaan ${idx + 1}`;
     const dayTag = relativeDayTag(record.date);
-    const chips = packPartChips(record.parts, isSkd, 'pf-to-part', prev?.parts || null);
+    const chips = packPartChips(record.parts, record.group === 'SKD_FULL' && record.max === 550, 'pf-to-part', prev?.parts || null);
+    const open = record.legacy ? `data-pack-key="${escText(record.packKey)}" onclick="App.openPackDetail(this.dataset.packKey)"`
+      : `data-session-id="${escText(record.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)"`;
     const weakHtml = Array.isArray(record.weak)
       ? (record.weak.length
         ? `<div class="pf-to-weak"><strong>${record.weak.length} topik perlu ditinjau${record.weakComplete ? '' : ' dalam ringkasan lama'}</strong><div class="pf-to-weak-list">${record.weak.slice(0, 3).map(w => `<span class="pf-to-weak-chip">${esc(w.sub)} · ${w.pct}%</span>`).join('')}</div></div>`
         : record.weakComplete ? '<div class="pf-to-weak">Semua topik mencapai minimal 80% dan seluruh soal terjawab.</div>' : '')
       : `<div class="pf-to-weak">Rincian kelemahan belum terekam pada riwayat versi lama.</div>`;
     return `<article class="pf-to-card">
-      <button type="button" class="pf-to-head" data-session-id="${escText(record.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)" aria-label="Lihat rincian ${escText(title)}">
+      <button type="button" class="pf-to-head" ${open} aria-label="Lihat rincian ${escText(title)}">
         <div class="pf-to-top">
           <div class="min-w-0">
             <div class="pf-to-title">${esc(title)}</div>
-            <div class="pf-to-meta">${dayTag ? `<span class="pf-to-day">${dayTag}</span>` : ''}<span>📅 ${esc(profileStamp.format(record.date))}</span><span class="pf-to-badge${mCls}">${mLbl}</span>${Number.isInteger(record.empty) ? `<span>${record.max / 5 - record.empty}/${record.max / 5} terjawab</span>` : ''}</div>
+            <div class="pf-to-meta">${dayTag ? `<span class="pf-to-day">${dayTag}</span>` : ''}<span>📅 ${esc(profileStamp.format(record.date))}</span><span class="pf-to-badge${mCls}">${mLbl}</span>${isSkd ? `<span>${record.group === 'SKD_FULL' ? 'SKD Lengkap' : 'Khusus ' + record.group.slice(4)}</span>` : ''}${Number.isInteger(record.empty) ? `<span>${record.max / 5 - record.empty}/${record.max / 5} terjawab</span>` : ''}</div>
           </div>
           <div class="pf-to-score">
             <strong>${fmtNum(record.score)}<small>/${record.max}</small></strong>
@@ -8306,18 +8392,18 @@ function profileProgressHTML(scope = 'SKD_FULL') {
       </button>
     </article>`;
   };
-  const indexedDesc = comparable.map((record, idx) => ({ record, idx })).reverse();
+  const indexedDesc = timelineRuns.map((record, idx) => ({ record, idx })).reverse();
   const recentCards = indexedDesc.slice(0, 10).map(({ record, idx }) => renderToCard(record, idx)).join('');
   const olderSlice = indexedDesc.slice(10);
   const olderCards = olderSlice.map(({ record, idx }) => renderToCard(record, idx)).join('');
-  const timeline = comparable.length ? `<section class="pf-to-section" aria-labelledby="profile-to-list-title">
-    <div class="pf-section-head"><div><h3 id="profile-to-list-title">Tryout dari waktu ke waktu</h3><p>${isSkd ? 'Bandingkan skor total, perubahan TWK/TIU/TKP, tanggal, dan kelemahan tiap TO.' : 'Bandingkan skor total, tanggal, dan kelemahan tiap TO.'}</p></div></div>
+  const timeline = timelineRuns.length ? `<section class="pf-to-section" aria-labelledby="profile-to-list-title">
+    <div class="pf-section-head"><div><h3 id="profile-to-list-title">Tryout dari waktu ke waktu</h3><p>${isSkd ? 'Riwayat gabungan SKD lengkap dan tryout khusus TWK, TIU, TKP.' : 'Bandingkan skor total, tanggal, dan kelemahan tiap TO.'}</p></div></div>
     <div class="pf-to-list">${recentCards}</div>
     ${olderCards ? `<details class="pf-history"><summary>Lihat sesi lebih lama <span>${olderSlice.length} sesi</span></summary><div class="pf-to-list" style="margin-top:.6rem">${olderCards}</div></details>` : ''}
   </section>` : '';
   const recap = isSkd ? profileMateriRecapHTML() : '';
   return `<section class="pf-tryout" aria-labelledby="profile-tryout-title">${summary}${primary}</section>
-    ${timeline}${skills}${recap}${weaknesses}`;
+    ${skills}${timeline}${recap}${weaknesses}`;
 }
 
 function openReview(scope = 'ALL') {
@@ -8387,6 +8473,22 @@ function tiuScores() {
   return out;
 }
 
+function skdTryoutSkillScores(state) {
+  const scores = {};
+  state.qs.forEach((q, i) => {
+    const cat = q.category, bucket = 'SKD_' + cat;
+    if (!Object.hasOwn(skdStudy.syllabus, cat) || q.nonKisi) return;
+    const skill = kisi2026.skill(q, bucket);
+    if (!skill) return;
+    const row = (scores[cat] ||= {})[skill] ||= [0, 0, 0];
+    const answer = state.answers[i];
+    row[0] += answer == null ? 0 : q.scores[answer];
+    row[1] += 5;
+    if (answer == null) row[2]++;
+  });
+  return scores;
+}
+
 function saveExamHistory(r, snap = null) {
   if (exam.pack.measureDay || exam.pack.skillReview) return;
   const group = exam.pack.kind === 'FULL' ? 'SKD_FULL'
@@ -8394,17 +8496,18 @@ function saveExamHistory(r, snap = null) {
   if (!group || (!r.answered && !isScoredTryout(exam.pack)) || exam.pack.adaptive || exam.pack.noHistory) return;
   const cur = snap || buildResultSnapshot(r, exam.pack);
   const date = cur.date, parts = { ...r.sum, ...tiuScores() };
-  examHistory = [...examHistory, {
+  examHistory = progressTools.trimTryoutSkills([...examHistory, {
     id: cur.sessionId || progressId(), date, group,
     packKey: exam.pack.key, packTitle: exam.pack.title,
     score: r.total, max: r.max, parts, weak: cur.weak, weakComplete: cur.weakComplete,
     correct: cur.correct, wrong: cur.wrong, empty: cur.empty, elapsed: cur.elapsed,
+    ...(exam.pack.mode === 'SKD' && isScoredTryout(exam.pack) ? { skills: skdTryoutSkillScores(exam) } : {}),
     fresh: scoreByExposure()[0].max / 5, assisted: exam.assisted || exam.pauseUsed || exam.revised || false,
     policy: 'no-live-score-v125', strict: !!exam.strict,
     novel: (exam.novel || []).filter(Boolean).length,
     lessons: MATERI.filter(t => group === 'SKD_FULL' ? t.group !== 'SKB' && !t.theme : 'SKB_' + t.skbCategory === group)
       .reduce((n, t) => n + lessonProgress(t).done, 0)
-  }].slice(-160);
+  }].slice(-160));
   store.set(HISTORY_KEY, examHistory);
 }
 
@@ -8647,12 +8750,11 @@ function openResult({ animate = false } = {}) {
         <button type="button" class="btn btn-outline btn-sm" onclick="$('#dlg-result').close(); App.openReport()">🖨️ Cetak PDF</button>
         </div>
       </details>
-      <div class="${isMateri ? 'study-practice-actions' : 'modal-action act-stack mt-2'}">
-        ${isMateri
-          ? `<button type="button" class="btn study-practice-exit" aria-label="Keluar ke materi" onclick="App.exitToList()">${icon('back', 'h-4 w-4')} Keluar</button>`
-          : `<button class="btn btn-ghost max-sm:h-12" onclick="App.exitToList()">${exam.pack.measureDay ? 'Kembali ke Planning' : 'Paket'}</button>`}
+      <div class="${isMateri ? 'study-practice-actions' : 'study-tryout-actions'}">
+        ${isMateri ? `<button type="button" class="btn study-practice-exit" aria-label="Keluar ke materi" onclick="App.exitToList()">${icon('back', 'h-4 w-4')} Keluar</button>` : ''}
         ${timedMeasurement(exam.pack) || exam.pack.skillReview ? '' : `<button class="btn btn-outline max-sm:h-12" onclick="App.restartExam(true)">${icon('refresh', 'h-4 w-4')} Ulangi</button>`}
-        <button class="btn btn-primary max-sm:h-12" onclick="$('#dlg-result').close()">Tinjau pembahasan</button>
+        <button class="btn btn-primary max-sm:h-12" onclick="$('#dlg-result').close()">Tinjau Pembahasan</button>
+        ${isMateri ? '' : `<button type="button" class="btn study-practice-exit" onclick="App.exitToList()">${exam.pack.measureDay ? 'Kembali ke Planning' : 'Keluar'}</button>`}
       </div>
     </div>
   </div>
@@ -8697,6 +8799,7 @@ function finishExam() {
   if (!exam || exam.finished) return;
   refreshMeasureClock();
   exam.finished = true; exam.paused = false;
+  $('#x-defer')?.remove();
   clearExamDraft();
   if (isTrikPack(exam.pack)) {
     const recSet = exam._trikRecorded || (exam._trikRecorded = new Set());
@@ -8852,7 +8955,7 @@ function openStart(key) {
     <ul class="mt-4 space-y-1.5 text-sm text-base-content/80">
       <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>${rules}${hasTkp ? ' Skor TKP mengikuti rubrik latihan GOCPNS. Satu pola dapat muncul dalam beberapa situasi.' : ''}</span></li>
       <li class="flex gap-2">${icon('bolt', 'h-4 w-4 shrink-0 text-primary')}<span>${fresh} soal belum pernah dibuka · ${novel} pola baru${fresh < p.questions.length ? ` · ${p.questions.length - fresh} soal untuk pengulangan` : ''}</span></li>
-      <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>${p.auditorMeasure ? 'Waktu tetap berjalan saat sesi ditinggalkan.' : p.psiAuditor ? 'Simulasi tanpa jeda.' : 'Jeda waktu tersedia pada mode latihan biasa.'}</span></li>
+      <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>${timedMeasurement(p) ? 'Waktu tetap berjalan saat sesi ditinggalkan.' : canDeferTryout(p) ? 'Tunda menyimpan jawaban, posisi soal, dan sisa waktu. Sesi yang ditunda tercatat sebagai latihan.' : p.psiAuditor ? 'Simulasi tanpa jeda.' : 'Jeda waktu tersedia pada mode latihan biasa.'}</span></li>
       <li class="hidden gap-2 md:flex">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>Pintasan keyboard: A–E untuk memilih, ← → untuk pindah soal.</span></li>
     </ul>
     ${isDiag ? planDiagRuleHTML('start') : ''}
@@ -9355,6 +9458,11 @@ const App = {
   openNums() { const d = $('#dlg-nums'); d.innerHTML = `<div class="modal-box mx-auto w-full p-3 sm:max-w-2xl sm:p-6">${numsDialogInner()}</div><form method="dialog" class="modal-backdrop"><button>tutup</button></form>`; d.showModal(); },
 
   /* kontrol ujian */
+  deferTryout() {
+    if (!exam || exam.finished || !canDeferTryout(exam.pack)) return;
+    tick();
+    if (!exam.finished) App.confirmLeaveSave(true);
+  },
   togglePause() { if (!exam || exam.finished || exam.strict || timedMeasurement(exam.pack)) return; exam.paused = !exam.paused; if (exam.paused) exam.pauseUsed = true; exam.tickAt = performance.now(); if (document.activeElement) document.activeElement.blur(); saveExamDraft(); paintQuestion(); const l = $('#x-pause-lbl'); if (l) l.textContent = exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu'; },
   toggleInstant(v) { if (!exam || exam.strict || isTrikPack(exam.pack) || exam.pack.forceTimed || exam.pack.assessment || isPlanDiagnosticPack(exam.pack)) return; exam.instant = v; if (v) exam.assisted = true; store.set('cpns_instant', v); saveExamDraft(); paintQuestion(); paintSide(); },
   async finish() {
@@ -9585,19 +9693,25 @@ const App = {
     clearRkDraft();
     if (location.hash !== '#/ujian' && (!exam || $('#dlg-home-actions')?.open)) route();
   },
-  confirmLeaveSave() {
+  confirmLeaveSave(deferred = false) {
     const d = $('#dlg-leave-exam'); if (d && d.open) d.close();
     if (!exam || exam.finished) { App.exitToList(); return; }
-    if (exam.strict && !timedMeasurement(exam.pack) && exam.remaining != null) exam.pauseUsed = true;
-    saveExamDraft();
+    const prior = { paused: exam.paused, pauseUsed: exam.pauseUsed };
+    if (deferred) exam.paused = true;
+    if (deferred || (exam.strict && !timedMeasurement(exam.pack) && exam.remaining != null)) exam.pauseUsed = true;
+    if (!saveExamDraft()) {
+      Object.assign(exam, prior);
+      toast('Progres belum tersimpan. Periksa ruang penyimpanan browser.');
+      return;
+    }
     const back = exam.pack.plan ? '#/planning'
       : exam.pack.returnHash ? exam.pack.returnHash
       : exam.pack.group === 'MATERI' ? '#/materi'
       : exam.pack.mode === 'SKB' ? '#/skb/' + exam.pack.group
       : exam.pack.mode === 'SKD' ? '#/skd' : '#/';
-    if (exam.pack.mode === 'SKD' && !exam.pack.measureDay) ui.skdTab = exam.pack.group;
+    if (Object.hasOwn(SKD_GROUPS, exam.pack.group)) ui.skdTab = exam.pack.group;
     exam = null;
-    toast('Progres disimpan! Ketuk Lanjutkan di Beranda, Planning, atau Tryout kapan saja.');
+    toast(deferred ? 'Tryout ditunda. Pilih Lanjutkan pada kartu paket.' : 'Progres disimpan. Pilih Lanjutkan untuk kembali ke soal.');
     go(back);
   },
   confirmLeaveDiscard() {

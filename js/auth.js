@@ -227,8 +227,25 @@
         if (Number.isFinite(item.wrong) && item.wrong >= 0) entry.wrong = item.wrong;
         if (Number.isFinite(item.empty) && item.empty >= 0) entry.empty = item.empty;
         if (Number.isFinite(item.elapsed) && item.elapsed >= 0) entry.elapsed = item.elapsed;
+        if (item.group.startsWith('SKD_') && dict(item.skills)) {
+          const skills = {};
+          for (const [cat, limits] of Object.entries(window.CPNSProgress.blueprint)) {
+            if (item.group !== 'SKD_FULL' && item.group !== 'SKD_' + cat) continue;
+            const scores = Object.fromEntries(records(item.skills[cat]).filter(([skill, value]) => {
+              if (!Object.hasOwn(limits, skill) || !Array.isArray(value) || value.length !== 3) return false;
+              const [score, max, empty] = value;
+              return Number.isInteger(max) && max > 0 && max <= item.max && max % 5 === 0 &&
+                inRange(score, max) && inRange(empty, max / 5) && score <= max - empty * 5;
+            }));
+            if (Object.keys(scores).length) skills[cat] = scores;
+          }
+          if (Object.keys(skills).length) entry.skills = skills;
+        }
         const prevEntry = sessions.get(item.id);
-        if (!prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry)) sessions.set(item.id, entry);
+        const winner = !prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry) ? entry : prevEntry;
+        if (prevEntry?.skills && entry.skills) winner.skills = { ...prevEntry.skills, ...entry.skills };
+        else if (prevEntry?.skills || entry.skills) winner.skills = prevEntry?.skills || entry.skills;
+        sessions.set(item.id, winner);
       }
     }
 
@@ -255,7 +272,8 @@
       cpns_lesson_v1: L, cpns_results_v3: R, cpns_review_v1: review,
       cpns_seen_qids_v2: Array.from(new Set([a.cpns_seen_qids_v2, b.cpns_seen_qids_v2]
         .flatMap(ids => Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []))),
-      cpns_exam_history_v1: [...sessions.values()].sort((x, y) => x.date - y.date || x.id.localeCompare(y.id)).slice(-160),
+      cpns_exam_history_v1: window.CPNSProgress.trimTryoutSkills([...sessions.values()]
+        .sort((x, y) => x.date - y.date || x.id.localeCompare(y.id)).slice(-160)),
       cpns_target_v1: target, cpns_plan_v1: plan, cpns_plan_q_v1: sets.length ? { at: plan.at, sets: Object.assign({}, ...sets.map(p => p.sets)) } : null,
       cpns_tombstones_v1: tombstones
     };
