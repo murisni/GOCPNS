@@ -899,10 +899,15 @@
   }
 
   function tombstone(kind, id) {
-    if (!['weak', 'wrong', 'book'].includes(kind) || !id) return;
+    if (id) tombstoneMany(kind, [id]);
+  }
+
+  function tombstoneMany(kind, ids) {
+    if (!['weak', 'wrong', 'book'].includes(kind) || !ids.length) return;
     const t = rd('cpns_tombstones_v1') || { weak: {}, wrong: {}, book: {} };
     t[kind] = dict(t[kind]) ? t[kind] : {};
-    t[kind][id] = Date.now();
+    const at = Date.now();
+    for (const id of ids) t[kind][id] = at;
     // Batasi ukuran tombstone per jenis agar localStorage tetap ramping
     const ents = Object.entries(t[kind]).sort((a, b) => b[1] - a[1]).slice(0, 250);
     t[kind] = Object.fromEntries(ents);
@@ -910,7 +915,7 @@
     touch('cpns_tombstones_v1');
   }
 
-  window.Auth = { hasServer: HAS_SERVER, _toCode: toCode, _fromCode: fromCode, touch, tombstone, syncStatus, syncNow, open, openProfile, openOnboarding, accountPanelHTML, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
+  window.Auth = { hasServer: HAS_SERVER, _toCode: toCode, _fromCode: fromCode, touch, tombstone, tombstoneMany, syncStatus, syncNow, open, openProfile, openOnboarding, accountPanelHTML, openRestore: () => openBackup(ensureProfileDlg(), { returnToOnboarding: false }), logout, menuHTML, user: () => (sess() || {}).u || null };
 
   /* gerbang awal: tampil bila belum login dan belum memilih "tanpa akun" */
   if (HAS_SERVER && !sess() && !rd(GUEST)) {

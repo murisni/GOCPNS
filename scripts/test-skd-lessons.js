@@ -52,6 +52,49 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
+  const preview = packsFor('SKD_FULL', { preview: true });
+  const regular = packsFor('SKD_FULL');
+  assert.deepEqual(preview.map(p => [p.key,p.count,p.minutes]), regular.map(p => [p.key,p.questions.length,p.minutes]));
+  assert.ok(preview.every(p => !p.questions));
+  for (const p of [regular[0], regular.at(-1)]) {
+    assert.deepEqual(findPack(p.key).questions.map(q => q.id), p.questions.map(q => q.id));
+  }
+  const enrichment = tiuEnrichmentPacks('SKD_FULL', regular);
+  assert.deepEqual(tiuEnrichmentPacks('SKD_FULL', preview, { preview: true })
+    .map(p => [p.key,p.count,p.compose]), enrichment.map(p => [p.key,p.questions.length,p.compose]));
+
+  const bucket = 'SKD_TWK', previous = measureState();
+  const q = interleaveTryoutPool(bucket)[0];
+  try {
+    storeMeasure({ forms: { 1: [q.id] } });
+    assert.ok(!interleaveTryoutPool(bucket).includes(q));
+  } finally {
+    storeMeasure(previous);
+  }
+  assert.ok(interleaveTryoutPool(bucket).includes(q));
+
+  const edited = { id: 'TEST-KISI-CACHE', category: 'TIU', sub: 'Verbal - Silogisme', q: 'Tarik kesimpulan dari premis.' };
+  assert.equal(kisi2026.skill(edited, 'SKD_TIU'), 'silogisme');
+  edited.sub = 'Numerik - Berhitung';
+  assert.equal(kisi2026.skill(edited, 'SKD_TIU'), 'berhitung');
+
+  const tombstoneKey = 'cpns_tombstones_v1';
+  const priorTombstones = store.get(tombstoneKey, null);
+  try {
+    Auth.tombstone('book', 'tetap-buku');
+    Auth.tombstoneMany('wrong', ['salah-1','salah-2']);
+    const { wrong, book } = store.get(tombstoneKey, {});
+    assert.ok(wrong['salah-1'] && wrong['salah-2'] && book['tetap-buku']);
+  } finally {
+    if (priorTombstones) store.set(tombstoneKey, priorTombstones);
+    else store.del(tombstoneKey);
+  }
+  console.log('Pratinjau paket, perubahan cadangan pengukuran, klasifikasi soal yang diedit, dan penghapusan sekaligus lolos.');
+})();
+`, context, { filename: 'test-pack-preview-cache' });
+
+vm.runInContext(`
+(() => {
   const books = MATERI.filter(t => t.group === 'TIU' && !t.tiuExtension);
   const cases = new Set();
   let pages = 0;

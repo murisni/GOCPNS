@@ -123,7 +123,21 @@
     return null;
   }
 
+  const skillCache = new WeakMap();
   function skill(q, bucket) {
+    const { id, sub, q: stem, fam, materiId, tiuEnrichment, auditorTi, auditorCase, auditorSkill } = q;
+    const prev = skillCache.get(q);
+    if (prev && prev.bucket === bucket && prev.id === id && prev.sub === sub && prev.stem === stem &&
+      prev.fam === fam && prev.materiId === materiId && prev.tiuEnrichment === tiuEnrichment &&
+      prev.auditorTi === auditorTi && prev.auditorCase === auditorCase && prev.auditorSkill === auditorSkill) {
+      return prev.value;
+    }
+    const value = classifySkill(q, bucket);
+    skillCache.set(q, { bucket, id, sub, stem, fam, materiId, tiuEnrichment, auditorTi, auditorCase, auditorSkill, value });
+    return value;
+  }
+
+  function classifySkill(q, bucket) {
     const sub = String(q.sub || '').toLowerCase();
     const stem = String(q.q || '').toLowerCase();
     const fam = q.fam || '';
@@ -218,7 +232,10 @@
   const GATED_BUCKETS = new Set(['SKD_TWK', 'SKD_TIU', 'SKD_TKP', 'SKB_AUDITOR', 'TIU_PENGAYAAN']);
   const inScope = (q, bucket) => !GATED_BUCKETS.has(bucket) || Boolean(skill(q, bucket));
   const isNonKisiTopic = t => Boolean(t && (NON_KISI_TOPIC_IDS.has(t.id) || t.tiuEnrichment));
-  const subtest = q => Object.keys(tiuTypes).find(type => tiuTypes[type].includes(skill(q, 'SKD_TIU')));
+  const subtest = q => {
+    const name = skill(q, 'SKD_TIU');
+    return Object.keys(tiuTypes).find(type => tiuTypes[type].includes(name));
+  };
 
   function filterBank(bank) {
     const nonKisi = window.NON_KISI_BANK = window.NON_KISI_BANK || [];

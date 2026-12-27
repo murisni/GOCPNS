@@ -27,8 +27,10 @@ function measureState() {
   return cachedMeasure;
 }
 function storeMeasure(state) {
+  const previous = measureState();
   store.set(progressTools.measureKey, state);
   cachedMeasure = undefined;
+  if (previous?.forms !== state?.forms || previous?.patterns !== state?.patterns) invalidateBankPools();
 }
 function inMeasureBank(q) {
   if (!measureState() || !['TWK', 'TIU', 'TKP'].includes(q.category)) return false;
@@ -422,8 +424,6 @@ async function setupMeasure(replace = false) {
     return;
   }
   storeMeasure(prepared.state);
-  corePracticeByTopic = null;
-  Object.keys(orderCache).forEach(key => delete orderCache[key]);
   renderPlanning();
 }
 async function openMeasureDay(day) {
