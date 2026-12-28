@@ -2340,3 +2340,46 @@ vm.runInContext(String.raw`
   }
 })();
 `, context, { filename: 'test-rincian-tryout-kosong' });
+
+vm.runInContext(`
+(() => {
+  const { articles } = window.CPNSUudNaskah;
+  const study = window.CPNSUudLatihan;
+  const expected = '1 2 3 4 5 6 6A 7 7A 7B 7C 8 9 10 11 12 13 14 15 16 17 18 18A 18B 19 20 20A 21 22 22A 22B 22C 22D 22E 23 23A 23B 23C 23D 23E 23F 23G 24 24A 24B 24C 25 25A 26 27 28 28A 28B 28C 28D 28E 28F 28G 28H 28I 28J 29 30 31 32 33 34 35 36 36A 36B 36C 37 P-I P-II P-III T-I T-II'.split(' ');
+  assert.deepEqual(articles.map(article => article.id), expected);
+  assert.equal(Object.keys(study).length, articles.length);
+  assert.equal(articles.flatMap(article => article.text).filter(text => /^\\(\\d+\\)/.test(text)).length, 170);
+  for (const article of articles) {
+    const lesson = study[article.id];
+    assert.ok(lesson.title && lesson.summary && lesson.cue && lesson.question, article.id);
+    assert.ok(!lesson.ayat || article.text.some(text => text.startsWith('(' + lesson.ayat + ') ')), article.id);
+    assert.equal(lesson.choices.length, 5, article.id);
+    assert.equal(new Set(lesson.choices.map(([choice]) => choice)).size, 5, article.id);
+    assert.deepEqual(lesson.scores.slice().sort(), [0, 0, 0, 0, 5], article.id);
+    assert.ok(lesson.choices.every(([choice, reason]) => choice && reason), article.id);
+  }
+  const topic = findTopicById('twk-uud-lengkap');
+  assert.match(topic.sections.find(s => s.title === 'Peta Pasal UUD 1945 per Bab').html, /Pasal 22A[\\s\\S]*Pasal 22B[\\s\\S]*Pasal 25<\\/b>/);
+  let html;
+  const originalShell = shell;
+  const originalHash = location.hash;
+  shell = (_, body) => { html = body; };
+  try {
+    renderMateriDetail(topic);
+    assert.match(html, /href="#\\/materi\\/twk-uud-lengkap\\/pasal"/);
+    location.hash = '#/materi/twk-uud-lengkap/pasal';
+    route();
+    assert.equal((html.match(/data-uud-id=/g) || []).length, articles.length);
+    location.hash += '/8';
+    route();
+    assert.match(html, /Pasal 8 · Pengisian kekosongan/);
+    assert.match(html, /paling lambat 60 hari/);
+    assert.match(html, /MPR menyelenggarakan sidang untuk memilih Presiden dan Wakil Presiden/);
+    assert.equal((html.match(/name="uud-choice"/g) || []).length, 5);
+  } finally {
+    shell = originalShell;
+    location.hash = originalHash;
+  }
+  console.log('Indeks UUD, seluruh ayat, dan latihan kasus per pasal lolos.');
+})();
+`, context, { filename: 'test-indeks-pasal-uud' });

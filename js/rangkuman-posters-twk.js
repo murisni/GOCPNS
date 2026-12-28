@@ -136,7 +136,7 @@
                 ['Ps. 1', '(1) Negara kesatuan Republik · (2) Kedaulatan rakyat · (3) Negara hukum', 'Bukan kedaulatan di tangan MPR!'],
                 ['Ps. 2–3', 'MPR = DPR + DPD (sidang min. 1×/5 thn); ubah UUD, lantik/berhentikan Presiden', 'Tidak membuat GBHN lagi'],
                 ['Ps. 6A', 'Presiden langsung sepasang: &gt;50% suara + ≥20% di &gt;½ provinsi', 'Gagal → putaran 2 dua teratas'],
-                ['Ps. 7 &amp; 8', 'Ps.7: 5 thn (maks. 1× lagi) · Ps.8: keduanya kosong → Mendagri, Menlu, Menhan', 'Hafal: Da-Lu-Han (maks. 30 hr)'],
+                ['Ps. 7 &amp; 8', 'Ps.7: 5 thn (maks. 1× lagi) · Ps.8: keduanya kosong → Mendagri, Menlu, Menhan', 'Da-Lu-Han bertugas · Sidang MPR ≤30 hari'],
                 ['Ps. 11 &amp; 13', 'Ps.11: perang/damai (PERSETUJUAN DPR) · Ps.13: duta (PERTIMBANGAN DPR)', 'Persetujuan vs Pertimbangan!'],
                 ['Ps. 18, 18A–B', 'Pemda, otonomi seluas-luasnya, daerah khusus/istimewa, masyarakat adat', 'Contoh: DIY, Aceh, dan Papua'],
                 ['Ps. 20 &amp; 20A', 'RUU disetujui bersama, sah bila 30 hr tak ditandatangani · Fungsi LAAP · Hak IAMP (Interpelasi, Angket, Pendapat)', 'Interpelasi=tanya · Angket=selidik'],

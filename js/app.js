@@ -2276,6 +2276,11 @@ function route() {
   document.documentElement.classList.toggle('in-exam', view === 'ujian');
   if (view === 'materi') {
     const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
+    if (sub === 'twk-uud-lengkap' && parts[2] === 'pasal') {
+      renderUudReference(parts[3]?.toUpperCase());
+      window.scrollTo(0, 0);
+      return;
+    }
     if (RETIRED_SKD_TOPICS.has(sub)) {
       location.replace('#/materi/' + RETIRED_SKD_TOPICS.get(sub));
       return;
@@ -3696,6 +3701,7 @@ function openTrikGuide(group, id) {
         ${trikWaysHtml({ category: cat, trikWays: g.contoh.ways })}
       </div>
       ${g.sourceUrl ? `<a href="${esc(g.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="link link-primary text-sm">Baca naskah UUD 1945 di Mahkamah Konstitusi</a>` : ''}
+      ${id === 'hafalan-uud' ? '<button type="button" class="btn btn-outline btn-sm" onclick="this.closest(\'dialog\').close(); App.openUudReference()">Buka indeks dan latihan per pasal</button>' : ''}
     </div>
     <div class="modal-action flex-wrap justify-between gap-2">
       <div>${st.done > 0 ? `<button type="button" class="btn btn-ghost btn-xs text-error" onclick="App.resetTrikSetProgress('${group}','${esc(set.id)}')">↺ Reset Progres</button>` : ''}</div>
@@ -4838,6 +4844,133 @@ function lessonMigrateV35() {
 lessonMigrateV35();
 
 /* ---------- halaman jalur (detail materi) ---------- */
+const UUD_INDEX = '#/materi/twk-uud-lengkap/pasal';
+const uudArticleLabel = id => 'Pasal ' + id.replace(/^[PT]-/, '');
+const uudChapterLabel = (chapter, chapters) =>
+  chapter.startsWith('BAB ') ? chapter + ' · ' + chapters[chapter] : chapters[chapter];
+
+function renderUudReference(id) {
+  const { articles, chapters, source } = window.CPNSUudNaskah;
+  const lessons = window.CPNSUudLatihan;
+  const pos = articles.findIndex(article => article.id === id);
+  const article = articles[pos];
+  const topicUrl = '#/materi/twk-uud-lengkap';
+  const back = (href, label) => `<a class="uud-back" href="${href}">${icon('back', 'h-4 w-4')} ${label}</a>`;
+  const nav = (item, label) => item
+    ? `<a href="${UUD_INDEX}/${item.id}"><span>${label}</span><strong>${uudArticleLabel(item.id)}</strong></a>` : '';
+
+  if (!article) {
+    const groups = Object.entries(chapters).map(([chapter, title]) => `
+      <section data-uud-chapter>
+        <h2>${esc(uudChapterLabel(chapter, chapters))}</h2>
+        <ul>${articles.filter(item => item.chapter === chapter).map(item => `
+          <li data-uud-id="${item.id}" data-uud-text="${esc([title, lessons[item.id].title, lessons[item.id].summary].join(' ').toLowerCase())}">
+            <a href="${UUD_INDEX}/${item.id}"><b>${uudArticleLabel(item.id)}</b><span>${esc(lessons[item.id].title)}</span></a>
+          </li>`).join('')}</ul>
+      </section>`).join('');
+    shell('materi', `
+      <div class="uud-page">
+        ${back(topicUrl, 'UUD 1945 dan Amandemen')}
+        <header class="uud-hero">
+          <div><h1>Indeks Pasal UUD 1945</h1><p>73 pasal · 170 ayat · Aturan Peralihan dan Tambahan</p></div>
+          <img src="img/uud-pasal-3d.webp" width="250" height="250" alt="">
+        </header>
+        <label class="uud-search">Cari pasal atau kata kunci <input type="search" id="uud-search" placeholder="Misalnya 28I, pendidikan, atau BPK" autocomplete="off"></label>
+        <p id="uud-empty" role="status" hidden>Pasal tidak ditemukan. Coba nomor pasal atau kata kunci lain.</p>
+        <div id="uud-groups" class="uud-groups">${groups}</div>
+      </div>`);
+    $('#uud-search')?.addEventListener('input', event => {
+      const query = event.currentTarget.value.toLowerCase().trim()
+        .replace(/^(?:pasal|ps\.)\s*/, '').replace(/^(\d+)\s+([a-z])$/, '$1$2');
+      const byNumber = /^\d+[a-z]?$/.test(query);
+      let found = false;
+      for (const group of $('#uud-groups').querySelectorAll('[data-uud-chapter]')) {
+        let visible = false;
+        for (const row of group.querySelectorAll('[data-uud-id]')) {
+          const number = row.dataset.uudId.toLowerCase();
+          row.hidden = byNumber
+            ? number !== query && number.replace(/[a-z]$/, '') !== query
+            : !`${number} ${row.dataset.uudText}`.includes(query);
+          visible ||= !row.hidden;
+        }
+        group.hidden = !visible;
+        found ||= visible;
+      }
+      $('#uud-empty').hidden = found;
+    });
+    return;
+  }
+
+  const study = lessons[article.id];
+  const label = uudArticleLabel(article.id);
+  const basis = label + (study.ayat ? ` ayat (${study.ayat})` : article.id.includes('-') ? ' ' + chapters[article.chapter] : '');
+  const renderChoice = ([option, reason], i) => `<label class="uud-choice">
+    <input type="radio" name="uud-choice" value="${i}" required><span>${esc(option)}</span>
+    <small hidden>${esc(reason)}</small></label>`;
+  const choiceOrder = () => shuffle(study.choices.map((_, i) => i)).map(i => renderChoice(study.choices[i], i)).join('');
+  shell('materi', `
+    <div class="uud-page">
+      ${back(UUD_INDEX, 'Indeks Pasal')}
+      <header class="uud-hero">
+        <div><p>${esc(uudChapterLabel(article.chapter, chapters))}</p><h1>${label} · ${esc(study.title)}</h1></div>
+      </header>
+      <section class="uud-panel">
+        <h2>Ringkasan</h2><p>${esc(study.summary)}</p>
+        <h3>Cara mengenali jebakan</h3><p>${esc(study.cue)}</p>
+      </section>
+      <section class="uud-panel">
+        <h2>Bunyi resmi</h2>
+        <blockquote>${article.text.map(ayat => `<p>${esc(ayat)}</p>`).join('')}</blockquote>
+        <a class="uud-source" href="${source}#page=${article.page}" target="_blank" rel="noopener noreferrer">Naskah Mahkamah Konstitusi, edisi 2024</a>
+      </section>
+      <section class="uud-panel">
+        <h2>Latihan kasus</h2>
+        <form id="uud-quiz">
+          <fieldset>
+            <legend>${esc(study.question)}</legend>
+            <p class="uud-feedback" role="status" tabindex="-1" hidden></p>
+            <div id="uud-choices">${choiceOrder()}</div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary btn-sm">Periksa jawaban</button>
+          <button type="reset" class="btn btn-outline btn-sm" hidden>Coba lagi</button>
+        </form>
+      </section>
+      <nav class="uud-pagination" aria-label="Pasal sebelumnya dan berikutnya">${nav(articles[pos - 1], 'Sebelumnya')}${nav(articles[pos + 1], 'Berikutnya')}</nav>
+    </div>`);
+  const form = $('#uud-quiz');
+  if (!form) return;
+  const feedback = form.querySelector('.uud-feedback');
+  const submit = form.querySelector('[type="submit"]');
+  const retry = form.querySelector('[type="reset"]');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const picked = form.querySelector('input:checked');
+    if (submit.hidden || !picked) return;
+    const correct = study.scores[picked.value] === 5;
+    for (const choice of form.querySelectorAll('.uud-choice')) {
+      const input = choice.querySelector('input');
+      const right = study.scores[input.value] === 5;
+      choice.dataset.result = right ? 'correct' : input.checked ? 'incorrect' : 'other';
+      choice.querySelector('small').prepend(right ? 'Tepat. ' : 'Pengecoh. ');
+      choice.querySelector('small').hidden = false;
+      input.disabled = true;
+    }
+    feedback.textContent = `${correct ? 'Jawaban tepat.' : 'Jawaban belum tepat.'} Dasar jawaban ${basis} UUD NRI Tahun 1945 (hasil perubahan 1999–2002).`;
+    submit.hidden = true;
+    retry.hidden = false;
+    feedback.hidden = false;
+    feedback.focus();
+  });
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    $('#uud-choices').innerHTML = choiceOrder();
+    feedback.hidden = true;
+    retry.hidden = true;
+    submit.hidden = false;
+    form.querySelector('input').focus();
+  });
+}
+
 function renderMateriDetail(t) {
   const isSkb = t.group === 'SKB';
   const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
@@ -4924,6 +5057,11 @@ function renderMateriDetail(t) {
         <div class="lx-track mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog.live}"><div class="lx-fill" style="width:${Math.max(prog.live, 4)}%"></div></div>
         ${cta}
       </div>
+      ${['twk-uud-lengkap', 'ebook-2026-twk-konsensus'].includes(t.id) ? `<a class="uud-index-link" href="${UUD_INDEX}">
+        <img src="img/uud-pasal-3d.webp" width="250" height="250" alt="">
+        <span><b>Indeks Pasal UUD 1945</b><small>Bunyi resmi, ringkasan, dan latihan per pasal</small></span>
+        ${icon('arrowR', 'h-5 w-5')}
+      </a>` : ''}
       ${isNonKisi ? `<div class="non-kisi-banner mt-3"><b>Non Kisi-Kisi:</b> Modul ini berada di luar kisi-kisi resmi SKD CPNS TA 2026 (KepmenPANRB 674/2026) dan dipisahkan dari Planning, Tryout reguler, serta Materi inti. <a href="#/non-kisi" class="font-bold underline">Lihat semua Non Kisi-Kisi</a></div>` : ''}
       ${assessmentResult?.first ? `<p class="mt-3 text-sm text-slate-600">Skor pertama <b>${assessmentResult.first.score}/${assessmentResult.first.max}</b> · Skor terakhir <b>${assessmentResult.last.score}/${assessmentResult.last.max}</b></p>` : ''}
       ${renderExamResumeCard(s => s.pack.key === 'MATERI-' + t.id, 'mt-3')}
@@ -9164,6 +9302,15 @@ function openDb() {
    AKSI PUBLIK (dipanggil dari atribut onclick)
    ========================================================================== */
 const App = {
+  openUudReference() {
+    if (rk || lesson) {
+      if (rk) rkClose(true);
+      if (lesson) lessonClose(true);
+      location.replace(UUD_INDEX);
+    } else {
+      go(UUD_INDEX);
+    }
+  },
   openMenu() {
     if (!exam) return;
     const d = $('#dlg-menu');

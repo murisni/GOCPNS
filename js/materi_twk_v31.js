@@ -128,9 +128,9 @@
         ['Masa jabatan (Pasal 7)', '5 tahun, dapat dipilih kembali hanya untuk <b>satu kali</b> masa jabatan'],
         ['Pemberhentian (Pasal 7A)', 'Oleh MPR atas usul DPR bila terbukti melakukan pengkhianatan terhadap negara, korupsi, penyuapan, tindak pidana berat lain, perbuatan tercela, atau tidak lagi memenuhi syarat'],
         ['Mekanisme (Pasal 7B)', 'DPR mengajukan pendapat ke <b>MK</b> → MK memutus paling lama 90 hari → jika terbukti, DPR mengusulkan ke MPR → MPR memutus (sidang dihadiri 3/4 anggota dan disetujui 2/3 yang hadir)'],
-        ['Berhalangan (Pasal 8)', 'Digantikan Wakil Presiden. Jika Presiden dan Wapres sekaligus berhalangan, <b>Menteri Luar Negeri, Menteri Dalam Negeri, dan Menteri Pertahanan</b> bersama-sama melaksanakan tugas paling lama 30 hari']
+        ['Kekosongan jabatan (Pasal 8)', '<b>Ayat (1)</b> Presiden berhenti atau tidak dapat bertugas: Wakil Presiden menggantikan sampai akhir masa jabatan. <b>Ayat (2)</b> Hanya jabatan Wakil Presiden yang kosong: MPR bersidang paling lambat 60 hari untuk memilih dari dua calon usulan Presiden. <b>Ayat (3)</b> Keduanya berhalangan tetap: Menlu, Mendagri, dan Menhan menjadi pelaksana tugas bersama. MPR bersidang paling lambat 30 hari untuk memilih Presiden dan Wakil Presiden.']
       ]) +
-      JEB('Presiden tidak dapat membekukan/membubarkan DPR (Pasal 7C). Presiden tidak diberhentikan karena alasan politik semata, harus ada pelanggaran hukum yang diputus MK.') + ING('Prosedur pemakzulan: DPR → MK → DPR → MPR. Triumvirat: Menlu + Mendagri + Menhan.')
+      JEB('Presiden tidak dapat membekukan atau membubarkan DPR (Pasal 7C). Alasan pemberhentian menurut Pasal 7A adalah pelanggaran hukum yang disebut UUD atau tidak lagi memenuhi syarat jabatan. MK memutus pendapat DPR sebelum usul diteruskan ke MPR.') + ING('Prosedur pemberhentian: DPR → MK → DPR → MPR. Pelaksana tugas saat kedua jabatan kosong: Menlu, Mendagri, dan Menhan. Batas 30 hari berlaku untuk sidang MPR.')
     },
     { title: 'Hak Asasi Manusia dalam UUD 1945 (Pasal 28A–28J) dan Hak/Kewajiban Warga', fam: 'twk-uud-ham', html:
       '<p>Bab XA hasil amandemen II memuat HAM. Hafal <b>satu kata kunci per pasal</b>:</p>' +

@@ -159,13 +159,13 @@
       q: 'Dalam skenario kontingensi ketatanegaraan apabila Presiden dan Wakil Presiden berhalangan tetap secara bersamaan, UUD NRI Tahun 1945 mencegah kekosongan kekuasaan eksekutif tanpa memberi peluang kudeta militer atau pengambilan alih oleh ketua parlemen. Siapakah pelaksana tugas kepresidenan sementara menurut Pasal 8 ayat (3)?',
       options: [
         'A. Ketua MPR bersama Ketua DPR dan Ketua Mahkamah Agung secara kolektif sampai pemilu reguler berikutnya',
-        'B. Menteri Luar Negeri, Menteri Dalam Negeri, dan Menteri Pertahanan secara bersama-sama maksimal 30 hari',
+        'B. Menteri Luar Negeri, Menteri Dalam Negeri, dan Menteri Pertahanan secara bersama-sama',
         'C. Panglima TNI, Kepala Kepolisian RI, serta Jaksa Agung selama masa transisi pemerintahan nasional',
         'D. Menteri Sekretaris Negara bersama Menteri Keuangan hingga pelantikan pejabat definitif oleh KPU',
         'E. Ketua DPR sebagai pelaksana tugas tunggal dengan kewenangan penuh menetapkan Peraturan Pemerintah'
       ],
-      trick: 'Ingat Triumvirat Pasal 8(3): Menlu + Mendagri + Menhan (maks 30 hari sebelum MPR memilih pengganti).',
-      explanation: 'Pasal 8 ayat (3) menunjuk secara limitatif Menteri Luar Negeri, Menteri Dalam Negeri, dan Menteri Pertahanan secara bersama-sama menjadi pelaksana tugas kepresidenan sementara hingga MPR memilih pengganti paling lambat 30 hari.'
+      trick: 'Pasal 8 ayat (3): tiga menteri menjadi pelaksana tugas bersama. Tenggat 30 hari melekat pada sidang MPR.',
+      explanation: 'Pasal 8 ayat (3) UUD NRI Tahun 1945 hasil Perubahan Keempat tahun 2002 menunjuk Menteri Luar Negeri, Menteri Dalam Negeri, dan Menteri Pertahanan sebagai pelaksana tugas kepresidenan bersama. Dalam 30 hari, MPR harus menyelenggarakan sidang untuk memilih pengganti.'
     },
     'SKD-TWK-0050': {
       fam: 'twk-uud-presiden-pemilu', level: 'HOTS', ans: 3,
@@ -174,11 +174,11 @@
         'A. KPU langsung menyelenggarakan pemilihan umum ulang nasional dalam waktu paling lambat tiga bulan',
         'B. Ketiga menteri pelaksana tugas memilih dua tokoh senior dari Dewan Pertimbangan Presiden untuk dilantik MA',
         'C. DPR mengadakan uji kelayakan terhadap pimpinan fraksi peraih kursi terbanyak di parlemen nasional',
-        'D. MPR menggelar sidang paling lambat 30 hari untuk memilih dari dua paket paslon peraih suara terbanyak sebelumnya',
+        'D. MPR menggelar sidang paling lambat 30 hari untuk memilih dari dua pasangan yang diusulkan pengusung peringkat pertama dan kedua pemilu sebelumnya',
         'E. Mahkamah Konstitusi menetapkan pasangan peraih suara peringkat kedua pada pemilu terakhir secara otomatis'
       ],
-      trick: 'Pasal 8(3): MPR memilih pengganti dalam 30 hari dari 2 paslon suara terbanyak pemilu sebelumnya.',
-      explanation: 'Pasal 8 ayat (3) menjaga legitimasi pemilu sebelumnya: parpol/gabungan parpol pengusung paslon juara 1 dan juara 2 mengusulkan paslonnya untuk dipilih MPR selambat-lambatnya 30 hari.'
+      trick: 'Pasal 8 ayat (3): sidang MPR paling lambat 30 hari. Dua pasangan calon diajukan oleh pengusung dua peringkat suara teratas pemilu sebelumnya.',
+      explanation: 'Pasal 8 ayat (3) UUD NRI Tahun 1945 hasil Perubahan Keempat tahun 2002 mewajibkan MPR menyelenggarakan sidang pemilihan paling lambat 30 hari. Dua pasangan calon diajukan oleh partai politik atau gabungan partai politik pengusung pasangan peraih suara terbanyak pertama dan kedua dalam pemilu sebelumnya.'
     },
     'SKD-TWK-0053': {
       fam: 'twk-uud-lembaga-kewenangan', level: 'HOTS', ans: 0,
