@@ -16,7 +16,7 @@
 (function () {
   if (typeof window.registerCPNSQuestions !== 'function') return;
 
-  const mkMc = (bucket, cat, items) => items.map(([sub, fam, id, q, options, ans, trick, explanation, img]) => ({
+  const mkMc = (bucket, cat, items) => items.map(([sub, fam, id, q, options, ans, trick, explanation, img, reasons]) => ({
     id,
     examType: bucket,
     category: cat,
@@ -30,7 +30,8 @@
     explanation,
     level: 'HOTS',
     practice: 'GOCPNS',
-    ...(img ? { img } : {})
+    ...(img ? { img } : {}),
+    ...(reasons ? { reasons, revision: 'twk-penguatan-174' } : {})
   }));
 
   /* ==================== 20 TWK HOTS WACANA PANJANG REAL-BKN ==================== */
@@ -261,34 +262,48 @@
       ''
     ],
     [
-      'TWK HOTS - Geopolitik, Hilirisasi & Soft Power', 'twk60-bela-siber', 'SKD-TWK-X6016',
-      'Sebuah kapal riset berbendera negara asing memasuki wilayah Zona Ekonomi Eksklusif (ZEE) Indonesia di sebelah utara Kepulauan Natuna tanpa mengaktifkan sistem identifikasi otomatis dan melakukan pemetaan dasar laut sembari dikawal kapal penjaga pantai berbadan besar yang mencoba memancing kapal patroli Indonesia menembak lebih dahulu. Situasi zona abu-abu (*grey-zone tactics*) ini menuntut kecermatan strategis: jika bertindak pasif, hak berdaulat atas sumber daya maritim terancam; namun jika melepaskan tembakan pertama tanpa prosedur bertahap, insiden berisiko eskalasi konflik bersenjata terbuka yang merugikan stabilitas kawasan ASEAN. Langkah strategis paling selaras dengan hukum laut UNCLOS 1982, Wawasan Nusantara, dan politik luar negeri bebas aktif Indonesia adalah...',
+      'Empat Konsensus Kebangsaan - NKRI dan Wilayah Laut', 'twk-nkri-zona-maritim', 'SKD-TWK-X6016',
+      'Dalam telaah peta, dua lokasi ditetapkan berada masing-masing di laut teritorial Indonesia dan di Zona Ekonomi Eksklusif (ZEE) Indonesia. Tim menyusun catatan tentang kewenangan atas pemanfaatan sumber daya di kedua zona. Pernyataan mana yang tepat?',
       [
-        'A. Langsung melepaskan tembakan meriam peringatan jarak dekat sejak menit pertama guna menunjukkan kekuatan tempur maritim Indonesia kepada seluruh negara tetangga',
-        'B. Menolak mencatat keberadaan kapal asing itu sebagai pelanggaran hukum laut karena Zona Ekonomi Eksklusif dianggap sama sekali bebas untuk survei militer negara lain',
-        'C. Menegakkan hak berdaulat lewat pengawalan tegas terukur sesuai UNCLOS 1982 disertai penguatan diplomasi kawasan dan dokumentasi nota protes resmi',
-        'D. Menyerahkan hak pengelolaan eksplorasi sumber daya bawah laut kawasan perbatasan utara sepenuhnya kepada konsorsium negara adidaya supaya muncul perlindungan militer',
-        'E. Menghentikan sementara seluruh patroli Bakamla dan TNI AL di perairan Natuna Utara selama satu tahun penuh agar ketegangan diplomatik tidak diberitakan media asing'
+        'A. Indonesia menjalankan kedaulatan wilayah dengan cakupan yang sama pada kedua lokasi.',
+        'B. Indonesia hanya mempunyai hak mengelola sumber daya pada laut teritorial, tanpa hak di ZEE.',
+        'C. Indonesia berdaulat atas laut teritorial dan mempunyai hak berdaulat atas sumber daya di ZEE.',
+        'D. Seluruh negara mempunyai hak yang sama untuk mengambil sumber daya di ZEE Indonesia.',
+        'E. Kewenangan Indonesia atas laut teritorial hanya mencakup permukaan air.'
       ],
       2,
-      'ZEE Indonesia (200 mil) memberi HAK BERDAULAT sumber daya alam (UNCLOS 1982)! Tangkal taktik grey-zone dengan hadir tegas di laut (shadowing/penghalauan terukur tanpa terpancing tembak duluan) + diplomasi hukum aktif!',
-      'Indonesia konsisten menegakkan hak berdaulat di ZEE sesuai UNCLOS 1982 melalui patroli terukur Bakamla/TNI AL (mencegah provokasi bersenjata) dibarengi jalur diplomatik nota protes resmi dan tata kelola ASEAN tanpa tunduk pada paksaan blok mana pun (Opsi C).',
-      ''
+      'Tentukan zona dahulu. Kedaulatan atas laut teritorial berbeda dari hak berdaulat yang berkaitan dengan sumber daya di ZEE.',
+      'UNCLOS 1982 Pasal 2 menetapkan kedaulatan negara pantai atas laut teritorial, dengan ketentuan hukum laut yang berlaku. Pasal 56 memberi hak berdaulat atas sumber daya di ZEE. Acuan kompetensi KepmenPANRB 674/2026, Lampiran I F.1.a.4.',
+      '',
+      [
+        'Kedaulatan laut teritorial dan rezim hak berdaulat atas sumber daya di ZEE berbeda.',
+        'Pasal 56 secara khusus memberi hak berdaulat atas sumber daya di ZEE.',
+        'Pembedaan kedua jenis kewenangan sesuai Pasal 2 dan Pasal 56 UNCLOS 1982.',
+        'Kebebasan tertentu negara lain di ZEE tidak memberi hak yang sama untuk mengambil sumber daya.',
+        'Pasal 2 mencakup perairan, ruang udara di atasnya, serta dasar laut dan tanah di bawahnya.'
+      ]
     ],
     [
-      'TWK HOTS - EYD V & Penalaran Wacana', 'twk60-eydv-wacana', 'SKD-TWK-X6017',
-      'Cermatilah rancangan paragraf naskah berita kebijakan publik berikut sebelum dicetak massal:\n"(1) Kementerian telah mensosialisasikan kebijakan satu data guna mengintegrasikan layanan administrasi antarkementerian di tingkat pusat maupun daerah. (2) Namun demikian, keterbatasan akses jaringan di kawasan kepulauan masih memengaruhi kecepatan verifikasi berkas pemohon pada jam-jam sibuk pagi hari. (3) Petugas di tiap-tiap pos pelayanan diimbau mengecek ulang data satu per satu agar tidak ada hak warga yang terlewat. (4) Penyesuaian aturan tersebut ditujukan bagi peningkatan kesejahteraan masyarakat di mana pun mereka berdomisili."\n(Catatan: fokus analisis pada kebakuan kata bentukan, peluluhan konsonan, bentuk terikat, konjungsi antarkalimat, dan partikel sesuai KBBI dan EYD Edisi V). Penilaian ketepatan berbahasa yang PALING AKURAT terhadap keempat kalimat di atas adalah...',
+      'Bahasa Indonesia - Penyuntingan Berdasarkan EYD V', 'twk60-eydv-wacana', 'SKD-TWK-X6017',
+      'Draf pemberitahuan berbunyi, “Berkas di verifikasi di kantor cabang. Oleh karena itu hasilnya dikirim hari ini.” Suntingan mana memperbaiki ejaan dan tetap mempertahankan maksud draf?',
       [
-        'A. Seluruh empat kalimat telah sempurna sesuai EYD Edisi V dan KBBI karena "mensosialisasikan" serta "Namun demikian" merupakan bentuk baku kalimat resmi pemerintahan',
-        'B. Kalimat (1) & (2) tidak baku pada "mensosialisasikan" (wajib "menyosialisasikan") dan konjungsi "Namun demikian" (cukup "Namun," atau "Meskipun demikian,")',
-        'C. Kalimat (3) & (4) salah eja karena "diimbau" harus dipisah menjadi "di himbau", sedangkan partikel "mana pun" seharusnya digabung menjadi bentuk baku "manapun"',
-        'D. Kata "antarkementerian" pada kalimat (1) wajib ditulis terpisah memakai tanda spasi ("antar kementerian"), sementara "memengaruhi" harus ditulis "mempengaruhi"',
-        'E. Bentuk pengulangan kata bilangan "satu per satu" di kalimat (3) dilarang dalam EYD Edisi V sehingga wajib diubah menjadi kata gabung serangkai "satupersatu"'
+        'A. Berkas di verifikasi di kantor cabang. Oleh karena itu, hasilnya dikirim hari ini.',
+        'B. Berkas diverifikasi di kantor cabang. Oleh karena itu, hasilnya dikirim hari ini.',
+        'C. Berkas diverifikasi dikantor cabang. Oleh karena itu, hasilnya dikirim hari ini.',
+        'D. Berkas diverifikasi di kantor cabang. Oleh karena itu hasilnya dikirim hari ini.',
+        'E. Berkas diverifikasi di kantor cabang. Meskipun demikian, hasilnya baru dikirim besok.'
       ],
       1,
-      'Cek aturan KPST & konjungsi EYD V: meN- + sosialisasi (kata dasar berawal s + vokal o) LULUH -> menyosialisasikan (memengaruhi juga luluh!); konjungsi baku "Namun," atau "Meskipun demikian,", BUKAN gabungan rancu "Namun demikian"!',
-      'Berdasarkan KBBI & EYD V: (1) meN- + sosialisasi luluh menjadi "menyosialisasikan" (s diikuti huruf vokal tunggal, sedang "memengaruhi" pada kalimat 2 sudah luluh benar); (2) "Namun demikian" rancu—pakai "Namun," atau "Meskipun demikian,". Sementara "antarkementerian" (serangkai), "satu per satu" (pisah), dan "di mana pun" (pisah) pada kalimat lain sudah benar (Opsi B).',
-      ''
+      'Cek imbuhan, kata depan, dan koma setelah penghubung antarkalimat. Pertahankan hubungan dan waktu pengiriman dari draf.',
+      'Menurut EYD Edisi V (2022), awalan di- pada diverifikasi ditulis serangkai, kata depan pada di kantor cabang dipisah, dan tanda koma mengikuti penghubung antarkalimat oleh karena itu. Acuan kompetensi KepmenPANRB 674/2026, Lampiran I F.1.a.5.',
+      '',
+      [
+        'Koma ditambahkan, tetapi awalan pada diverifikasi masih ditulis terpisah.',
+        'Dua jenis di ditulis sesuai fungsinya, penghubung diikuti koma, dan maksud draf tetap.',
+        'Di sebelum keterangan tempat adalah kata depan dan perlu dipisah.',
+        'Oleh karena itu adalah penghubung antarkalimat yang perlu diikuti koma.',
+        'Ejaannya dapat diterima, tetapi hubungan sebab-akibat dan waktu pengiriman dari draf berubah.'
+      ]
     ],
     [
       'TWK HOTS - EYD V & Penalaran Wacana', 'twk60-eydv-wacana', 'SKD-TWK-X6018',

@@ -11,11 +11,12 @@
   const BG = '<rect width="100%" height="100%" rx="8" fill="#ffffff"/>';
   const svgWrap = (vb, w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${BG}${body}</svg>`;
 
-  const mkMc = (bucket, cat, items) => items.map(([sub, fam, id, q, options, ans, trick, explanation, img]) => {
+  const mkMc = (bucket, cat, items) => items.map(([sub, fam, id, q, options, ans, trick, explanation, img, reasons]) => {
     const scores = [0, 0, 0, 0, 0];
     scores[ans] = 5;
     const obj = { id, examType: bucket, category: cat, sub, fam, q, options, ans, scores, trick, explanation, level: 'HOTS', practice: 'GOCPNS' };
     if (img) obj.img = img;
+    if (reasons) Object.assign(obj, { reasons, revision: 'twk-penguatan-174' });
     return obj;
   });
 
@@ -268,18 +269,25 @@
     ],
     [
       'TWK HOTS - Etika Publik & Keteladanan', 'twk56-integritas', 'SKD-TWK-X5617',
-      'Seorang pegawai menyaksikan rekan satu bidangnya sering memanipulasi bukti perjalanan dinas, namun ia memilih diam dengan alasan ingin menjaga keharmonisan tim dan "bersikap netral terhadap urusan orang lain." Ditinjau dari nilai integritas pemberantasan korupsi, sikap paling tepat untuk melawan apatisme tersebut adalah...',
+      'Seorang pegawai mencocokkan dokumen resmi dan menemukan bukti perjalanan yang sama dipakai dalam dua pengajuan, meski selisih itu sudah diklarifikasi sebelumnya. Pengajuan berikutnya masih menunggu proses. Prosedur instansi meminta dugaan penyimpangan berulang yang didukung bukti dilaporkan melalui kanal pengawasan resmi. Tindakan apa yang paling tepat?',
       [
-        'A. Mengambil langkah korektif: mengingatkan rekan atau melaporkan penyimpangan via kanal resmi',
-        'B. Memfokuskan diri hanya pada pencapaian target kinerja individu agar aman dan terhindar dari proses pemeriksaan audit',
-        'C. Membiarkannya terus berlangsung selama penyimpangan tersebut tidak mengganggu kelancaran jadwal rapat internal unit',
-        'D. Membahas dugaan penyimpangan anggaran itu secara santai di grup obrolan non-resmi agar pegawai lain ikut berhati-hati',
-        'E. Mengurangi interaksi sosial dengan rekan tersebut hingga batas akhir masa penilaian sasaran kinerja tahunan pegawai'
+        'A. Catat fakta beserta rujukan bukti dan laporkan melalui kanal pengawasan resmi.',
+        'B. Beri pengingat pribadi lagi dan tunggu pengajuan berikutnya diproses.',
+        'C. Simpan bukti untuk pribadi sampai rekan tersebut menyatakan mengaku.',
+        'D. Bagikan dokumen ke grup unit agar rekan lain ikut menilai.',
+        'E. Ubah rujukan dokumen di pengajuan berikutnya agar tidak tampak ganda.'
       ],
       0,
-      'Melawan sikap APATIS terhadap pelanggaran wewenang = tindakan KOREKTIF & BERANI via jalur sah; "diam agar harmonis" justru membiarkan KKN!',
-      'Nilai integritas meliputi kejujuran, kepedulian, keberanian, dan tanggung jawab kolektif atas nama baik lembaga. Bersikap "netral" atau diam atas fraud rekan kerja adalah bentuk pembiaran (apatisme) yang melemahkan akuntabilitas negara.',
-      ''
+      'Periksa apakah masalah sudah berulang dan didukung bukti. Setelah memenuhi pemicu dalam prosedur, tindak lanjuti melalui kanal yang ditetapkan.',
+      'Penggunaan berulang telah didukung dokumen resmi, sehingga fakta perlu dicatat dan diteruskan lewat kanal pengawasan sesuai prosedur kasus. Ini menerapkan prinsip akuntabel pada Pasal 4 ayat (2) huruf b UU 20/2023 tentang ASN, serta kompetensi integritas KepmenPANRB 674/2026, Lampiran I F.1.a.2.',
+      '',
+      [
+        'Rujukan bukti dan pelaporan resmi memungkinkan pemeriksaan tanpa menyatakan seseorang bersalah sebelum diperiksa.',
+        'Klarifikasi sudah dilakukan. Peringatan pribadi saja membiarkan risiko pengajuan berikutnya berlanjut.',
+        'Prosedur memakai bukti yang terverifikasi sebagai pemicu. Pengakuan orang yang dilaporkan bukan syarat kasus.',
+        'Grup unit dapat menyebarkan dokumen kepada orang di luar jalur pengawasan.',
+        'Penggantian rujukan menutupi pola yang ditemukan dan merusak jejak pemeriksaan.'
+      ]
     ],
     [
       'TWK HOTS - Etika Publik & Keteladanan', 'twk56-integritas', 'SKD-TWK-X5618',

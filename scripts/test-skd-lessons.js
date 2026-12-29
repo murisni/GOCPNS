@@ -2383,3 +2383,56 @@ vm.runInContext(`
   console.log('Indeks UUD, seluruh ayat, dan latihan kasus per pasal lolos.');
 })();
 `, context, { filename: 'test-indeks-pasal-uud' });
+
+vm.runInContext(String.raw`
+(() => {
+  const expected = {
+    N: ['twk-sejarah-tanggal', 'nasionalisme', 'Nasionalisme dan Tonggak Sejarah', 'Uji kepentingan bersama'],
+    S: ['twk-sejarah-tokoh', 'nasionalisme', 'Tokoh Pergerakan dan Makna Perjuangan', 'Dari peristiwa sejarah'],
+    B: ['twk-bahasa-lengkap', 'bahasa', 'Bahasa Indonesia', 'Ide pokok, rincian'],
+    I: ['twk-integritas-lengkap', 'integritas', 'Integritas dan Antikorupsi ASN', 'Benturan kepentingan'],
+    K: ['twk-nkri-lengkap', 'konsensus', 'NKRI, Bhinneka Tunggal Ika', 'Bhinneka Tunggal Ika dalam layanan']
+  };
+  const questions = activeBank('SKD_TWK').filter(q => q.id.startsWith('SKD-TWK-PG-'));
+  assert.equal(questions.length, 36);
+  for (const q of questions) {
+    const [id, skill] = expected[q.id.split('-').at(-1)[0]];
+    assert.equal(kisi2026.skill(q, 'SKD_TWK'), skill, q.id);
+    assert.equal(materiForQuestionBest(q).id, id, q.id);
+    assert.equal(q.options.length, 5, q.id);
+    assert.equal(new Set(q.options).size, 5, q.id);
+    assert.deepEqual(q.scores.slice().sort(), [0, 0, 0, 0, 5], q.id);
+    assert.equal(q.scores[q.ans], 5, q.id);
+    assert.equal(q.reasons.filter(Boolean).length, 5, q.id);
+    assert.doesNotMatch([q.explanation, q.trick, ...q.reasons].join(' '), /\b(?:opsi|jawaban)\s+[A-E]\b/i, q.id);
+    assert.match(q.explanation, /KepmenPANRB 674\/2026/, q.id);
+  }
+  for (const [id, , title, chapter] of Object.values(expected)) {
+    const topic = findTopicById(id);
+    assert.ok(topic.title.includes(title), id);
+    assert.ok(lessonBookPages({ t: topic })[0].title.startsWith(chapter), id);
+    assert.ok(lessonSteps(topic).some(step => step.example?.id.startsWith('SKD-TWK-PG-')), id);
+    assert.ok(materiPracticePool(topic).some(q => q.id.startsWith('SKD-TWK-PG-')), id);
+  }
+  const bahasa = findTopicById('twk-bahasa-lengkap');
+  assert.ok(!bahasa.sections.some(chapter => /kamus kata baku|daftar kata baku/i.test(chapter.title)));
+  for (const id of ['SKD-TWK-X5617', 'SKD-TWK-X6017', 'SKD-TWK-X6016', 'SKD-TWK-X5908']) {
+    const revised = planQIndex().get(id);
+    assert.equal(revised.revision, 'twk-penguatan-174', id);
+    assert.equal(revised.reasons.length, 5, id);
+  }
+  const q = planQIndex().get('SKD-TWK-PG-B02');
+  const order = [4, 3, 2, 1, 0];
+  const shuffled = orderQuestionOptions(q, order);
+  const picked = shuffled.ans === 0 ? 1 : 0;
+  const feedback = skdStudy.feedback(shuffled, picked);
+  assert.ok(feedback.comparison.includes(q.reasons[order[picked]]));
+  assert.ok(feedback.comparison.includes(q.reasons[q.ans]));
+  assert.match(feedback.explanation, /Bahas opsi lainnya/);
+  for (const reason of q.reasons.filter((_, i) => i !== order[picked] && i !== q.ans)) {
+    assert.ok(feedback.explanation.includes(reason));
+  }
+  assert.match(rkQuestion(q, 1), /Bahas semua opsi/);
+  console.log('Penguatan TWK: kisi-kisi, materi inti, latihan tambahan, revisi dan alasan opsi teracak lolos.');
+})();
+`, context, { filename: 'test-penguatan-twk' });

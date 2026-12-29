@@ -11,14 +11,19 @@ window.SKD_CHALLENGES = {
   "twk-nkri-lengkap": [
     ["Hak negara di laut", "Bedakan kedaulatan wilayah dengan hak memanfaatkan sumber daya. Cari jenis perairan dari petunjuk jarak atau fungsinya.", "SKD-TWK-X6016", "SKD-TWK-X5908"],
     ["Bhinneka sebagai keputusan publik", "Cari cara mempertahankan standar bersama sambil membuka akses untuk kelompok yang terhambat.", "twk-hots-bhinneka-layanan-12", "SKD-TWK-X6904"],
+    ["Standar setara dan bantuan yang sesuai", "Tentukan standar yang wajib dijaga. Periksa apakah bantuan memperbaiki akses sebelum tenggat.", "SKD-TWK-PG-K01", "SKD-TWK-PG-K02"],
+    ["Kesepakatan lintas kelompok", "Periksa apa yang harus disepakati bersama dan praktik apa yang masih dapat berbeda.", "SKD-TWK-PG-K03", "SKD-TWK-PG-K04"],
   ],
   "twk-sejarah-tanggal": [
     ["Urutan keputusan menjelang kemerdekaan", "Buat alur tekanan pemuda → proklamasi → pembentukan perangkat negara. Pasang peristiwa pada tahap yang tepat.", "SKD-TWK-0057", "SKD-TWK-X5612"],
     ["Perjanjian dan hasilnya", "Sambungkan perundingan dengan hasil langsungnya, misalnya wilayah, gencatan senjata, atau penyerahan kedaulatan.", "SKD-TWK-X0073", "SKD-TWK-X8059"],
+    ["Kepentingan nasional dalam pembagian akses", "Bandingkan kebutuhan yang belum terlayani serta kelayakan solusi lintas wilayah.", "SKD-TWK-PG-N01", "SKD-TWK-PG-N02"],
+    ["Kritik yang memakai bukti", "Pisahkan temuan awal dari tuduhan. Tentukan siapa yang hilang dari data dan bukti apa yang perlu dilengkapi.", "SKD-TWK-PG-N03", "SKD-TWK-PG-N04"],
   ],
   "twk-sejarah-tokoh": [
     ["Peran tokoh di balik peristiwa", "Cocokkan tokoh dengan tindakan konkret. Satu peristiwa bisa melibatkan perunding, perumus, dan pelaksana berbeda.", "SKD-TWK-X0071", "SKD-TWK-X8047"],
     ["Organisasi sebagai alat perjuangan", "Ingat kelompok penggeraknya dan sasaran yang membedakan organisasi itu dari organisasi sezaman.", "SKD-TWK-X8051", "SKD-TWK-X8050"],
+    ["Makna tindakan dalam perjuangan", "Hubungkan tindakan dengan tujuannya. Uji apakah pelajaran yang dipilih sesuai dengan peran organisasi atau diplomasi.", "SKD-TWK-PG-S01", "SKD-TWK-PG-S02"],
   ],
   "twk-bela-negara-lengkap": [
     ["Respons terhadap ancaman nonmiliter", "Pisahkan jenis ancaman dan dampaknya, lalu pilih aktor dan tindakan yang proporsional.", "SKD-TWK-0103", "SKD-TWK-X6015"],
@@ -27,10 +32,14 @@ window.SKD_CHALLENGES = {
   "twk-integritas-lengkap": [
     ["Pemberian dan benturan kepentingan", "Periksa pemberi, hubungan dengan jabatan, dan keputusan yang dapat dipengaruhi. Jaga jejak pelaporan.", "SKD-TWK-X0219", "SKD-TWK-X8082"],
     ["Integritas saat ada tekanan", "Tentukan aturan yang dilanggar, siapa terdampak, dan tindakan yang dapat diverifikasi.", "SKD-TWK-X3820", "SKD-TWK-X5617"],
+    ["Benturan kepentingan dan pengalihan penilaian", "Kenali hubungan dan tahap keputusan. Jika penilaian sudah dimulai, periksa prosedur peninjauan ulang.", "SKD-TWK-PG-I01", "SKD-TWK-PG-I02"],
+    ["Verifikasi awal atau pelaporan resmi", "Bedakan selisih tunggal yang belum diperiksa dari pola berulang yang telah terverifikasi. Gunakan prosedur dan wewenang yang dinyatakan.", "SKD-TWK-PG-I03", "SKD-TWK-PG-I04"],
   ],
   "twk-bahasa-lengkap": [
     ["Sunting bentuk kata dan kalimat", "Periksa bentuk kata dahulu, lalu subjek, predikat, dan kata yang berulang fungsi.", "SKD-TWK-X5909", "SKD-TWK-X6017"],
     ["Tangkap gagasan utama dan simpulan", "Cari gagasan yang memayungi bukti di paragraf. Uji apakah pilihan menambahkan klaim baru.", "twk-hots-paragraf-kebijakan-15", "SKD-TWK-H7809"],
+    ["Bedakan bukti dan klaim sebab-akibat", "Baca cakupan data, cari pembanding, dan cek apakah pilihan mengklaim penyebab yang belum diuji.", "SKD-TWK-PG-B01", "SKD-TWK-PG-B02"],
+    ["Bandingkan dua wacana", "Cek apakah yang berubah adalah informasi, indikator, atau periode. Pertahankan syarat yang dinyatakan tetap.", "SKD-TWK-PG-B03", "SKD-TWK-PG-B04"],
   ],
   "tiu-pecahan-persen-kasus-v25": [
     ["Persen beruntun memakai dasar baru", "Bayangkan mulai dari 100. Setelah perubahan pertama, jadikan hasilnya dasar perubahan berikutnya.", "SKD-TIU-H7803", "SKD-TIU-H7802"],

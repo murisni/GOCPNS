@@ -300,12 +300,12 @@
           {
             type: 'card',
             accent: 'twk',
-            title: 'Angka & Tanggal Keramat Sejarah Nasional',
+            title: 'Tonggak Sejarah dan Dampaknya',
             bullets: [
-              '<b>20 Mei 1908:</b> Budi Utomo → Hari Kebangkitan Nasional.',
-              '<b>28 Okt 1928:</b> Sumpah Pemuda (Satu Nusa, Satu Bangsa, Bahasa Indonesia).',
-              '<b>17 Agt 1945:</b> Proklamasi Kemerdekaan.',
-              '<b>10 Nov 1945:</b> Pertempuran Surabaya → Hari Pahlawan.',
+              '<b>Organisasi pergerakan:</b> Budi Utomo menjadi salah satu tonggak perjuangan terorganisasi.',
+              '<b>Sumpah Pemuda:</b> identitas daerah dihimpun dalam komitmen satu tanah air, bangsa, dan bahasa persatuan.',
+              '<b>Proklamasi:</b> bangsa Indonesia menyatakan kemerdekaan dan kemudian membangun perangkat negara.',
+              '<b>Pertempuran Surabaya:</b> perlawanan masyarakat menjadi contoh partisipasi dalam mempertahankan kemerdekaan.',
               '<b>Linggarjati (1946):</b> de facto Jawa, Madura, Sumatra. <b>Renville (1948):</b> Garis Van Mook. <b>Roem-Royen (1949):</b> kembali ke Yogya. <b>KMB (1949):</b> pengakuan kedaulatan RIS.'
             ],
             mnemonic: '🧠 Urutan perjanjian: <b>Li-Ren-Ro-KMB</b> (Linggarjati → Renville → Roem-Royen → KMB).'
@@ -318,7 +318,7 @@
         id: 'twk-integritas',
         num: '6',
         title: 'Integritas, 9 Nilai KPK, & Pembeda Suap vs Gratifikasi vs Pemerasan',
-        subtitle: 'Salah satu soal favorit TWK modern! Jangan sampai tertukar jenis tindak pidana korupsi.',
+        subtitle: 'Bedakan bentuk pemberian, benturan kepentingan, dan tindak lanjut ketika bukti sudah terverifikasi.',
         cols: 2,
         blocks: [
           {
@@ -339,17 +339,17 @@
             table: {
               headers: ['Jenis', 'Ciri Khas (Siapa yang Aktif?)', 'Contoh Soal', 'Tindakan Wajib ASN'],
               rows: [
-                ['<b>Suap</b>', 'Ada <b>kesepakatan transaksional</b> (deal) kedua pihak: memberi agar pejabat melakukan/tidak melakukan sesuatu.', 'Kontraktor janji fee 10% agar menang tender.', 'Tolak tegas &amp; lapor aparat/KPK.'],
-                ['<b>Gratifikasi</b>', 'Pemberian <b>tanpa kesepakatan</b> (parcel, tiket, uang terima kasih) terkait jabatan.', 'Vendor kirim parsel Lebaran ke rumah PPK.', 'Tolak; jika terlanjur diterima, wajib lapor KPK maks. <b>30 hari kerja</b> (Ps. 12C).'],
+                ['<b>Suap</b>', 'Cari pemberian atau janji yang bertujuan memengaruhi tindakan pejabat.', 'Kontraktor menjanjikan imbalan agar menang tender.', 'Tolak dan gunakan jalur pelaporan resmi.'],
+                ['<b>Gratifikasi</b>', 'Periksa hubungan pemberian dengan jabatan dan apakah berlawanan dengan kewajiban atau tugas.', 'Pemasok mengirim paket kepada penilai yang sedang bertugas.', 'Tolak penerimaan yang wajib ditolak. Jika terlanjur diterima, ikuti pelaporan resmi. Rujukan Peraturan KPK 2/2019 jo. 1/2026.'],
                 ['<b>Pemerasan</b>', 'Pejabat <b>aktif memaksa</b>/mengancam warga membayar agar urusan lancar.', 'Petugas minta "uang pelicin" jika tidak berkas ditahan.', 'Bisa menjerat pejabat langsung (Ps. 12e).'],
                 ['<b>Benturan Kepentingan</b>', 'Pejabat punya <b>kepentingan pribadi/keluarga</b> yang memengaruhi objektivitas.', 'Ketua panitia tender ikut menilai perusahaan milik adiknya.', 'Wajib ungkap (declare) &amp; <b>mundur dari pengambilan keputusan</b>.']
               ]
             },
             mnemonic: '🧠 <b>9 Nilai KPK — "JUMAT KERJA BERANI" / JU-PE-MA-DI-TA-KE-SE-BE-RA:</b> <i>Jujur · Peduli · Mandiri · Disiplin · Tanggung jawab · Kerja keras · Sederhana · Berani · Adil</i>.',
             qa: {
-              q: 'Seorang pejabat menerima tiket liburan dari mitra kerja yang dikirim diam-diam ke alamat rumah setelah proyek selesai, lalu ia melaporkannya ke KPK pada hari kerja ke-18. Status hukum pemberian tersebut adalah…',
-              a: 'Gratifikasi — pidana suap terhapus karena dilaporkan ke KPK ≤ 30 hari kerja',
-              fast: 'Cek dua hal: <b>(1) tanpa kesepakatan awal</b> = Gratifikasi. <b>(2) dilaporkan ≤ 30 hari kerja</b> = bebas ancaman pidana Pasal 12B (Pasal 12C UU Tipikor).'
+              q: 'Seorang anggota tim sudah memberi skor sebelum mengetahui bahwa salah satu perusahaan peserta milik kerabatnya. Pedoman mewajibkan pengalihan dan peninjauan ulang. Apa tindak lanjutnya?',
+              a: 'Ungkapkan hubungan, jaga catatan skor, dan minta penilaian ulang oleh pengganti.',
+              fast: 'Karena penilaian sudah dimulai, pengalihan tugas saja belum memperbaiki skor sementara. Ikuti peninjauan ulang yang diminta pedoman.'
             }
           }
         ]
@@ -375,7 +375,7 @@
             bullets: [
               '<b>Imbuhan vs Kata Depan "di":</b> <b>disambung</b> jika kata kerja pasif (<i>dibaca, ditulis</i>); <b>dipisah</b> jika tempat/arah/waktu (<i>di rumah, di atas, di sana</i>).',
               '<b>Huruf Kapital:</b> nama jabatan <i>diikuti nama</i> = kapital (<i>Presiden Soekarno</i>); tanpa nama = kecil (<i>seorang presiden</i>). Geografi diikuti nama = kapital (<i>Sungai Musi</i>), tapi jenis/bukan nama = kecil (<i>garam inggris, gula jawa</i>).',
-              '<b>Catatan Kata Baku Lepas:</b> latihan hafalan kata baku/sinonim/antonim lepas dipisahkan ke menu <b>Non Kisi-Kisi</b>; fokus resmi ialah penerapan EYD V dan penalaran kalimat efektif.',
+              '<b>Penalaran bacaan:</b> tandai siapa, periode, dan indikatornya. Periksa adanya pembanding sebelum menyatakan satu sebab atau melakukan generalisasi.',
               '<b>Tanda Koma:</b> wajib sebelum <i>tetapi, melainkan, sedangkan</i>; tidak dipakai sebelum <i>bahwa, karena</i> (di tengah).'
             ]
           },
@@ -395,6 +395,17 @@
               q: 'Perbaikan kalimat tidak efektif: "Bagi seluruh peserta ujian agar supaya memasuki ruangan karena waktu sudah dimulai."',
               a: '"Seluruh peserta ujian diharapkan memasuki ruangan karena ujian sudah dimulai."',
               fast: 'Hapus <b>"Bagi"</b> (agar Subjek muncul), hapus <b>"supaya"</b> (pleonasme), dan ganti kata tidak logis ("waktu dimulai" → "ujian dimulai").'
+            }
+          },
+          {
+            type: 'card',
+            span: 2,
+            accent: 'twk',
+            title: 'Bukti dan batas simpulan',
+            qa: {
+              q: 'Laporan menyebut waktu tunggu turun di tiga kantor uji coba. Laporan tidak menyebut hasil kantor lain. Simpulan apa yang didukung?',
+              a: 'Waktu tunggu turun di tiga kantor yang diuji.',
+              fast: 'Pertahankan cakupan yang disebut teks. Data itu belum membuktikan hasil semua kantor atau penyebab penurunannya. Acuan kompetensi KepmenPANRB 674/2026, Lampiran I F.1.a.5.'
             }
           }
         ]

@@ -5407,7 +5407,7 @@ function rkQuestion(q, n, logicFirst = false, showWeights = false) {
   const trick = q.trick && !String(q.explanation || '').includes(q.trick) ? `<div class="rk-why"><b>Trik:</b> ${questionText(q, q.trick)}</div>` : '';
   const saved = isBookmarked(q);
   const bmBtn = q.id ? `<button type="button" class="rk-bm-btn${saved ? ' on' : ''}" data-bm="${esc(q.id)}" onclick="App.toggleBookmark('${esc(q.id)}', this)">${saved ? '★ Tersimpan' : '☆ Tandai sulit'}</button>` : '';
-  return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}${showWeights ? '<p class="text-sm text-slate-600">Bobot pilihan menurut rubrik latihan GOCPNS. Respons terbaik mendapat 5 poin.</p>' : ''}<ul class="rk-opts">${opts}</ul>${logicFirst ? trick + why : why + trick}</div>`;
+  return `<div class="rk-q"><div class="flex items-center justify-between gap-2"><div class="rk-qn">Contoh soal ${n}</div>${bmBtn}</div><div class="rk-qt">${escQ(q)}</div>${q.svg ? `<div class="q-svg my-2 overflow-auto rounded-xl bg-base-200/60 p-2">${q.svg}</div>` : ''}${showWeights ? '<p class="text-sm text-slate-600">Bobot pilihan menurut rubrik latihan GOCPNS. Respons terbaik mendapat 5 poin.</p>' : ''}<ul class="rk-opts">${opts}</ul>${logicFirst ? trick + why : why + trick}${skdStudy.twkReasons(q)}</div>`;
 }
 const lessonBookIsOpen = L => Boolean(L && (L.previewBook || (L.phase === 'read' && L.steps[L.i].kind === 'pendalaman')));
 const isSharedHistoryChapter = (t, st) => coreLesson(t) && [].concat(st.fam || []).includes('twk-lampiran-tonggak-sejarah');

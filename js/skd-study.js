@@ -101,6 +101,22 @@ const skdStudy = (() => {
         <div class="ui-hint-panel"><b>${questionText(q, example[0])}</b><p>${questionText(q, example[1])}</p></div>
       </details>` : ''}`;
   }
+  function optionReason(q, index) {
+    // Alasan tersimpan dalam urutan asli walaupun opsi diacak.
+    const original = q._letterMap ? q._letterMap.indexOf(index) : index;
+    const reason = q.reasons?.[original];
+    return reason ? formatOptionReferences(q, reason) : '';
+  }
+  function twkReasons(q, excluded = []) {
+    if (q.category !== 'TWK' || q.reasons?.length !== q.options?.length || !q.reasons?.every(Boolean)) return '';
+    const rows = q.options.flatMap((option, index) => excluded.includes(index) ? [] : [
+      `<div class="mt-1.5"><b>${LETTERS[index]}. ${escO(option, q)}</b>
+        <p><b>${index === q.ans ? 'Tepat' : 'Pengecoh'}</b> · ${questionText(q, optionReason(q, index))}</p></div>`
+    ]);
+    if (!rows.length) return '';
+    return `<details class="ui-hint"><summary>${excluded.length ? 'Bahas opsi lainnya' : 'Bahas semua opsi'}</summary>
+      <div class="ui-hint-panel">${rows.join('')}</div></details>`;
+  }
   // Materi dan tryout memakai urutan opsi yang terlihat oleh peserta.
   function feedback(q, chosen, skipped = false) {
     const skill = skillOf(q);
@@ -138,10 +154,7 @@ const skdStudy = (() => {
     const compared = show ? (picked ? [chosen, q.ans] : [q.ans]) : [];
 
     function reasonFor(index) {
-      // _letterMap memetakan posisi asli ke posisi yang sudah diacak.
-      const original = q._letterMap ? q._letterMap.indexOf(index) : index;
-      const reason = q.reasons?.[original];
-      return reason ? formatOptionReferences(q, reason) : scoreReasons.get(q.scores[index]);
+      return optionReason(q, index) || scoreReasons.get(q.scores[index]);
     }
     function choice(index) {
       const score = q.scores[index];
@@ -189,7 +202,7 @@ const skdStudy = (() => {
         : full;
     }
     return { comparison: compared.filter(index => !pairIndices.includes(index)).map(choice).join('') + contrast,
-      guide: show ? guidance(q, skill) : '', explanation };
+      guide: show ? guidance(q, skill) : '', explanation: explanation + twkReasons(q, compared) };
   }
-  return { lesson, drill, feedback, syllabus };
+  return { lesson, drill, feedback, syllabus, twkReasons };
 })();

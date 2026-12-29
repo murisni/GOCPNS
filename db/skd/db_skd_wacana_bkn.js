@@ -129,19 +129,26 @@
       ''
     ],
     [
-      'TWK HOTS - Geopolitik, Hilirisasi & Soft Power', 'twk56-nasionalisme-bela', 'SKD-TWK-X5908',
-      'Ketika negara tetangga memicu ketegangan di perairan perbatasan Zona Ekonomi Eksklusif (ZEE) utara Indonesia melalui masuknya kapal ikan asing tanpa izin berulang kali, beberapa warganet muda di dalam negeri terpancing menyebarkan potongan video lama bentrokan kapal militer dari negara lain dengan narasi provokatif bahwa armada pertahanan Indonesia telah lumpuh total. Padahal, pada saat bersamaan, diplomasi maritim terpadu antara Bakamla, TNI Angkatan Laut, dan Kementerian Luar Negeri tengah bekerja efektif melakukan pengusiran terukur sekaligus menjaga stabilitas jalur perdagangan kawasan sesuai hukum laut internasional UNCLOS 1982. Di antara respons masyarakat sipil berikut, sikap manakah yang paling tepat mencerminkan nasionalisme konstruktif sekaligus kewajiban bela negara di era informasi?',
+      'Empat Konsensus Kebangsaan - NKRI dan Wilayah Laut', 'twk-nkri-zona-maritim', 'SKD-TWK-X5908',
+      'Dua kapal asing berada di ZEE Indonesia. Kapal pertama hanya melintas untuk bernavigasi dan menghormati ketentuan yang berlaku. Kapal kedua mengambil ikan tanpa izin yang dipersyaratkan. Kesimpulan mana membedakan kedua kegiatan sesuai hukum laut?',
       [
-        'A. Membagikan potongan video provokatif tersebut ke grup warga lokal agar masyarakat mendesak pemerintah mengambil langkah serangan militer terbuka secara sepihak',
-        'B. Menggelar boikot ekstrem terhadap seluruh produk budaya, wisatawan, dan warga negara asing asal kawasan tersebut yang tinggal sah di Indonesia tanpa memandang aturan',
-        'C. Menghindari seluruh berita tentang perbatasan laut maupun kebijakan luar negeri sama sekali karena persoalan kedaulatan maritim sepenuhnya hanya urusan korps militer saja',
-        'D. Memverifikasi sumber informasi sebelum menyebarkannya, meluruskan hoaks dengan rilis resmi, serta mendukung penegakan kedaulatan hukum',
-        'E. Menuliskan komentar bernada merendahkan bangsa lain di forum resmi lembaga internasional guna menunjukkan keberanian warga negara menjaga wibawa maritim nasional'
+        'A. Kedua kapal melakukan kegiatan yang sama karena berada pada zona yang sama.',
+        'B. Hak berdaulat atas sumber daya memberi alasan untuk melarang setiap pelayaran asing di ZEE.',
+        'C. Kebebasan navigasi membolehkan kapal asing mengambil ikan tanpa izin di ZEE.',
+        'D. Pelayaran tunduk pada aturan kebebasan navigasi di ZEE, sedangkan penangkapan ikan menyangkut hak berdaulat Indonesia atas sumber daya.',
+        'E. Penangkapan ikan di ZEE hanya dapat diatur oleh negara bendera kapal.'
       ],
       3,
-      'Bela negara siber warga = verifikasi informasi (stop disinformasi yang memperkeruh ketegangan) + dukung diplomasi & penegakan hukum UNCLOS yang bermartabat!',
-      'Di era hibrida, hoaks pertahanan dapat memicu kepanikan dan merusak legitimasi negara. Memverifikasi informasi, menghentikan disinformasi, serta mendukung langkah konstitusional & hukum laut UNCLOS 1982 merupakan wujud bela negara sipil dan nasionalisme dewasa (Opsi D).',
-      ''
+      'Perhatikan kegiatannya. Kapal yang hanya melintas berbeda dari kapal yang mengambil sumber daya.',
+      'UNCLOS 1982 Pasal 56 memberi negara pantai hak berdaulat atas sumber daya di ZEE. Pasal 58 mengatur kebebasan negara lain, termasuk navigasi, dengan memperhatikan ketentuan yang berlaku. Acuan kompetensi KepmenPANRB 674/2026, Lampiran I F.1.a.4.',
+      '',
+      [
+        'Zona yang sama tidak menyamakan rezim untuk navigasi dan pemanfaatan ikan.',
+        'Hak atas sumber daya tidak menghapus kebebasan navigasi yang diatur Pasal 58.',
+        'Kebebasan bernavigasi tidak mencakup kebebasan mengambil sumber daya ikan.',
+        'Jawaban membedakan kegiatan menurut Pasal 56 dan Pasal 58 UNCLOS 1982.',
+        'Negara pantai memiliki hak berdaulat untuk mengelola sumber daya ikan di ZEE.'
+      ]
     ],
     [
       'TWK HOTS - EYD V & Penalaran Wacana', 'twk56-bahasa', 'SKD-TWK-X5909',
@@ -402,10 +409,11 @@
     ]
   ];
 
-  const twkObjs = TWK_LONG.map(([sub, fam, id, q, options, ans, trick, explanation, img]) => ({
+  const twkObjs = TWK_LONG.map(([sub, fam, id, q, options, ans, trick, explanation, img, reasons]) => ({
     id, examType: 'SKD_TWK', category: 'TWK', sub, fam, q, options, ans,
     scores: options.map((_, i) => (i === ans ? 5 : 0)), trick, explanation,
-    level: 'HOTS', practice: 'GOCPNS', ...(img ? { img } : {})
+    level: 'HOTS', practice: 'GOCPNS', ...(img ? { img } : {}),
+    ...(reasons ? { reasons, revision: 'twk-penguatan-174' } : {})
   }));
   const tkpObjs = TKP_LONG.map(([sub, fam, id, q, options, scores, trick]) => ({
     id, examType: 'SKD_TKP', category: 'TKP', sub, fam, q, options,

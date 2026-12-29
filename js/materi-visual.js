@@ -7,15 +7,15 @@ window.MateriVisual = (() => {
   section('Dasar negara dan kebangsaan', [
     ['twk-pancasila-lengkap','Pancasila dan Butir Sila',0],
     ['twk-uud-lengkap','UUD 1945 dan Amandemen',1],
-    ['twk-nkri-lengkap','NKRI dan Wawasan Nusantara',2],
+    ['twk-nkri-lengkap','NKRI, Bhinneka Tunggal Ika, dan Wawasan Nusantara',2],
     ['twk-bela-negara-lengkap','Bela Negara dan Ancaman',5],
     ['twk-bedah-hots-ebook','Empat Konsensus dan Bela Negara',3],
     ['twk-kisi-terbaru-v36','Nasionalisme dan Peran Indonesia',2]
   ]);
-  section('Sejarah dan bahasa', [
-    ['twk-sejarah-tanggal','Tonggak Sejarah Indonesia',4],
-    ['twk-sejarah-tokoh','Tokoh Pergerakan dan Perjanjian',3],
-    ['twk-bahasa-lengkap','Ejaan, Kalimat dan Paragraf',7]
+  section('Nasionalisme dan bahasa', [
+    ['twk-sejarah-tanggal','Nasionalisme dan Tonggak Sejarah',4],
+    ['twk-sejarah-tokoh','Tokoh Pergerakan dan Makna Perjuangan',3],
+    ['twk-bahasa-lengkap','Bahasa Indonesia · Ejaan dan Penalaran Bacaan',7]
   ]);
   section('Pemerintahan dan integritas', [
     ['twk-integritas-lengkap','Integritas dan Antikorupsi ASN',6],

@@ -413,7 +413,7 @@
       group: 'TWK',
       materi: 'Integritas KPK & EYD V',
       title: 'TWK 06 · Integritas Antikorupsi (KPK) &amp; Bahasa Indonesia (EYD V)',
-      desc: 'Suap vs Gratifikasi vs Pemerasan, 9 nilai KPK, jenis paragraf visual, aturan "di-", kata baku & 5 syarat kalimat efektif.',
+      desc: 'Pembeda pemberian terkait jabatan, 9 nilai KPK, penalaran bacaan, dan penyuntingan EYD V.',
       filename: 'GOCPNS-TWK-06-Integritas-KPK-dan-EYD-V',
       svg: () => {
         const body = `
@@ -421,8 +421,8 @@
             table(64, 228, 1062, [215, 340, 275, 232],
               ['Jenis Pelanggaran', 'Ciri Pembeda (Siapa yang Aktif?)', 'Contoh Soal', 'Wajib Dilakukan ASN'],
               [
-                ['Suap', 'Ada KESEPAKATAN (deal) kedua belah pihak', 'Fee 10% agar menang tender', 'Tolak &amp; lapor KPK/APH'],
-                ['Gratifikasi', 'TANPA deal awal (parsel/tiket/hadiah jabatan)', 'Vendor kirim parsel Lebaran', 'Lapor KPK ≤ 30 hr kerja!'],
+                ['Suap', 'Pemberian atau janji untuk memengaruhi tindakan', 'Imbalan agar menang tender', 'Tolak dan pakai jalur resmi'],
+                ['Gratifikasi', 'Periksa kaitan hadiah dengan jabatan dan tugas', 'Paket dari pemasok', 'Tolak atau laporkan sesuai aturan'],
                 ['Pemerasan', 'Pejabat AKTIF MEMAKSA / mengancam warga', '"Kalau tak bayar, izin ditahan"', 'Pidana pejabat (Ps. 12e)'],
                 ['Benturan Kepentingan', 'Ada relasi pribadi/keluarga ganggu objektif', 'Panitia nilai perusahaan adik', 'Ungkap &amp; mundur dari proses']
               ], { headH: 28, rowH: 48, headBg: '#881337', altBg: '#fff1f2', fz: 11.8, hlLast: false })
@@ -437,7 +437,7 @@
                 <rect x="398" y="${by + 4}" width="108" height="22" rx="5" fill="${pos === 'akhir' || pos === 'keduanya' ? col : '#e2e8f0'}"/>
                 <text x="518" y="${by + 20}" fill="${col}" font-size="11.5" font-weight="900">${pos.toUpperCase()}</text>`;
             }).join('')
-            + `<text x="314" y="736" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="800">Trik cepat: baca kalimat PERTAMA lalu TERAKHIR — hemat 50% waktu!</text>`, { bg: '#f0f9ff' })}
+            + `<text x="314" y="736" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="800">Uji apakah kalimat utama menaungi semua rincian penting.</text>`, { bg: '#f0f9ff' })}
 
           ${card(606, 486, 540, 266, '#047857', 'EYD V: ATURAN "di-", KOMA &amp; HURUF KAPITAL',
             lines(626, 540, [
@@ -453,12 +453,12 @@
           ${card(44, 774, 1102, 232, '#4338ca', '5 SYARAT KALIMAT EFEKTIF (DETEKSI ERROR DALAM 5 DETIK!)',
             flowSteps(64, 830, 1062, [
               ['#4338ca', '1. Hemat Kata', 'Coret "agar supaya" / "para…sekalian"'],
-              ['#0284c7', '2. Ada S + P', 'Hapus "Bagi/Dalam" di awal!'],
+              ['#0284c7', '2. Ada S + P', 'Tentukan pelaku dan tindakan'],
               ['#047857', '3. Sejajar', 'memilah, mencuci, menjemur'],
               ['#d97706', '4. Logis', 'Bukan "waktu dipersilakan"'],
               ['#be123c', '5. Konjungsi', 'Tak pakai "Sedangkan/Sehingga" awal']
             ], 84)
-            + formulaBar(64, 934, 1062, 52, 'KATA BAKU WAJIB:  apotek · praktik · risiko · izin · analisis · aktivitas · sistem · objek · jadwal · kualitas · nasihat · tanggung jawab · terima kasih · bekerja sama', '#3730a3', '#e0e7ff', '#312e81', 12.4), { bg: '#eef2ff' })}
+            + formulaBar(64, 934, 1062, 52, 'UJI SIMPULAN:  periksa siapa, periode, dan pembanding. Hindari menambahkan sebab yang tidak disebut teks.', '#3730a3', '#e0e7ff', '#312e81', 12.4), { bg: '#eef2ff' })}
 
           ${card(44, 1028, 1102, 130, '#d97706', 'UU NO. 24/2009 (BENDERA, BAHASA, LAMBANG &amp; LAGU) &amp; BERAKHLAK',
             lines(64, 1084, [
@@ -467,23 +467,23 @@
             ], { fz: 13.5, lh: 29, fw: 800 }), { bg: '#fffbeb' })}
 
           ${qaBox(44, 1180, 540, 190,
-            ['SOAL 1 (Gratifikasi): Terima tiket liburan tanpa deal', 'awal, lalu lapor KPK pada hari kerja ke-18. Status?'],
-            'Bebas pidana (lapor ≤ 30 hari kerja)',
-            ['Dasar: Pasal 12C UU Tipikor (batas wajib lapor = 30 hari kerja!).'], { bg: '#fff1f2', border: '#be123c', fz: 12.8 })}
+            ['SOAL 1 (Integritas): Penilai sudah memberi skor', 'sebelum tahu peserta milik kerabat. Pedoman meminta tinjau ulang.'],
+            'Ungkapkan hubungan dan alihkan penilaian.',
+            ['Simpan skor sementara dan minta penilai pengganti menilai ulang.'], { bg: '#fff1f2', border: '#be123c', fz: 12.8 })}
           ${qaBox(606, 1180, 540, 190,
             ['SOAL 2 (Kalimat Efektif): "Bagi semua peserta ujian', 'agar supaya masuk kelas." Perbaikan tepat?'],
             '"Semua peserta ujian masuk ke kelas."',
             ['Hapus "Bagi" (munculkan Subjek) + hapus "supaya" (pleonasme)!'], { bg: '#eef2ff', border: '#4338ca', fz: 12.8 })}
           ${qaBox(44, 1392, 540, 190,
-            ['SOAL 3 (Kata Baku): Pilih penulisan baku yg tepat:', 'apotik/apotek · resiko/risiko · aktifitas/aktivitas'],
-            'apotek · risiko · aktivitas',
-            ['Ingat pola serapan: apotek (e), risiko (i), aktivitas (v)!'], { bg: '#ecfdf5', border: '#047857', fz: 12.8 })}
+            ['SOAL 3 (Bukti Teks): Waktu tunggu turun di tiga kantor uji coba.', 'Apa simpulan yang didukung?'],
+            'Penurunan terjadi di tiga kantor yang diuji.',
+            ['Cek cakupan data sebelum menyimpulkan hasil di kantor lain.'], { bg: '#ecfdf5', border: '#047857', fz: 12.8 })}
           ${qaBox(606, 1392, 540, 190,
-            ['SOAL 4 (Ejaan "di"): Mana yg benar: "dirubah" atau', '"diubah"? "dikelas" atau "di kelas"?'],
-            '"diubah" &amp; "di kelas"',
-            ['Kata dasar "ubah" (bukan rubah=hewan!). Tempat = pisah!'], { bg: '#f0f9ff', border: '#0284c7', fz: 12.8 })}
+            ['SOAL 4 (EYD V): Sunting “Berkas di periksa dikantor”.'],
+            'Berkas diperiksa di kantor.',
+            ['Awalan di- serangkai. Kata depan di sebelum tempat ditulis terpisah.'], { bg: '#f0f9ff', border: '#0284c7', fz: 12.8 })}
         `;
-        return frame('#9f1239', '#4c0519', 'POSTER MATERI TWK · 06 DARI 06', 'INTEGRITAS KPK &amp; BAHASA (EYD V)', 'Pembeda suap/gratifikasi/pemerasan, 9 nilai KPK, paragraf, ejaan "di-", kata baku &amp; kalimat efektif', 'TWK · 06/06', body);
+        return frame('#9f1239', '#4c0519', 'POSTER MATERI TWK · 06 DARI 06', 'INTEGRITAS KPK &amp; BAHASA (EYD V)', 'Pemberian terkait jabatan, 9 nilai KPK, batas simpulan, dan penyuntingan kalimat', 'TWK · 06/06', body);
       }
     }
   ];
