@@ -241,10 +241,36 @@
           }
           if (Object.keys(skills).length) entry.skills = skills;
         }
+        if (entry.skills && dict(item.patternResults)) {
+          const patternResults = {};
+          for (const [cat, levels] of Object.entries(entry.skills)) {
+            const rows = item.patternResults[cat];
+            if (!Array.isArray(rows)) continue;
+            const limit = Math.min(item.max, Object.values(levels).reduce((n, row) => n + row[1], 0)) / 5;
+            const ids = new Set();
+            patternResults[cat] = rows.slice(0, limit).filter(row => {
+              if (!Array.isArray(row) || row.length !== 3) return false;
+              const [pattern, id, score] = row;
+              if (typeof pattern !== 'string' || !/^[a-z0-9][a-z0-9-]{0,119}$/.test(pattern) ||
+                  typeof id !== 'string' || !id || id.length > 160 || ids.has(id) ||
+                  (score !== null && (!inRange(score, 5) || (cat !== 'TKP' && score !== 0 && score !== 5)))) return false;
+              ids.add(id);
+              return true;
+            });
+          }
+          if (Object.keys(patternResults).length) entry.patternResults = patternResults;
+        }
         const prevEntry = sessions.get(item.id);
         const winner = !prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry) ? entry : prevEntry;
         if (prevEntry?.skills && entry.skills) winner.skills = { ...prevEntry.skills, ...entry.skills };
         else if (prevEntry?.skills || entry.skills) winner.skills = prevEntry?.skills || entry.skills;
+        if (prevEntry?.patternResults || entry.patternResults) {
+          const patterns = { ...prevEntry?.patternResults };
+          for (const [cat, rows] of Object.entries(entry.patternResults || {})) {
+            if (!patterns[cat] || rows.length >= patterns[cat].length) patterns[cat] = rows;
+          }
+          winner.patternResults = patterns;
+        }
         sessions.set(item.id, winner);
       }
     }

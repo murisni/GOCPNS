@@ -3089,7 +3089,7 @@ function legacySkdBlankCounts(display, parts, recordedParts) {
   if (blanks.includes(null) || blanks.reduce((sum, n) => sum + n, 0) !== display.empty) return null;
   return Object.fromEntries(sections.map(([cat], i) => [cat, blanks[i]]));
 }
-function renderResultDetailModal({ title, max, display, best, parts, weak, isFull, dateLbl, modeLbl, attempts, field, packKey, runsHtml, recordedParts, retryLabel = 'Ulangi Paket' }) {
+function renderResultDetailModal({ title, max, display, best, parts, weak, isFull, dateLbl, modeLbl, attempts, field, packKey, runsHtml, recordedParts, patternRun = display, retryLabel = 'Ulangi Paket' }) {
   const d = planDlg('dlg-pack-detail');
   const pct = max ? Math.round((display.score / max) * 100) : 0;
   const jl = activeJalur();
@@ -3145,6 +3145,7 @@ function renderResultDetailModal({ title, max, display, best, parts, weak, isFul
     <div><h4 class="mb-2 text-sm font-extrabold text-neutral">Rincian Nilai</h4>${barsHtml}</div>
     ${countsHtml}
     <div><h4 class="mb-2 text-sm font-extrabold text-neutral">Kelemahan pada Paket Ini</h4>${blanksHtml}${weakHtml}</div>
+    ${resultPatternsHTML(patternRun, field)}
     ${runsHtml || ''}
     <div class="modal-action act-stack mt-2">
       <button type="button" class="btn btn-ghost" onclick="$('#dlg-pack-detail').close()">Tutup</button>
@@ -3169,7 +3170,8 @@ function openPackDetail(key, sessionId = null) {
   const isFull = pack.kind === 'FULL' && max === 550;
   const histOpts = { allowHistory: !pack.nonKisi, fallbackDate: r.dateReset ? r.prevDate : null };
   const parts = resolveResultParts(rKey, display, histOpts);
-  const legacyMatch = histOpts.allowHistory && !display.weakComplete ? findMatchingHistoryEntry(key, display, histOpts.fallbackDate) : null;
+  const historyMatch = histOpts.allowHistory ? findMatchingHistoryEntry(key, display, histOpts.fallbackDate) : null;
+  const legacyMatch = display.weakComplete ? null : historyMatch;
   const sameAttempt = legacyMatch && (legacyMatch.id === display.sessionId || legacyMatch.date === (display.date ?? histOpts.fallbackDate));
   const snapshot = sameAttempt && legacyMatch.weakComplete && Array.isArray(legacyMatch.weak)
     ? { ...display, weakComplete: true } : display;
@@ -3188,7 +3190,8 @@ function openPackDetail(key, sessionId = null) {
   </details>` : '';
   renderResultDetailModal({
     title: pack.title, max, display: snapshot, best: r.best, parts, weak, isFull, dateLbl, modeLbl,
-    attempts: r.attempts, field, packKey: key, runsHtml, recordedParts: sameAttempt ? legacyMatch.parts : null
+    attempts: r.attempts, field, packKey: key, runsHtml, recordedParts: sameAttempt ? legacyMatch.parts : null,
+    patternRun: historyMatch?.patternResults ? historyMatch : display
   });
 }
 function openHistoryDetail(sessionId) {
@@ -5610,7 +5613,7 @@ function rkOpen(id, chapter, restoreScroll = 0) {
     const section = document.querySelectorAll('#rangkuman .rk-item')[chapter];
     if (section) { section.open = true; if (!restoreScroll) section.scrollIntoView({ block: 'start' }); }
   }
-  if (b) b.scrollTop = Number(restoreScroll) || 0;
+  if (b && (!Number.isInteger(chapter) || restoreScroll)) b.scrollTop = Number(restoreScroll) || 0;
 }
 function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
   const actB = activeSkbBucket();
@@ -8448,29 +8451,195 @@ function skdTopicOverview(cat, runs) {
     const material = ids.map(id => RETIRED_SKD_TOPICS.get(id) || id).find(id => MATERI.some(t => t.id === id && t.group === cat));
     const pct = row ? Math.round(row.score / row.max * 100) : null;
     const status = !row ? (note ? 'weak' : 'unseen') : row.score / row.max < 0.8 ? 'weak' : row.max >= 25 ? 'ready' : 'sample';
-    return { ...row, ...note, title, material, pct, status };
+    return { ...row, ...note, skill, title, material, pct, status };
   });
+}
+
+function skdPatternPools(cat) {
+  const pools = new Map();
+  const bucket = 'SKD_' + cat;
+  const reserved = new Set(reservedFinalKeys());
+  const keys = new Set();
+  function include(q) {
+    const pattern = skdPatterns.of(q, cat);
+    if (!pattern || !questions.valid(q) || !isActiveQuestion(q) || q.pendingReview || workshopOwners.has(q.id)) return;
+    const key = questions.key(q);
+    if (keys.has(key) || reserved.has(key)) return;
+    keys.add(key);
+    if (!pools.has(pattern.id)) pools.set(pattern.id, []);
+    pools.get(pattern.id).push(q);
+  }
+  activeBank(bucket).forEach(include);
+  if (cat === 'TIU') MATERI.filter(t => t.theme === 'Pola TIU').forEach(t => {
+    t.patterns?.forEach(step => step.quiz.forEach(include));
+  });
+  return pools;
+}
+
+function patternScore(points) {
+  const max = points.length * 5;
+  return {
+    count: points.length, correct: points.filter(score => score === 5).length,
+    empty: points.filter(score => score == null).length, max,
+    score: points.reduce((sum, score) => sum + (score ?? 0), 0)
+  };
+}
+
+function skdPatternHistory(cat, runs) {
+  const history = new Map(), covered = new Map();
+  const recent = runs.filter(run => run.skills?.[cat]).slice(-progressTools.skillWindow);
+  for (const run of recent) {
+    const session = new Map();
+    for (const [id, questionId, score] of run.patternResults?.[cat] || []) {
+      const pattern = skdPatterns.get(id);
+      if (pattern?.cat !== cat) continue;
+      const group = session.get(id) || new Map();
+      group.set(questions.resolve(questionId), score);
+      session.set(id, group);
+    }
+    for (const [id, answers] of session) {
+      const row = history.get(id) || { latest: new Map(), sessions: [] };
+      for (const [key, score] of answers) row.latest.set(key, score);
+      row.sessions.push({ run, result: patternScore([...answers.values()]) });
+      history.set(id, row);
+      const skill = skdPatterns.get(id).skill;
+      covered.set(skill, (covered.get(skill) || 0) + answers.size);
+    }
+  }
+  return { history, covered };
+}
+
+function skdPatternLink(pattern) {
+  return '#/materi/' + encodeURIComponent(pattern.topicId) +
+    (Number.isInteger(pattern.chapter) ? '/subbab-' + pattern.chapter : '');
+}
+
+function skdPatternScoreLabel(cat, result) {
+  const label = cat === 'TKP'
+    ? `${result.score}/${result.max} poin dari ${result.count} soal`
+    : `${result.correct}/${result.count} benar`;
+  return label + (result.empty ? ` · ${result.empty} kosong` : '');
+}
+
+function skdPatternStatus(result, priorIssues = 0) {
+  if (!result.count) return priorIssues
+    ? { key: 'weak', label: 'Perlu ditinjau' } : { key: 'unseen', label: 'Belum terukur' };
+  if (result.score / result.max < 0.8) return { key: 'weak', label: 'Perlu dilatih' };
+  if (result.count < 5) return { key: 'sample', label: 'Perlu lebih banyak bukti' };
+  return { key: 'ready', label: 'Cukup mahir' };
+}
+
+function skdPatternPreviousIssues(cat, history) {
+  const bucket = 'SKD_' + cat;
+  const ids = new Set([
+    ...reviewIssues(bucket).filter(i => i.empty || i.dontKnow || i.score < 5).map(i => questions.resolve(i.id)),
+    ...Object.entries(wrongMap || {}).filter(([, item]) => item && (!item.bucket || item.bucket === bucket) && item.lastScore !== 5)
+      .map(([id]) => questions.resolve(id))
+  ]);
+  const notes = new Map();
+  if (!ids.size) return notes;
+  const index = planQIndex();
+  for (const id of ids) {
+    const q = index.get(id);
+    if (!isActiveQuestion(q)) continue;
+    const pattern = skdPatterns.of(q, cat);
+    if (!pattern || history.get(pattern.id)?.latest.has(id)) continue;
+    notes.set(pattern.id, (notes.get(pattern.id) || 0) + 1);
+  }
+  return notes;
+}
+
+function resultPatternsHTML(run, field, live = false) {
+  if (!/^SKD_(?:FULL|TWK|TIU|TKP)$/.test(field)) return '';
+  if (!run?.patternResults) return '<p class="text-sm text-base-content/70">Rincian pola sesi ini tidak tersedia.</p>';
+  const groups = Object.entries(skdStudy.syllabus).map(([cat, topics]) => {
+    const { history, covered } = skdPatternHistory(cat, [run]);
+    const sections = topics.map(([skill, title]) => {
+      const patterns = skdPatterns.entries.filter(p => p.cat === cat && p.skill === skill && history.has(p.id));
+      const total = run.skills?.[cat]?.[skill]?.[1] / 5 || 0;
+      const unspecified = Math.max(0, total - (covered.get(skill) || 0));
+      if (!patterns.length && !unspecified) return '';
+      return `<section class="pt-2">
+        <h5 class="text-sm font-extrabold">${esc(title)}</h5>
+        <ul>${patterns.map(pattern => {
+          const { result } = history.get(pattern.id).sessions[0];
+          return `<li class="flex flex-wrap items-center justify-between gap-2 py-1 text-sm">
+            <span>${esc(pattern.title)} · ${skdPatternScoreLabel(cat, result)}</span>
+            ${result.score / result.max < 0.8 ? `<a class="link link-primary" href="${skdPatternLink(pattern)}"
+              onclick="${live ? 'App.leaveToMateri()' : "$('#dlg-pack-detail')?.close(); $('#dlg-profile')?.close()"}">Pelajari</a>` : ''}
+          </li>`;
+        }).join('')}</ul>
+        ${unspecified ? `<p class="text-xs text-base-content/70">${unspecified} soal tanpa rincian pola</p>` : ''}
+      </section>`;
+    }).join('');
+    return sections ? `<div class="rounded-xl border border-base-300 px-3 py-2"><b>${cat}</b>${sections}</div>` : '';
+  }).join('');
+  return groups ? `<details class="ui-result-details"><summary>Hasil per pola pada sesi ini</summary>
+    <div class="space-y-2">${groups}</div></details>` : '';
+}
+
+function skdPatternDetails(topic, cat, catalog, history, notes, unattributed) {
+  const order = ['weak', 'sample', 'ready', 'unseen'];
+  const items = catalog.map(pattern => {
+    const seen = history.get(pattern.id);
+    const result = patternScore(seen ? [...seen.latest.values()] : []);
+    const priorIssues = notes.get(pattern.id) || 0;
+    return { pattern, result, seen, priorIssues, status: skdPatternStatus(result, priorIssues) };
+  }).sort((a, b) => order.indexOf(a.status.key) - order.indexOf(b.status.key));
+  const weak = items.filter(item => item.status.key === 'weak').length;
+  if (!items.length && !unattributed) return '';
+  return `<details class="pf-pattern-disclosure">
+    <summary>Rincian pola ${esc(topic.title)} <small>${items.length} pola${weak ? ' · ' + weak + ' perlu dilatih' : ''}</small></summary>
+    ${unattributed ? `<p class="pf-caption">${unattributed} soal pada topik ini tanpa rincian pola.</p>` : ''}
+    <div class="pf-pattern-list">${items.map(({ pattern, result, seen, priorIssues, status }) => `
+      <article class="pf-pattern-card" data-pattern-status="${status.key}">
+        <div><b>${esc(pattern.title)}</b><small>${status.label}${result.count ? ' · ' + skdPatternScoreLabel(cat, result) : ''}</small>
+          ${pattern.total ? `<small>${pattern.total} soal latihan</small>` : ''}
+          ${priorIssues ? `<small>${priorIssues} soal perlu ditinjau dari catatan sebelumnya</small>` : ''}</div>
+        <div class="pf-pattern-actions">
+          <a class="btn ui-package-result" href="${skdPatternLink(pattern)}" onclick="$('#dlg-profile')?.close()">${pattern.chapter == null ? 'Buka materi terkait' : 'Pelajari pola'}</a>
+          ${pattern.fresh ? `<button type="button" class="btn btn-primary" data-pattern-id="${escText(pattern.id)}" onclick="App.startPatternPractice(this.dataset.patternId)">Latih soal baru (${pattern.fresh})</button>`
+            : '<small>Soal baru belum tersedia</small>'}
+        </div>
+        ${seen ? `<details class="pf-pattern-sessions">
+          <summary>Riwayat pada Tryout (${seen.sessions.length})</summary>
+          ${seen.sessions.slice().reverse().map(({ run, result }) => `
+            <button type="button" class="link link-primary" data-session-id="${escText(run.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)">
+              ${esc(run.packTitle || (run.group === 'SKD_FULL' ? 'SKD lengkap' : 'Khusus ' + cat))} · ${esc(profileStamp.format(run.date))}
+              <small>${skdPatternScoreLabel(cat, result)}</small>
+            </button>`).join('')}
+        </details>` : ''}
+      </article>`).join('')}</div>
+  </details>`;
 }
 
 function skdTopicDetails(cat, runs) {
   const scope = 'SKD_' + cat;
   const rows = skdTopicOverview(cat, runs);
+  const pools = skdPatternPools(cat);
+  const { history, covered } = skdPatternHistory(cat, runs);
+  const notes = skdPatternPreviousIssues(cat, history);
+  const catalog = skdPatterns.entries.filter(entry => entry.cat === cat).map(entry => {
+    const pool = pools.get(entry.id) || [];
+    return { ...entry, total: pool.length, fresh: pool.filter(q => !seenBefore(q)).length };
+  });
   const heading = { weak: 'Perlu diperkuat', ready: 'Cukup mahir', sample: 'Perlu lebih banyak bukti', unseen: 'Belum ada penilaian topik' };
   const grouped = Object.entries(heading).map(([status, title]) => {
     const items = rows.filter(row => row.status === status).sort((a, b) => (a.pct ?? a.legacyPct ?? 101) - (b.pct ?? b.legacyPct ?? 101));
     if (!items.length) return '';
     return `<section class="pf-insight-topics" data-status="${status}"><h5>${title}</h5>
-      <ul>${items.map(row => `<li>
-        <div><b>${esc(row.title)}</b>
+      <ul>${items.map(row => `<li class="pf-pattern-topic">
+        <div class="pf-pattern-topic-head"><div><b>${esc(row.title)}</b>
           ${row.max ? `<small>${row.pct}% · ${row.score}/${row.max} poin dari ${row.max / 5} soal${row.empty ? ` · ${row.empty} kosong` : ''}</small>` : ''}
           ${row.legacyLabel ? `<small>Tryout lama · ${esc(row.legacyLabel)}${row.legacyPct == null ? '' : ` · ${row.legacyPct}%`}${row.legacyEmpty ? ` · ${row.legacyEmpty} kosong` : ''}</small>` : ''}
           ${row.savedIssues ? `<small>${row.savedIssues} soal perlu ditinjau</small>` : ''}
         </div>
-        ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}" onclick="$('#dlg-profile')?.close()">Pelajari</a>` : ''}
+        ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}" onclick="$('#dlg-profile')?.close()">Pelajari</a>` : ''}</div>
+        ${skdPatternDetails(row, cat, catalog.filter(pattern => pattern.skill === row.skill), history, notes, Math.max(0, (row.max || 0) / 5 - (covered.get(row.skill) || 0)))}
       </li>`).join('')}</ul></section>`;
   }).join('');
   return `${grouped}
-    ${rows.some(row => row.max) ? `<p class="pf-caption mt-2">Cukup mahir berarti minimal 80% dari sedikitnya 5 soal dalam ${progressTools.skillWindow} sesi terbaru yang punya rincian.</p>` : ''}
+    ${rows.some(row => row.max) ? `<p class="pf-caption mt-2">Untuk tiap pola, penilaian memakai ${progressTools.skillWindow} sesi terbaru dan jawaban terakhir jika soal diulang. Cukup mahir per pola berarti minimal 80% dari sedikitnya 5 soal berbeda.</p>` : ''}
     <div class="pf-insight-actions">
       <a class="btn btn-primary" href="#/skd/${cat}" onclick="$('#dlg-profile')?.close()">Buka Tryout ${cat}</a>
       ${reviewIssues(scope).length ? `<button type="button" class="btn ui-package-result" onclick="$('#dlg-profile')?.close(); App.openReview('${scope}')">Latih soal yang perlu diulang</button>` : ''}
@@ -8483,7 +8652,7 @@ function renderSkdInsights(section = '') {
   shell('kelemahan', `
     ${breadcrumb([['#/', 'Beranda'], ['#/kelemahan', 'Kelemahan'], ...(cat ? [[null, cat]] : [])])}
     <div id="pf-insights">
-      ${pageHead('Kelemahan SKD', 'Grafik menggabungkan nilai dari SKD lengkap dan tryout khusus. Persentase dihitung dari skor maksimum tiap sesi.', '<a href="#/profil/statistik" class="btn ui-package-result">Buka Profil</a>')}
+      ${pageHead('Kelemahan SKD', 'Buka subtes dan rincian topik untuk melihat pola soal, hasil Tryout, dan latihan yang sesuai.', '<a href="#/profil/statistik" class="btn ui-package-result">Riwayat Tryout</a>')}
       <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, { open: cat === key, group: 'insight-skills' })).join('')}</div>
     </div>`);
 }
@@ -8696,6 +8865,24 @@ function startWeakness(scope, number) {
   }, { instant: true });
 }
 
+function startPatternPractice(id) {
+  const pattern = skdPatterns.get(id);
+  if (!pattern) return;
+  const fresh = (skdPatternPools(pattern.cat).get(id) || []).filter(q => !seenBefore(q));
+  const qs = selectQuestions(shuffle(fresh), 5);
+  if (!qs.length) { toast('Soal baru untuk pola ini belum tersedia. Kamu bisa membuka materi terkait.'); return; }
+  for (const selector of ['#dlg-pack-detail', '#dlg-profile']) {
+    const dialog = $(selector);
+    if (dialog?.open) dialog.close();
+  }
+  startExam({
+    key: 'FOKUS-POLA-' + id, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', adaptive: true,
+    preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: '#/kelemahan/' + pattern.cat,
+    noSave: true, noHistory: true, minutes: 0, title: 'Latihan · ' + pattern.title,
+    compose: qs.length + ' soal baru dari pola ini', questions: qs
+  }, { instant: true });
+}
+
 /* hasil */
 function computeResult() {
   const sum = scoreSummary();
@@ -8743,7 +8930,7 @@ function tiuScores() {
   return out;
 }
 
-function skdTryoutSkillScores(state) {
+function skdTryoutSkillScores(state, patternResults = null) {
   const scores = {};
   state.qs.forEach((q, i) => {
     const cat = q.category, bucket = 'SKD_' + cat;
@@ -8755,6 +8942,11 @@ function skdTryoutSkillScores(state) {
     row[0] += answer == null ? 0 : q.scores[answer];
     row[1] += 5;
     if (answer == null) row[2]++;
+    if (patternResults) {
+      const records = (patternResults[cat] ||= []);
+      const pattern = skdPatterns.of(q, cat, skill);
+      if (pattern) records.push([pattern.id, questions.resolve(q.id), answer == null ? null : q.scores[answer]]);
+    }
   });
   return scores;
 }
@@ -8766,12 +8958,14 @@ function saveExamHistory(r, snap = null) {
   if (!group || (!r.answered && !isScoredTryout(exam.pack)) || exam.pack.adaptive || exam.pack.noHistory) return;
   const cur = snap || buildResultSnapshot(r, exam.pack);
   const date = cur.date, parts = { ...r.sum, ...tiuScores() };
+  const patternResults = {};
+  const skills = exam.pack.mode === 'SKD' && isScoredTryout(exam.pack) ? skdTryoutSkillScores(exam, patternResults) : null;
   examHistory = progressTools.trimTryoutSkills([...examHistory, {
     id: cur.sessionId || progressId(), date, group,
     packKey: exam.pack.key, packTitle: exam.pack.title,
     score: r.total, max: r.max, parts, weak: cur.weak, weakComplete: cur.weakComplete,
     correct: cur.correct, wrong: cur.wrong, empty: cur.empty, elapsed: cur.elapsed,
-    ...(exam.pack.mode === 'SKD' && isScoredTryout(exam.pack) ? { skills: skdTryoutSkillScores(exam) } : {}),
+    ...(skills ? { skills, patternResults } : {}),
     fresh: scoreByExposure()[0].max / 5, assisted: exam.assisted || exam.pauseUsed || exam.revised || false,
     policy: 'no-live-score-v125', strict: !!exam.strict,
     novel: (exam.novel || []).filter(Boolean).length,
@@ -8906,6 +9100,7 @@ function openResult({ animate = false } = {}) {
   const weakHtml = weak.length ? `
     <div><h4 class="mb-2 font-bold text-neutral">Topik yang perlu diperkuat</h4>
     ${resultWeaknessHTML(weak, exam.pack.nonKisi ? 'NON_KISI' : field, true, true)}</div>` : '';
+  const patternRun = exam.finished ? examHistory.find(run => run.id === exam.sessionId && run.patternResults) : null;
 
   const headerChips = isSkdMix ? packPartChips(r.sum, full) : '';
   const isMateri = exam.pack.group === 'MATERI' || isTrikPack(exam.pack);
@@ -9003,6 +9198,7 @@ function openResult({ animate = false } = {}) {
         </div>`;
     })()}
       ${weakHtml}
+      ${patternRun ? resultPatternsHTML(patternRun, field, true) : ''}
       ${focusAttempt()?.session === exam.sessionId && focusAttempt()?.best ?
       '<button type="button" class="btn btn-outline btn-sm" onclick="App.exitToList(\'#/\')">Lihat Fokus Hari Ini</button>' : ''}
       ${reviewSummary('sesi')}
@@ -9870,6 +10066,7 @@ const App = {
   },
   openReview,
   startWeakness,
+  startPatternPractice,
   async restartExam(skipAsk) {
     if (!exam || timedMeasurement(exam.pack) || exam.pack.skillReview) return;
     const rKey = editionKey(exam.pack.key, exam.pack.edition);

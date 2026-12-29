@@ -24,12 +24,14 @@
     const counts = Object.create(null);
     return history.slice().reverse().map(record => {
       if (!record.skills) return record;
-      const { skills, ...rest } = record;
+      const { skills, patternResults, ...rest } = record;
       const recent = Object.fromEntries(Object.entries(skills).filter(([cat]) => {
         counts[cat] = (counts[cat] || 0) + 1;
         return counts[cat] <= skillWindow;
       }));
-      return Object.keys(recent).length ? { ...rest, skills: recent } : rest;
+      if (!Object.keys(recent).length) return rest;
+      const recentPatterns = Object.fromEntries(Object.entries(patternResults || {}).filter(([cat]) => Object.hasOwn(recent, cat)));
+      return { ...rest, skills: recent, ...(Object.keys(recentPatterns).length ? { patternResults: recentPatterns } : {}) };
     }).reverse();
   }
   function dateKey(value = Date.now()) {

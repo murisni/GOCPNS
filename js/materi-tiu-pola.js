@@ -43,7 +43,7 @@
         const ordered = options.slice(shift).concat(options.slice(0, shift));
         const ans = ordered.indexOf(data.correct);
         return {
-          id: `TIU-POLA-${slug}-${name}-${i}`, category: 'TIU', examType: 'SKD', sub: questionSub, fam: kind,
+          id: `TIU-POLA-${slug}-${name}-${i}`, category: 'TIU', examType: 'SKD', sub: questionSub, fam: kind, patternId: kind,
           materiId: topicId, q: data.q, svg: data.svg, options: ordered, ans,
           ...(data.sequenceTable ? { sequenceTable: data.sequenceTable, horizontal: data.horizontal, level: 'HOTS' } : {}),
           scores: ordered.map((_, j) => j === ans ? 5 : 0), explanation: data.steps.join(' '), solutionSteps: data.steps,

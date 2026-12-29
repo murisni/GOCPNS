@@ -2204,7 +2204,7 @@ vm.runInContext(String.raw`
 })();
 `, context, { filename: 'test-cadangan-dan-fokus' });
 
-elements.set('#dlg-pack-detail', { open: false, innerHTML: '', showModal() { this.open = true; } });
+elements.set('#dlg-pack-detail', { open: false, innerHTML: '', showModal() { this.open = true; }, close() { this.open = false; } });
 vm.runInContext(String.raw`
 (() => {
   results = {};
@@ -2436,3 +2436,80 @@ vm.runInContext(String.raw`
   console.log('Penguatan TWK: kisi-kisi, materi inti, latihan tambahan, revisi dan alasan opsi teracak lolos.');
 })();
 `, context, { filename: 'test-penguatan-twk' });
+
+vm.runInContext(String.raw`
+(() => {
+  const bank = planQIndex();
+  const quad = skdPatterns.get('tiu-pola-deret-kuadrat-koreksi');
+  const oddEven = skdPatterns.get('tiu-pola-deret-selang');
+  assert.equal(skdPatterns.of(bank.get('SKD-TIU-X0439')).id, quad.id);
+  assert.equal(skdPatterns.of(bank.get('SKD-TIU-X0437')).id, oddEven.id);
+  assert.equal(skdPatterns.of(bank.get('SKD-TIU-EB-FIG-M2-5')).id, 'tiu-pola-matriks-xor');
+  assert.equal(skdPatterns.of(bank.get('SKD-TIU-N1135')).id, 'tiu-analogi-cermin-tegak');
+  assert.equal(skdPatterns.of(bank.get('SKD-TIU-N1136')).id, 'tiu-pola-analogi-cermin-datar');
+  assert.notEqual(skdPatterns.of(bank.get('SKD-TIU-V8017')).id, quad.id);
+  for (const name of ['ponens', 'tollens', 'rantai']) {
+    const q = bank.get('TIU-POLA-silogisme-' + name + '-8');
+    assert.equal(skdPatterns.of(q).id, 'tiu-pola-silogisme-' + name);
+  }
+  assert.equal(skdPatterns.of({ ...bank.get('SKD-TIU-X0439'), nonKisi: true }), null);
+  assert.equal(skdPatterns.of({ ...bank.get('SKD-TIU-X0439'), id: 'unmapped', fam: '' }), null);
+  for (const [cat, rows] of Object.entries(skdStudy.syllabus)) {
+    for (const [skill] of rows) assert.ok(skdPatterns.entries.some(p => p.cat === cat && p.skill === skill), cat + '/' + skill);
+  }
+
+  const date = Date.UTC(2026, 11, 29, 10);
+  const examples = [bank.get('SKD-TIU-X0439'), bank.get('SKD-TIU-X0440'), bank.get('SKD-TIU-X0437')];
+  const mockRun = (i, group, qs, points) => {
+    const patternResults = {};
+    const skills = skdTryoutSkillScores({ qs, answers: qs.map((q, k) =>
+      points[k] === null ? null : points[k] === 5 ? q.ans : (q.ans + 1) % q.options.length) }, patternResults);
+    return { id: 'pola-' + i, group, max: group === 'SKD_FULL' ? 550 : 150, score: 100, date: date + i, skills, patternResults,
+      packTitle: group === 'SKD_FULL' ? 'Tryout SKD Lengkap' : 'Paket Khusus TIU' };
+  };
+  const full = mockRun(1, 'SKD_FULL', [examples[0], examples[2]], [0, 5]);
+  const cat = mockRun(2, 'SKD_TIU', [examples[1], examples[0]], [null, 5]);
+  const { history, covered } = skdPatternHistory('TIU', [full, cat]);
+  assert.deepEqual([...history.get(quad.id).latest.values()], [5, null]);
+  assert.equal(history.get(quad.id).sessions.length, 2);
+  assert.equal(covered.get('deret'), 4);
+  assert.equal(skdPatternStatus(patternScore([5])).key, 'sample');
+  assert.equal(skdPatternStatus(patternScore([0, 0])).key, 'weak');
+  assert.equal(skdPatternStatus(patternScore([5, 5, 0, 5, 5])).key, 'ready');
+  assert.equal(skdPatternStatus(patternScore([]), 1).key, 'weak');
+
+  const dashboard = skdTopicDetails('TIU', [full, cat]);
+  assert.match(dashboard, /Deret kuadrat dan koreksi tetap.*Perlu dilatih · 1[/]2 benar · 1 kosong/s);
+  assert.match(dashboard, /Rincian pola Silogisme dan logika.*Modus tollens.*Belum terukur/s);
+  assert.match(dashboard, /pola-tiu-deret[/]subbab-[0-9]+/);
+  assert.match(dashboard, /data-session-id="pola-2"/);
+  assert.match(resultPatternsHTML(cat, cat.group), /Hasil per pola pada sesi ini.*1[/]2 benar/s);
+  assert.match(resultPatternsHTML({ ...full, patternResults: undefined }, full.group), /Rincian pola sesi ini tidak tersedia/);
+  assert.doesNotMatch(resultPatternsHTML(cat, 'NON_KISI'), /pola/);
+
+  const legacy = { ...full, patternResults: undefined, weak: [{ sub: 'Deret angka', pct: 50, score: 5, max: 10 }] };
+  const key = HISTORY_KEY;
+  for (const [a, b] of [[full, legacy], [legacy, full]]) {
+    const merged = Auth.testMerge({ [key]: [a] }, { [key]: [b] })[key];
+    assert.deepEqual(merged[0].patternResults, full.patternResults);
+  }
+  const invalid = { ...cat, patternResults: { TIU: [['../x', 'salah', 5], [quad.id, 'skor-salah', 12]], TKP: [[quad.id, 'salah-subtes', 0]] } };
+  assert.deepEqual(Auth.testMerge({ [key]: [invalid] }, {})[key][0].patternResults, { TIU: [] });
+  const trimmed = progressTools.trimTryoutSkills([full, ...Array.from({ length: 5 }, (_, i) => ({ ...cat, date: date + 5 + i }))]);
+  assert.equal(trimmed[0].patternResults, undefined);
+  assert.equal(trimmed.filter(run => run.patternResults?.TIU).length, 5);
+
+  const originalStart = startExam;
+  let picked;
+  startExam = pack => { picked = pack; };
+  try {
+    startPatternPractice(quad.id);
+    assert.ok(picked.questions.length);
+    assert.ok(picked.noHistory && picked.noSave);
+    assert.ok(picked.questions.every(q => skdPatterns.of(q).id === quad.id && !seenBefore(q)));
+  } finally {
+    startExam = originalStart;
+  }
+  console.log('Kelemahan per pola: katalog, hasil gabungan dan per sesi, sinkronisasi, serta latihan tepat sasaran lolos.');
+})();
+`, context, { filename: 'test-kelemahan-per-pola' });
