@@ -279,7 +279,18 @@
     const plan = (ap?.updated || ap?.at || 0) > (bp?.updated || bp?.at || 0) ? ap : bp || ap || null;
     const aTarget = a.cpns_target_v1, bTarget = b.cpns_target_v1;
     const target = (aTarget?.at || 0) > (bTarget?.at || 0) ? aTarget : bTarget || aTarget || null;
-    const sets = plan && !plan.reset ? [a.cpns_plan_q_v1, b.cpns_plan_q_v1].filter(p => p && p.at === plan.at) : [];
+    // Pertahankan kunci kurikulum berpasangan dengan paket soal yang dipilih.
+    // Saat bertabrakan, dahulukan salinan dari perangkat dengan planning terbaru.
+    const planSources = plan === ap ? [b, a] : [a, b];
+    const sets = plan && !plan.reset ? planSources.map(source => source.cpns_plan_q_v1).filter(p => p && p.at === plan.at) : [];
+    const mergedSets = {}, curriculum = {};
+    for (const source of sets) {
+      for (const [slot, ids] of Object.entries(source.sets || {})) {
+        mergedSets[slot] = ids;
+        if (source.curriculum?.[slot]) curriculum[slot] = source.curriculum[slot];
+        else delete curriculum[slot];
+      }
+    }
     const tombstones = Object.create(null);
     for (const kind of ['weak', 'wrong', 'book']) {
       tombstones[kind] = Object.create(null);
@@ -300,7 +311,7 @@
         .flatMap(ids => Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []))),
       cpns_exam_history_v1: window.CPNSProgress.trimTryoutSkills([...sessions.values()]
         .sort((x, y) => x.date - y.date || x.id.localeCompare(y.id)).slice(-160)),
-      cpns_target_v1: target, cpns_plan_v1: plan, cpns_plan_q_v1: sets.length ? { at: plan.at, sets: Object.assign({}, ...sets.map(p => p.sets)) } : null,
+      cpns_target_v1: target, cpns_plan_v1: plan, cpns_plan_q_v1: sets.length ? { at: plan.at, sets: mergedSets, curriculum } : null,
       cpns_tombstones_v1: tombstones
     };
     const logKey = window.CPNSProgress.logKey;
