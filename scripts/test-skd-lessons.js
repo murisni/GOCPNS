@@ -52,6 +52,63 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
+  assert.equal(skdPatterns.entries.length, 275);
+  for (const cat of ['TWK','TIU','TKP']) {
+    const pool=interleaveTryoutPool('SKD_'+cat);
+    for (const p of skdPatterns.entries.filter(p=>p.cat===cat)) {
+      const keys=new Set(pool.filter(q=>skdPatterns.of(q)?.id===p.id).map(questions.key));
+      assert.ok(keys.size>=5,p.id+' minimal lima soal TO aktif unik, dapat '+keys.size);
+    }
+    const ids=CPNSSkdCoverage.questionIds[cat];
+    assert.ok(ids.every(id=>pool.some(q=>q.id===id)),cat+' seluruh varian baru aktif');
+    const solo=new Set(packsFor('SKD_'+cat).flatMap(p=>p.questions.map(q=>q.id)));
+    assert.ok(ids.every(id=>solo.has(id)),cat+' semua varian muncul di TO khusus');
+    const full=new Set(packsFor('SKD_FULL').flatMap(p=>p.questions.map(q=>q.id)));
+    assert.ok(ids.some(id=>full.has(id)),cat+' penguatan juga masuk TO penuh');
+  }
+  const studies=Object.values(CPNSSkdCoverage.studies);
+  const bankKeys=new Set(Object.values(BANK).flat().map(questions.key));
+  const ids=new Set(), keys=new Set();
+  for (const study of studies) {
+    for (const q of [study.example,...study.quiz]) {
+      assert.ok(questions.valid(q)&&skdPatterns.of(q)&&!bankKeys.has(questions.key(q)),q.id+' latihan/contoh terpisah dari TO');
+      assert.ok(!ids.has(q.id)&&!keys.has(questions.key(q)),q.id+' latihan tidak kembar');
+      ids.add(q.id);keys.add(questions.key(q));
+      assert.equal(planQIndex().get(q.id),q);
+    }
+  }
+  const cfg=planSanitize({test:'SKD',days:21,at:Date.now()});
+  const initial=planCoverageMix(cfg,'diagnostic','coverage-test');
+  assert.equal(initial.length,110);
+  for (const [cat,count] of Object.entries(FULL_MIX)) assert.equal(initial.filter(q=>q.category===cat).length,count);
+  for (const [type,count] of Object.entries(TIU_MIX)) assert.equal(initial.filter(q=>tiuType(q)===type).length,count);
+  assert.equal(new Set(initial.map(q=>kisi2026.skill(q,'SKD_'+q.category))).size,21);
+  assert.equal(new Set(initial.map(questions.key)).size,110);
+  assert.ok(initial.some(q=>q.materiId==='pola-tiu-kotak-angka'));
+  const patterns=new Set(initial.map(q=>skdPatterns.of(q).id));
+  assert.ok(patterns.size>=100,'tes awal minimal 100 pola berbeda');
+  const evidence={};
+  skdTryoutSkillScores({qs:initial,answers:initial.map((q,i)=>i%3===0?null:q.ans)},evidence);
+  cfg.phases[1]={at:cfg.at,patternEvidence:evidence};
+  const retest=planCoverageMix(cfg,'retest','coverage-retest',new Set(initial.map(questions.key)));
+  assert.equal(retest.length,60);
+  assert.equal(new Set(retest.map(questions.key)).size,60);
+  assert.ok(retest.every(q=>!initial.some(p=>questions.key(p)===questions.key(q))));
+  assert.ok(new Set(retest.filter(q=>!patterns.has(skdPatterns.of(q).id)).map(q=>skdPatterns.of(q).id)).size>=10);
+  const weak=new Set(Object.values(evidence).flat().filter(row=>row[2]===null).map(row=>row[0]));
+  assert.ok(retest.some(q=>weak.has(skdPatterns.of(q).id)));
+  const diagnostic={id:'test-diagnostic',group:'SKD_FULL',packKey:'PLAN-test-CHK-1',planningDiagnostic:true,date:cfg.at,max:550,score:300,patternResults:evidence};
+  assert.equal(isSkdHistory(diagnostic),false);
+  assert.equal(isSkdHistory({...diagnostic,planningDiagnostic:false}),true);
+  assert.equal(Auth.testMerge({[HISTORY_KEY]:[diagnostic]}, {})[HISTORY_KEY][0].planningDiagnostic,true);
+  const prior=examHistory;
+  try { examHistory=[diagnostic];assert.ok(skdCoverageRuns().includes(diagnostic));assert.ok(!skdTryoutRuns().includes(diagnostic)); } finally { examHistory=prior; }
+  console.log('Cakupan SKD: 275 pola, masing-masing minimal lima TO, diagnostik dan rotasi pola, serta materi terpisah lolos.');
+})()
+`,context,{filename:'test-cakupan-skd-2026'});
+
+vm.runInContext(`
+(() => {
   const preview = packsFor('SKD_FULL', { preview: true });
   const regular = packsFor('SKD_FULL');
   assert.deepEqual(preview.map(p => [p.key,p.count,p.minutes]), regular.map(p => [p.key,p.questions.length,p.minutes]));
@@ -586,7 +643,7 @@ vm.runInContext(`
   const diagnostic = planChkKey(planCfg, 1);
   const easy = BANK.SKD_TWK.find(q => !isAdvancedSkdQuestion(q));
   planQ = { at: planCfg.at, sets: { 'CHK-1': [easy.id] } };
-  assert.equal(planPackByKey(diagnostic).questions.length, 45);
+  assert.equal(planPackByKey(diagnostic).questions.length, 110);
   assert.ok(planPackByKey(diagnostic).questions.every(isAdvancedSkdQuestion));
   const planFinal = planPackByKey(planChkKey(planCfg, planCfg.days));
   const drill = planBuildWeightedDrill(planCfg, day);
@@ -1397,8 +1454,8 @@ vm.runInContext(String.raw`
 (() => {
   const topics = MATERI.filter(t => t.theme === 'Pola TIU' && !t.tiuExtension);
   const blueprint = progressTools.blueprint.TIU;
-  assert.equal(topics.length, 15);
-  assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 110);
+  assert.equal(topics.length, 16);
+  assert.equal(topics.reduce((sum, t) => sum + t.patterns.length, 0), 116);
   const originalShell = shell;
   let html = '';
   shell = (_, markup) => { html = markup; };
@@ -1406,7 +1463,7 @@ vm.runInContext(String.raw`
   const ids = new Set();
   const content = new Set();
   const authored = activeBank('SKD_TIU').filter(q => q.tiuPatternTryout && !q.tiuExtraGroup);
-  assert.equal(authored.length, 110);
+  assert.equal(authored.length, 116);
   const newIds = ['pola-tiu-suku-n','pola-tiu-hasil-bagi','pola-tiu-hasil-kali'];
   try {
     location.hash = '#/materi/skd'; route();
@@ -1437,7 +1494,7 @@ vm.runInContext(String.raw`
       const forTryout = authored.filter(q => q.materiId === topic.id);
       const pool = [...topic.questions, ...topic.reviewQuestions, ...topic.planningQuestions, ...forTryout];
       assert.equal(forTryout.length, topic.patterns.length);
-      assert.deepEqual(planLessonPool(topic), topic.planningQuestions);
+      assert.deepEqual(planLessonPool(topic), topic.planningQuestions.concat((topic.coverageStudy || []).flatMap(st => st.quiz)));
       assert.deepEqual(new Set(topic.planningQuestions.map(q => q.fam)), new Set(forTryout.map(q => q.fam)));
       for (const [i, step] of topic.patterns.entries()) {
         const count = step.example.sequenceTable || newIds.includes(topic.id) ? 6 : 2;
@@ -1603,7 +1660,7 @@ vm.runInContext(String.raw`
   }
 })()
 `, context, { filename: 'test-pola-tiu' });
-console.log('Pola TIU: 15 buku, 110 pola, tabel suku ke-n, kesetaraan hasil bagi dan hasil kali. Contoh, Hint, pembahasan, dan draf latihan lolos.');
+console.log('Pola TIU: 16 buku, 116 pola, tabel suku ke-n, kesetaraan hasil bagi dan hasil kali. Contoh, Hint, pembahasan, dan draf latihan lolos.');
 
 vm.runInContext(String.raw`
 (() => {
@@ -1633,7 +1690,7 @@ vm.runInContext(String.raw`
     dialog.showModal = () => { dialog.open = true; };
     App.planDay(day.no);
     assert.match(dialog.innerHTML, /Hari 2 · Fokus TIU/);
-    assert.match(dialog.innerHTML, /Hasil tes Hari 1 · <b>TIU 0\/75/);
+    assert.match(dialog.innerHTML, /Hasil tes Hari 1 · <b>TIU 0\/175/);
     dialog.remove();
     const drill = planPackByKey(day.drillKey);
     const topicKeys = new Set(day.topics.flatMap(planLessonPool).map(questions.key));
@@ -1777,8 +1834,8 @@ vm.runInContext(String.raw`
     for (const q of all) assert.ok(inMeasureBank(q) && !isActiveQuestion(q), q.id);
     const focusTopic = MATERI.find(t => t.id === 'pola-tiu-deret');
     const focusedDrill = planBuildWeightedDrill({ at: dayOne, test: 'SKD' }, { no: 2, focusGroup: 'TIU', topics: [focusTopic] });
-    assert.equal(focusedDrill.length, focusTopic.planningQuestions.length);
-    assert.ok(focusedDrill.every(q => q.materiId === focusTopic.id && focusTopic.planningQuestions.includes(q) && !inMeasureBank(q)));
+    assert.equal(focusedDrill.length, Math.min(PLAN_DRILL_N, planLessonPool(focusTopic).length));
+    assert.ok(focusedDrill.every(q => q.materiId === focusTopic.id && planLessonPool(focusTopic).includes(q) && !inMeasureBank(q)));
     const qs = m.forms[1].map(id => index.get(id));
     const key = measurePackKey(m, 1);
     location.hash = '#/planning';
@@ -2503,7 +2560,11 @@ vm.runInContext(String.raw`
   assert.equal(skdPatternStatus(patternScore([5, 5, 0, 5, 5])).key, 'ready');
   assert.equal(skdPatternStatus(patternScore([]), 1).key, 'weak');
 
-  const dashboard = skdTopicDetails('TIU', [full, cat]);
+  // Fixture sesi ini tidak boleh mewarisi kesalahan dari tes Planning sebelumnya.
+  const priorIssues = { reviews, wrongMap };
+  let dashboard;
+  try { reviews = {}; wrongMap = {}; dashboard = skdTopicDetails('TIU', [full, cat]); }
+  finally { reviews = priorIssues.reviews; wrongMap = priorIssues.wrongMap; }
   assert.match(dashboard, /Deret kuadrat dan koreksi tetap.*Perlu dilatih · 1[/]2 benar · 1 kosong/s);
   assert.match(dashboard, /Rincian pola Silogisme dan logika.*Modus tollens.*Belum terukur/s);
   assert.match(dashboard, /pola-tiu-deret[/]subbab-[0-9]+/);
