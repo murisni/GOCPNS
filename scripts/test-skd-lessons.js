@@ -2564,3 +2564,121 @@ vm.runInContext(String.raw`
   console.log('Kelemahan per pola: katalog, hasil gabungan dan per sesi, sinkronisasi, serta latihan tepat sasaran lolos.');
 })();
 `, context, { filename: 'test-kelemahan-per-pola' });
+
+vm.runInContext(String.raw`
+(() => {
+  const previous = { cfg: planCfg, q: planQ, history: examHistory, weak: weakMateri, exam };
+  const at = Date.now() - 100000;
+  try {
+    planCfg = planSanitize({ test: 'SKD', days: 30, at, phases: { 1: {
+      at: at + 10, sectionScores: Object.fromEntries(['TWK','TIU','TKP'].map(cat => [cat, {score: 75, max:75}]))
+    } } });
+    planQ = null; examHistory = []; weakMateri = {}; exam = null;
+    const pool = planPoolTopics(planCfg);
+    const examples = {};
+    for (const cat of ['TWK','TIU','TKP']) {
+      for (const topic of pool.filter(t => t.group === cat)) {
+        const patterns = new Map();
+        for (const q of planLessonPool(topic)) {
+          const pattern = skdPatterns.of(q);
+          if (!pattern || pattern.topicId !== topic.id) continue;
+          if (!patterns.has(pattern.id)) patterns.set(pattern.id, new Map());
+          patterns.get(pattern.id).set(questions.resolve(q.id), q);
+        }
+        const hit = [...patterns].find(([,qs]) => qs.size >= 5);
+        if (hit) { examples[cat] = { topic, pattern: hit[0], qs: [...hit[1].values()].slice(0,5) }; break; }
+      }
+      assert.ok(examples[cat], 'Tersedia soal satu pola untuk ' + cat);
+    }
+    const run = (i, cats, failing = []) => {
+      const parts = {}, skills = {}, patternResults = {};
+      for (const cat of cats) {
+        const {pattern, qs} = examples[cat];
+        const sc = failing.includes(cat) ? (cat === 'TKP' ? 2 : 0) : 5;
+        parts[cat] = { score: sc * 5, max: 25 };
+        skills[cat] = {};
+        patternResults[cat] = qs.map(q => [pattern, q.id, sc]);
+      }
+      return { id: 'adapt-' + i, date: at + 20 + i, group: cats.length === 3 ? 'SKD_FULL' : 'SKD_' + cats[0],
+        packKey: 'SKD_' + (cats.length === 3 ? 'FULL' : cats[0]) + '-999',
+        score: Object.values(parts).reduce((sum,p) => sum+p.score,0), max: cats.length*25, parts, skills, patternResults };
+    };
+    const cats = ['TWK','TIU','TKP'];
+    const snap = planCfg.phases[1];
+    snap.masteredIds = cats.map(cat => examples[cat].topic.id);
+    const full = run(1, cats);
+    examHistory = [full];
+    const initial = planBuild(planCfg)[1];
+    const initialPack = planPackByKey(initial.drillKey);
+    planTouchDay(initial.no, { lockFocus: true });
+    const initialQuestionIds = initialPack.questions.map(q => q.id);
+
+    for (const [i, cat] of cats.entries()) {
+      const drop = run(i+2, [cat], [cat]);
+      examHistory.push(drop);
+      const live = planTryoutEvidence(planCfg, pool);
+      assert.equal(live.evidence.get(examples[cat].topic.id).regressed, true);
+      assert.equal(live.evidence.get(examples[cat].topic.id).weak, true);
+      for (const other of cats.slice(i+1)) {
+        assert.equal(live.evidence.get(examples[other].topic.id).ready, true, 'TO khusus tidak mengubah ' + other);
+        assert.equal(live.sections[other].at, full.date);
+      }
+      const days = planBuild(planCfg);
+      assert.deepEqual(days[1].topics.map(t => t.id), initial.topics.map(t => t.id));
+      assert.deepEqual(days[1].recallIds, initial.recallIds);
+      assert.deepEqual(planPackByKey(initial.drillKey).questions.map(q => q.id), initialQuestionIds);
+      const selected = days.find(d => d.kind === 'learn' && d.no > initial.no && d.ready && d.regressionIds.includes(examples[cat].topic.id));
+      assert.ok(selected, 'Topik yang turun kembali dijadwalkan: ' + cat);
+      assert.ok(selected.patternIds.includes(examples[cat].pattern));
+      const drill = planPackByKey(selected.drillKey);
+      assert.ok(drill.questions.some(q => skdPatterns.of(q)?.id === examples[cat].pattern), 'Drill pola spesifik ' + cat);
+      assert.ok(drill.questions.every(q => q.category === cat && isPlanningSkdQuestion(q)));
+      assert.ok(drill.questions.length <= 15);
+    }
+    const afterSkipped = planBuild(planCfg)[5];
+    assert.equal(afterSkipped.ready, true, 'belajar tetap berjalan meski checkpoint ulang dilewati');
+    assert.equal(afterSkipped.evidenceCheckpoint, 1);
+    assert.equal(planDayProg(planBuild(planCfg)[4]).full, false, 'checkpoint tidak otomatis ditandai selesai');
+    // Hasil baru yang cukup kuat pada soal berbeda memulihkan prioritas.
+    examHistory.push(run(10, ['TIU']));
+    const refreshed = planBuild(planCfg).filter(d => d.kind === 'learn' && d.ready);
+    assert.ok(refreshed.slice(1).every(d => d.masteredIds.includes(examples.TIU.topic.id) && !d.weakIds.includes(examples.TIU.topic.id)));
+    assert.ok(refreshed.slice(1).some(d => d.weakIds.includes(examples.TWK.topic.id)));
+    assert.ok(refreshed.slice(1).some(d => d.weakIds.includes(examples.TKP.topic.id)));
+    // Satu soal yang berulang tidak menjadi lima bukti penguasaan.
+    const single = run(11, ['TIU']);
+    single.patternResults.TIU = [single.patternResults.TIU[0]];
+    const repeated = Array.from({length: 5}, (_,i) => ({...single,id: 'single-'+i,date:single.date+i}));
+    assert.equal(planTryoutEvidence(planCfg,pool,repeated).evidence.get(examples.TIU.topic.id).ready, false);
+
+    // Checkpoint alternatif: hanya TO lengkap dengan rincian semua subtes, tanpa duplikasi riwayat.
+    const fullPack = packsFor('SKD_FULL')[0];
+    const patternResults = {};
+    const skills = skdTryoutSkillScores({ qs: fullPack.questions, answers: fullPack.questions.map(q => q.ans) }, patternResults);
+    const realFull = {id:'adapt-full', date: at+100, group:'SKD_FULL', packKey:fullPack.key, packTitle:fullPack.title,
+      score:550, max:550, strict:true, assisted:false, skills, patternResults,
+      parts:Object.fromEntries(cats.map(cat => [cat,{score:FULL_MIX[cat]*5,max:FULL_MIX[cat]*5}]))};
+    planCfg = planSanitize({test:'SKD', days:7, at});
+    examHistory = [realFull];
+    assert.equal(planCheckpointCandidate(planCfg,1).id, realFull.id);
+    assert.equal(planCheckpointCandidate(planCfg,7), null);
+    assert.equal(planCheckpointCandidate(planCfg,4), null);
+    assert.equal(planAdoptCheckpoint(planCfg,1), true);
+    assert.equal(planDayProg(planBuild(planCfg)[0]).full, true);
+    assert.equal(planBuild(planCfg)[1].ready, true);
+    assert.equal(planCheckpointCandidate(planCfg,4), null);
+    assert.equal(examHistory.length,1);
+    assert.equal(results[planChkKey(planCfg,1)],undefined);
+    const syncPlan = { at, updated: at + 5, focusDays: { 2: ['topic'] } };
+    const sync = Auth.testMerge(
+      { cpns_plan_v1: syncPlan, cpns_plan_q_v1: { at, sets: {'DR-2':['new-q']}, curriculum: {'DR-2':'fokus-harian:topic'} } },
+      { cpns_plan_v1: {...syncPlan, updated: at+1}, cpns_plan_q_v1: {at, sets: {'DR-2':['old-q']}} }
+    );
+    assert.deepEqual(sync.cpns_plan_q_v1.sets['DR-2'], ['new-q']);
+    assert.equal(sync.cpns_plan_q_v1.curriculum['DR-2'], 'fokus-harian:topic');
+  } finally {
+    planCfg = previous.cfg; planQ = previous.q; examHistory = previous.history; weakMateri = previous.weak; exam = previous.exam;
+  }
+})()
+`, context, { filename: 'test-planning-adaptif-recall' });
+console.log('Planning adaptif: TWK/TIU/TKP, penurunan & pemulihan pola, drill terarah, jadwal terkunci, dan checkpoint alternatif lolos.');

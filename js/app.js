@@ -6071,6 +6071,7 @@ function planSanitize(c) {
     extensions: Array.isArray(c.extensions) ? c.extensions : [],
     reviewed: c.reviewed && typeof c.reviewed === 'object' ? c.reviewed : {},
     focusDays: c.focusDays && typeof c.focusDays === 'object' ? c.focusDays : {},
+    focusDetails: c.focusDetails && typeof c.focusDetails === 'object' ? c.focusDetails : {},
     lastDay: c.lastDay && c.lastDay.no >= 1 ? c.lastDay : null
   };
 }
@@ -6139,7 +6140,7 @@ function planCheckpointDone(cfg, dayNo) {
     const hasSkb = !planHasSkbBank(cfg) || !!results[combinedKey(cfg, dayNo, 'SKB')];
     return hasSkd && hasSkb;
   }
-  return !!results[planChkKey(cfg, dayNo)];
+  return !!(results[planChkKey(cfg, dayNo)] || cfg.phases?.[dayNo]?.sourceRun);
 }
 function planPhaseReady(cfg, cpDay) {
   if (!cfg) return false;
@@ -6148,13 +6149,110 @@ function planPhaseReady(cfg, cpDay) {
   return !!results[planChkKey(cfg, cpDay)];
 }
 
-function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, checkpointParts) {
+// Bukti nyata dari riwayat Tryout yang juga dipakai Peta SKD. Jangan mengisi pola
+// yang tidak diujikan atau menyimpulkan penguasaan dari skor total paket.
+function planTryoutEvidence(cfg, pool, runs = skdTryoutRuns()) {
+  const topics = new Map(pool.map(t => [t.id, t]));
+  const rows = new Map(), patternRows = new Map(), sections = {};
+  const add = (map, id, run, key, score) => {
+    if (!map.has(id)) map.set(id, new Map());
+    const sessions = map.get(id);
+    if (!sessions.has(run)) sessions.set(run, new Map());
+    sessions.get(run).set(key, score);
+  };
+  for (const cat of ['TWK', 'TIU', 'TKP']) {
+    const partRun = runs.filter(run => run.parts?.[cat]?.max > 0 || (run.group === 'SKD_' + cat && run.max > 0)).at(-1);
+    if (partRun) {
+      const part = partRun.parts?.[cat] || partRun;
+      sections[cat] = { score: part.score, max: part.max, at: partRun.date };
+    }
+    for (const run of runs.filter(r => r.skills?.[cat]).slice(-progressTools.skillWindow)) {
+      for (const [id, qid, score] of run.patternResults?.[cat] || []) {
+        const pattern = skdPatterns.get(id);
+        const topicId = RETIRED_SKD_TOPICS.get(pattern?.topicId) || pattern?.topicId;
+        if (pattern?.cat !== cat || topics.get(topicId)?.group !== cat) continue;
+        const key = questions.resolve(qid);
+        add(rows, topicId, run, key, score);
+        add(patternRows, id, run, key, score);
+      }
+    }
+  }
+  const assess = sessions => {
+    const latest = new Map(), earlier = new Map();
+    const entries = [...sessions];
+    entries.forEach(([, answers], i) => {
+      for (const [key, score] of answers) {
+        latest.set(key, score);
+        if (i < entries.length - 1) earlier.set(key, score);
+      }
+    });
+    const pct = answers => patternScore([...answers.values()]).score / (answers.size * 5) * 100;
+    const [run, answers] = entries.at(-1);
+    const recent = pct(answers), rolling = pct(latest);
+    return {
+      at: run.date, pct: recent, rolling, count: latest.size,
+      weak: recent < 80 || (latest.size >= 5 && rolling < 80),
+      ready: recent >= 80 && rolling >= 80 && latest.size >= 5,
+      regressed: recent < 80 && earlier.size >= 5 && pct(earlier) >= 80
+    };
+  };
+  const evidence = new Map([...rows].map(([id, sessions]) => [id, { ...assess(sessions), patterns: [] }]));
+  for (const [id, sessions] of patternRows) {
+    const pattern = skdPatterns.get(id);
+    const topicId = RETIRED_SKD_TOPICS.get(pattern.topicId) || pattern.topicId;
+    evidence.get(topicId).patterns.push({ id, ...assess(sessions) });
+  }
+  return { evidence, sections };
+}
+
+// Tryout reguler lengkap dapat menggantikan checkpoint awal/ulang SKD atas
+// pilihan pengguna, tanpa membuat salinan skor/riwayat atau mengganti final.
+function planCheckpointCandidate(cfg, dayNo, runs = skdTryoutRuns()) {
+  if (cfg.test !== 'SKD' || dayNo === cfg.days || planCheckpointDone(cfg, dayNo) ||
+      activeExamSummary(s => s.pack.key === planChkKey(cfg, dayNo))) return null;
+  const cps = planComputeCheckpoints(cfg), pos = cps.indexOf(dayNo);
+  if (pos < 0 || (pos > 0 && !planPhaseReady(cfg, cps[pos - 1]))) return null;
+  const previous = pos > 0 ? cfg.phases?.[cps[pos - 1]] : null;
+  const used = new Set(Object.values(cfg.phases || {}).map(p => p.sourceRun?.id).filter(Boolean));
+  return runs.filter(run => run.id && !used.has(run.id) && run.date >= cfg.at &&
+    (!previous || run.date > (previous.at || cfg.at)) &&
+    run.group === 'SKD_FULL' && !run.packKey?.startsWith('PLAN-') && run.max === 550 &&
+    run.strict && !run.assisted &&
+    ['TWK', 'TIU', 'TKP'].every(cat => run.parts?.[cat]?.max === FULL_MIX[cat] * 5 &&
+      run.patternResults?.[cat]?.length === FULL_MIX[cat])).at(-1) || null;
+}
+
+function planAdoptCheckpoint(cfg, dayNo) {
+  const run = planCheckpointCandidate(cfg, dayNo);
+  if (!run) return false;
+  const pool = planPoolTopics(cfg), { evidence, sections } = planTryoutEvidence(cfg, pool, [run]);
+  const cps = planComputeCheckpoints(cfg), previous = cfg.phases?.[cps[cps.indexOf(dayNo) - 1]] || {};
+  const weak = new Set(previous.weakIds || []), mastered = new Set(previous.masteredIds || []);
+  const dk = new Set(previous.dkIds || []);
+  for (const [id, row] of evidence) {
+    if (row.weak || row.patterns.some(p => p.weak)) { weak.add(id); mastered.delete(id); }
+    else if (row.ready) { weak.delete(id); dk.delete(id); mastered.add(id); }
+  }
+  const sourceRun = { id: run.id, date: run.date, score: run.score, max: run.max, packTitle: run.packTitle };
+  const weakGroups = Object.entries(sections).filter(([, part]) => part.score / part.max < 0.8).map(([cat]) => cat);
+  cfg.phases[dayNo] = { at: run.date, pct: Math.round(run.score / run.max * 100), weakIds: [...weak],
+    masteredIds: [...mastered], weakGroups, dkIds: [...dk], weakSubs: [], sectionScores: sections, sourceRun,
+    summary: 'Evaluasi memakai hasil Tryout SKD lengkap: ' + run.score + '/' + run.max + '.' };
+  cfg.updated = Date.now();
+  store.set(PLAN_KEY, cfg);
+  return true;
+}
+
+function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, checkpointParts, adaptive = {}) {
   const groups = [...new Set(pool.map(t => t.group))];
   const ids = cfg.focusDays?.[day.no];
   const saved = Array.isArray(ids) ? ids.map(id => pool.find(t => t.id === id)).filter(Boolean) : [];
   if (saved.length) {
     const topics = saved.filter(t => t.group === saved[0].group);
-    return { topics, recallIds: topics.filter(t => !focusPool.includes(t)).map(t => t.id), focusGroup: saved[0].group };
+    const detail = cfg.focusDetails?.[day.no];
+    return { topics, recallIds: detail?.recallIds || topics.filter(t => !focusPool.includes(t)).map(t => t.id),
+      focusGroup: saved[0].group, patternIds: detail?.patternIds || [], regressionIds: detail?.regressionIds || [],
+      sectionScore: detail?.sectionScore || checkpointParts?.[saved[0].group] };
   }
   if (!groups.length) return { topics: [], recallIds: [], focusGroup: '' };
 
@@ -6164,7 +6262,8 @@ function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, se
     const part = checkpointParts?.[group];
     const gap = part?.max > 0 ? 1 - part.score / part.max : weakGroups.includes(group) ? 0.35 : 0;
     const recentGap = current.reduce((sum, w) => sum + (1 - w.pct / 100), 0) / Math.max(1, current.length);
-    const weight = 1 + 4 * Math.max(gap, recentGap) + Math.min(1, missed.length / 2);
+    const weight = 1 + 4 * Math.max(gap, recentGap) + Math.min(1, missed.length / 2)
+      + (missed.some(t => adaptive.regressionIds?.includes(t.id)) ? 1 : 0);
     return [group, weight];
   }));
   const visits = Object.fromEntries(groups.map(group => [group, 0]));
@@ -6180,36 +6279,91 @@ function planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, se
   const recall = recallPool.filter(t => t.group === focusGroup);
   const take = (items, limit) => Array.from({ length: Math.min(items.length, limit) }, (_, i) =>
     items[(visits[focusGroup] * limit + i) % items.length]);
-  const picked = take(focus, 2);
+  const masteredRecall = recall.filter(t => adaptive.masteredIds?.includes(t.id));
+  // Satu topik pengingat setiap tiga kunjungan subtes; jatah drill tetap 3/15.
+  const shortRecall = focus.length > 1 && masteredRecall.length && visits[focusGroup] % 3 === 2;
+  const picked = take(focus, shortRecall ? 1 : 2);
+  const regression = focus.filter(t => adaptive.regressionIds?.includes(t.id));
+  if (regression.length && !picked.some(t => regression.includes(t))) {
+    picked[0] = regression[visits[focusGroup] % regression.length];
+  }
   const patternBooks = focus.filter(t => t.planningQuestions);
-  if (patternBooks.length && !picked.some(t => t.planningQuestions)) {
+  if (picked.length > 1 && patternBooks.length && !picked.some(t => t.planningQuestions)) {
     picked[1] = patternBooks[visits[focusGroup] % patternBooks.length];
   }
-  const extra = take(recall, 2 - picked.length);
-  return { topics: picked.concat(extra), recallIds: extra.map(t => t.id), focusGroup };
+  const extra = take(shortRecall ? masteredRecall : recall, 2 - picked.length);
+  const topics = picked.concat(extra);
+  return { topics, recallIds: extra.map(t => t.id), focusGroup,
+    patternIds: [...new Set(picked.flatMap(t => adaptive.patterns?.get(t.id) || []))],
+    regressionIds: topics.filter(t => adaptive.regressionIds?.includes(t.id)).map(t => t.id),
+    sectionScore: checkpointParts?.[focusGroup] };
 }
 
-function planSelectDayTopics(cfg, day) {
-  const pool = planPoolTopics(cfg);
-  const cp = day.phaseCheckpoint;
+function planSelectDayTopics(cfg, day, pool = planPoolTopics(cfg), live = null) {
+  let cp = day.phaseCheckpoint;
+  // Jika evaluasi terjadwal dilewati, hasil TO reguler terbaru dapat tetap
+  // mengarahkan hari belajar SKD. Checkpoint yang dilewati tetap belum tuntas.
+  if (cfg.test === 'SKD' && live && !planPhaseReady(cfg, cp)) {
+    const prior = planComputeCheckpoints(cfg).filter(n => n < cp && planPhaseReady(cfg, n)).at(-1);
+    const priorAt = cfg.phases?.[prior]?.at || cfg.at;
+    if (prior && [...live.evidence.values()].some(row => row.at >= priorAt)) cp = prior;
+  }
   if (!planPhaseReady(cfg, cp)) {
     return { ready: false, topics: [], recallIds: [], dkIds: [], masteredIds: [], weakSubs: [], weakGroups: [], summary: '', hasWeak: false };
   }
   const snap = (cfg.phases && cfg.phases[cp]) || {};
   const activeIds = ids => Array.isArray(ids) ? ids.map(id => RETIRED_SKD_TOPICS.get(id) || id) : [];
-  const dkIdList = activeIds(snap.dkIds);
+  let dkIdList = activeIds(snap.dkIds);
+  let weakIds = activeIds(snap.weakIds);
+  let masteredIds = activeIds(snap.masteredIds);
+  let weakGroups = Array.isArray(snap.weakGroups) ? snap.weakGroups : [];
+  const checkpointParts = { ...snap.sectionScores };
+  const regressionIds = [], patterns = new Map();
+  const cutoff = snap.at || cfg.at;
+  if (live) {
+    for (const [cat, part] of Object.entries(live.sections)) {
+      if (part.at < cutoff) continue;
+      checkpointParts[cat] = part;
+      weakGroups = weakGroups.filter(g => g !== cat);
+      if (part.score / part.max < 0.8) weakGroups.push(cat);
+    }
+    for (const [id, row] of live.evidence) {
+      const weakPatterns = row.patterns.filter(p => p.at >= cutoff && p.weak);
+      if (row.at < cutoff && !weakPatterns.length) continue;
+      if (weakPatterns.length || row.weak) {
+        if (masteredIds.includes(id) || row.regressed || weakPatterns.some(p => p.regressed)) regressionIds.push(id);
+        masteredIds = masteredIds.filter(t => t !== id);
+        if (!weakIds.includes(id)) weakIds.push(id);
+        if (weakPatterns.length) patterns.set(id, weakPatterns.sort((a, b) => a.pct - b.pct).map(p => p.id));
+      } else if (row.ready) {
+        weakIds = weakIds.filter(t => t !== id);
+        dkIdList = dkIdList.filter(t => t !== id);
+        if (!masteredIds.includes(id)) masteredIds.push(id);
+      }
+    }
+  }
   const dkSet = new Set(dkIdList);
-  const weakIds = activeIds(snap.weakIds);
-  const masteredIds = activeIds(snap.masteredIds);
   const masteredSet = new Set(masteredIds);
-  const weakGroups = Array.isArray(snap.weakGroups) ? snap.weakGroups : [];
   const sessionWeak = new Map();
   Object.values(weakMateri || {}).forEach(w => {
-    if ((w.at || 0) >= (cfg.at || 0) && !masteredSet.has(w.id)) sessionWeak.set(w.id, w);
+    if (live && ['TWK', 'TIU', 'TKP'].includes(w.group)) {
+      const row = live.evidence.get(w.id);
+      if (!(w.at >= cutoff) || (row?.ready && !row.weak && row.at >= w.at && !patterns.has(w.id))) return;
+      if (masteredSet.delete(w.id)) {
+        masteredIds = masteredIds.filter(id => id !== w.id);
+        if (!regressionIds.includes(w.id)) regressionIds.push(w.id);
+      }
+      if (!weakIds.includes(w.id)) weakIds.push(w.id);
+      sessionWeak.set(w.id, w);
+    } else if ((w.at || 0) >= (cfg.at || 0) && !masteredSet.has(w.id)) sessionWeak.set(w.id, w);
   });
+  for (const [id, row] of live?.evidence || []) {
+    if (row.at >= cutoff && weakIds.includes(id) && !sessionWeak.has(id)) sessionWeak.set(id, row);
+  }
 
   const focusPool = [];
   const pushFocus = t => { if (t && !focusPool.includes(t)) focusPool.push(t); };
+  regressionIds.forEach(id => pushFocus(pool.find(t => t.id === id)));
   dkIdList.forEach(id => pushFocus(pool.find(t => t.id === id)));
   weakIds.forEach(id => pushFocus(pool.find(t => t.id === id)));
   pool.filter(t => sessionWeak.has(t.id)).forEach(pushFocus);
@@ -6223,9 +6377,10 @@ function planSelectDayTopics(cfg, day) {
   pool.forEach(pushRecall);
 
   if (cfg.test !== 'SKB') {
-    const picked = planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, snap.sectionScores);
+    const picked = planFocusedTopics(cfg, day, pool, focusPool, recallPool, weakGroups, sessionWeak, checkpointParts,
+      { regressionIds, patterns, masteredIds });
     return {
-      ...picked, ready: true, dkIds: dkIdList, weakIds, masteredIds, weakGroups,
+      ...picked, ready: true, evidenceCheckpoint: cp, dkIds: dkIdList, weakIds, masteredIds, weakGroups,
       weakSubs: Array.isArray(snap.weakSubs) ? snap.weakSubs : [], summary: snap.summary || '',
       hasWeak: picked.topics.some(t => focusPool.includes(t))
     };
@@ -6324,6 +6479,8 @@ function planBuild(cfg) {
   const total = Math.max(PLAN_MIN, Math.min(cfg.days || 7, PLAN_MAX));
   const cps = planComputeCheckpoints(cfg);
   const cpSet = new Set(cps);
+  const pool = planPoolTopics(cfg);
+  const live = cfg.test !== 'SKB' ? planTryoutEvidence(cfg, pool) : null;
   const days = [];
   for (let d = 1; d <= total; d++) {
     if (cpSet.has(d)) {
@@ -6340,7 +6497,7 @@ function planBuild(cfg) {
         phaseTo: prevCp ? d - 1 : 1,
         nextPhaseEnd: nextCp ? nextCp - 1 : total,
         label: kind === 'diagnostic' ? 'Tes Kelemahan Awal' : kind === 'final' ? 'Try Out Final' : 'Try Out Evaluasi Ulang',
-        topics: planPoolTopics(cfg),
+        topics: pool,
         segs: []
       });
     } else {
@@ -6363,11 +6520,15 @@ function planBuild(cfg) {
         drillKey: planDrillKey(cfg, d),
         label: prevCp === 1 ? 'Materi & Soal Kelemahan' : 'Perbaikan Sisa Kelemahan'
       };
-      const info = planSelectDayTopics(cfg, dayObj);
+      const info = planSelectDayTopics(cfg, dayObj, pool, live);
       dayObj.ready = info.ready;
+      dayObj.evidenceCheckpoint = info.evidenceCheckpoint || dayObj.phaseCheckpoint;
       dayObj.topics = info.topics;
       dayObj.focusGroup = info.focusGroup || '';
       dayObj.recallIds = info.recallIds || [];
+      dayObj.patternIds = info.patternIds || [];
+      dayObj.regressionIds = info.regressionIds || [];
+      dayObj.sectionScore = info.sectionScore;
       dayObj.dkIds = info.dkIds || [];
       dayObj.weakIds = info.weakIds || [];
       dayObj.masteredIds = info.masteredIds || [];
@@ -6394,7 +6555,8 @@ function planDayProg(d) {
       const total = 1 + (hasSkb ? 1 : 0);
       return { n: total, done, full: done === total, pct: Math.round((done / total) * 100), rec: skdRec, skbRec };
     }
-    const r = results[d.packKey] || null;
+    const source = cfg.phases?.[d.no]?.sourceRun;
+    const r = results[d.packKey] || (source ? { last: source, best: source } : null);
     return { n: 1, done: r ? 1 : 0, full: !!r, pct: r ? 100 : 0, rec: r };
   }
   if (!d.ready) return { n: 1, done: 0, full: false, pct: 0, locked: true, rec: null };
@@ -6575,12 +6737,12 @@ function reserveFinalSkb(cfg) {
   return planQ.sets[slot].map(id => idx.get(questions.resolve(id))).filter(q => q && bucketOfId[q.id] === field);
 }
 
-function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '') {
+function planEnsureSlotQs(cfg, slot, builder, curriculumKey = '', preserve = false) {
   if (!planQ || planQ.at !== cfg.at || !planQ.sets) planQ = { at: cfg.at, sets: {} };
   const idx = planQIndex();
   const ids = planQ.sets[slot];
   const saved = Array.isArray(ids) ? ids.map(id => idx.get(questions.resolve(id))).filter(Boolean) : [];
-  if (saved.length === ids?.length && saved.length && saved.every(isActiveQuestion) && planQ.curriculum?.[slot] === curriculumKey) return saved;
+  if (saved.length === ids?.length && saved.length && saved.every(isActiveQuestion) && (preserve || planQ.curriculum?.[slot] === curriculumKey)) return saved;
   const qs = builder();
   if (qs.length) {
     planQ.sets[slot] = qs.map(q => q.id);
@@ -6620,6 +6782,11 @@ function planBuildWeightedDrill(cfg, day) {
   const focusPool = focusTopics.flatMap(lessonQuestions);
   const recallPool = effectiveRecall.flatMap(lessonQuestions);
   const planBlocked = planUsedKeys(cfg, 'DR-' + day.no);
+  const weakPatterns = new Set(day.patternIds || []);
+  const targeted = weakPatterns.size ? planPickStratified(
+    focusPool.filter(q => weakPatterns.has(skdPatterns.of(q)?.id)),
+    5, cfg.at + 'drp' + day.no, [], planBlocked, false) : [];
+  const targetBlocked = new Set([...planBlocked, ...targeted.map(questions.key)]);
   if (focusPool.length && recallPool.length) {
     const recallQuota = Math.min(3, Math.max(1, Math.floor(PLAN_DRILL_N * 0.2)));
     const focusTarget = PLAN_DRILL_N - recallQuota;
@@ -6627,7 +6794,7 @@ function planBuildWeightedDrill(cfg, day) {
     const dkSubs = new Set();
     topics.filter(t => dkTopics.has(t.id)).forEach(t => (t.subs || []).forEach(s => dkSubs.add(s)));
     const prefSubs = [...new Set([...(day.weakSubs || []), ...dkSubs])];
-    let focusQs = planPickStratified(focusPool, focusTarget, cfg.at + 'drf' + day.no, prefSubs, planBlocked, false);
+    let focusQs = targeted.concat(planPickStratified(focusPool, focusTarget - targeted.length, cfg.at + 'drf' + day.no, prefSubs, targetBlocked, false));
     if (focusQs.length < focusTarget) {
       const fk = new Set(focusQs.map(questions.key));
       focusQs = focusQs.concat(planPickStratified(focusPool, focusTarget - focusQs.length, cfg.at + 'drf2' + day.no, prefSubs, fk, false));
@@ -6648,7 +6815,13 @@ function planBuildWeightedDrill(cfg, day) {
     return shuffle(merged, cfg.at + 'drmix' + day.no);
   }
   const combined = focusPool.length ? focusPool : recallPool.length ? recallPool : day.focusGroup ? [] : allPoolTopics.flatMap(planLessonPool);
-  return planPickStratified(combined, PLAN_DRILL_N, cfg.at + 'dr' + day.no, day.weakSubs || [], planBlocked);
+  const remaining = PLAN_DRILL_N - targeted.length;
+  let more = planPickStratified(combined, remaining, cfg.at + 'dr' + day.no, day.weakSubs || [], targetBlocked, false);
+  if (more.length < remaining) {
+    const used = new Set([...targeted, ...more].map(questions.key));
+    more = more.concat(planPickStratified(combined, remaining - more.length, cfg.at + 'dr2' + day.no, day.weakSubs || [], used, false));
+  }
+  return shuffle(targeted.concat(more), cfg.at + 'drmix' + day.no);
 }
 
 const planDrillTitle = day => day.focusGroup ? `Latihan ${day.focusGroup} · Hari ${day.no}` : `Latihan Soal Kelemahan · Hari ${day.no}`;
@@ -6658,12 +6831,14 @@ function planPackByKey(key) {
   if (!cfg || !key || key.indexOf('PLAN-' + cfg.at + '-') !== 0) return null;
   const days = planBuild(cfg);
   const useWorkshop = (cfg.test === 'SKD' || cfg.test === 'GABUNG') && /-(SKD|DRILL|(?:CHK|DR)-\d+)$/.test(key);
-  const pickPlanQuestions = (slot, builder, topics = []) => {
+  const pickPlanQuestions = (slot, builder, topics = [], patternIds = []) => {
     const topicKey = topics.map(t => t.id).join(',');
     const focusedDrill = topics.length > 0 && slot.startsWith('DR-') && cfg.test !== 'SKB';
-    const keepCompleted = !focusedDrill && Boolean(results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
-    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-pola:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '');
-    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum);
+    const locked = focusedDrill && cfg.focusDays?.[Number(slot.slice(3))]?.length;
+    const keepCompleted = Boolean(locked || results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
+    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-pola:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '')
+      + (patternIds.length ? '|pola:' + patternIds.slice().sort().join(',') : '');
+    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum, !!locked);
   };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
@@ -6672,7 +6847,7 @@ function planPackByKey(key) {
     if (mDrill) {
       const day = days[Number(mDrill[1]) - 1];
       if (!day || day.kind !== 'learn' || !day.ready) return null;
-      const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
+      const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics, day.patternIds);
       if (!qs.length) return null;
       return {
         key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
@@ -6764,7 +6939,7 @@ function planPackByKey(key) {
   if (mDr) {
     const day = days[Number(mDr[1]) - 1];
     if (!day || day.kind !== 'learn' || !day.ready) return null;
-    const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics);
+    const qs = pickPlanQuestions('DR-' + day.no, () => planBuildWeightedDrill(cfg, day), day.topics, day.patternIds);
     if (!qs.length) return null;
     return {
       key, group: 'PLAN', kind: 'CAT', mode: 'PLAN', plan: true, planDay: day.no, planPhase: 'learn', adaptive: true,
@@ -6785,7 +6960,7 @@ function planOnLearnDrillFinish(curExam) {
     const curDay = days[dayNo - 1];
     const cp = curDay?.phaseCheckpoint || 1;
     let clearedAny = false;
-    days.filter(d => d.kind === 'learn' && d.no > dayNo && d.phaseCheckpoint === cp && !results[d.drillKey]).forEach(d => {
+    days.filter(d => d.kind === 'learn' && d.no > dayNo && d.phaseCheckpoint === cp && !results[d.drillKey] && !planCfg.focusDays?.[d.no]?.length).forEach(d => {
       if (planQ.sets['DR-' + d.no]) {
         delete planQ.sets['DR-' + d.no];
         clearedAny = true;
@@ -6890,7 +7065,7 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
   // Hapus cache soal drill fase setelah checkpoint agar digenerate ulang mengikuti kelemahan terbaru
   if (planQ && planQ.at === planCfg.at && planQ.sets) {
     const days = planBuild(planCfg);
-    days.filter(d => d.kind === 'learn' && d.phaseCheckpoint === dayNo && !results[d.drillKey]).forEach(d => {
+    days.filter(d => d.kind === 'learn' && d.phaseCheckpoint === dayNo && !results[d.drillKey] && !planCfg.focusDays?.[d.no]?.length).forEach(d => {
       delete planQ.sets['DR-' + d.no];
     });
     store.set(PLANQ_KEY, planQ);
@@ -6903,6 +7078,8 @@ function planTouchDay(dayNo, meta = {}) {
   if (!day) return;
   if (meta.lockFocus && day.focusGroup && !planCfg.focusDays?.[dayNo]?.length) {
     (planCfg.focusDays ||= {})[dayNo] = day.topics.map(t => t.id);
+    (planCfg.focusDetails ||= {})[dayNo] = { recallIds: day.recallIds, patternIds: day.patternIds,
+      regressionIds: day.regressionIds, sectionScore: day.sectionScore };
   }
   planCfg.lastDay = {
     no: day.no,
@@ -7013,11 +7190,11 @@ function renderPlanning() {
       : latestCp
         ? `<div class="pl-phase-card ${scopeWeak.length || (latestCp.weakIds || []).length ? 'warn' : ''}">
            <div class="flex flex-wrap items-center justify-between gap-2">
-             <div class="text-xs font-extrabold uppercase tracking-wide">${scopeWeak.length || (latestCp.weakIds || []).length ? `⚠ Peta Kelemahan Terdeteksi (Tes Hari ${cpDoneList[0].no})` : `✓ Hasil Tes Hari ${cpDoneList[0].no} — Terkendali`}</div>
+             <div class="text-xs font-extrabold uppercase tracking-wide">Ringkasan checkpoint Hari ${cpDoneList[0].no}</div>
              ${scopeWeak.length ? `<button type="button" class="btn btn-warning btn-xs font-extrabold" onclick="App.openKelemahanMateri()">📖 Lihat Kelemahan (${scopeWeak.length})</button>` : ''}
            </div>
            <p class="mt-1 text-xs leading-relaxed">${esc(latestCp.summary || '')}</p>
-           ${(latestCp.weakIds?.length || latestCp.masteredIds?.length) ? `<p class="mt-1 text-[0.7rem] font-semibold opacity-80">Fokus aktif: ${(latestCp.weakIds || []).length} topik prioritas · Dikuasai (Recall): ${(latestCp.masteredIds || []).length} topik</p>` : ''}
+           ${(latestCp.weakIds?.length || latestCp.masteredIds?.length) ? `<p class="mt-1 text-[0.7rem] font-semibold opacity-80">Saat checkpoint: ${(latestCp.weakIds || []).length} topik prioritas · ${(latestCp.masteredIds || []).length} topik untuk pengingat</p>` : ''}
            ${latestCp.weakSubs?.length ? `<div class="mt-1.5 flex flex-wrap gap-1">${latestCp.weakSubs.slice(0, 4).map(s => `<span class="materi-weak-badge">${esc(s)}</span>`).join('')}</div>` : ''}
          </div>`
         : `<div class="pl-phase-card">
@@ -7075,6 +7252,7 @@ function renderPlanning() {
       ${allDone ? '' : `<button type="button" class="lx-btn lx-green mt-3" onclick="App.planDay(${cur})">${icon('play', 'h-5 w-5')} ${progs[nowIdx].pct ? 'Lanjutkan' : 'Mulai'} Hari ${cur}</button>`}
     </div>
     ${finalBox}
+    ${cfg.test !== 'SKB' ? '<p class="pf-caption">Jadwal yang belum dimulai menyesuaikan hasil Tryout SKD lengkap maupun khusus TWK, TIU, dan TKP. Topik yang melemah kembali diprioritaskan; penguasaan tetap disegarkan dengan pengulangan ringan.</p>' : ''}
     ${weakCard}
     ${actions}
     <ol class="ui-plan-days" aria-label="Jadwal belajar">${nodes}</ol>`;
@@ -7272,6 +7450,14 @@ function planDayOpen(no) {
         : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.packKey)}')">${p.full ? 'Ulangi Tes' : 'Mulai Tes'} ${icon('arrowR', 'h-4 w-4')}</button>`;
     }
     const snap = planCfg.phases?.[day.no];
+    const candidate = planCheckpointCandidate(planCfg, day.no);
+    if (snap?.sourceRun) {
+      const source = snap.sourceRun;
+      rows = `<div class="pl-row ok"><div><div class="pl-row-t">Evaluasi dari Tryout SKD lengkap</div><div class="pl-row-s">${esc(source.packTitle || 'Tryout')} · ${source.score}/${source.max}</div></div></div>`;
+      cta = `<button class="btn btn-primary" data-session-id="${escText(source.id)}" onclick="$('#dlg-plan-day').close(); App.openHistoryDetail(this.dataset.sessionId)">Lihat hasil Tryout</button>`;
+    } else if (candidate) {
+      rows += `<div class="mt-2 pl-row"><div class="min-w-0 flex-1"><div class="pl-row-t">Gunakan Tryout SKD lengkap</div><div class="pl-row-s">${esc(candidate.packTitle || 'Tryout')} · ${candidate.score}/${candidate.max}</div></div><button class="btn btn-outline btn-sm" onclick="App.planUseTryout(${day.no})">Gunakan hasil</button></div>`;
+    }
     if (snap) {
       note += `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Hasil Pemetaan Hari ${day.no}:</b> ${esc(snap.summary)}</div>`;
     }
@@ -7279,9 +7465,10 @@ function planDayOpen(no) {
     note = `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><b>Menunggu Tes Hari ${day.phaseCheckpoint}:</b> Selesaikan dulu tes pemetaan/evaluasi di Hari ${day.phaseCheckpoint} agar materi dan soal Hari ${day.no} otomatis disusun sesuai kelemahanmu.</div>`;
     cta = `<button class="btn btn-primary" onclick="$('#dlg-plan-day').close(); App.planDay(${day.phaseCheckpoint})">Buka Tes Hari ${day.phaseCheckpoint} ${icon('arrowR', 'h-4 w-4')}</button>`;
   } else {
-    const score = planCfg.phases?.[day.phaseCheckpoint]?.sectionScores?.[day.focusGroup];
-    note = score ? `<p class="mt-2 text-xs text-base-content/70">Hasil tes Hari ${day.phaseCheckpoint} · <b>${esc(day.focusGroup)} ${score.score}/${score.max}</b></p>`
+    const score = day.sectionScore || planCfg.phases?.[day.evidenceCheckpoint]?.sectionScores?.[day.focusGroup];
+    note = score ? `<p class="mt-2 text-xs text-base-content/70">${score.at ? 'Hasil Tryout terbaru' : 'Hasil tes Hari ' + day.evidenceCheckpoint} · <b>${esc(day.focusGroup)} ${score.score}/${score.max}</b></p>`
       : !day.focusGroup && day.phaseSummary ? `<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900"><b>Evaluasi Hari ${day.phaseCheckpoint}</b> · ${esc(day.phaseSummary)}</div>` : '';
+    if (day.evidenceCheckpoint !== day.phaseCheckpoint) note += `<p class="pl-row-s">Tes Hari ${day.phaseCheckpoint} belum tuntas. Jadwal ini memakai evaluasi dan Tryout terbaru yang tersedia.</p>`;
     const wMap = weakMateriMap();
     const recallSet = new Set(day.recallIds || []);
     const dkSet = new Set(day.dkIds || []);
@@ -7292,7 +7479,12 @@ function planDayOpen(no) {
       const isDk = !isRec && dkSet.has(t.id);
       const wEnt = wMap.get(t.id);
       const isW = !isRec && ((wEnt && (wEnt.at || 0) >= (planCfg.at || 0)) || snapWeakSet.has(t.id));
-      const tagHtml = isRec
+      const isRegression = day.regressionIds.includes(t.id);
+      const reviewPatterns = day.patternIds.map(id => skdPatterns.get(id)).filter(p => p && (RETIRED_SKD_TOPICS.get(p.topicId) || p.topicId) === t.id);
+      const patternNames = reviewPatterns.map(p => p.title);
+      const tagHtml = isRegression
+        ? '<span class="materi-weak-badge">↻ Ulang ingat · Skor menurun</span>'
+        : isRec
         ? '<span class="materi-recall-badge">🔄 Recall · Pengingat</span>'
         : isDk
           ? '<span class="materi-dk-badge">🔴 Fokus Tidak Tau</span>'
@@ -7310,20 +7502,29 @@ function planDayOpen(no) {
             ${tagHtml}
           </div>
           <div class="pl-row-t mt-1">${esc(t.title)}</div>
+          ${patternNames.length ? `<p class="pl-row-s">Ulang pola: ${esc(patternNames.join(', '))}</p>` : ''}
           <div class="mt-2 flex flex-wrap gap-1.5">
+            ${isRec || isRegression || reviewPatterns.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">Ulang ringkas</button>` : ''}
             <button type="button" class="btn btn-outline btn-sm" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">${planLessonLabel(t, rev)}</button>
             ${ebComp ? `<button type="button" class="btn btn-outline btn-sm border-indigo-300 text-indigo-900" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}', true)">${ebDone ? '✓ E-Book dibaca' : '📘 Materi E-Book'}</button>` : ''}
-            ${coreLesson(t) ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
+            ${coreLesson(t) && !isRec && !isRegression && !reviewPatterns.length ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
           </div>
         </div>
       </div>`;
     }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, planDrillTitle(day), day.focusGroup ? `Hingga ${PLAN_DRILL_N} soal dari materi di atas` : `Hingga ${PLAN_DRILL_N} soal kelemahan dan penguatan`, p.rec, 'LATIHAN SOAL');
     const drillSnap = activeExamSummary(s => s.pack.key === day.drillKey);
     const firstTopic = day.topics.find(t => !planTopicReviewed(planCfg, day.no, t.id));
+    const firstPattern = firstTopic && day.patternIds.find(id => {
+      const p = skdPatterns.get(id);
+      return p && (RETIRED_SKD_TOPICS.get(p.topicId) || p.topicId) === firstTopic.id;
+    });
+    const firstRecall = firstTopic && (day.recallIds.includes(firstTopic.id) || day.regressionIds.includes(firstTopic.id) || firstPattern);
     cta = drillSnap
       ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft('${esc(day.drillKey)}')">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
       : firstTopic
-        ? `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
+        ? firstRecall
+          ? `<button class="btn btn-primary" onclick="App.planRecallTopic(${day.no}, '${esc(firstTopic.id)}', '${esc(firstPattern || '')}')">Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>`
+          : `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
         : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi latihan' : 'Kerjakan latihan hari ini'} ${icon('arrowR', 'h-4 w-4')}</button>`;
   }
   const d = planDlg('dlg-plan-day');
@@ -7381,6 +7582,7 @@ const planApi = {
     planCfg.phases = {};
     planCfg.reviewed = {};
     planCfg.focusDays = {};
+    planCfg.focusDetails = {};
     planCfg.extensions = [];
     planCfg.days = planCfg.baseDays || planCfg.days;
     planCfg.lastDay = null;
@@ -7430,6 +7632,12 @@ const planApi = {
     if (isPlanningRoute()) renderPlanning(); else if (!exam) route(); else go('#/planning');
   },
   planDay: planDayOpen,
+  planUseTryout(dayNo) {
+    if (!planCfg || !planAdoptCheckpoint(planCfg, dayNo)) { toast('Belum ada hasil Tryout lengkap yang memenuhi syarat.'); return; }
+    toast('Hasil Tryout dipakai sebagai checkpoint. Jadwal belajar diperbarui.');
+    planDayOpen(dayNo);
+    if (isPlanningRoute()) renderPlanning();
+  },
   planStudy(id, planning = null) {
     const t = MATERI.find(x => x.id === id); if (!t) return;
     const d = $('#dlg-plan-day'); if (d && d.open) d.close();
@@ -7437,6 +7645,16 @@ const planApi = {
     const revisit = Boolean(planning && coreLesson(t) && lessonProgress(t).pct === 100);
     const i = revisit ? 1 : next;
     lessonOpen(id, i, { planning: planning ? { ...planning, revisit } : null });
+  },
+  planRecallTopic(dayNo, id, patternId = '') {
+    const day = planCfg && planBuild(planCfg)[dayNo - 1];
+    const t = day?.topics.find(topic => topic.id === id);
+    if (!t) return;
+    planTouchDay(dayNo, { topicId: id, lockFocus: true });
+    $('#dlg-plan-day')?.close();
+    const pattern = skdPatterns.get(patternId);
+    if (pattern && day.patternIds.includes(patternId)) go(skdPatternLink(pattern));
+    else App.rangkuman(id);
   },
   planStudyDay(dayNo, id, companion = false) {
     const t = MATERI.find(x => x.id === id);
@@ -10600,7 +10818,7 @@ window.registerCPNSQuestions({
     if (planCfg) {
       const prevAt = planCfg.at || 0;
       const now = Date.now() <= prevAt ? prevAt + 1 : Date.now();
-      planCfg.at = now; planCfg.updated = now; planCfg.phases = {}; planCfg.reviewed = {}; planCfg.lastDay = null;
+      planCfg.at = now; planCfg.updated = now; planCfg.phases = {}; planCfg.reviewed = {}; planCfg.focusDays = {}; planCfg.focusDetails = {}; planCfg.lastDay = null;
       store.set(PLAN_KEY, planCfg);
       planQ = { at: now, sets: {} }; store.set(PLANQ_KEY, planQ);
     }
