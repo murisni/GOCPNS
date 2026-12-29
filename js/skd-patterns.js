@@ -207,8 +207,19 @@ const skdPatterns = (() => {
     row('TKP', parent, id, title, topicId, null, ['prioritas-' + id]);
   }
 
-  function of(question, cat = question?.category, parent = skill(question, 'SKD_' + cat)) {
-    if (!question || !parent || question.nonKisi || !inScope(question, 'SKD_' + cat)) return null;
+  for (const [id, ...data] of window.SKDOldPatternAssignments) {
+    const ids = data.pop();
+    if (data.length) {
+      const [cat, parent, title, topicId, heading] = data;
+      add(cat, parent, id, title, topicId, heading ? chapterIndex(topicId, heading) : null);
+    }
+    const prefix = 'SKD-' + entries.get(id).cat + '-';
+    identify(id, { questions: ids.trim().split(/\s+/).map(key => key.startsWith('~') ? prefix + key.slice(1) : key) });
+  }
+
+  function of(question, cat = question?.category, parent = null) {
+    if (!question || question.nonKisi || !inScope(question, 'SKD_' + cat)) return null;
+    parent ||= skill(question, 'SKD_' + cat);
     const id = question.patternId || byQuestion.get(question.id) || byFamily.get(question.fam);
     const entry = entries.get(id);
     return entry?.cat === cat && entry.skill === parent ? entry : null;
@@ -216,3 +227,4 @@ const skdPatterns = (() => {
 
   return { of, get: id => entries.get(id), entries: [...entries.values()] };
 })();
+window.CPNSSkdPatterns = skdPatterns;

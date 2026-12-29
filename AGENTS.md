@@ -77,11 +77,11 @@ Tipe berikut **DILARANG** masuk `SKD_TWK`, `SKD_TIU`, `SKD_TKP`, `TIU_PENGAYAAN`
    - Jangan melemahkan/melewati tes di `scripts/` agar lulus.
    - Saat menambah/mengganti aset JS/CSS, selaraskan daftar aset dan versi di `index.html` serta `sw.js`.
    - Jangan membuat berkas rule duplikat (`GEMINI.md`, dll.) tanpa diminta, dan jaga ukuran `AGENTS.md` tetap di bawah **24.000 byte**.
-7. **Petakan setiap tipe soal baru hingga tingkat pola.**
+7. **Setiap soal aktif wajib punya satu topik dan satu pola utama.**
    - Tentukan **subtes → topik resmi → pola/tipe** berdasarkan cara penyelesaiannya. Contoh **TIU → Silogisme → Modus tollens** atau **TIU → Deret Angka → Deret kuadrat**. Untuk kiriman dari media sosial atau situs lain, verifikasi isi soal dan cakupannya sebelum memasukkannya ke jalur resmi.
    - Gunakan pola yang sudah ada di `js/skd-patterns.js` atau definisikan pola baru dengan ID stabil, nama yang jelas, dan tujuan `materiId` beserta subbab jika tersedia. Beri `patternId` pada soal baru atau pakai keluarga soal (`fam`) yang memang dipetakan ke pola tersebut. Jangan membuat tipe baru hanya karena konteks, nama tokoh, atau angka soalnya berbeda.
-   - Cantumkan pola yang sama di materi, contoh terbimbing, dan latihan lanjutan. Setelah penambahan, verifikasi bahwa soal aktif muncul pada kelompok yang tepat di **Kelemahan**, tercatat per pola setelah Tryout, dan tombol **Latih soal baru** memilih pola yang sama. Klasifikasi pola tidak mengubah keputusan `CPNSKisi2026.inScope`.
-   - Gunakan satu pola utama untuk penilaian suatu soal. Soal lama yang belum bisa dipetakan tetap tercatat di topik induk; jangan menebak pola atau mengisi skor rinci dari nilai agregat.
+   - Cantumkan pola yang sama di materi, contoh terbimbing, dan latihan lanjutan. Verifikasi hierarki di **Mapping**, pembahasan setelah Tryout dan latihan, serta pemilihan **Latih soal baru** di Kelemahan SKD. Untuk SKB CAT, gunakan formasi dan kompetensi yang benar, lalu cek topik dan pola pada peta serta pembahasan. Klasifikasi pola tidak mengubah keputusan `CPNSKisi2026.inScope`.
+   - Pemetaan lama per ID ada di `js/skd-pattern-assignments.js`. Gunakan label yang sesuai cara menjawab soal, pertahankan ID riwayat, dan isi `patternId` atau keluarga terdaftar untuk soal baru, termasuk impor HOTS dan bank tambahan. Audit runtime harus menunjukkan nol soal SKD aktif tanpa pola. Jangan mengisi skor rinci riwayat lama dari nilai agregat.
 
 ---
 

@@ -25,6 +25,12 @@
     'SKD-TWK-N0140', 'SKD-TWK-X0097', 'SKD-TWK-X3833', 'SKD-TWK-X8094', 'SKD-TIU-EB-145'
   ]);
   const peluangKombinatorika = new Set(['SKD-TIU-X6014']);
+  // Sandi huruf, bahasa, dan soal sikap yang salah kamar di TIU lama.
+  const wrongTiuTopic = new Set([
+    'SKD-TIU-N0017', 'SKD-TIU-EB-63', 'SKD-TIU-EB-147', 'SKD-TIU-EB-148',
+    'SKD-TIU-EB-150', 'SKD-TIU-EB-151', 'SKD-TIU-EB-152', 'SKD-TIU-EB-153',
+    'SKD-TIU-EB-156', 'SKD-TIU-EB-157', 'SKD-TIU-EB-159',
+  ]);
   // Soal cacat/ambigu, kunci faktual salah, OCR ganda, atau salah kamar (TKP/non-TWK di SKD_TWK).
   const defectiveExcluded = new Set([
     'SKD-TIU-X5602',
@@ -56,12 +62,14 @@
     'deret-huruf': { label: 'Deret Huruf (EJOTY)', desc: 'Deret huruf maupun campuran huruf berada di luar kisi-kisi resmi Numerik (Deret Angka).' },
     'peluang-kombinatorika': { label: 'Peluang & Kombinatorika', desc: 'Permutasi, kombinasi, dan peluang sebagai tipe soal tersendiri.' },
     'figural-spasial': { label: 'Odd One Out, Kubus & Kertas', desc: 'Ketidaksamaan gambar, dadu/jaring-jaring kubus, dan lipatan kertas.' },
-    'hafalan-sejarah': { label: 'Hafalan Sejarah Lepas', desc: 'Ingatan nama, tanggal, atau lokasi sejarah berdiri sendiri tanpa penalaran makna/konsep.' }
+    'hafalan-sejarah': { label: 'Hafalan Sejarah Lepas', desc: 'Ingatan nama, tanggal, atau lokasi sejarah berdiri sendiri tanpa penalaran makna/konsep.' },
+    'salah-topik-tiu': { label: 'Soal di Luar Topik TIU', desc: 'Soal lama tentang sandi huruf, penyuntingan bahasa, atau pilihan sikap yang pernah diberi label TIU.' }
   };
 
   const induction = new Set([
     'SKD-TIU-N0019', 'SKD-TIU-N0020', 'SKD-TIU-X0036', 'SKD-TIU-X0038'
   ]);
+  const legacySyllogisms = new Set(['SKD-TIU-EB-138', 'SKD-TIU-EB-406', 'SKD-TIU-EB-410']);
   const appliedAudit = new Set([
     'aud-uq-pbj-konsolidasi', 'aud-exp-pbj-konsolidasi-split-04', 'aud-exp-pbj-bast-denda-06',
     'aud-uq-desa-pajak', 'aud-exp-siswaskeudes-redflag-21', 'aud-exp-evaluasi-apbdes-pad-29',
@@ -100,6 +108,7 @@
       return null;
     }
     if (bucket === 'SKD_TIU') {
+      if (wrongTiuTopic.has(q.id)) return 'salah-topik-tiu';
       if (isKecukupanData(q)) return 'kecukupan-data';
       if (kataBakuSinonim.has(q.id)) return 'kata-baku-sinonim';
       if (peluangKombinatorika.has(q.id)) return 'peluang-kombinatorika';
@@ -159,7 +168,7 @@
         if (/profesional|akuntabilitas|etos kerja/.test(sub)) return 'profesionalisme';
         return null;
       case 'SKD_TIU':
-        if (isKecukupanData(q) || kataBakuSinonim.has(q.id) || peluangKombinatorika.has(q.id)) return null;
+        if (wrongTiuTopic.has(q.id) || isKecukupanData(q) || kataBakuSinonim.has(q.id) || peluangKombinatorika.has(q.id)) return null;
         if (/^figural/.test(sub)) {
           if (/(ketidaksamaan|odd one out)/.test(sub) && !/matriks, serial/.test(sub)) return null;
           if (/^(?:skd-tiu-x810[5-7]|skd-tiu-x6019)$/i.test(q.id) || /kubus|jaring-jaring|lipatan kertas/.test(stem)) return null;
@@ -172,7 +181,7 @@
         }
         if (/^verbal/.test(sub)) {
           if (/induktif/.test(sub) || induction.has(q.id)) return 'induktif';
-          if (/silogisme|premis|de morgan|negasi|penalaran logis/.test(sub)) return 'silogisme';
+          if (/silogisme|premis|de morgan|negasi|penalaran logis/.test(sub) || legacySyllogisms.has(q.id)) return 'silogisme';
           if (/analitis|logika tim|penalaran posisi/.test(sub)) return 'analitis';
           return null;
         }

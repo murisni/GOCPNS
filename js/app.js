@@ -1451,6 +1451,8 @@ function registerCustomHotsQuestions(cat, items, explicitBatch = null) {
       examType: 'SKD',
       category: cat,
       sub: raw.sub || `${cat} HOTS Terbaru`,
+      ...(typeof raw.patternId === 'string' ? { patternId: raw.patternId } : {}),
+      ...(typeof raw.fam === 'string' ? { fam: raw.fam } : {}),
       level: 'HOTS',
       hotsBatch: batchKey,
       q: String(raw.q || '').trim(),
@@ -1478,6 +1480,14 @@ function registerCustomHotsQuestions(cat, items, explicitBatch = null) {
   return added;
 }
 
+function hotsPatternOptions(cat) {
+  return '<option value="">Pilih pola soal</option>' + (skdStudy.syllabus[cat] || []).map(([skill, title]) => {
+    const options = skdPatterns.entries.filter(p => p.cat === cat && p.skill === skill).map(p =>
+      `<option value="${escText(p.id)}">${esc(p.title)}</option>`).join('');
+    return options ? `<optgroup label="${escText(title)}">${options}</optgroup>` : '';
+  }).join('');
+}
+
 function openHotsCreator(defaultCat = 'TWK') {
   const catSel = HOTS_CATS.includes(defaultCat) ? defaultCat : 'TWK';
   const d = planDlg('dlg-hots-create');
@@ -1501,7 +1511,7 @@ function openHotsCreator(defaultCat = 'TWK') {
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <label class="block text-xs font-bold" for="hc-cat">Kategori HOTS</label>
-          <select id="hc-cat" name="cat" class="select select-bordered select-sm mt-1 w-full">
+          <select id="hc-cat" name="cat" class="select select-bordered select-sm mt-1 w-full" onchange="App.updateHotsPatternOptions(this.value)">
             <option value="TWK"${catSel === 'TWK' ? ' selected' : ''}>TWK (Wawasan Kebangsaan)</option>
             <option value="TIU"${catSel === 'TIU' ? ' selected' : ''}>TIU (Intelegensia Umum)</option>
             <option value="TKP"${catSel === 'TKP' ? ' selected' : ''}>TKP (Karakteristik Pribadi · Skor 1–5)</option>
@@ -1511,6 +1521,10 @@ function openHotsCreator(defaultCat = 'TWK') {
           <label class="block text-xs font-bold" for="hc-sub">Kompetensi sesuai kisi-kisi</label>
           <input id="hc-sub" name="sub" required class="input input-bordered input-sm mt-1 w-full" placeholder="Misal: Empat Konsensus Kebangsaan, Verbal - Silogisme, atau Pelayanan Publik">
         </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold" for="hc-pattern">Pola soal</label>
+        <select id="hc-pattern" name="patternId" required class="select select-bordered select-sm mt-1 w-full">${hotsPatternOptions(catSel)}</select>
       </div>
       <div>
         <label class="block text-xs font-bold" for="hc-q">Pertanyaan HOTS <span class="text-rose-600">*</span></label>
@@ -1563,7 +1577,8 @@ function openHotsCreator(defaultCat = 'TWK') {
       </div>
       <div>
         <label class="block text-xs font-bold" for="hc-bulk-json">Atau Tempel Array JSON Soal HOTS (otomatis dipecah 40 soal/step)</label>
-        <textarea id="hc-bulk-json" rows="5" class="textarea textarea-bordered textarea-xs mt-1 w-full font-mono" placeholder='[{"q":"Contoh kasus HOTS...","options":["A. ...","B. ...","C. ...","D. ...","E. ..."],"ans":1,"explanation":"..."}]'></textarea>
+        <p class="mt-1 text-xs text-base-content/70">Tiap soal wajib menyertakan topik (<code>sub</code>) dan ID pola (<code>patternId</code>) yang cocok.</p>
+        <textarea id="hc-bulk-json" rows="5" class="textarea textarea-bordered textarea-xs mt-1 w-full font-mono" placeholder='[{"category":"TIU","sub":"Verbal - Silogisme","patternId":"tiu-pola-silogisme-tollens","q":"...","options":["A. ...","B. ...","C. ...","D. ...","E. ..."],"ans":1,"explanation":"..."}]'></textarea>
       </div>
       <div id="hc-bulk-status" class="hidden rounded-xl bg-emerald-50 p-2.5 text-xs font-bold text-emerald-800"></div>
       <div class="modal-action mt-2">
@@ -2254,7 +2269,7 @@ let exam = null;         // sesi ujian aktif
 let timerHandle = null;
 
 const ROUTES = {
-  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi, kelemahan: renderSkdInsights
+  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi, kelemahan: renderSkdInsights, mapping: renderMapping
 };
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
@@ -2782,7 +2797,8 @@ function renderHome() {
     { label: 'Bank salah', ic: 'bookmark', tone: 'sky', action: 'App.openVault()' },
     { label: 'Alat belajar', ic: 'grid', tone: 'sage', action: "App.openHomePanel('tools')", panel: true },
     { label: 'Non Kisi-Kisi', ic: 'archive', tone: 'slate', href: '#/non-kisi', count: NON_KISI_BANK.length + NON_KISI_MATERI.length },
-    { label: 'Kelemahan', ic: 'flag', tone: 'clay', href: '#/kelemahan' }
+    { label: 'Kelemahan', ic: 'flag', tone: 'clay', href: '#/kelemahan' },
+    { label: 'Mapping', ic: 'grid', tone: 'sky', href: '#/mapping' }
   ];
   const saved = rkSavedSummary().saved.length;
   shell('', `
@@ -5223,6 +5239,7 @@ function lessonPaint(react = false) {
       const answer = comparison || (!L.ok ? `<div><b>${group === 'TKP' ? 'Opsi terbaik' : 'Jawaban benar'}:</b> ${LETTERS[q.ans]}. ${escO(q.options[q.ans], q)}</div>` : '');
       foot = `<div class="lx-sheet ${L.ok ? 'ok' : 'bad'}" role="status" aria-live="polite"><div class="lx-sheet-in">
           <h3 class="ui-feedback-heading">${reactionMark(L.ok ? 'ok' : 'retry', react)} ${core && group === 'TKP' ? `Skor ${q.scores[L.picked]}/5` : L.ok ? 'Tepat' : 'Belum tepat'}</h3>
+          ${kisi2026.isNonKisiTopic(L.t) ? '' : questionPatternHTML(q, L.t.id)}
           <div class="lx-why">
             ${answer}
             ${explanation ? `<div class="mt-1.5"><b>Pembahasan:</b> ${explanation}</div>` : ''}
@@ -7972,9 +7989,11 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     }
   }
   const outcome = chosen === null || isDk ? '' : q.scores[chosen] === 5 ? 'ok' : isGradedQ(q) ? 'partial' : 'retry';
+  const patternHtml = questionPatternHTML(q);
   if (q.trikWays && chosen !== null) {
     return `<div class="overflow-hidden rounded-2xl border border-base-300 fade-in">
       <div class="ui-feedback-heading ${cls}" role="status">${reactionMark(outcome, react)}<span>${head}</span></div>
+      ${patternHtml}
       ${trikWaysHtml(q)}
     </div>`;
   }
@@ -7991,6 +8010,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     <div class="ui-feedback-heading ${cls}" role="status">
       ${outcome ? reactionMark(outcome, react) : ''}<span>${head}</span>
     </div>
+    ${patternHtml}
     <div class="grid gap-3 bg-base-200/50 p-3 text-[0.95rem] sm:p-4 md:grid-cols-2">
       <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${questionText(q, formatOptionReferences(q, q.trick)) || '—'}${guide}</div></div>
       <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="space-y-1.5 break-words leading-relaxed">${comparison}${explanation || '—'}</div></div>
@@ -8205,9 +8225,9 @@ function saveReview() {
     .map(q => reviewBucket(q, exam.pack)).filter(Boolean));
   if (!buckets.size || (!allQuestions && exam.answers.every(a => a === null))) return;
   const issues = examIssues();
-  const baseAt = Date.now();
+  const baseAt = exam.finishedAt || Date.now();
   buckets.forEach(bucket => {
-    const weak = issues.filter(i => i.bucket === bucket && (!exam.pack.adaptive || !i.empty));
+    const weak = issues.filter(i => i.bucket === bucket && (!i.empty || allQuestions || (!exam.pack.adaptive && exam.visible.has(i.no - 1))));
     const cleanConcepts = [];
     exam.qs.forEach((q, i) => {
       if (reviewBucket(q, exam.pack) !== bucket || exam.answers[i] === null || (exam.dontKnow && exam.dontKnow[i])) return;
@@ -8470,6 +8490,8 @@ function skdPatternPools(cat) {
     pools.get(pattern.id).push(q);
   }
   activeBank(bucket).forEach(include);
+  for (const set of TRIK_THEMES['TRIK_' + cat]?.sets || []) set.questions.forEach(include);
+  if (cat === 'TIU') activeBank('TIU_PENGAYAAN').forEach(include);
   if (cat === 'TIU') MATERI.filter(t => t.theme === 'Pola TIU').forEach(t => {
     t.patterns?.forEach(step => step.quiz.forEach(include));
   });
@@ -8514,6 +8536,23 @@ function skdPatternLink(pattern) {
     (Number.isInteger(pattern.chapter) ? '/subbab-' + pattern.chapter : '');
 }
 
+function questionPatternHTML(q, currentLesson = null) {
+  if (q.nonKisi) return '';
+  const skbBucket = bucketOfId[q.id];
+  if (skbBucket?.startsWith('SKB_') && kisi2026.inScope(q, skbBucket)) {
+    const { topic, name } = skbQuestionMapping(q, skbBucket);
+    return `<p class="px-3 pt-2 text-sm text-base-content/75">${esc(topic)} › <b>${esc(name)}</b></p>`;
+  }
+  if (!['TWK', 'TIU', 'TKP'].includes(q.category)) return '';
+  const pattern = skdPatterns.of(q);
+  if (!pattern) return '';
+  const topic = skdStudy.syllabus[pattern.cat].find(([skill]) => skill === pattern.skill)?.[1];
+  const title = currentLesson
+    ? `<b>${esc(pattern.title)}</b>`
+    : `<a class="link link-primary font-bold" href="${skdPatternLink(pattern)}" onclick="App.leaveToMateri()">${esc(pattern.title)}</a>`;
+  return `<p class="px-3 pt-2 text-sm text-base-content/75">${esc(topic)} › ${title}</p>`;
+}
+
 function skdPatternScoreLabel(cat, result) {
   const label = cat === 'TKP'
     ? `${result.score}/${result.max} poin dari ${result.count} soal`
@@ -8522,8 +8561,8 @@ function skdPatternScoreLabel(cat, result) {
 }
 
 function skdPatternStatus(result, priorIssues = 0) {
-  if (!result.count) return priorIssues
-    ? { key: 'weak', label: 'Perlu ditinjau' } : { key: 'unseen', label: 'Belum terukur' };
+  if (priorIssues) return { key: 'weak', label: 'Perlu ditinjau' };
+  if (!result.count) return { key: 'unseen', label: 'Belum terukur' };
   if (result.score / result.max < 0.8) return { key: 'weak', label: 'Perlu dilatih' };
   if (result.count < 5) return { key: 'sample', label: 'Perlu lebih banyak bukti' };
   return { key: 'ready', label: 'Cukup mahir' };
@@ -8531,27 +8570,49 @@ function skdPatternStatus(result, priorIssues = 0) {
 
 function skdPatternPreviousIssues(cat, history) {
   const bucket = 'SKD_' + cat;
-  const ids = new Set([
-    ...reviewIssues(bucket).filter(i => i.empty || i.dontKnow || i.score < 5).map(i => questions.resolve(i.id)),
-    ...Object.entries(wrongMap || {}).filter(([, item]) => item && (!item.bucket || item.bucket === bucket) && item.lastScore !== 5)
-      .map(([id]) => questions.resolve(id))
-  ]);
+  const ids = new Map();
+  for (const issue of reviewIssues(bucket)) {
+    if (issue.empty || issue.dontKnow || issue.score < 5) ids.set(questions.resolve(issue.id), issue.at || 0);
+  }
+  for (const [id, item] of Object.entries(wrongMap || {})) {
+    if (item && (!item.bucket || item.bucket === bucket) && item.lastScore !== 5) {
+      const key = questions.resolve(id);
+      ids.set(key, Math.max(ids.get(key) || 0, item.wrongAt || 0));
+    }
+  }
   const notes = new Map();
   if (!ids.size) return notes;
   const index = planQIndex();
-  for (const id of ids) {
+  const tryoutDates = new Map();
+  const sessions = new Set([...history.values()].flatMap(row => row.sessions.map(({ run }) => run)));
+  for (const run of sessions) {
+    for (const [, id] of run.patternResults?.[cat] || []) tryoutDates.set(id, Math.max(run.date, tryoutDates.get(id) || 0));
+  }
+  for (const [id, at] of ids) {
     const q = index.get(id);
     if (!isActiveQuestion(q)) continue;
     const pattern = skdPatterns.of(q, cat);
-    if (!pattern || history.get(pattern.id)?.latest.has(id)) continue;
-    notes.set(pattern.id, (notes.get(pattern.id) || 0) + 1);
+    if (!pattern || (tryoutDates.has(id) && at <= tryoutDates.get(id))) continue;
+    const list = notes.get(pattern.id) || [];
+    list.push({ q, at });
+    notes.set(pattern.id, list);
   }
   return notes;
 }
 
 function resultPatternsHTML(run, field, live = false) {
-  if (!/^SKD_(?:FULL|TWK|TIU|TKP)$/.test(field)) return '';
+  if (!/^SKD_(?:FULL|TWK|TIU|TKP)$/.test(field) && !(live && run?.patternResults && field !== 'NON_KISI')) return '';
   if (!run?.patternResults) return '<p class="text-sm text-base-content/70">Rincian pola sesi ini tidak tersedia.</p>';
+  const issues = new Map();
+  if (live && exam?.finished) exam.qs.forEach((q, i) => {
+    if (run.practice && exam.answers[i] == null && !exam.dontKnow?.[i]) return;
+    if (exam.answers[i] != null && q.scores[exam.answers[i]] === 5) return;
+    const pattern = ['TWK', 'TIU', 'TKP'].includes(q.category) && skdPatterns.of(q);
+    if (!pattern) return;
+    const indexes = issues.get(pattern.id) || [];
+    indexes.push(i);
+    issues.set(pattern.id, indexes);
+  });
   const groups = Object.entries(skdStudy.syllabus).map(([cat, topics]) => {
     const { history, covered } = skdPatternHistory(cat, [run]);
     const sections = topics.map(([skill, title]) => {
@@ -8567,6 +8628,8 @@ function resultPatternsHTML(run, field, live = false) {
             <span>${esc(pattern.title)} · ${skdPatternScoreLabel(cat, result)}</span>
             ${result.score / result.max < 0.8 ? `<a class="link link-primary" href="${skdPatternLink(pattern)}"
               onclick="${live ? 'App.leaveToMateri()' : "$('#dlg-pack-detail')?.close(); $('#dlg-profile')?.close()"}">Pelajari</a>` : ''}
+            ${issues.has(pattern.id) ? `<div class="flex w-full flex-wrap items-center gap-2 text-xs">Tinjau soal ${issues.get(pattern.id).map(i =>
+              `<button type="button" class="link link-primary" onclick="$('#dlg-result').close(); App.goto(${i})" aria-label="Tinjau soal ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}
           </li>`;
         }).join('')}</ul>
         ${unspecified ? `<p class="text-xs text-base-content/70">${unspecified} soal tanpa rincian pola</p>` : ''}
@@ -8583,7 +8646,7 @@ function skdPatternDetails(topic, cat, catalog, history, notes, unattributed) {
   const items = catalog.map(pattern => {
     const seen = history.get(pattern.id);
     const result = patternScore(seen ? [...seen.latest.values()] : []);
-    const priorIssues = notes.get(pattern.id) || 0;
+    const priorIssues = notes.get(pattern.id)?.length || 0;
     return { pattern, result, seen, priorIssues, status: skdPatternStatus(result, priorIssues) };
   }).sort((a, b) => order.indexOf(a.status.key) - order.indexOf(b.status.key));
   const weak = items.filter(item => item.status.key === 'weak').length;
@@ -8595,11 +8658,12 @@ function skdPatternDetails(topic, cat, catalog, history, notes, unattributed) {
       <article class="pf-pattern-card" data-pattern-status="${status.key}">
         <div><b>${esc(pattern.title)}</b><small>${status.label}${result.count ? ' · ' + skdPatternScoreLabel(cat, result) : ''}</small>
           ${pattern.total ? `<small>${pattern.total} soal latihan</small>` : ''}
-          ${priorIssues ? `<small>${priorIssues} soal perlu ditinjau dari catatan sebelumnya</small>` : ''}</div>
+          ${priorIssues ? `<small>${priorIssues} soal perlu ditinjau dari latihan atau riwayat sebelumnya</small>` : ''}</div>
         <div class="pf-pattern-actions">
           <a class="btn ui-package-result" href="${skdPatternLink(pattern)}" onclick="$('#dlg-profile')?.close()">${pattern.chapter == null ? 'Buka materi terkait' : 'Pelajari pola'}</a>
           ${pattern.fresh ? `<button type="button" class="btn btn-primary" data-pattern-id="${escText(pattern.id)}" onclick="App.startPatternPractice(this.dataset.patternId)">Latih soal baru (${pattern.fresh})</button>`
             : '<small>Soal baru belum tersedia</small>'}
+          ${priorIssues ? `<button type="button" class="btn ui-package-result" data-pattern-id="${escText(pattern.id)}" onclick="App.openPatternMistakes(this.dataset.patternId)">Tinjau catatan (${priorIssues})</button>` : ''}
         </div>
         ${seen ? `<details class="pf-pattern-sessions">
           <summary>Riwayat pada Tryout (${seen.sessions.length})</summary>
@@ -8655,6 +8719,153 @@ function renderSkdInsights(section = '') {
       ${pageHead('Kelemahan SKD', 'Buka subtes dan rincian topik untuk melihat pola soal, hasil Tryout, dan latihan yang sesuai.', '<a href="#/profil/statistik" class="btn ui-package-result">Riwayat Tryout</a>')}
       <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, { open: cat === key, group: 'insight-skills' })).join('')}</div>
     </div>`);
+}
+
+function skdMappingBranches() {
+  const counts = new Map();
+  for (const q of planQIndex().values()) {
+    if (!['TWK', 'TIU', 'TKP'].includes(q.category) || archivedQuestions.has(q.id) || q.pendingReview) continue;
+    const pattern = skdPatterns.of(q);
+    if (pattern) counts.set(pattern.id, (counts.get(pattern.id) || 0) + 1);
+  }
+  return Object.entries(skdStudy.syllabus).map(([cat, topics]) => ({
+    name: cat, href: '#/skd/' + cat, action: 'Buka Tryout ' + cat,
+    topics: topics.map(([skill, name]) => {
+      const leaves = skdPatterns.entries.filter(pattern => pattern.cat === cat && pattern.skill === skill)
+        .map(pattern => ({ name: pattern.title, href: skdPatternLink(pattern), count: counts.get(pattern.id) || 0 }));
+      return { name, leaves };
+    })
+  }));
+}
+
+const auditorMapTopics = {
+  'standar-etika': 'Standar audit dan etika', 'assurance-consulting': 'Asurans dan konsultansi',
+  'rencana-audit': 'Perencanaan audit', grc: 'Tata kelola, risiko, dan pengendalian', fraud: 'Risiko fraud',
+  'proses-risiko': 'Proses bisnis dan penilaian risiko', 'penerapan-metode': 'Metodologi pengawasan',
+  'buku-audit-kka': 'Buku audit dan KKA', 'perubahan-metode': 'Perubahan metodologi audit'
+};
+
+function skbQuestionMapping(q, bucket) {
+  const sub = MateriVisual.clean(q.sub || 'Kompetensi teknis');
+  const stem = MateriVisual.clean(q.q || '').toLowerCase();
+  const skill = bucket === 'SKB_AUDITOR' ? kisi2026.skill(q, bucket) : null;
+  const topic = (skill && auditorMapTopics[skill]) || sub;
+  let method;
+  if (/\b(berapa|hitung|menghitung|perhitungan)\b/.test(stem)) method = 'Hitung besaran atau indikator';
+  else if (/kasus|langkah|tindakan|respon|respons|sebaiknya|pilihan terbaik|keputusan|rekomendasi|bukti.{0,18}tepat/.test(stem)) method = 'Tentukan keputusan dari kasus';
+  else if (/pasal|undang-undang|ketentuan|peraturan|wewenang|kewenangan|dasar hukum|^uu /.test(stem)) method = 'Terapkan ketentuan dan kewenangan';
+  else if (/urutan|tahap|prosedur|setelah|sebelum/.test(stem)) method = 'Tentukan prosedur atau urutan';
+  else if (/bedakan|perbedaan|dibanding|bukan|kecuali|tidak termasuk/.test(stem)) method = 'Bedakan konsep dan pengecualian';
+  else if (/wacana|bacaan|paragraph|passage|text above|according to/.test(stem)) method = 'Tarik informasi dari bacaan';
+  else if (/lengkapilah|complete|error|grammatical|kalimat/.test(stem)) method = 'Pilih bentuk kalimat yang tepat';
+  else method = 'Kenali konsep dan penerapannya';
+  return { topic, sub, name: sub === topic ? method : `${sub} · ${method}` };
+}
+
+function skbPatternResultHTML(state, bucket) {
+  if (!skbKeys().includes(bucket) || state.pack.nonKisi || state.pack.psiAuditor) return '';
+  const groups = new Map();
+  state.qs.forEach((q, i) => {
+    if (state.answers[i] != null && q.scores[state.answers[i]] === 5) return;
+    if (!kisi2026.inScope(q, bucket)) return;
+    const { topic, name } = skbQuestionMapping(q, bucket);
+    const label = topic + ' › ' + name;
+    const row = groups.get(label) || [];
+    row.push(i);
+    groups.set(label, row);
+  });
+  if (!groups.size) return '';
+  return `<details class="ui-result-details"><summary>Pola SKB yang perlu ditinjau</summary>
+    <ul>${[...groups].map(([label, indexes]) => `<li class="py-1 text-sm"><b>${esc(label)}</b>
+      <div class="flex flex-wrap gap-2">Tinjau soal ${indexes.map(i => `<button type="button" class="link link-primary"
+        onclick="$('#dlg-result').close(); App.goto(${i})" aria-label="Tinjau soal ${i + 1}">${i + 1}</button>`).join('')}</div></li>`).join('')}</ul></details>`;
+}
+
+function skbMappingBranches() {
+  const focus = activeSkbBucket();
+  const buckets = skbKeys().sort((a, b) => a === 'SKB_AUDITOR' ? -1 : b === 'SKB_AUDITOR' ? 1 : skbMeta(a).short.localeCompare(skbMeta(b).short, 'id'));
+  return buckets.map(bucket => {
+    const modules = MATERI.filter(t => t.group === 'SKB' && t.skbCategory === bucket.slice(4));
+    const byId = new Map(modules.map(t => [t.id, t]));
+    const topics = new Map(), materials = new Map();
+    for (const q of activeBank(bucket)) {
+      const { topic, sub, name } = skbQuestionMapping(q, bucket);
+      if (!materials.has(sub)) materials.set(sub, findMateriBySub(sub, '', bucket));
+      const material = byId.get(q.materiId) || materials.get(sub);
+      const leaves = topics.get(topic) || new Map();
+      const leaf = leaves.get(name) || { name, href: material ? '#/materi/' + encodeURIComponent(material.id) : null, count: 0 };
+      leaf.count++;
+      leaves.set(name, leaf);
+      topics.set(topic, leaves);
+    }
+    const branches = [...topics].map(([name, leaves]) => ({ name, leaves: [...leaves.values()] }));
+    if (bucket === 'SKB_AUDITOR') branches.push({ name: 'Tahapan tambahan BPKP', leaves: [
+      { name: 'Psikotes Auditor', href: '#/materi/aud-bpkp-psikotes-v72' },
+      { name: 'Wawancara Auditor', href: '#/materi/aud-bpkp-wawancara-psikotes-v62' }
+    ] });
+    return { name: skbMeta(bucket).short, href: !focus || focus === bucket ? '#/skb/' + bucket : '', action: 'Buka paket', topics: branches };
+  });
+}
+
+function mappingSearch(input) {
+  const query = input.value.trim().toLowerCase();
+  const tree = $('#study-map-tree');
+  if (!tree) return;
+  const wasSearching = tree.dataset.searching === 'true';
+  tree.querySelectorAll('[data-map-branch]').forEach(branch => {
+    if (query && !wasSearching) branch.dataset.wasOpen = String(branch.open);
+    branch.hidden = ![...branch.querySelectorAll('[data-map-topic]')].map(topic => {
+      if (query && !wasSearching) topic.dataset.wasOpen = String(topic.open);
+      const matching = [...topic.querySelectorAll('[data-map-leaf]')].map(leaf => {
+        leaf.hidden = !!query && !leaf.dataset.mapLeaf.toLowerCase().includes(query);
+        return !leaf.hidden;
+      }).some(Boolean);
+      topic.hidden = !matching;
+      if (query) topic.open = matching;
+      else if (wasSearching) topic.open = topic.dataset.wasOpen === 'true';
+      return matching;
+    }).some(Boolean);
+    if (query) branch.open = !branch.hidden;
+    else if (wasSearching) branch.open = branch.dataset.wasOpen === 'true';
+  });
+  tree.dataset.searching = String(Boolean(query));
+  $('#study-map-empty').hidden = Boolean(tree.querySelector('[data-map-branch]:not([hidden])'));
+}
+
+function renderMapping(section = '') {
+  const type = String(section).toUpperCase() === 'SKB' ? 'SKB' : 'SKD';
+  const branches = type === 'SKD' ? skdMappingBranches() : skbMappingBranches();
+  const leafAction = type === 'SKD' ? 'Pelajari' : 'Materi terkait';
+  shell('mapping', `
+    ${breadcrumb([['#/', 'Beranda'], [null, 'Mapping']])}
+    <section class="study-map">
+      ${pageHead('Mapping GOCPNS', 'Telusuri hubungan antara soal, topik belajar, dan materi.')}
+      <nav class="study-map-tabs" aria-label="Jenis seleksi">
+        ${['SKD', 'SKB'].map(tab => `<a href="#/mapping/${tab}" class="btn ${type === tab ? 'btn-primary' : 'btn-outline'}"${type === tab ? ' aria-current="page"' : ''}>${tab}</a>`).join('')}
+      </nav>
+      <div class="study-map-tools">
+        <label for="study-map-search">Cari topik atau pola</label>
+        <input id="study-map-search" class="input input-bordered" type="search" oninput="App.mappingSearch(this)">
+        <a href="${type === 'SKD' ? '#/kelemahan' : '#/materi/skb'}" class="btn ui-package-result">${type === 'SKD' ? 'Lihat kelemahan SKD' : 'Buka materi SKB'}</a>
+      </div>
+      <div class="study-map-root"><b>${type}</b><span>${type === 'SKD' ? 'Subtes → topik → pola' : 'Formasi → topik → pola'}</span></div>
+      <div id="study-map-tree" class="study-map-branches">
+        ${branches.map(branch => `<details class="study-map-branch" data-map-branch>
+          <summary><strong>${esc(branch.name)}</strong><small>${branch.topics.length} topik</small></summary>
+          <div class="study-map-topics">
+            ${branch.topics.map(topic => `<details class="study-map-topic" data-map-topic>
+              <summary><strong>${esc(topic.name)}</strong><small>${topic.leaves.length} pola</small></summary>
+              <ul class="study-map-leaves">${topic.leaves.map(leaf => `<li class="study-map-leaf" data-map-leaf="${escText([branch.name, topic.name, leaf.name].join(' '))}">
+                <div><b>${esc(leaf.name)}</b>${leaf.count ? `<small>${fmtNum(leaf.count)} soal</small>` : ''}</div>
+                ${leaf.href ? `<a class="btn ui-package-result" href="${leaf.href}" aria-label="${leafAction} ${escText(leaf.name)}">${leafAction}</a>` : ''}
+              </li>`).join('')}</ul>
+            </details>`).join('')}
+            ${branch.href ? `<a class="link link-primary study-map-branch-action" href="${branch.href}">${branch.action}</a>` : ''}
+          </div>
+        </details>`).join('')}
+      </div>
+      <p id="study-map-empty" role="status" hidden>Topik atau pola tidak ditemukan.</p>
+    </section>`);
 }
 
 function signedScore(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n)); }
@@ -8883,6 +9094,23 @@ function startPatternPractice(id) {
   }, { instant: true });
 }
 
+function openPatternMistakes(id) {
+  const pattern = skdPatterns.get(id);
+  if (!pattern) return;
+  const { history } = skdPatternHistory(pattern.cat, skdTryoutRuns());
+  const rows = skdPatternPreviousIssues(pattern.cat, history).get(id);
+  if (!rows?.length) return;
+  const d = planDlg('dlg-pattern-mistakes');
+  d.innerHTML = `<div class="modal-box max-w-2xl">
+    <h3 class="text-lg font-extrabold">Tinjau ${esc(pattern.title)}</h3>
+    <div class="mt-3 space-y-2">${rows.slice().sort((a, b) => b.at - a.at).map(({ q, at }, i) => `<details class="ui-result-details">
+      <summary>Soal ${i + 1}${at ? ' · ' + esc(profileStamp.format(at)) : ''}</summary>${rkQuestion(q, i + 1, true, pattern.cat === 'TKP')}
+    </details>`).join('')}</div>
+    <form method="dialog" class="modal-action"><button class="btn">Tutup</button></form></div>`;
+  $('#dlg-profile')?.close();
+  if (!d.open) d.showModal();
+}
+
 /* hasil */
 function computeResult() {
   const sum = scoreSummary();
@@ -8930,15 +9158,16 @@ function tiuScores() {
   return out;
 }
 
-function skdTryoutSkillScores(state, patternResults = null) {
+function skdTryoutSkillScores(state, patternResults = null, answeredOnly = false) {
   const scores = {};
   state.qs.forEach((q, i) => {
     const cat = q.category, bucket = 'SKD_' + cat;
     if (!Object.hasOwn(skdStudy.syllabus, cat) || q.nonKisi) return;
     const skill = kisi2026.skill(q, bucket);
     if (!skill) return;
-    const row = (scores[cat] ||= {})[skill] ||= [0, 0, 0];
     const answer = state.answers[i];
+    if (answeredOnly && answer == null && !state.dontKnow?.[i]) return;
+    const row = (scores[cat] ||= {})[skill] ||= [0, 0, 0];
     row[0] += answer == null ? 0 : q.scores[answer];
     row[1] += 5;
     if (answer == null) row[2]++;
@@ -9100,7 +9329,16 @@ function openResult({ animate = false } = {}) {
   const weakHtml = weak.length ? `
     <div><h4 class="mb-2 font-bold text-neutral">Topik yang perlu diperkuat</h4>
     ${resultWeaknessHTML(weak, exam.pack.nonKisi ? 'NON_KISI' : field, true, true)}</div>` : '';
-  const patternRun = exam.finished ? examHistory.find(run => run.id === exam.sessionId && run.patternResults) : null;
+  let patternRun = null;
+  if (exam.finished && !exam.pack.nonKisi) {
+    patternRun = examHistory.find(run => run.id === exam.sessionId && run.patternResults);
+    if (!patternRun) {
+      const practice = !isScoredTryout(exam.pack) && !exam.pack.measureDay;
+      const patternResults = {};
+      const skills = skdTryoutSkillScores(exam, patternResults, practice);
+      if (Object.keys(skills).length) patternRun = { skills, patternResults, practice };
+    }
+  }
 
   const headerChips = isSkdMix ? packPartChips(r.sum, full) : '';
   const isMateri = exam.pack.group === 'MATERI' || isTrikPack(exam.pack);
@@ -9199,6 +9437,7 @@ function openResult({ animate = false } = {}) {
     })()}
       ${weakHtml}
       ${patternRun ? resultPatternsHTML(patternRun, field, true) : ''}
+      ${exam.finished ? skbPatternResultHTML(exam, field) : ''}
       ${focusAttempt()?.session === exam.sessionId && focusAttempt()?.best ?
       '<button type="button" class="btn btn-outline btn-sm" onclick="App.exitToList(\'#/\')">Lihat Fokus Hari Ini</button>' : ''}
       ${reviewSummary('sesi')}
@@ -9250,7 +9489,7 @@ function updateWrongQuestion(q, score, bucket, now, missBelow) {
   return true;
 }
 function recordWrongQuestions() {
-  const now = Date.now();
+  const now = exam.finishedAt || Date.now();
   let changed = false;
   exam.qs.forEach((q, i) => {
     const a = exam.answers[i];
@@ -9612,6 +9851,7 @@ const App = {
   ...planApi,
   openStart, openDb,
   openHotsStep, openHotsCreator,
+  updateHotsPatternOptions(cat) { $('#hc-pattern').innerHTML = hotsPatternOptions(cat); },
   switchHotsCreatorTab(tab) {
     const isForm = tab !== 'bulk';
     $('#hc-pane-form')?.classList.toggle('hidden', !isForm);
@@ -9629,8 +9869,14 @@ const App = {
     if (!qText || rawOpts.some(o => !o)) { toast('Lengkapi pertanyaan dan kelima opsi A–E.'); return false; }
     const opts = rawOpts.map((o, i) => (/^[A-E][.)]\s+/i.test(o) ? o : `${LETTERS[i]}. ${o}`));
     const ans = Math.max(0, Math.min(4, Number(f.ans?.value || 0)));
+    const sub = String(f.sub?.value || '').trim();
+    const patternId = f.patternId?.value;
+    if (!skdPatterns.of({ q: qText, sub, category: cat, patternId })) {
+      toast('Pilih pola yang sesuai dengan kompetensi soal.');
+      return false;
+    }
     const added = registerCustomHotsQuestions(cat, [{
-      sub: String(f.sub?.value || '').trim() || `${cat} HOTS Terbaru`,
+      sub, patternId,
       q: qText, options: opts, ans,
       trick: String(f.trick?.value || '').trim(),
       explanation: String(f.explanation?.value || '').trim()
@@ -9640,6 +9886,7 @@ const App = {
     const last = steps[steps.length - 1];
     f.reset();
     if (f.cat) f.cat.value = cat;
+    App.updateHotsPatternOptions(cat);
     const stEl = $('#hc-status');
     if (stEl) {
       stEl.classList.remove('hidden');
@@ -10065,6 +10312,7 @@ const App = {
     else if (!exam && location.hash !== '#/ujian') route();
   },
   openReview,
+  mappingSearch, openPatternMistakes,
   startWeakness,
   startPatternPractice,
   async restartExam(skipAsk) {

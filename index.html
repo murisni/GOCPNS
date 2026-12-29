@@ -15,7 +15,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=93">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=93">
   <link rel="stylesheet" href="css/app.css?v=164">
-  <link rel="stylesheet" href="css/profile.css?v=175">
+  <link rel="stylesheet" href="css/profile.css?v=177">
   <link rel="stylesheet" href="css/study-ui.css?v=173">
   <link rel="stylesheet" href="css/rangkuman.css?v=145">
   <link rel="stylesheet" href="css/materi-visual.css?v=154">
@@ -49,7 +49,7 @@
   <dialog id="dlg-home-actions" aria-labelledby="home-panel-title" class="modal modal-bottom sm:modal-middle"></dialog>
 
   <!-- 1) inti bank soal  2) file bank soal  3) materi  4) aplikasi -->
-  <script src="js/db-core.js?v=162"></script>
+  <script src="js/db-core.js?v=176"></script>
   <script src="db/skd/db_skd_twk.js?v=173"></script>
   <script src="db/skd/db_skd_twk_v2.js?v=103"></script>
   <script src="db/skd/db_skd_twk_v3.js?v=173"></script>
@@ -180,7 +180,7 @@
   <script src="js/tiu-fractions.js?v=156"></script>
   <script src="js/skd-challenges.js?v=174"></script>
   <script src="db/skd/db_skd_latihan_2026.js?v=147"></script>
-  <script src="js/kisi-kisi-2026.js?v=167"></script>
+  <script src="js/kisi-kisi-2026.js?v=176"></script>
   <script src="db/skd/db_skd_kisi_2026.js?v=103"></script>
   <script src="db/skb/db_skb_buku_audit_2026.js?v=103"></script>
   <script src="js/question-curation.js?v=163"></script>
@@ -213,8 +213,8 @@
   <script src="js/pola-tiu-hubungan.js?v=157"></script>
   <script src="js/pola-tiu-peluang.js?v=157"></script>
   <script src="js/pola-tiu-spasial.js?v=157"></script>
-  <script src="js/trik-tiu.js?v=156"></script>
-  <script src="js/trik-twk.js?v=135"></script>
+  <script src="js/trik-tiu.js?v=176"></script>
+  <script src="js/trik-twk.js?v=176"></script>
   <script src="js/app-progress.js?v=171"></script>
   <script src="js/rangkuman-data-twk.js?v=174"></script>
   <script src="js/rangkuman-data-tiu.js?v=161"></script>
@@ -231,9 +231,10 @@
   <script src="db/skd/revisi-skd.js?v=147"></script>
   <script src="js/skd-study.js?v=174"></script>
   <script src="js/materi-visual.js?v=174"></script>
-  <script src="js/skd-patterns.js?v=175"></script>
+  <script src="js/skd-pattern-assignments.js?v=176"></script>
+  <script src="js/skd-patterns.js?v=176"></script>
   <script src="js/tiu-visual.js?v=150"></script>
-  <script src="js/app.js?v=175"></script>
+  <script src="js/app.js?v=176"></script>
   <script src="js/kemen_suite.js?v=161"></script>
   <script src="js/notif_v37.js?v=148"></script>
 
@@ -287,7 +288,7 @@
       dlg.addEventListener('close', function () { tunda(3); });   // ditutup lewat tombol/latar -> jangan muncul lagi 3 hari
       window.addEventListener('appinstalled', function () { evt = null; btn.hidden = true; if (dlg.open) dlg.close(); });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=175').catch(function () {}); });
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=177').catch(function () {}); });
       }
     })();
   </script>

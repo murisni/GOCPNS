@@ -19,7 +19,7 @@
       const ordered = options.slice(rotation).concat(options.slice(0, rotation));
       const ans = ordered.indexOf(answer);
       return {
-        id: `TRIK-TWK-${id}-${i + 1}`, category: 'TWK', sub: title, fam: 'trik-twk-' + id,
+        id: `TRIK-TWK-${id}-${i + 1}`, category: 'TWK', sub: group + ' · ' + title, fam: 'trik-twk-' + id,
         q, options: ordered, ans, scores: ordered.map((_, index) => index === ans ? 5 : 0),
         trikWays: ways.map(way => [way]), explanation: ways[1]
       };

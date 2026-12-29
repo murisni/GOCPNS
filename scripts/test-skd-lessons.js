@@ -1704,7 +1704,8 @@ vm.runInContext(String.raw`
     const skbPath = activeSkbBucket() ? '#/skb/' + activeSkbBucket() : '#/profil';
     assert.ok(rendered.includes('href="' + skbPath + '"'));
     renderHome();
-    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 11);
+    assert.equal(rendered.split('class="home-launcher-item"').length - 1, 12);
+    assert.match(rendered, /class="home-launcher-item" href="#\/mapping"/);
     assert.match(rendered, /href="#\/non-kisi"[\s\S]*?<\/a>\s*<a class="home-launcher-item" href="#\/kelemahan"/);
     assert.ok(rendered.includes('href="#/non-kisi"') && rendered.includes('Non Kisi-Kisi'));
     assert.deepEqual(NAV_MAIN.map(item => item[1]), ['Beranda', 'Materi', 'Tryout', 'Planning']);
@@ -2486,6 +2487,21 @@ vm.runInContext(String.raw`
   assert.match(resultPatternsHTML(cat, cat.group), /Hasil per pola pada sesi ini.*1[/]2 benar/s);
   assert.match(resultPatternsHTML({ ...full, patternResults: undefined }, full.group), /Rincian pola sesi ini tidak tersedia/);
   assert.doesNotMatch(resultPatternsHTML(cat, 'NON_KISI'), /pola/);
+  assert.match(resultPatternsHTML(cat, 'MATERI', true), /Hasil per pola pada sesi ini/);
+  assert.match(feedbackHtml(examples[0], (examples[0].ans + 1) % 5), /Deret kuadrat dan koreksi tetap/);
+  const practicePatterns = {};
+  skdTryoutSkillScores({ qs: examples, answers: [0, null, null] }, practicePatterns, true);
+  assert.equal(practicePatterns.TIU.length, 1, 'Soal latihan yang belum dijawab tidak dicatat sebagai salah');
+
+  const skdMap = skdMappingBranches();
+  assert.deepEqual(skdMap.map(branch => branch.name), ['TWK', 'TIU', 'TKP']);
+  assert.ok(skdMap[1].topics.some(topic => topic.leaves.some(leaf => leaf.count > 0 && leaf.name === quad.title)));
+  const skbMap = skbMappingBranches();
+  assert.equal(skbMap[0].name, 'Auditor BPKP');
+  assert.equal(skbMap[0].topics.flatMap(topic => topic.leaves).reduce((sum, leaf) => sum + (leaf.count || 0), 0), activeBank('SKB_AUDITOR').length);
+  const auditQuestion = activeBank('SKB_AUDITOR')[0];
+  assert.match(skbPatternResultHTML({ pack: {}, qs: [auditQuestion], answers: [null] }, 'SKB_AUDITOR'), /Pola SKB yang perlu ditinjau.*Tinjau soal 1/s);
+  assert.ok(NON_KISI_BANK.some(q => q.id === 'SKD-TIU-N0017' && q.nonKisiReason === 'salah-topik-tiu'));
 
   const legacy = { ...full, patternResults: undefined, weak: [{ sub: 'Deret angka', pct: 50, score: 5, max: 10 }] };
   const key = HISTORY_KEY;
@@ -2510,6 +2526,11 @@ vm.runInContext(String.raw`
   } finally {
     startExam = originalStart;
   }
+  const unmapped = { id: 'TEST-POLA-UNMAPPED', sub: 'Numerik - Deret Angka', q: 'Deret angka 27, 38, 49, 60, …',
+    options: ['70', '71', '72', '73', '74'], ans: 1, scores: [0, 5, 0, 0, 0], explanation: 'Tambah 11 pada setiap suku.' };
+  const mapped = { ...unmapped, id: 'TEST-POLA-MAPPED', patternId: 'tiu-pola-deret-beda' };
+  assert.equal(registerCPNSQuestions({ packId: 'test-pola-unmapped', bucket: 'SKD_TIU', requirePattern: true, questions: [unmapped] }), 0);
+  assert.equal(registerCPNSQuestions({ packId: 'test-pola-mapped', bucket: 'SKD_TIU', requirePattern: true, questions: [mapped] }), 1);
   console.log('Kelemahan per pola: katalog, hasil gabungan dan per sesi, sinkronisasi, serta latihan tepat sasaran lolos.');
 })();
 `, context, { filename: 'test-kelemahan-per-pola' });

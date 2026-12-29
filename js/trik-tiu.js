@@ -2,6 +2,7 @@
 (function () {
   const sets = [];
   const questionsPerSet = 16;
+  const word = 'Kecepatan, kerja, perbandingan & rata-rata';
   const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
   const integer = n => Number(n).toLocaleString('id-ID');
   const frac = (a, b) => `⟦${a}|${b}⟧`;
@@ -43,6 +44,10 @@
   }
 
   function set(group, id, title, guideData, create) {
+    const sub = ['pecahan-majemuk', 'dekat-satu', 'rumah-akar', 'perbandingan-p-q-cepat'].includes(id)
+      ? 'Numerik - Perbandingan Kuantitatif' : ['deret-pasangan', 'deret-suku-n'].includes(id) || group === 'Deret angka'
+        ? 'Numerik - Deret Angka' : group === word || ['persen-terbalik', 'bunga-untung-bruto'].includes(id)
+          ? 'Numerik - Soal Cerita' : 'Numerik - Berhitung';
     const questions = Array.from({ length: questionsPerSet + (guideData.extraQuestions || 0) }, (_, i) => {
       const data = create(i);
       const answer = display(data.answer);
@@ -52,7 +57,7 @@
       const options = variants.slice(rotation).concat(variants.slice(0, rotation));
       const ans = options.indexOf(answer);
       return {
-        id: `TRIK-TIU-${id}-${i + 1}`, category: 'TIU', sub: title, fam: `trik-tiu-${id}`, q: data.q,
+        id: `TRIK-TIU-${id}-${i + 1}`, category: 'TIU', sub: sub + ' · ' + title, fam: `trik-tiu-${id}`, q: data.q,
         options, ans, scores: options.map((_, index) => index === ans ? 5 : 0),
         trikWays: data.ways, explanation: data.ways[1].join(' ')
       };
@@ -946,7 +951,6 @@
   /* ========================================================================
      6. KECEPATAN, KERJA, PERBANDINGAN & RATA-RATA (4 set)
      ======================================================================== */
-  const word = 'Kecepatan, kerja, perbandingan & rata-rata';
   set(word, 'kerja-bersama-bocor', 'Kerja bersama & keran bocor (ab/(a±b))', {
     extraQuestions: 2,
     summary: 'Jumlahkan laju yang searah. Bak kosong bisa penuh jika laju isi melebihi laju bocor.',
@@ -1097,8 +1101,8 @@
   for (const [slug, group, summary, rumus, trikInti, jebakan] of patternGuides) {
     const topic = window.MATERI.find(item => item.id === 'pola-tiu-' + slug);
     const id = 'pola-' + slug;
-    const toTrik = ({ cue }, { id: sourceId, sub, q, svg, sequenceTable, options, ans, scores, studyHint, solutionSteps }) => ({
-      id: 'TRIK-' + sourceId, category: 'TIU', sub, q, svg, sequenceTable, options, ans, scores, fam: studyHint.kind,
+    const toTrik = ({ cue }, { id: sourceId, sub, q, svg, sequenceTable, options, ans, scores, patternId, studyHint, solutionSteps }) => ({
+      id: 'TRIK-' + sourceId, category: 'TIU', sub, q, svg, sequenceTable, options, ans, scores, patternId, fam: studyHint.kind,
       explanation: solutionSteps.join(' '),
       trikWays: [
         [cue, solutionSteps.at(-1)],

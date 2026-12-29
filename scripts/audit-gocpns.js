@@ -38,7 +38,7 @@ for (const [, filename] of read('index.html').matchAll(/<script src="([^"?]+)[^"
 const app = vm.runInContext('({activeBank, bankTotal, interleaveTryoutPool, packsFor, findPack, ' +
   'preparePack, prepareMeasureCycle, seen, seenKeys, seenPatterns, seenBefore, unseenInSession, ' +
   'questions, kisi2026, reviewAlternate, materiForQuestion, feedbackHtml, orderQuestionOptions, ' +
-  'PSI_TRYOUT_SETS, skbPsikotesAuditorPack, planQIndex})', ctx);
+  'PSI_TRYOUT_SETS, skbPsikotesAuditorPack, planQIndex, skdPatterns})', ctx);
 const testDate = Date.UTC(2026, 11, 21, 4); // 21 Desember, 12.00 WITA
 const skd = ['SKD_TWK', 'SKD_TIU', 'SKD_TKP'];
 const findings = new Map();
@@ -148,6 +148,13 @@ function longestScore(q) {
 }
 const measurement = app.prepareMeasureCycle(testDate);
 const index = app.planQIndex();
+const skdIndexed = [...index.values()].filter(q => skd.includes('SKD_' + q.category) && !q.nonKisi &&
+  app.kisi2026.inScope(q, 'SKD_' + q.category));
+summary.patternCoverage = {
+  catalog: app.skdPatterns.entries.length,
+  bank: Object.fromEntries(skd.map(bucket => [bucket, app.activeBank(bucket).filter(q => !app.skdPatterns.of(q)).map(q => q.id)])),
+  learning: { total: skdIndexed.length, missing: skdIndexed.filter(q => !app.skdPatterns.of(q)).map(q => q.id) }
+};
 summary.measure = measurement.state ? {
   unique: new Set(Object.values(measurement.state.forms).flat()).size,
   days: Object.entries(measurement.state.forms).map(([day, ids]) => ({
@@ -210,6 +217,11 @@ function report() {
     for (const [bucket, stats] of Object.entries(summary.buckets)) {
       assert.equal(stats.structuralErrors, 0, bucket);
     }
+    for (const [bucket, ids] of Object.entries(summary.patternCoverage.bank)) {
+      assert.equal(ids.length, 0, bucket + ' tanpa pola: ' + ids.join(', '));
+    }
+    const missing = summary.patternCoverage.learning.missing;
+    assert.equal(missing.length, 0, 'Soal SKD pada indeks belajar tanpa pola: ' + missing.join(', '));
     assert.ok(full.length >= 23);
     assert.equal(summary.measure.unique, 330);
     assert.equal(summary.full.unique, full.length * 110, 'ID soal berulang dalam simulasi berurutan');

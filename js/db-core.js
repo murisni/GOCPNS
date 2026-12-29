@@ -128,6 +128,9 @@
           }
           return;
         }
+        if ((window.__persistPacks || pack.requirePattern) && window.CPNSSkdPatterns &&
+            /^(?:SKD_(?:TWK|TIU|TKP)|TIU_PENGAYAAN)$/.test(bucket) &&
+            !window.CPNSSkdPatterns.of(q, bucket === 'TIU_PENGAYAAN' ? 'TIU' : q.category)) return;
       }
       ids.add(q.id);
       (bank[bucket] = bank[bucket] || []).push(q);
@@ -139,7 +142,7 @@
     if (window.__persistPacks && added) {
       try {
         const arr = JSON.parse(localStorage.getItem('cpns_custom_packs_v2') || '[]');
-        arr.push(pack);
+        arr.push({ ...pack, requirePattern: Boolean(window.CPNSSkdPatterns) });
         localStorage.setItem('cpns_custom_packs_v2', JSON.stringify(arr));
       } catch (e) { /* storage penuh/diblokir: abaikan */ }
     }
