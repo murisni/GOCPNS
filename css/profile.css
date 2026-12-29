@@ -459,3 +459,17 @@ html.dark #pf-insights .pf-tone-twk { --pf-accent: #93c5fd; }
 html.dark #pf-insights .pf-tone-tiu { --pf-accent: #c4b5fd; }
 html.dark #pf-insights .pf-tone-tkp { --pf-accent: #86efac; }
 html.dark #pf-insights .pf-gridline { stroke: var(--pf-border); }
+
+.map-leaf-copy { flex: 1 1 10rem; min-width: 0; }
+.map-pattern-status { display: table; font-size: .75rem; font-weight: 700; padding: .16rem .42rem; border: 1px solid var(--ui-line); border-radius: .45rem; margin-block: .3rem; }
+.map-pattern-status[data-status="weak"] { color: #a33d26; background: #fff0e8; }
+.map-pattern-status[data-status="ready"] { color: #166449; background: #e0f4e9; }
+html.dark .map-pattern-status[data-status="weak"] { color: #ffc3ab; background: #472c27; }
+html.dark .map-pattern-status[data-status="ready"] { color: #a8e8c9; background: #244638; }
+.map-leaf-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.map-leaf-actions .btn { min-height: 2.75rem; height: auto; white-space: normal; font-size: .75rem; }
+.map-leaf-sessions { flex: 1 0 100%; padding-top: .4rem; border-top: 1px solid var(--ui-line); font-size: .8rem; }
+.map-leaf-sessions summary { cursor: pointer; min-height: 2.75rem; padding-top: .6rem; }
+.map-leaf-sessions button { display: block; text-align: start; min-height: 2.75rem; }
+.map-evidence-note { font-size: .85rem; color: var(--ui-muted); margin-bottom: .65rem; }
+.study-map-tools select { max-width: 100%; }

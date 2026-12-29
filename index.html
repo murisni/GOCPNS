@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=93">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=93">
   <link rel="stylesheet" href="css/app.css?v=164">
-  <link rel="stylesheet" href="css/profile.css?v=177">
-  <link rel="stylesheet" href="css/study-ui.css?v=173">
+  <link rel="stylesheet" href="css/profile.css?v=178">
+  <link rel="stylesheet" href="css/study-ui.css?v=178">
   <link rel="stylesheet" href="css/rangkuman.css?v=145">
   <link rel="stylesheet" href="css/materi-visual.css?v=154">
 </head>
@@ -215,7 +215,7 @@
   <script src="js/pola-tiu-spasial.js?v=157"></script>
   <script src="js/trik-tiu.js?v=176"></script>
   <script src="js/trik-twk.js?v=176"></script>
-  <script src="js/app-progress.js?v=171"></script>
+  <script src="js/app-progress.js?v=178"></script>
   <script src="js/rangkuman-data-twk.js?v=174"></script>
   <script src="js/rangkuman-data-tiu.js?v=161"></script>
   <script src="js/rangkuman-data-tkp.js?v=145"></script>
@@ -234,7 +234,7 @@
   <script src="js/skd-pattern-assignments.js?v=176"></script>
   <script src="js/skd-patterns.js?v=176"></script>
   <script src="js/tiu-visual.js?v=150"></script>
-  <script src="js/app.js?v=176"></script>
+  <script src="js/app.js?v=178"></script>
   <script src="js/kemen_suite.js?v=161"></script>
   <script src="js/notif_v37.js?v=148"></script>
 
@@ -288,7 +288,7 @@
       dlg.addEventListener('close', function () { tunda(3); });   // ditutup lewat tombol/latar -> jangan muncul lagi 3 hari
       window.addEventListener('appinstalled', function () { evt = null; btn.hidden = true; if (dlg.open) dlg.close(); });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=177').catch(function () {}); });
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=178').catch(function () {}); });
       }
     })();
   </script>

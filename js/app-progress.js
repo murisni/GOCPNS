@@ -210,7 +210,7 @@ function focusLabel(focus) {
   return skdStudy.syllabus[focus.bucket.slice(4)]?.find(([id]) => id === focus.skill)?.[1];
 }
 
-function dailyFocusHTML() {
+function dailyFocusHTML({ standalone = false } = {}) {
   const current = focusAttempt();
   const selected = current?.best;
   const q = selected && planQIndex().get(questions.resolve(selected.question));
@@ -220,7 +220,7 @@ function dailyFocusHTML() {
   const draft = current && activeExamSummary(s => s.pack.dailyFocus === current.session);
   const drill = q && !draft && dailyFocusDrill(current);
   const proof = current?.proof?.date === progressTools.dateKey() ? current.proof : null;
-  return `<section class="home-feature-card home-feature-focus" aria-labelledby="home-daily-focus-title" inert>
+  return `<section class="home-feature-card home-feature-focus" aria-labelledby="home-daily-focus-title"${standalone ? '' : ' inert'}>
     <div class="home-feature-copy">
       <h2 id="home-daily-focus-title">Fokus Hari Ini</h2>
       ${q && label ? `<p><strong>${esc(label)}</strong> · ${esc(current.title)}</p>
@@ -233,7 +233,7 @@ function dailyFocusHTML() {
     <div class="home-feature-actions">
       ${topic ? `<a class="btn btn-outline btn-sm" href="#/materi/${encodeURIComponent(topic.id)}">Buka materi</a>` : ''}
       ${draft || drill ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.startDailyFocus()">${draft ? 'Lanjutkan latihan' : 'Latih ' + drill.questions.length + ' soal baru'}</button>`
-        : `<a class="btn btn-primary btn-sm" href="${proof ? '#/planning' : '#/tryout'}">${proof ? 'Buka Planning' : 'Buka Tryout'}</a>`}
+        : `<a class="btn btn-primary btn-sm" href="${proof && !standalone ? '#/progres' : '#/tryout'}">${proof && !standalone ? 'Buka Progres' : 'Buka Tryout'}</a>`}
     </div>
   </section>`;
 }

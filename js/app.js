@@ -2264,15 +2264,26 @@ function materiExamples(t, n = 3) {
 }
 
 /* ---------- state & router ---------- */
-const ui = { skdTab: 'SKD_FULL', materiTab: 'SKD', materiGroup: 'ALL', materiSkbGroup: 'ALL', trikFilter: 'ALL', profilTab: 'settings', nonKisiTab: 'soal', nonKisiReason: 'ALL' };
+const ui = { skdTab: 'SKD_FULL', materiTab: 'SKD', materiGroup: 'ALL', materiSkbGroup: 'ALL', trikFilter: 'ALL', nonKisiTab: 'soal', nonKisiReason: 'ALL' };
 let exam = null;         // sesi ujian aktif
 let timerHandle = null;
 
 const ROUTES = {
-  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi, kelemahan: renderSkdInsights, mapping: renderMapping
+  '': renderHome, hots: renderHots, tryout: renderTryout, skd: renderSkd, skb: renderSkb, materi: renderMateri, planning: renderPlanning, profil: renderProfil, ujian: renderExam, 'non-kisi': renderNonKisi, kelemahan: renderSkdInsights, mapping: renderMapping, statistik: renderProgressStats
 };
+// Keep historical URLs (including saved exam returnHash values) working.
+function progressRouteParts(parts) {
+  if (parts[0] === 'progres') {
+    if (parts[1] === 'statistik') return ['statistik', parts[2]];
+    if (parts[1] === 'peta') return ['mapping', parts[2], parts[3]].filter(x => x != null);
+    return ['planning'];
+  }
+  if (parts[0] === 'profil' && parts[1]) return ['statistik', parts[1] === 'statistik' ? null : parts[1]];
+  return parts;
+}
+const isPlanningRoute = () => progressRouteParts(location.hash.replace(/^#\/?/, '').split('/'))[0] === 'planning';
 function route() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const parts = progressRouteParts(location.hash.replace(/^#\/?/, '').split('/'));
   // Buka tautan tersimpan dari versi 147 di tab Materi atau Tryout yang sesuai.
   if (parts[0] === 'belajar') {
     ui.materiGroup = Object.hasOwn(skdStudy.syllabus, parts[1]) ? parts[1] : 'ALL';
@@ -2324,17 +2335,29 @@ function route() {
     window.scrollTo(0, 0);
     return;
   }
-  ROUTES[view](parts[1] ? decodeURIComponent(parts[1]) : null);
+  ROUTES[view](parts[1] ? decodeURIComponent(parts[1]) : null, parts[2] ? decodeURIComponent(parts[2]) : undefined);
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 const go = h => { if (location.hash === h) route(); else location.hash = h; };
 
 /* ---------- kerangka halaman ---------- */
-const NAV_MAIN = [['', 'Beranda', 'home'], ['materi', 'Materi', 'book'], ['tryout', 'Tryout', 'clipboard'], ['planning', 'Planning', 'calendar']];
+const NAV_MAIN = [['', 'Beranda', 'home'], ['materi', 'Materi', 'book'], ['tryout', 'Tryout', 'clipboard'], ['progres', 'Progres', 'chart']];
 const PROFIL_LINK = ['profil', 'Profil', 'user'];
 const NAV_ALL = NAV_MAIN.concat([PROFIL_LINK]);
-const isNavOn = (active, item) => active === item || (item === 'tryout' && (active === 'skd' || active === 'skb'));
+const PROGRESS_VIEWS = ['planning', 'mapping', 'kelemahan', 'statistik'];
+const isNavOn = (active, item) => active === item || (item === 'materi' && active === 'non-kisi') || (item === 'tryout' && ['skd', 'skb', 'hots'].includes(active))
+  || (item === 'progres' && PROGRESS_VIEWS.includes(active));
+function progressTabs(active) {
+  const selected = ['mapping', 'kelemahan'].includes(active) ? 'mapping' : active;
+  return `<header class="progress-hub-head">
+    <h1>Progres belajar</h1>
+    <nav class="progress-hub-tabs" aria-label="Bagian progres belajar">
+      ${[['planning', 'Hari ini', '#/progres'], ['mapping', 'Peta belajar', '#/progres/peta/SKD'], ['statistik', 'Statistik', '#/progres/statistik']].map(([key, label, href]) =>
+        `<a href="${href}"${selected === key ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    </nav>
+  </header>`;
+}
 
 function navbar(active) {
   const brand = `<a href="#/" class="ui-brand" aria-label="GOCPNS Beranda">
@@ -2371,7 +2394,7 @@ function navbar(active) {
       </div>
     </header>`;
 }
-/* navigasi bawah ala aplikasi (hanya tampil di layar kecil): Beranda · Materi · Tryout · Planning · Profil */
+/* navigasi bawah ala aplikasi (hanya tampil di layar kecil): Beranda · Materi · Tryout · Progres · Profil */
 function bottomNav(active) {
   const b = activeSkbBucket();
   return `<nav class="bnav" aria-label="Menu utama">${NAV_ALL.map(([h, t, ic]) => {
@@ -2385,7 +2408,7 @@ function shell(active, inner) {
     <div class="ui-frame">
       ${navbar(active)}
       <div class="ui-content">
-        <main class="page-main ui-page">${inner}</main>
+        <main class="page-main ui-page">${PROGRESS_VIEWS.includes(active) ? progressTabs(active) : ''}${inner}</main>
         <footer class="page-foot ui-footer">Simulasi belajar mandiri. Cek aturan ujian di sumber resmi.</footer>
       </div>
       ${bottomNav(active)}
@@ -2700,18 +2723,12 @@ function paintHomePanel(panel, entries) {
   } else {
     const target = activeSkbBucket();
     const tools = [
-      ['chart', 'Analitik', `App.openAnalytics('${target || 'SKD_FULL'}')`],
+      ['puzzle', 'Flashcard', "App.openFlashcards('UNREAD')"],
       ['bookmark', 'Hafalan', 'App.openHafalan()'],
       ['mic', 'Non-CAT', `App.openNonCat('wawancara', '${target}')`],
       ['sliders', 'Skor 40:60', 'App.openCalc()'],
       ['printer', 'Diktat & PDF', 'App.openReport()']
     ];
-    const hasReview = reviewIssues('ALL').length > 0;
-    if (weakMateriList('ALL').length || hasReview) {
-      tools.unshift(['flag', 'Tinjau kelemahan', 'App.openKelemahanMateri()']);
-      tools.push(['refresh', 'Reset kelemahan', 'App.clearWeaknessesPrompt()']);
-    }
-    if (hasReview) tools.push(['bolt', 'Latih kelemahan', 'App.openReview()']);
     content = `<div class="home-tools-grid">${tools.map(([ic, label, action]) => `
       <button type="button" onclick="this.closest('dialog').close(); ${action}">${icon(ic, 'h-5 w-5')} ${esc(label)}</button>`).join('')}</div>`;
   }
@@ -2789,16 +2806,8 @@ function renderHome() {
   const shortcuts = [
     { label: 'Materi', ic: 'book', tone: 'leaf', href: '#/materi' },
     { label: 'Tryout', ic: 'clipboard', tone: 'clay', href: '#/tryout' },
-    { label: 'Rangkuman', ic: 'book', tone: 'sage', action: "App.openHomePanel('summary')", panel: true },
-    { label: 'Planning', ic: 'calendar', tone: 'sky', action: 'App.goLastPlanning()' },
-    { label: 'Terakhir dibuka', ic: 'clock', tone: 'leaf', action: "App.openHomePanel('recent')", panel: true, count: entries.length },
-    { label: 'HOTS', ic: 'bolt', tone: 'clay', href: '#/hots' },
-    { label: 'Flashcard', ic: 'puzzle', tone: 'sage', action: "App.openFlashcards('UNREAD')" },
-    { label: 'Bank salah', ic: 'bookmark', tone: 'sky', action: 'App.openVault()' },
-    { label: 'Alat belajar', ic: 'grid', tone: 'sage', action: "App.openHomePanel('tools')", panel: true },
-    { label: 'Non Kisi-Kisi', ic: 'archive', tone: 'slate', href: '#/non-kisi', count: NON_KISI_BANK.length + NON_KISI_MATERI.length },
-    { label: 'Kelemahan', ic: 'flag', tone: 'clay', href: '#/kelemahan' },
-    { label: 'Mapping', ic: 'grid', tone: 'sky', href: '#/mapping' }
+    { label: 'Progres', ic: 'chart', tone: 'sky', href: '#/progres' },
+    { label: 'Alat belajar', ic: 'grid', tone: 'sage', action: "App.openHomePanel('tools')", panel: true }
   ];
   const saved = rkSavedSummary().saved.length;
   shell('', `
@@ -2830,7 +2839,8 @@ function renderHome() {
   }).join('')}
       </nav>
       <section class="home-continue" aria-labelledby="home-continue-title">
-        <h2 id="home-continue-title">Lanjut materi</h2>
+        <div class="home-continue-head"><h2 id="home-continue-title">Lanjut belajar</h2>
+          <button type="button" class="link link-primary" onclick="App.openHomePanel('recent')" aria-haspopup="dialog">Terakhir dibuka${entries.length ? ' (' + entries.length + ')' : ''}</button></div>
         <div>
           ${homeStudyLinks(topics)}
           <button type="button" class="home-study-link" onclick="App.openHomePanel('favorites')" aria-haspopup="dialog" aria-controls="dlg-home-actions">${icon('star', 'h-4 w-4')}<b>Favorit</b></button>
@@ -2867,6 +2877,7 @@ function renderTryout() {
         </div>
         <span class="ui-choice-art" data-kind="${o.key}" aria-hidden="true"></span>
       </a>`).join('')}</div>
+    <div class="progress-context-actions"><a href="#/hots" class="btn btn-outline">Zona HOTS</a></div>
     ${renderTryoutSessions()}
   `);
 }
@@ -4088,6 +4099,7 @@ function renderMateri(id) {
   shell('materi', `
     ${breadcrumb([['#/', 'Beranda'], [null, isSkd ? 'Materi SKD' : `Materi SKB${actMeta ? ' · ' + esc(actMeta.short) : ''}`]])}
     ${pageHead('Materi', isSkd ? '' : skbSubtitle)}
+    <div class="progress-context-actions"><button type="button" class="btn btn-outline" onclick="App.openHomePanel('summary')">Rangkuman</button><a href="#/non-kisi" class="btn btn-outline">Non Kisi-Kisi</a></div>
 
     <!-- 2 Pilihan Utama: MATERI SKD vs MATERI SKB (Segmented Switcher Modern) -->
     <div class="ui-materi-tabs mb-3.5 inline-flex gap-2" aria-label="Jenis materi">
@@ -4214,11 +4226,9 @@ function renderProfil(scopeOverride = null) {
   const name = preferred.name || usr || 'Peserta CPNS';
   const initials = Array.from(name.trim().split(/\s+/).slice(0, 2), part => Array.from(part)[0] || '').join('').toLocaleUpperCase('id') || 'GO';
   const jalur = activeJalur();
-  if (scopeOverride === 'statistik') ui.profilTab = 'stats';
-  const scope = scopeOverride === 'statistik' ? 'SKD_FULL' : scopeOverride || 'SKD_FULL';
+  if (scopeOverride) return renderProgressStats(scopeOverride === 'statistik' ? 'SKD_FULL' : scopeOverride);
   const isDark = themeMode === 'dark';
   const isInstant = !!store.get('cpns_instant', false);
-  const pTab = ui.profilTab === 'stats' ? 'stats' : 'settings';
   const au = window.Auth, srv = !!(au && au.hasServer), u = au ? au.user() : null;
   const st = au?.syncStatus?.() || { online: typeof navigator === 'undefined' ? true : navigator.onLine !== false };
 
@@ -4228,7 +4238,7 @@ function renderProfil(scopeOverride = null) {
   }).join('');
 
   const settingsCol = `
-    <div class="pfm-col pfm-col-settings${pTab === 'settings' ? ' m-show' : ''}">
+    <div class="pfm-col pfm-col-settings m-show">
       <div class="pfm-group">
         <div class="pfm-glabel">Target Formasi (Penentu Tes)</div>
         <div class="pfm-list">
@@ -4296,13 +4306,6 @@ function renderProfil(scopeOverride = null) {
       </div>
     </div>`;
 
-  const statsCol = `
-    <div class="pfm-col pfm-col-stats${pTab === 'stats' ? ' m-show' : ''}">
-      <section id="dlg-profile-inline" class="pfm-stats-card" aria-label="Grafik dan Evaluasi Tryout">
-        <div id="profile-progress">${profileProgressHTML(scope)}</div>
-      </section>
-    </div>`;
-
   shell('profil', `
     ${breadcrumb([['#/', 'Beranda'], [null, 'Profil']])}
     <div id="pf-page" class="pfm-wrap">
@@ -4319,26 +4322,8 @@ function renderProfil(scopeOverride = null) {
           </div>
           <button type="button" class="pfm-hero-edit" onclick="App.openIdentityModal()" aria-label="Ubah nama panggilan">✏️ Ubah</button>
         </div>
-        ${b ? `
-        <div class="pfm-quick-bar">
-          <a href="#/materi/skb" class="pfm-qbtn">📘 <span>Materi ${esc(m.short)}</span></a>
-          <a href="#/skb/${esc(b)}" class="pfm-qbtn">🎯 <span>Tryout ${esc(m.short)}</span></a>
-          <a href="#/planning" class="pfm-qbtn">🗓️ <span>Planning</span></a>
-        </div>` : ''}
       </section>
-      <div class="study-progress-profile">${dailyReportButton()}
-        <button type="button" class="btn btn-outline btn-sm" onclick="App.openQuestionReports()">Laporan soal (${questionReports().length})</button>
-      </div>
-
-      <div class="pfm-mobile-tabs" role="tablist" aria-label="Bagian Profil">
-        <button type="button" role="tab" aria-selected="${pTab === 'settings'}" class="pfm-mtab${pTab === 'settings' ? ' on' : ''}" onclick="App.setProfilTab('settings')">⚙ Pengaturan &amp; Formasi</button>
-        <button type="button" role="tab" aria-selected="${pTab === 'stats'}" class="pfm-mtab${pTab === 'stats' ? ' on' : ''}" onclick="App.setProfilTab('stats')">📊 Statistik Tryout</button>
-      </div>
-
-      <div class="pfm-grid">
-        ${settingsCol}
-        ${statsCol}
-      </div>
+      <div class="pfm-grid profile-settings-only">${settingsCol}</div>
     </div>
   `);
 }
@@ -5177,7 +5162,7 @@ function lessonClose(fromPop) {
     } catch (e) { /* abaikan */ }
   }
   if (location.hash.indexOf('#/materi/' + t.id) === 0) { const y = window.scrollY; renderMateriDetail(t); window.scrollTo(0, y); }
-  else if (location.hash === '#/planning') { const y = window.scrollY; renderPlanning(); window.scrollTo(0, y); }   // v33: persen hari ikut diperbarui
+  else if (isPlanningRoute()) { const y = window.scrollY; renderPlanning(); window.scrollTo(0, y); }   // v33: persen hari ikut diperbarui
   else if (!exam && (!location.hash || location.hash === '#/')) renderHome();
 }
 window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true); });
@@ -7097,11 +7082,13 @@ function renderPlanning() {
 
   shell('planning', `
     <div class="ui-planning">
-      ${breadcrumb([['#/', 'Beranda'], [null, 'Planning']])}
-      ${pageHead('Planning')}
+      ${dailyFocusHTML({ standalone: true })}
+      ${body}
       ${measureCardHTML()}
       ${skillReviewCardHTML()}
-      ${body}
+      <div class="progress-context-actions">${dailyReportButton()}
+        <button type="button" class="btn btn-outline btn-sm" onclick="App.openQuestionReports()">Laporan soal (${questionReports().length})</button>
+      </div>
       ${planCfg?.cat === 'AUDITOR' && planCfg.test !== 'SKD' ? `<section class="card bg-base-100 border border-base-300 p-4 mt-3">
         <h2 class="font-extrabold">SKB Tambahan BPKP</h2>
         <p class="text-sm mt-1">Jadwalkan sesi psikotes dan wawancara terpisah dari latihan CAT.</p>
@@ -7407,7 +7394,7 @@ const planApi = {
     store.set(PLAN_ENDED_KEY, planEnded);
     if (planCfg.test === 'GABUNG' && planHasSkbBank(planCfg)) reserveFinalSkb(planCfg);
     toast(`Planning dialihkan ke ${skbMeta(actB).short}. Mulai dari Tes Pemetaan Hari 1!`);
-    if (location.hash === '#/planning') renderPlanning(); else go('#/planning');
+    if (isPlanningRoute()) renderPlanning(); else go('#/planning');
   },
   planSave() {
     if (!planDraft) return;
@@ -7429,7 +7416,7 @@ const planApi = {
     if (c.test === 'GABUNG' && planHasSkbBank(c)) reserveFinalSkb(c);
     const d = $('#dlg-plan'); if (d && d.open) d.close();
     toast(`Planning ${c.days} Hari dibuat. Mulai dari Tes Kelemahan Hari 1!`);
-    if (location.hash === '#/planning') renderPlanning(); else go('#/planning');
+    if (isPlanningRoute()) renderPlanning(); else go('#/planning');
   },
   async planReset() {
     const hasWeak = weakMateriList('ALL').length > 0 || reviewIssues('ALL').length > 0;
@@ -7440,7 +7427,7 @@ const planApi = {
     if (exam?.pack?.plan) exam = null;
     clearWeaknessTracking();
     toast('Planning & catatan kelemahan direset ke 0.');
-    if (location.hash === '#/planning') renderPlanning(); else if (!exam) route(); else go('#/planning');
+    if (isPlanningRoute()) renderPlanning(); else if (!exam) route(); else go('#/planning');
   },
   planDay: planDayOpen,
   planStudy(id, planning = null) {
@@ -7469,7 +7456,7 @@ const planApi = {
     if (planCfg.reviewed[k]) delete planCfg.reviewed[k]; else planCfg.reviewed[k] = Date.now();
     planTouchDay(dayNo, { topicId: id, lockFocus: true });
     planDayOpen(dayNo);
-    if (location.hash === '#/planning') renderPlanning();
+    if (isPlanningRoute()) renderPlanning();
   },
   planExtend(addDays = 5) {
     if (!planCfg) return;
@@ -7482,7 +7469,7 @@ const planApi = {
     store.set(PLAN_KEY, planCfg);
     const dr = $('#dlg-result'); if (dr && dr.open) dr.close();
     toast(`Waktu planning ditambah +${add} hari fokus sisa kelemahan!`);
-    if (location.hash === '#/planning') renderPlanning(); else go('#/planning');
+    if (isPlanningRoute()) renderPlanning(); else go('#/planning');
   },
   planFinishWeakness() {
     if (!planCfg) return;
@@ -7496,7 +7483,7 @@ const planApi = {
     if (exam?.pack?.plan) exam = null;
     const dr = $('#dlg-result'); if (dr && dr.open) dr.close();
     toast('Planning selesai! Materi kelemahan ditandai kuning lembut di Materi & Beranda.');
-    if (location.hash === '#/planning') renderPlanning(); else go('#/planning');
+    if (isPlanningRoute()) renderPlanning(); else go('#/planning');
   },
   planPack(key) {
     const d = $('#dlg-plan-day'); if (d && d.open) d.close();
@@ -8382,21 +8369,23 @@ function skdSectionSeries(cat, runs) {
   }).slice(-7).map((item, i) => ({ ...item, no: i + 1 }));
 }
 
-function profileSectionCard(key, runs, { open = false, group = 'profile-skills' } = {}) {
+function profileSectionCard(key, runs, { open = false, group = 'profile-skills', includeTopicDetails = true } = {}) {
   const section = PROFILE_SECTIONS[key], max = FULL_MIX[key] * 5;
   const series = skdSectionSeries(key, runs);
   const latest = series.at(-1);
   const target = Math.round(section.target / max * 100);
+  const content = `<span class="pf-card-top">
+      <span><strong class="pf-skill-title">${key}</strong><span class="pf-caption block">${section.label}</span></span>
+      ${includeTopicDetails ? icon('arrowR', 'pf-skill-chevron h-4 w-4') : ''}
+    </span>
+    <span class="pf-skill-score block">${latest ? fmtNum(latest.score) + '%' : '—'}</span>
+    ${latest ? `<span class="pf-caption block">${esc(latest.detail)} · target ${target}%</span>` : ''}
+    ${series.length ? profileChart(series, 100, target, 'Tren ' + key, true)
+      : '<span class="pf-skill-empty block">Belum ada nilai tryout</span>'}`;
+  if (!includeTopicDetails) return `<article class="pf-skill pf-tone-${section.accent}">${content}
+    <a class="pf-text-btn" href="#/progres/peta/SKD/${key}">Peta belajar ${key}</a></article>`;
   return `<details class="pf-skill pf-tone-${section.accent} pf-skill-dropdown" name="${group}"${open ? ' open' : ''}>
-    <summary class="pf-skill-summary" aria-label="Rincian topik ${key}">
-      <span class="pf-card-top">
-        <span><strong class="pf-skill-title">${key}</strong><span class="pf-caption block">${section.label}</span></span>
-        ${icon('arrowR', 'pf-skill-chevron h-4 w-4')}
-      </span>
-      <span class="pf-skill-score block">${latest ? fmtNum(latest.score) + '%' : '—'}</span>
-      ${latest ? `<span class="pf-caption block">${esc(latest.detail)} · target ${target}%</span>` : ''}
-      ${series.length ? profileChart(series, 100, target, 'Tren ' + key, true)
-      : '<span class="pf-skill-empty block">Belum ada nilai tryout</span>'}
+    <summary class="pf-skill-summary" aria-label="Rincian topik ${key}">${content}
       <span class="pf-text-btn">Rincian topik ${key}</span>
     </summary>
     <div class="pf-skill-content">${skdTopicDetails(key, runs)}</div>
@@ -8711,31 +8700,38 @@ function skdTopicDetails(cat, runs) {
 }
 
 function renderSkdInsights(section = '') {
-  const cat = Object.hasOwn(PROFILE_SECTIONS, section) ? section : '';
-  const runs = skdTryoutRuns();
-  shell('kelemahan', `
-    ${breadcrumb([['#/', 'Beranda'], ['#/kelemahan', 'Kelemahan'], ...(cat ? [[null, cat]] : [])])}
-    <div id="pf-insights">
-      ${pageHead('Kelemahan SKD', 'Buka subtes dan rincian topik untuk melihat pola soal, hasil Tryout, dan latihan yang sesuai.', '<a href="#/profil/statistik" class="btn ui-package-result">Riwayat Tryout</a>')}
-      <div class="pf-skills mb-4">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, runs, { open: cat === key, group: 'insight-skills' })).join('')}</div>
-    </div>`);
+  renderMapping('SKD', section);
 }
 
-function skdMappingBranches() {
+function skdMappingBranches(runs = skdTryoutRuns()) {
   const counts = new Map();
   for (const q of planQIndex().values()) {
     if (!['TWK', 'TIU', 'TKP'].includes(q.category) || archivedQuestions.has(q.id) || q.pendingReview) continue;
     const pattern = skdPatterns.of(q);
     if (pattern) counts.set(pattern.id, (counts.get(pattern.id) || 0) + 1);
   }
-  return Object.entries(skdStudy.syllabus).map(([cat, topics]) => ({
-    name: cat, href: '#/skd/' + cat, action: 'Buka Tryout ' + cat,
-    topics: topics.map(([skill, name]) => {
-      const leaves = skdPatterns.entries.filter(pattern => pattern.cat === cat && pattern.skill === skill)
-        .map(pattern => ({ name: pattern.title, href: skdPatternLink(pattern), count: counts.get(pattern.id) || 0 }));
-      return { name, leaves };
-    })
-  }));
+  return Object.entries(skdStudy.syllabus).map(([cat, topics]) => {
+    const { history, covered } = skdPatternHistory(cat, runs);
+    const notes = skdPatternPreviousIssues(cat, history);
+    const pools = skdPatternPools(cat);
+    const overview = new Map(skdTopicOverview(cat, runs).map(row => [row.skill, row]));
+    return {
+      name: cat, href: '#/skd/' + cat, action: 'Buka Tryout ' + cat,
+      topics: topics.map(([skill, name]) => {
+        const row = overview.get(skill);
+        const leaves = skdPatterns.entries.filter(pattern => pattern.cat === cat && pattern.skill === skill)
+          .map(pattern => {
+            const seen = history.get(pattern.id);
+            const result = patternScore(seen ? [...seen.latest.values()] : []);
+            const priorIssues = notes.get(pattern.id)?.length || 0;
+            return { id: pattern.id, name: pattern.title, href: skdPatternLink(pattern),
+              count: counts.get(pattern.id) || 0, result, priorIssues, status: skdPatternStatus(result, priorIssues),
+              fresh: (pools.get(pattern.id) || []).filter(q => !seenBefore(q)).length, sessions: seen?.sessions || [] };
+          });
+        return { name, leaves, row, unattributed: Math.max(0, (row?.max || 0) / 5 - (covered.get(skill) || 0)) };
+      })
+    };
+  });
 }
 
 const auditorMapTopics = {
@@ -8807,58 +8803,92 @@ function skbMappingBranches() {
   });
 }
 
-function mappingSearch(input) {
-  const query = input.value.trim().toLowerCase();
+function mappingSearch() {
+  const query = ($('#study-map-search')?.value || '').trim().toLowerCase();
+  const status = $('#study-map-status')?.value || 'all';
+  const filtering = Boolean(query || status !== 'all');
   const tree = $('#study-map-tree');
   if (!tree) return;
   const wasSearching = tree.dataset.searching === 'true';
   tree.querySelectorAll('[data-map-branch]').forEach(branch => {
-    if (query && !wasSearching) branch.dataset.wasOpen = String(branch.open);
+    if (filtering && !wasSearching) branch.dataset.wasOpen = String(branch.open);
     branch.hidden = ![...branch.querySelectorAll('[data-map-topic]')].map(topic => {
-      if (query && !wasSearching) topic.dataset.wasOpen = String(topic.open);
+      if (filtering && !wasSearching) topic.dataset.wasOpen = String(topic.open);
       const matching = [...topic.querySelectorAll('[data-map-leaf]')].map(leaf => {
-        leaf.hidden = !!query && !leaf.dataset.mapLeaf.toLowerCase().includes(query);
+        leaf.hidden = (Boolean(query) && !leaf.dataset.mapLeaf.toLowerCase().includes(query)) ||
+          (status !== 'all' && leaf.dataset.mapStatus !== status);
         return !leaf.hidden;
       }).some(Boolean);
-      topic.hidden = !matching;
-      if (query) topic.open = matching;
+      const weakTopic = status === 'weak' && topic.dataset.topicStatus === 'weak' &&
+        (!query || topic.dataset.topicName.toLowerCase().includes(query));
+      const showTopic = matching || weakTopic;
+      topic.hidden = !showTopic;
+      if (filtering) topic.open = showTopic;
       else if (wasSearching) topic.open = topic.dataset.wasOpen === 'true';
-      return matching;
+      return showTopic;
     }).some(Boolean);
-    if (query) branch.open = !branch.hidden;
+    if (filtering) branch.open = !branch.hidden;
     else if (wasSearching) branch.open = branch.dataset.wasOpen === 'true';
   });
-  tree.dataset.searching = String(Boolean(query));
+  tree.dataset.searching = String(filtering);
   $('#study-map-empty').hidden = Boolean(tree.querySelector('[data-map-branch]:not([hidden])'));
 }
 
-function renderMapping(section = '') {
+function mapLeafHTML(branch, topic, leaf, type) {
+  const status = leaf.status;
+  return `<li class="study-map-leaf" data-map-leaf="${escText([branch.name, topic.name, leaf.name].join(' '))}" data-map-status="${status?.key || ''}">
+    <div class="map-leaf-copy"><b>${esc(leaf.name)}</b>
+      ${status ? `<span class="map-pattern-status" data-status="${status.key}">${status.label}</span>
+        ${leaf.result.count ? `<small>${skdPatternScoreLabel(branch.name, leaf.result)}</small>` : ''}
+        ${leaf.priorIssues ? `<small>${leaf.priorIssues} catatan perlu ditinjau</small>` : ''}` : ''}
+      ${leaf.count ? `<small>${fmtNum(leaf.count)} soal</small>` : ''}
+    </div>
+    <div class="map-leaf-actions">
+      ${leaf.href ? `<a class="btn ui-package-result" href="${leaf.href}" aria-label="Pelajari ${escText(leaf.name)}">${type === 'SKD' ? 'Pelajari' : 'Materi terkait'}</a>` : ''}
+      ${leaf.fresh ? `<button type="button" class="btn btn-primary" data-pattern-id="${escText(leaf.id)}" onclick="App.startPatternPractice(this.dataset.patternId)">Latih soal baru (${leaf.fresh})</button>` : ''}
+      ${leaf.priorIssues ? `<button type="button" class="btn ui-package-result" data-pattern-id="${escText(leaf.id)}" onclick="App.openPatternMistakes(this.dataset.patternId)">Tinjau catatan</button>` : ''}
+    </div>
+    ${leaf.sessions?.length ? `<details class="map-leaf-sessions"><summary>Riwayat pola (${leaf.sessions.length})</summary>
+      ${leaf.sessions.slice().reverse().map(({ run, result }) => `<button type="button" class="link link-primary" data-session-id="${escText(run.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)">${esc(run.packTitle || 'Tryout')} · ${esc(profileStamp.format(run.date))} · ${skdPatternScoreLabel(branch.name, result)}</button>`).join('')}
+    </details>` : ''}
+  </li>`;
+}
+
+function renderMapping(section = '', focusCat = '') {
   const type = String(section).toUpperCase() === 'SKB' ? 'SKB' : 'SKD';
   const branches = type === 'SKD' ? skdMappingBranches() : skbMappingBranches();
-  const leafAction = type === 'SKD' ? 'Pelajari' : 'Materi terkait';
   shell('mapping', `
-    ${breadcrumb([['#/', 'Beranda'], [null, 'Mapping']])}
     <section class="study-map">
-      ${pageHead('Mapping GOCPNS', 'Telusuri hubungan antara soal, topik belajar, dan materi.')}
+      <h2 class="progress-section-title">Peta belajar</h2>
       <nav class="study-map-tabs" aria-label="Jenis seleksi">
-        ${['SKD', 'SKB'].map(tab => `<a href="#/mapping/${tab}" class="btn ${type === tab ? 'btn-primary' : 'btn-outline'}"${type === tab ? ' aria-current="page"' : ''}>${tab}</a>`).join('')}
+        ${['SKD', 'SKB'].map(tab => `<a href="#/progres/peta/${tab}" class="btn ${type === tab ? 'btn-primary' : 'btn-outline'}"${type === tab ? ' aria-current="page"' : ''}>${tab}</a>`).join('')}
       </nav>
       <div class="study-map-tools">
         <label for="study-map-search">Cari topik atau pola</label>
-        <input id="study-map-search" class="input input-bordered" type="search" oninput="App.mappingSearch(this)">
-        <a href="${type === 'SKD' ? '#/kelemahan' : '#/materi/skb'}" class="btn ui-package-result">${type === 'SKD' ? 'Lihat kelemahan SKD' : 'Buka materi SKB'}</a>
+        <input id="study-map-search" class="input input-bordered" type="search" oninput="App.mappingSearch()">
+        ${type === 'SKD' ? `<label for="study-map-status">Penguasaan</label><select id="study-map-status" class="select select-bordered" onchange="App.mappingSearch()">
+          <option value="all">Semua pola</option><option value="weak">Perlu dilatih</option><option value="sample">Bukti masih sedikit</option><option value="ready">Cukup mahir</option><option value="unseen">Belum terukur</option></select>` : '<a href="#/materi/skb" class="btn ui-package-result">Buka materi SKB</a>'}
+      </div>
+      ${type === 'SKD' ? `<p class="map-evidence-note">Hasil per pola memakai hingga ${progressTools.skillWindow} sesi terbaru dan jawaban terakhir untuk soal yang diulang. Catatan kesalahan turut dipertimbangkan. Belum terukur bukan berarti lemah; cukup mahir memerlukan minimal 80% dari 5 soal berbeda.</p>` : '<p class="map-evidence-note">Peta kompetensi SKB; penilaian penguasaan per pola belum tersedia.</p>'}
+      <div class="progress-context-actions">
+        <button type="button" class="btn btn-outline" onclick="App.openVault()">Bank salah &amp; bookmark</button>
+        ${reviewIssues('ALL').length ? '<button type="button" class="btn btn-outline" onclick="App.openReview()">Latih kelemahan</button>' : ''}
+        ${weakMateriList('ALL').length || reviewIssues('ALL').length ? '<button type="button" class="btn btn-outline" onclick="App.openKelemahanMateri()">Catatan kelemahan</button><button type="button" class="btn btn-outline" onclick="App.clearWeaknessesPrompt()">Reset kelemahan</button>' : ''}
       </div>
       <div class="study-map-root"><b>${type}</b><span>${type === 'SKD' ? 'Subtes → topik → pola' : 'Formasi → topik → pola'}</span></div>
       <div id="study-map-tree" class="study-map-branches">
-        ${branches.map(branch => `<details class="study-map-branch" data-map-branch>
+        ${branches.map(branch => `<details class="study-map-branch" data-map-branch${branch.name === focusCat ? ' open' : ''}>
           <summary><strong>${esc(branch.name)}</strong><small>${branch.topics.length} topik</small></summary>
           <div class="study-map-topics">
-            ${branch.topics.map(topic => `<details class="study-map-topic" data-map-topic>
-              <summary><strong>${esc(topic.name)}</strong><small>${topic.leaves.length} pola</small></summary>
-              <ul class="study-map-leaves">${topic.leaves.map(leaf => `<li class="study-map-leaf" data-map-leaf="${escText([branch.name, topic.name, leaf.name].join(' '))}">
-                <div><b>${esc(leaf.name)}</b>${leaf.count ? `<small>${fmtNum(leaf.count)} soal</small>` : ''}</div>
-                ${leaf.href ? `<a class="btn ui-package-result" href="${leaf.href}" aria-label="${leafAction} ${escText(leaf.name)}">${leafAction}</a>` : ''}
-              </li>`).join('')}</ul>
+            ${branch.topics.map(topic => `<details class="study-map-topic" data-map-topic data-topic-status="${topic.row?.status || ''}" data-topic-name="${escText(branch.name + ' ' + topic.name)}">
+              <summary><strong>${esc(topic.name)}</strong><small>${topic.leaves.length} pola${topic.leaves.some(l => l.status?.key === 'weak') ? ' · ' + topic.leaves.filter(l => l.status?.key === 'weak').length + ' perlu dilatih' : ''}</small>
+              ${topic.row?.max ? `<small>Topik: ${topic.row.pct}% · ${topic.row.score}/${topic.row.max} poin${topic.row.empty ? ' · ' + topic.row.empty + ' kosong' : ''}</small>` : ''}
+              ${topic.row?.legacyLabel ? `<small>Tryout lama: ${esc(topic.row.legacyLabel)}${topic.row.legacyPct == null ? '' : ' · ' + topic.row.legacyPct + '%'}${topic.row.legacyEmpty ? ' · ' + topic.row.legacyEmpty + ' kosong' : ''}</small>` : ''}
+              ${topic.row?.status === 'weak' ? '<small>Topik perlu diperkuat</small>' : ''}
+              ${topic.row?.savedIssues ? `<small>${topic.row.savedIssues} soal perlu ditinjau</small>` : ''}
+              ${topic.unattributed ? `<small>${topic.unattributed} soal tanpa rincian pola</small>` : ''}</summary>
+              ${topic.row?.material ? `<a class="link link-primary study-map-branch-action" href="#/materi/${encodeURIComponent(topic.row.material)}">Materi topik</a>` : ''}
+              <ul class="study-map-leaves">${topic.leaves.map(leaf => mapLeafHTML(branch, topic, leaf, type)).join('')}</ul>
             </details>`).join('')}
             ${branch.href ? `<a class="link link-primary study-map-branch-action" href="${branch.href}">${branch.action}</a>` : ''}
           </div>
@@ -8866,6 +8896,15 @@ function renderMapping(section = '') {
       </div>
       <p id="study-map-empty" role="status" hidden>Topik atau pola tidak ditemukan.</p>
     </section>`);
+}
+
+function renderProgressStats(scope = 'SKD_FULL') {
+  shell('statistik', `<div id="pf-page" class="pfm-wrap" data-progress-stats>
+    <section class="pfm-stats-card" aria-label="Statistik Tryout">
+      <div id="profile-progress">${profileProgressHTML(scope || 'SKD_FULL', { includeTopicDetails: false })}</div>
+    </section>
+    <div class="progress-context-actions"><button type="button" class="btn btn-outline" onclick="App.openAnalytics(document.getElementById('profile-score-test')?.value?.split(':')[0] || 'SKD_FULL')">Analitik rinci</button></div>
+  </div>`);
 }
 
 function signedScore(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n)); }
@@ -8946,7 +8985,7 @@ function profileMateriRecapHTML() {
     </section>`;
 }
 
-function profileProgressHTML(scope = 'SKD_FULL') {
+function profileProgressHTML(scope = 'SKD_FULL', { includeTopicDetails = true } = {}) {
   const actB = activeSkbBucket();
   const extraHistBuckets = actB ? [] : targetSkbKeys();
   const histBuckets = examHistory.map(r => r.group).filter(g => g && g.startsWith('SKB_') && targetSkbKeys().includes(g));
@@ -8997,8 +9036,8 @@ function profileProgressHTML(scope = 'SKD_FULL') {
 
   const skills = isSkd ? `<section class="pf-breakdown" aria-labelledby="profile-sections-title">
     <div class="pf-section-head"><div><h3 id="profile-sections-title">Rincian SKD</h3><p>Nilai dari SKD lengkap dan tryout khusus ditampilkan sebagai persentase tiap subtes.</p></div>
-      <a href="#/kelemahan" class="btn ui-package-result" onclick="$('#dlg-profile')?.close()">Lihat Kelemahan</a></div>
-    <div class="pf-skills">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, skdRuns)).join('')}</div>
+      <a href="#/progres/peta/SKD" class="btn ui-package-result" onclick="$('#dlg-profile')?.close()">Peta belajar</a></div>
+    <div class="pf-skills">${Object.keys(PROFILE_SECTIONS).map(key => profileSectionCard(key, skdRuns, { includeTopicDetails })).join('')}</div>
   </section>` : '';
   const topics = isSkd ? [] : profileTopics(scope).slice(0, 4);
   const weaknesses = !isSkd && topics.length ? `<section class="pf-skill">
@@ -10247,7 +10286,7 @@ const App = {
     if (!exam || exam.finished) route();
     return false;
   },
-  setProfilTab(tab) { ui.profilTab = tab === 'stats' ? 'stats' : 'settings'; renderProfil(); },
+  setProfilTab(tab) { go(tab === 'stats' ? '#/progres/statistik' : '#/profil'); },
   setDefaultInstant(v) {
     store.set('cpns_instant', !!v);
     toast(v ? 'Bahas Instan default diaktifkan.' : 'Bahas Instan default dimatikan.');
@@ -10275,7 +10314,7 @@ const App = {
   showProfileProgress(scope) {
     const view = $('#profile-progress');
     if (!view) return;
-    view.innerHTML = profileProgressHTML(scope);
+    view.innerHTML = profileProgressHTML(scope, { includeTopicDetails: !view.closest?.('[data-progress-stats]') });
     const selected = $('#profile-score-test');
     const dialog = $('#dlg-profile');
     if (dialog && selected) dialog.dataset.scope = selected.value;
