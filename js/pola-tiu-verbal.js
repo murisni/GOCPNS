@@ -10,7 +10,11 @@
     ['pembina kelompok', 'lulusan pelatihan', 'peserta forum evaluasi'],
     ['petugas sortir', 'anggota unit logistik', 'pemegang kunci gudang'],
     ['petugas pengadaan', 'anggota kelompok kerja', 'pemegang surat tugas'],
-    ['pelatih teknis', 'peserta pembekalan', 'pemegang akses laboratorium']
+    ['pelatih teknis', 'peserta pembekalan', 'pemegang akses laboratorium'],
+    ['petugas inspeksi', 'anggota tim mutu', 'pemegang kartu wilayah'],
+    ['pendamping peserta', 'relawan terdaftar', 'penerima jadwal tugas'],
+    ['pranata komputer', 'pengelola aplikasi', 'pemegang hak akses'],
+    ['peserta lokakarya', 'anggota forum', 'penerima undangan']
   ];
   const propositions = [
     ['berkas lolos verifikasi', 'status berubah hijau', 'notifikasi terkirim'],
@@ -21,7 +25,11 @@
     ['kendaraan tiba', 'palang terbuka', 'petugas mencatat pelat nomor'],
     ['sampel lengkap', 'jadwal uji disetujui', 'laboratorium mengonfirmasi jadwal'],
     ['peminjaman diperpanjang', 'tagihan diperbarui', 'bukti pembayaran diterbitkan'],
-    ['petugas selesai memeriksa inventaris', 'jumlah akhir dicatat', 'pengawas menerima ringkasan']
+    ['petugas selesai memeriksa inventaris', 'jumlah akhir dicatat', 'pengawas menerima ringkasan'],
+    ['paket tiba di gudang', 'kode paket dipindai', 'status penerimaan diperbarui'],
+    ['ruang selesai dibersihkan', 'daftar periksa ditandatangani', 'pengelola menerima laporan'],
+    ['jadwal disepakati', 'undangan dikirim', 'peserta menerima pengingat'],
+    ['dokumen lolos pemeriksaan', 'nomor arsip diterbitkan', 'salinan tersimpan']
   ];
   const premises = (lines, ask = 'Simpulan manakah yang pasti benar?') => lines.join('\n') + '\n\n' + ask;
   const all = (a, b) => `Semua ${a} adalah ${b}.`;
@@ -111,7 +119,7 @@
     }]
   ]);
 
-  const projects = ['layanan arsip', 'peminjaman alat', 'pendaftaran pelatihan', 'verifikasi akun', 'reservasi ruang', 'izin kegiatan', 'pembaruan kartu anggota', 'pemulihan akun', 'penerbitan kartu pelanggan'];
+  const projects = ['layanan arsip', 'peminjaman alat', 'pendaftaran pelatihan', 'verifikasi akun', 'reservasi ruang', 'izin kegiatan', 'pembaruan kartu anggota', 'pemulihan akun', 'penerbitan kartu pelanggan','pengaduan kebersihan','permintaan informasi','registrasi relawan','pengujian perangkat'];
   add('Verbal', 'induktif', 'Penalaran Induktif', 'Verbal - Penalaran Induktif', [
     ['sampel', 'Generalisasi sesuai sampel', 'Sebutkan siapa yang benar-benar diamati. Hasil dari satu lokasi belum mewakili seluruh tempat.', '', i => {
       const n = 40 + 10*i, hits = 30 + 7*i;
@@ -147,7 +155,9 @@
     ['Ratih','Banu','Citra','Danu','Eka'], ['Farah','Hasan','Indri','Jalu','Kirana'],
     ['Lani','Mirza','Nara','Oki','Putri'], ['Qori','Rafi','Sinta','Tomi','Uli'], ['Vina','Wira','Yani','Zaki','Ayu'],
     ['Amin','Bela','Cakra','Dita','Ega'], ['Fina','Giri','Hana','Ilham','Jeni'],
-    ['Kiki','Laras','Miko','Ninda','Omar'], ['Prita','Qasim','Rani','Seno','Tara']
+    ['Kiki','Laras','Miko','Ninda','Omar'], ['Prita','Qasim','Rani','Seno','Tara'],
+    ['Alma','Bima','Cika','Dodi','Erna'], ['Gita','Hadi','Ira','Johan','Karin'],
+    ['Lukman','Maya','Niko','Olin','Pandu'], ['Rika','Sari','Tegar','Umar','Vera']
   ];
   add('Verbal', 'analitis', 'Penalaran Analitis', 'Verbal - Penalaran Analitis', [
     ['urutan', 'Urutan dengan posisi tetap', 'Isi posisi pasti, buat blok untuk “tepat sebelum”, lalu eliminasi posisi yang sudah terpakai.', '', i => {
@@ -162,7 +172,7 @@
     }],
     ['cocok', 'Pencocokan satu orang satu tugas', 'Buat daftar silang. Gunakan pilihan pasti untuk mencoret orang lain dari tugas yang sudah terisi.', '', i => {
       const [a,b,c]=names[i];
-      const [x,y,z] = [['arsip','loket','gudang'],['data','jadwal','inventaris'],['verifikasi','pendataan','penerimaan'],['agenda','surat','notulen'],['katalog','peminjaman','pengembalian'],['pengemasan','pengiriman','konfirmasi'],['registrasi','pemantauan','pelaporan'],['penyortiran','pencetakan','pengujian'],['pengadaan','pencatatan','penagihan']][i];
+      const [x,y,z] = [['arsip','loket','gudang'],['data','jadwal','inventaris'],['verifikasi','pendataan','penerimaan'],['agenda','surat','notulen'],['katalog','peminjaman','pengembalian'],['pengemasan','pengiriman','konfirmasi'],['registrasi','pemantauan','pelaporan'],['penyortiran','pencetakan','pengujian'],['pengadaan','pencatatan','penagihan'],['perakitan','uji mutu','pengiriman'],['loket','aduan','informasi'],['perawatan','kalibrasi','inventaris'],['pencarian','pengindeksan','publikasi']][i];
       return answers(premises([`${a}, ${b}, dan ${c} mendapat masing-masing satu tugas berbeda dari ${x}, ${y}, dan ${z}.`, `${b} mendapat ${y}. ${c} tidak mendapat ${x}.`], `Tugas apa yang diterima ${a}?`),
         x, [y,z,`${x} dan ${z}`,'Tidak dapat ditentukan'], `${y} sudah diambil ${b}; ${c} hanya bisa mendapat ${z}.`, `Tugas tersisa untuk ${a} adalah ${x}.`);
     }],

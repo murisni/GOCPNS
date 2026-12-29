@@ -26,8 +26,9 @@
       if (!record.skills) return record;
       const { skills, patternResults, ...rest } = record;
       const recent = Object.fromEntries(Object.entries(skills).filter(([cat]) => {
-        counts[cat] = (counts[cat] || 0) + 1;
-        return counts[cat] <= skillWindow;
+        const key = cat + (record.planningDiagnostic ? ':diagnostic' : ':tryout');
+        counts[key] = (counts[key] || 0) + 1;
+        return counts[key] <= skillWindow;
       }));
       if (!Object.keys(recent).length) return rest;
       const recentPatterns = Object.fromEntries(Object.entries(patternResults || {}).filter(([cat]) => Object.hasOwn(recent, cat)));

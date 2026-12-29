@@ -813,6 +813,12 @@ window.TiuVisual = (() => {
   function page(id, index) {
     const key = pages[id]?.split(' ')[index];
     const item = cases[key];
+    if (!item && id === 'pola-tiu-kotak-angka') {
+      const book = window.MATERI.find(t => t.id === id);
+      const step = book?.patterns[index];
+      const example = step?.example || (index === book?.patterns.length ? book.patterns[0].quiz[0] : null);
+      if (example?.svg) return `<section class="tv-case" data-case="${example.id}"><div class="tv-head">Studi kasus</div><p class="tv-question">${escape(example.q)}</p><div class="tv-illustration">${example.svg}</div><fieldset class="tv-ways"><legend>Pilih cara menjawab</legend>${['Cara cepat','Rumus','Logika'].map((label,i)=>`<input type="radio" name="tv-way" id="tv-way-${i}" ${i===0?'checked':''}><label for="tv-way-${i}">${label}</label><p>${escape(example.solutionSteps[i])}</p>`).join('')}</fieldset></section>`;
+    }
     if (!item) return '';
     const ways = ['Cara cepat', 'Rumus', 'Logika'];
     return `<section class="tv-case" aria-label="Studi kasus TIU" data-case="${key}">
