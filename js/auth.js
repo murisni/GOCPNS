@@ -217,6 +217,7 @@
           strict: !!item.strict, policy: item.policy === 'no-live-score-v125' ? item.policy : '',
           novel: Number.isFinite(item.novel) ? item.novel : 0 };
         if (typeof item.packKey === 'string' && item.packKey.length < 160) entry.packKey = item.packKey;
+        if (item.planningDiagnostic === true && item.group === 'SKD_FULL' && entry.packKey?.startsWith('PLAN-')) entry.planningDiagnostic = true;
         if (typeof item.packTitle === 'string' && item.packTitle.length < 160) entry.packTitle = item.packTitle;
         if (weak) {
           entry.weak = weak;
@@ -262,6 +263,7 @@
         }
         const prevEntry = sessions.get(item.id);
         const winner = !prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry) ? entry : prevEntry;
+        if (prevEntry?.planningDiagnostic || entry.planningDiagnostic) winner.planningDiagnostic = true;
         if (prevEntry?.skills && entry.skills) winner.skills = { ...prevEntry.skills, ...entry.skills };
         else if (prevEntry?.skills || entry.skills) winner.skills = prevEntry?.skills || entry.skills;
         if (prevEntry?.patternResults || entry.patternResults) {

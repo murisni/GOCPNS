@@ -295,7 +295,7 @@ function ordered(bucket) {
 function interleaveTryoutPool(bucket) {
   const advanced = advancedSkdPool(bucket);
   if (interleavedPoolCache.has(advanced)) return interleavedPoolCache.get(advanced);
-  const pool = advanced.filter(q => q.hotsBatch !== SKD_2026_BATCH && !isAddedTiuPattern(q));
+  const pool = advanced.filter(q => q.hotsBatch !== SKD_2026_BATCH && !isAddedTiuPattern(q) && !q.coverage2026);
   const isLongVisual = q => isV60Question(q) || hasQuestionVisual(q) || q.hotsBatch === 'kisi2026-v120' || String(q.q || '').length >= 280;
   const isPriority = q => q.level === 'HOTS' || isLongVisual(q);
   const longMain = shuffle(pool.filter(isLongVisual), 'tryout-longhots:' + bucket);
@@ -316,7 +316,11 @@ function interleaveTryoutPool(bucket) {
   for (let i = 0; i < Math.max(Math.ceil(main.length / 3), rest.length); i++) {
     out.push(...main.slice(i * 3, i * 3 + 3), ...rest.slice(i, i + 1));
   }
-  const orderedPool = out.concat(advanced.filter(isAddedTiuPattern));
+  const additions = shuffle(advanced.filter(q => q.coverage2026), 'tryout-penguatan:' + bucket);
+  // TWK has fewer additions: distribute the new cases after the initial
+  // familiarisation packets instead of leaving them all at the tail.
+  if (bucket === 'SKD_TWK') additions.forEach((q,i) => out.splice(Math.min(out.length, 150 + i*5),0,q));
+  const orderedPool = out.concat(advanced.filter(isAddedTiuPattern), bucket === 'SKD_TWK' ? [] : additions);
   interleavedPoolCache.set(advanced, orderedPool);
   return orderedPool;
 }
@@ -822,6 +826,30 @@ function packsFor(group, { preview = false, limit = Infinity } = {}) {
     const patterns = distributeTiuTryoutPatterns(tiu.filter(q => q.tiuPatternTryout), n);
     const usedTwk = new Set(), usedTiu = new Set();
     const tkpForms = distributeTkp(tkp, n);
+    // Balance the length-only scoring heuristic without changing the content,
+    // skills, or unique IDs of the complete set of packets.
+    const scores = tkpForms.map(part => part.reduce((n,q)=>n+progressTools.optionShape(q).long,0));
+    const earlyPatterns = new Set(tkpForms.slice(0,4).flatMap(part=>part.map(questions.pattern)));
+    for (let i=0; i<tkpForms.length; i++) {
+      for (let attempts=0; scores[i]>=162 && attempts<20; attempts++) {
+        let swapped = false;
+        for (const [j] of scores.map((score,j)=>[j,score]).sort((a,b)=>scores[a[0]]-scores[b[0]])) {
+          if (j===i || scores[j]>=155) continue;
+          const a=tkpForms[i], b=tkpForms[j];
+          const ai=a.findIndex(q=>q.category==='TKP' && !q.casePattern && progressTools.optionShape(q).long>=4 && b.some(r=>r.category==='TKP' && !r.casePattern && kisi2026.skill(q,'SKD_TKP')===kisi2026.skill(r,'SKD_TKP') && progressTools.optionShape(r).long<=2 && (i>=4 || !earlyPatterns.has(questions.pattern(r)))));
+          if (ai<0) continue;
+          const q=a[ai], bi=b.findIndex(r=>r.category==='TKP' && !r.casePattern && kisi2026.skill(q,'SKD_TKP')===kisi2026.skill(r,'SKD_TKP') && progressTools.optionShape(r).long<=2 && (i>=4 || !earlyPatterns.has(questions.pattern(r))) && (j>=4 || !earlyPatterns.has(questions.pattern(q))));
+          if (bi<0) continue;
+          const r=b[bi], delta=progressTools.optionShape(q).long-progressTools.optionShape(r).long;
+          a[ai]=r; b[bi]=q; scores[i]-=delta; scores[j]+=delta;
+          if(i<4) earlyPatterns.add(questions.pattern(r));
+          if(j<4) earlyPatterns.add(questions.pattern(q));
+          swapped=true; break;
+        }
+        if (!swapped) break;
+      }
+    }
+
     for (let i = 0; i < size; i++) {
       const twkPart = shuffle(selectSkdBySkill(twk, 'SKD_TWK', FULL_MIX.TWK, usedTwk), 'skd-full-twk-' + i);
       twkPart.forEach(q => usedTwk.add(questions.key(q)));
@@ -860,7 +888,7 @@ function preparePack(pack) {
     const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
     if (pack.kind !== 'FULL') return selectQuestions(pool, base.length);
     if (bucket !== 'SKD_TIU') return selectSkdBySkill(pool, bucket, base.length);
-    const assigned = base.filter(q => q.tiuPatternTryout && isActiveQuestion(q) && !seenBefore(q));
+    const assigned = base.filter(q => q.tiuPatternTryout && isActiveQuestion(q) && !seenBefore(q) && !seenPatterns.has(questions.pattern(q)));
     return selectTiuByMix(pool, base.length, pack.key + ':tiu', new Set(), assigned);
   });
   const mix = Object.keys(TIU_MIX).map(type => `${selected.filter(q => tiuType(q) === type).length} ${type.toLowerCase()}`).join(', ');
@@ -1804,7 +1832,7 @@ const archivedQuestions = window.CPNSBankCuration.curate(BANK, workshopOwners);
 function isAdvancedSkdQuestion(q) {
   return isActiveQuestion(q) && ['TWK', 'TIU', 'TKP'].includes(q.category) && q.options?.length === 5 &&
     Boolean(q.explanation) && questions.valid(q) &&
-    !/^strategi nilai/i.test(q.sub || '') && (q.tiuPatternTryout || workshopOwners.has(q.id) || window.CPNSBankCuration.reviewedPractice.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
+    !/^strategi nilai/i.test(q.sub || '') && (q.coveragePractice || q.coverage2026 || q.tiuPatternTryout || workshopOwners.has(q.id) || window.CPNSBankCuration.reviewedPractice.has(q.id) || q.level === 'HOTS' || isV60Question(q) || Boolean(q.hotsBatch) ||
       /level sulit|terkini/i.test(q.sub || ''));
 }
 function advancedSkdPool(bucket) {
@@ -5072,6 +5100,13 @@ function renderMateriDetail(t) {
       ${renderLessonResumeCard(t.id, 'mt-3')}
       ${relatedPractice ? `<a class="btn btn-outline btn-sm mt-3" href="#/materi/${relatedPractice[0]}">${relatedPractice[1]}</a>` : ''}
       ${t.patterns ? '<p class="mt-3 text-sm text-slate-600">Geser halaman Pendalaman. Setiap pola punya contoh dengan pembahasan dan latihan. Selesaikan semua pola untuk membuka tes akhir lima soal.</p>' : core ? '<p class="mt-3 text-sm text-slate-600">Baca Pendalaman, lalu pelajari contoh dan uji pola yang sama dengan soal lima pilihan.</p>' : ''}
+      ${t.coverageStudy?.length ? `<section class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+        <h2 class="font-extrabold">Penguatan pola</h2>
+        <p class="text-xs text-slate-600">Contoh terbimbing dan latihan berbeda dari soal Tryout.</p>
+        ${t.coverageStudy.map(st => `<details class="ui-result-details mt-2"><summary>${esc(skdPatterns.get(st.id).title)}</summary>
+          <p class="my-2 text-sm">${esc(st.rule)}</p>${rkQuestion(st.example, 1, true, t.group === 'TKP')}
+          <button class="btn btn-primary btn-sm w-full mt-2" onclick="App.startPatternPractice('${st.id}', true)">Latih pola ini</button></details>`).join('')}
+      </section>` : ''}
       <div class="lx-path" aria-label="Jalur belajar">${nodes}${finalNode}</div>
       ${t.psiAuditor ? psikotesTryoutCards() : ''}
       <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">${navBtn(prev, 'p')}${navBtn(next, 'n')}</div>
@@ -6045,7 +6080,7 @@ const PLANQ_KEY = 'cpns_plan_q_v1';
 const PLAN_MIN = 5;
 const PLAN_INIT_MAX = 30;
 const PLAN_MAX = 60;
-const PLAN_DIAG_N = 45;      // Diagnostik SKD awal (15 TWK + 15 TIU + 15 TKP)
+const PLAN_DIAG_N = 110;     // Diagnostik awal: 30 TWK + 35 TIU + 45 TKP
 const PLAN_RETEST_N = 60;    // Evaluasi ulang tengah SKD (20 TWK + 20 TIU + 20 TKP)
 const PLAN_TO_N = 110;       // Final Try Out SKD lengkap
 const PLAN_DRILL_N = 15;     // Soal latihan terarah kelemahan harian
@@ -6151,7 +6186,7 @@ function planPhaseReady(cfg, cpDay) {
 
 // Bukti nyata dari riwayat Tryout yang juga dipakai Peta SKD. Jangan mengisi pola
 // yang tidak diujikan atau menyimpulkan penguasaan dari skor total paket.
-function planTryoutEvidence(cfg, pool, runs = skdTryoutRuns()) {
+function planTryoutEvidence(cfg, pool, runs = skdCoverageRuns()) {
   const topics = new Map(pool.map(t => [t.id, t]));
   const rows = new Map(), patternRows = new Map(), sections = {};
   const add = (map, id, run, key, score) => {
@@ -6236,7 +6271,7 @@ function planAdoptCheckpoint(cfg, dayNo) {
   const sourceRun = { id: run.id, date: run.date, score: run.score, max: run.max, packTitle: run.packTitle };
   const weakGroups = Object.entries(sections).filter(([, part]) => part.score / part.max < 0.8).map(([cat]) => cat);
   cfg.phases[dayNo] = { at: run.date, pct: Math.round(run.score / run.max * 100), weakIds: [...weak],
-    masteredIds: [...mastered], weakGroups, dkIds: [...dk], weakSubs: [], sectionScores: sections, sourceRun,
+    masteredIds: [...mastered], weakGroups, dkIds: [...dk], weakSubs: [], sectionScores: sections, patternEvidence: run.patternResults, sourceRun,
     summary: 'Evaluasi memakai hasil Tryout SKD lengkap: ' + run.score + '/' + run.max + '.' };
   cfg.updated = Date.now();
   store.set(PLAN_KEY, cfg);
@@ -6585,6 +6620,7 @@ function planQIndex() {
     t.patterns?.forEach(st => [st.example, ...st.quiz].forEach(q => planIdx.set(q.id, q)));
     t.reviewQuestions?.forEach(q => planIdx.set(q.id, q));
     t.planningQuestions?.forEach(q => planIdx.set(q.id, q));
+    t.coverageStudy?.forEach(st => [st.example, ...st.quiz].forEach(q => planIdx.set(q.id, q)));
     referenceLessonSteps(t).forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
     coreLesson(t)?.forEach((st, i) => inlineLessonQuestions(t, st, i).forEach(q => planIdx.set(q.id, q)));
   });
@@ -6699,6 +6735,59 @@ function planBuildSkdMix(nTwk, nTiu, nTkp, seed, preferSubs = [], blockedKeys = 
   ];
 }
 
+// Sampel per kompetensi yang memaksimalkan pola unik, lalu ulang pola lemah
+// dan rotasikan pola belum terukur pada checkpoint selanjutnya.
+function planCoverageMix(cfg, phase, seed, blocked = new Set()) {
+  const full = phase === 'diagnostic';
+  const targets = {
+    TWK: full ? [6,6,6,6,6] : [4,4,4,4,4],
+    TIU: full ? [4,3,4,4,5,3,4,3,2,3] : [2,2,2,2,3,2,2,2,1,2],
+    TKP: full ? [8,8,7,7,8,7] : [4,3,3,3,4,3]
+  };
+  const order = {
+    TWK: ['konsensus','nasionalisme','bela-negara','integritas','bahasa'],
+    TIU: ['silogisme','induktif','analitis','berhitung','deret','perbandingan','cerita','serial','analogi-gambar','matriks'],
+    TKP: ['pelayanan','jejaring','sosial-budaya','adaptasi-tik','profesionalisme','antiradikalisme']
+  };
+  const history = new Map();
+  const addEvidence = records => {
+    for (const rows of Object.values(records || {})) for (const [id, , score] of rows) history.set(id, score);
+  };
+  Object.values(cfg.phases || {}).sort((a,b)=>a.at-b.at).forEach(s => addEvidence(s.patternEvidence));
+  skdCoverageRuns().filter(r => r.date >= cfg.at).forEach(r => addEvidence(r.patternResults));
+  const selected = [], keys = new Set(blocked), usedPatterns = new Set();
+  for (const cat of Object.keys(targets)) {
+    const bucket = 'SKD_' + cat;
+    const pool = shuffle(advancedSkdPool(bucket).filter(isPlanningSkdQuestion), seed + ':' + cat);
+    for (const [i, skill] of order[cat].entries()) {
+      const candidates = pool.filter(q => kisi2026.skill(q, bucket) === skill && skdPatterns.of(q));
+      const quota = targets[cat][i];
+      for (let n=0; n<quota; n++) {
+        const wantWeak = !full && n % 2 === 0;
+        const rank = q => {
+          const id = skdPatterns.of(q).id;
+          const measured = history.has(id), weak = measured && (history.get(id) ?? 0) < 4;
+          return (usedPatterns.has(id) ? 100 : 0) + (seenBefore(q) ? 12 : 0)
+            + (wantWeak ? weak ? 0 : measured ? 8 : 4 : measured ? 8 : 0) - (q.coverage2026 ? 1 : 0)
+            // Pastikan latihan kotak angka dan perbandingan tiga data ikut tersampel.
+            - (full && n === 0 && !usedPatterns.has(id) && (
+               skill === 'deret' && q.materiId === 'pola-tiu-kotak-angka' ||
+               skill === 'perbandingan' && q.fam === 'perbandingan-tiga-data' ||
+               cat === 'TIU' && ['silogisme','berhitung','serial'].includes(skill) && q.tiuPatternTryout
+            ) ? 25 : 0);
+        };
+        const available = candidates.filter(q => !keys.has(questions.key(q)));
+        // Hanya gunakan kembali soal fase lama jika stok kompetensinya habis.
+        const fallback = candidates.filter(q => !selected.some(p => questions.key(p) === questions.key(q)));
+        const q = (available.length ? available : fallback).sort((a,b)=>rank(a)-rank(b))[0];
+        if (!q) break;
+        selected.push(q); keys.add(questions.key(q)); usedPatterns.add(skdPatterns.of(q).id);
+      }
+    }
+  }
+  return selected;
+}
+
 function planReservedSet() {
   const s = new Set();
   if (planCfg && planQ && planQ.at === planCfg.at && planQ.sets) {
@@ -6757,9 +6846,10 @@ function isPlanningSkdQuestion(q) {
 }
 
 function planLessonPool(t) {
-  if (t.planningQuestions) return t.planningQuestions;
-  if (!coreLesson(t)) return materiPool(t);
-  const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || [])).filter(isPlanningSkdQuestion);
+  const extra = (t.coverageStudy || []).flatMap(st => st.quiz);
+  if (t.planningQuestions) return extra.length ? t.planningQuestions.concat(extra) : t.planningQuestions;
+  if (!coreLesson(t)) return materiPool(t).concat(extra);
+  const base = materiPracticePool(t).concat(lessonSteps(t).flatMap(st => st.quiz || []), extra).filter(isPlanningSkdQuestion);
   const eb = ebookCompanionForTopic(t);
   if (!eb) return base;
   const families = materiTopicFams(t);
@@ -6836,9 +6926,9 @@ function planPackByKey(key) {
     const focusedDrill = topics.length > 0 && slot.startsWith('DR-') && cfg.test !== 'SKB';
     const locked = focusedDrill && cfg.focusDays?.[Number(slot.slice(3))]?.length;
     const keepCompleted = Boolean(locked || results[key] || activeExamSummary(s => s.pack.key === key)) && planQ?.curriculum?.[slot];
-    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-pola:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '')
+    const curriculum = (focusedDrill ? 'fokus-harian:' : useWorkshop ? 'kisi-2026-pola-cakupan:' : 'kisi-2026-eb:') + (useWorkshop ? topicKey : '')
       + (patternIds.length ? '|pola:' + patternIds.slice().sort().join(',') : '');
-    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum, !!locked);
+    return planEnsureSlotQs(cfg, slot, builder, keepCompleted || curriculum, !!locked || Boolean(results[key] || activeExamSummary(s => s.pack.key === key)));
   };
 
   // 1. Cek paket gabungan GABUNG (checkpoint SKD/SKB atau drill harian)
@@ -6872,13 +6962,13 @@ function planPackByKey(key) {
         const qs = pickPlanQuestions(`G-SKD-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'fskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', planRole: 'SKD', forceTimed: true, title: `Final Try Out SKD · Hari ${dayNo}`, compose: `${qs.length} soal (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
-      const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = pickPlanQuestions(`G-SKD-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'gskd' + dayNo, preferSubs, planUsedKeys(cfg, `G-SKD-${dayNo}`), preferTopics, diagExcl));
+      const qs = pickPlanQuestions(`G-SKD-${dayNo}`, () => planCoverageMix(cfg, phase, cfg.at + 'gskd' + dayNo, planUsedKeys(cfg, `G-SKD-${dayNo}`)));
+      const mix = ['TWK','TIU','TKP'].map(cat => qs.filter(q => q.category === cat).length);
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase, planRole: 'SKD',
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Evaluasi Ulang SKD · Hari ${dayNo}`,
         compose: `${qs.length} soal (${mix[0]} TWK · ${mix[1]} TIU · ${mix[2]} TKP) untuk memetakan kelemahan`,
-        questions: qs, minutes: qs.length
+        questions: qs, minutes: qs.length === 110 ? 100 : qs.length
       };
     }
     const pool = activeBank(field), short = skbMeta(field).short;
@@ -6913,13 +7003,13 @@ function planPackByKey(key) {
         const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planBuildSkdMix(FULL_MIX.TWK, FULL_MIX.TIU, FULL_MIX.TKP, cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`)));
         return { key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: 'final', forceTimed: true, title: `Try Out Final SKD Lengkap · Hari ${dayNo}`, compose: `${qs.length} soal tingkat lanjut (30 TWK · 35 TIU · 45 TKP)`, questions: qs, minutes: 100 };
       }
-      const mix = phase === 'diagnostic' ? [15, 15, 15] : [20, 20, 20];
-      const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planBuildSkdMix(mix[0], mix[1], mix[2], cfg.at + 'chk' + dayNo, preferSubs, planUsedKeys(cfg, `CHK-${dayNo}`), preferTopics, diagExcl));
+      const qs = pickPlanQuestions(`CHK-${dayNo}`, () => planCoverageMix(cfg, phase, cfg.at + 'chk' + dayNo, planUsedKeys(cfg, `CHK-${dayNo}`)));
+      const mix = ['TWK','TIU','TKP'].map(cat => qs.filter(q => q.category === cat).length);
       return {
         key, group: 'SKD_FULL', kind: 'FULL', mode: 'SKD', plan: true, planDay: dayNo, planPhase: phase,
         title: phase === 'diagnostic' ? 'Tes Kelemahan Awal SKD · Hari 1' : `Try Out Evaluasi Ulang SKD · Hari ${dayNo}`,
         compose: `${qs.length} soal (${mix[0]} TWK · ${mix[1]} TIU · ${mix[2]} TKP) untuk memetakan materi lemah`,
-        questions: qs, minutes: qs.length
+        questions: qs, minutes: qs.length === 110 ? 100 : qs.length
       };
     }
     const field = 'SKB_' + cfg.cat, pool = activeBank(field), short = skbMeta(field).short;
@@ -7059,7 +7149,11 @@ function planOnCheckpointFinish(curExam, r, curWeakFromExam) {
       : `Kelemahan terdeteksi: ${allWeakTitles.slice(0, 4).join(', ')}`)
     : `Skor ${pct}% — lanjutkan penguatan dan ulasan berkala.`;
   planCfg.phases = planCfg.phases || {};
-  planCfg.phases[dayNo] = { at: Date.now(), pct, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, sectionScores, summary };
+  const patternEvidence = { ...(sameDaySnap?.patternEvidence || {}) };
+  if (curExam.pack.mode === 'SKD') {
+    const current = {}; skdTryoutSkillScores(curExam, current); Object.assign(patternEvidence, current);
+  }
+  planCfg.phases[dayNo] = { at: Date.now(), pct, patternEvidence, weakGroups: mergedGroups, weakIds: mergedIds, dkIds: mergedDkIds, dkTotal: mergedDkTotal, masteredIds: mergedMasteredIds, weakSubs: mergedSubs, parts, sectionScores, summary };
   store.set(PLAN_KEY, planCfg);
 
   // Hapus cache soal drill fase setelah checkpoint agar digenerate ulang mengikuti kelemahan terbaru
@@ -7409,6 +7503,11 @@ function lessonRecordPlanning(L) {
   (planCfg.reviewed ||= {})[day + ':' + L.t.id] = Date.now();
   planTouchDay(day, { topicId: L.t.id });
 }
+function planDisplayCount(key, fallback) {
+  const draft = activeExamSummary(s => s.pack.key === key);
+  const last = results[key]?.last || results[key]?.best;
+  return draft?.total || (last?.max > 0 ? last.max / 5 : fallback);
+}
 function planDayOpen(no) {
   if (!planCfg) return;
   const days = planBuild(planCfg), day = days[no - 1];
@@ -7418,16 +7517,22 @@ function planDayOpen(no) {
   let rows = '', cta = '', note = '';
   if (day.kind !== 'learn') {
     const desc = day.kind === 'diagnostic'
-      ? 'Tes pemetaan awal untuk menemukan kelemahan sub-topik Anda. Setelah selesai, jadwal belajar berikutnya langsung disesuaikan.'
+      ? 'Tes awal memilih pola yang beragam dari seluruh kompetensi. Pola yang belum teruji bukan berarti dikuasai atau lemah; pola tersebut dirotasi pada evaluasi berikutnya. Jadwal belajar mengikuti hasil Anda.'
       : day.kind === 'final'
         ? 'Try Out Final untuk menguji seluruh hasil perbaikan Anda serta menentukan opsi tambah waktu atau selesai.'
         : `Evaluasi ulang setelah belajar Hari ${day.phaseFrom}–${day.phaseTo}. Jika masih ada materi lemah, fase berikutnya fokus ke sisa kelemahan itu.`;
-    note = `<p class="mt-2 text-xs leading-relaxed text-slate-600">${desc}</p>${day.kind === 'diagnostic' || day.kind === 'retest' ? planDiagRuleHTML('day') : ''}`;
+    const tested = new Set();
+    if (planCfg.test !== 'SKB') {
+      for (const snap of Object.values(planCfg.phases || {})) for (const rows of Object.values(snap.patternEvidence || {})) for (const [id] of rows) tested.add(id);
+      for (const run of skdCoverageRuns().filter(r => r.date >= planCfg.at)) for (const rows of Object.values(run.patternResults || {})) for (const [id] of rows) tested.add(id);
+    }
+    const coverage = planCfg.test !== 'SKB' ? `<p class="mt-2 text-xs">Pola SKD terukur sejak awal Planning: <b>${tested.size}/${skdPatterns.entries.length}</b> · Belum terukur bukan berarti dikuasai.</p>` : '';
+    note = `<p class="mt-2 text-xs leading-relaxed text-slate-600">${desc}</p>${coverage}${day.kind === 'diagnostic' || day.kind === 'retest' ? planDiagRuleHTML('day') : ''}`;
     if (planCfg.test === 'GABUNG') {
       const skdK = combinedKey(planCfg, day.no, 'SKD'), skbK = combinedKey(planCfg, day.no, 'SKB');
       const hasSkb = planHasSkbBank(planCfg), short = hasSkb ? skbMeta('SKB_' + planCfg.cat).short : '';
       rows = planPackRow(skdK, day.kind === 'diagnostic' ? 'Tes Diagnostik SKD' : day.kind === 'final' ? 'Final Try Out SKD Lengkap' : 'Test Ulang SKD',
-        day.kind === 'final' ? '110 soal · 100 menit' : `${day.kind === 'diagnostic' ? 45 : 60} soal proporsional TWK · TIU · TKP`, p.rec, 'SKD')
+        `${planDisplayCount(skdK, day.kind === 'retest' ? PLAN_RETEST_N : PLAN_DIAG_N)} soal · TWK, TIU, TKP`, p.rec, 'SKD')
         + (hasSkb ? `<div class="mt-2"></div>` + planPackRow(skbK, day.kind === 'diagnostic' ? `Tes Diagnostik SKB ${short}` : day.kind === 'final' ? `Final SKB ${short}` : `Test Ulang SKB ${short}`,
           day.kind === 'final' && planCfg.cat === 'AUDITOR' ? '100 soal CAT teknis · 90 menit' : 'Mengukur penguasaan materi formasi', p.skbRec, 'SKB') : '');
       const activeKey = !p.rec ? skdK : (hasSkb && !p.skbRec ? skbK : skdK);
@@ -7441,7 +7546,7 @@ function planDayOpen(no) {
       const skbMax = planCfg.test === 'SKB' ? bankLen(skbField) : 0;
       const auditorFinal = day.kind === 'final' && skbField === 'SKB_AUDITOR';
       const cnt = planCfg.test === 'SKD'
-        ? (day.kind === 'diagnostic' ? 45 : day.kind === 'retest' ? 60 : 110)
+        ? (planDisplayCount(day.packKey, day.kind === 'retest' ? PLAN_RETEST_N : PLAN_DIAG_N))
         : Math.min(day.kind === 'diagnostic' ? 30 : day.kind === 'retest' ? 45 : auditorFinal ? 100 : 50, skbMax || 50);
       rows = planPackRow(day.packKey, `${day.label} · ${gName}`, `${cnt} soal${auditorFinal ? ' CAT teknis · 90 menit' : ''}`, p.rec, day.kind === 'diagnostic' ? 'DIAGNOSTIK' : day.kind === 'final' ? 'FINAL TRY OUT' : 'TEST ULANG');
       const actSnap = activeExamSummary(s => s.pack.key === day.packKey);
@@ -8545,7 +8650,7 @@ function profileTopics(scope) {
 }
 
 const isSkdHistory = run => /^SKD_(FULL|TWK|TIU|TKP)$/.test(run?.group) &&
-  (!run.packKey?.startsWith('PLAN-') || run.max === 550) && validTimestamp(run.date) &&
+  (!run.packKey?.startsWith('PLAN-') || run.max === 550 && !run.planningDiagnostic) && validTimestamp(run.date) &&
   run.max > 0 && Number.isFinite(run.score) && run.score >= 0 && run.score <= run.max;
 function skdTryoutRuns() {
   const runs = examHistory.filter(isSkdHistory);
@@ -8573,6 +8678,12 @@ function skdTryoutRuns() {
     runs.push(row);
   }
   return runs.sort((a, b) => a.date - b.date);
+}
+
+// Diagnostik memberi bukti pola, tetapi tidak dihitung pada tren skor CAT.
+function skdCoverageRuns() {
+  return [...skdTryoutRuns(), ...examHistory.filter(r => r.planningDiagnostic && r.patternResults && validTimestamp(r.date))]
+    .sort((a,b) => a.date - b.date);
 }
 
 function skdSectionSeries(cat, runs) {
@@ -8697,6 +8808,7 @@ function skdPatternPools(cat) {
     pools.get(pattern.id).push(q);
   }
   activeBank(bucket).forEach(include);
+  MATERI.filter(t => t.group === cat).forEach(t => t.coverageStudy?.forEach(st => st.quiz.forEach(include)));
   for (const set of TRIK_THEMES['TRIK_' + cat]?.sets || []) set.questions.forEach(include);
   if (cat === 'TIU') activeBank('TIU_PENGAYAAN').forEach(include);
   if (cat === 'TIU') MATERI.filter(t => t.theme === 'Pola TIU').forEach(t => {
@@ -8740,7 +8852,7 @@ function skdPatternHistory(cat, runs) {
 
 function skdPatternLink(pattern) {
   return '#/materi/' + encodeURIComponent(pattern.topicId) +
-    (Number.isInteger(pattern.chapter) ? '/subbab-' + pattern.chapter : '');
+    (Number.isInteger(pattern.chapter) && !window.CPNSSkdCoverage?.studies[pattern.id] ? '/subbab-' + pattern.chapter : '');
 }
 
 function questionPatternHTML(q, currentLesson = null) {
@@ -8921,7 +9033,7 @@ function renderSkdInsights(section = '') {
   renderMapping('SKD', section);
 }
 
-function skdMappingBranches(runs = skdTryoutRuns()) {
+function skdMappingBranches(runs = skdCoverageRuns()) {
   const counts = new Map();
   for (const q of planQIndex().values()) {
     if (!['TWK', 'TIU', 'TKP'].includes(q.category) || archivedQuestions.has(q.id) || q.pendingReview) continue;
@@ -9333,11 +9445,15 @@ function startWeakness(scope, number) {
   }, { instant: true });
 }
 
-function startPatternPractice(id) {
+function startPatternPractice(id, material = false) {
   const pattern = skdPatterns.get(id);
   if (!pattern) return;
   const fresh = (skdPatternPools(pattern.cat).get(id) || []).filter(q => !seenBefore(q));
-  const qs = selectQuestions(shuffle(fresh), 5);
+  const exercises = window.CPNSSkdCoverage?.studies[id]?.quiz || [];
+  const quizKeys = new Set(exercises.map(questions.key));
+  const freshQuiz = exercises.filter(q => !seenBefore(q));
+  const qs = material ? selectQuestions(freshQuiz.length ? freshQuiz : exercises, exercises.length)
+    : selectQuestions([...freshQuiz, ...shuffle(fresh.filter(q => !quizKeys.has(questions.key(q))))], 5);
   if (!qs.length) { toast('Soal baru untuk pola ini belum tersedia. Kamu bisa membuka materi terkait.'); return; }
   for (const selector of ['#dlg-pack-detail', '#dlg-profile']) {
     const dialog = $(selector);
@@ -9345,7 +9461,7 @@ function startPatternPractice(id) {
   }
   startExam({
     key: 'FOKUS-POLA-' + id, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', adaptive: true,
-    preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: '#/kelemahan/' + pattern.cat,
+    preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: material ? '#/materi/' + pattern.topicId : '#/kelemahan/' + pattern.cat,
     noSave: true, noHistory: true, minutes: 0, title: 'Latihan · ' + pattern.title,
     compose: qs.length + ' soal baru dari pola ini', questions: qs
   }, { instant: true });
@@ -9354,7 +9470,7 @@ function startPatternPractice(id) {
 function openPatternMistakes(id) {
   const pattern = skdPatterns.get(id);
   if (!pattern) return;
-  const { history } = skdPatternHistory(pattern.cat, skdTryoutRuns());
+  const { history } = skdPatternHistory(pattern.cat, skdCoverageRuns());
   const rows = skdPatternPreviousIssues(pattern.cat, history).get(id);
   if (!rows?.length) return;
   const d = planDlg('dlg-pattern-mistakes');
@@ -9441,14 +9557,16 @@ function saveExamHistory(r, snap = null) {
   if (exam.pack.measureDay || exam.pack.skillReview) return;
   const group = exam.pack.kind === 'FULL' ? 'SKD_FULL'
     : exam.pack.skbBucket || (/^(?:SKD_(?:TWK|TIU|TKP)|SKB_)/.test(exam.pack.group) ? exam.pack.group : '');
-  if (!group || (!r.answered && !isScoredTryout(exam.pack)) || exam.pack.adaptive || exam.pack.noHistory) return;
+  if (!group || (!r.answered && !isScoredTryout(exam.pack) && !exam.pack.plan) || exam.pack.adaptive || exam.pack.noHistory) return;
   const cur = snap || buildResultSnapshot(r, exam.pack);
   const date = cur.date, parts = { ...r.sum, ...tiuScores() };
   const patternResults = {};
-  const skills = exam.pack.mode === 'SKD' && isScoredTryout(exam.pack) ? skdTryoutSkillScores(exam, patternResults) : null;
+  const planningDiagnostic = exam.pack.mode === 'SKD' && exam.pack.plan && ['diagnostic','retest'].includes(exam.pack.planPhase);
+  const skills = exam.pack.mode === 'SKD' && (isScoredTryout(exam.pack) || planningDiagnostic) ? skdTryoutSkillScores(exam, patternResults) : null;
   examHistory = progressTools.trimTryoutSkills([...examHistory, {
     id: cur.sessionId || progressId(), date, group,
     packKey: exam.pack.key, packTitle: exam.pack.title,
+    ...(planningDiagnostic ? { planningDiagnostic: true } : {}),
     score: r.total, max: r.max, parts, weak: cur.weak, weakComplete: cur.weakComplete,
     correct: cur.correct, wrong: cur.wrong, empty: cur.empty, elapsed: cur.elapsed,
     ...(skills ? { skills, patternResults } : {}),

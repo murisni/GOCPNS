@@ -95,6 +95,8 @@
           archive.set(q.id, 'panjang-opsi');
           continue;
         }
+        // Variasi penguatan ditulis per pola dan dibatasi pada indeks yang diperiksa.
+        if (q.coverage2026 === 'variant') continue;
         const plain = !q.img && !q.svg && q.options.every(o => !o.includes('<svg'));
         const template = plain && pattern(q);
         if (!template || !/\d/.test(q.q)) continue;

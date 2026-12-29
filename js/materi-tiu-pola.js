@@ -29,6 +29,7 @@
     </table>`;
   }
 
+  const variantRegistry = new Map();
   function add(group, slug, title, sub, entries, { finalPatternCount = entries.length, extension = false, enrichment = false } = {}) {
     const topicId = 'pola-tiu-' + slug;
     const patterns = entries.map(([name, title, rule, formula, variant, questionSub = sub, quizSize = 2], index) => {
@@ -52,6 +53,7 @@
           studyHint
         };
       };
+      variantRegistry.set(kind, { make, variant, extension, quizSize });
       const worked = variant(0);
       const quiz = [make(1), make(2), ...Array.from({ length: quizSize - 2 }, (_, i) => make(9 + i))];
       return { kind: 'core', title, cue: rule, formula, example: make(0, worked), steps: worked.steps, quiz,
@@ -84,5 +86,5 @@
     if (extension) window.registerCPNSQuestions({ packId: topicId + '-tambahan', bucket: 'TIU_PENGAYAAN', questions: patterns.flatMap(pattern => pattern.extra) });
   }
 
-  window.CPNSTiuPola = { add, answers, number, ways, sequenceTableHtml };
+  window.CPNSTiuPola = { add, answers, number, ways, sequenceTableHtml, variantRegistry };
 })();

@@ -73,21 +73,31 @@
     ['laporan dipublikasikan', 'naskah telah diperiksa', 'pemberitahuan untuk pembaca terbit'],
     ['peminjaman diperpanjang', 'buku belum dipesan anggota lain', 'tanggal baru tercatat'],
     ['pesanan diteruskan', 'alamat tujuan sudah diverifikasi', 'jadwal pengantaran tampil'],
-    ['akses ruang diberikan', 'izin kunjungan terdaftar', 'pemohon menerima kode pintu']
+    ['akses ruang diberikan', 'izin kunjungan terdaftar', 'pemohon menerima kode pintu'],
+    ['mesin boleh dijalankan','pemeriksaan keselamatan selesai','operator mencatat kesiapan'],
+    ['permintaan diproses','identitas pemohon sah','status permintaan tampil'],
+    ['surat diterbitkan','pejabat memberi persetujuan','arsip digital diperbarui'],
+    ['bahan boleh digunakan','hasil uji mutu memenuhi standar','pengawas mencatat hasil']
   ];
   const members = [
     ['petugas loket','anggota tim verifikasi'], ['pengelola katalog','pemegang kartu khusus'],
     ['peserta orientasi','penerima sertifikat'], ['anggota koperasi','pengurus unit keuangan'],
     ['pemohon layanan','pengguna mesin antrean'], ['penguji internal','pegawai bersertifikat'],
     ['relawan desa','peserta pelatihan daring'], ['pengurus gudang','anggota tim pemeriksa'],
-    ['pemeriksa fasilitas','petugas terdaftar']
+    ['pemeriksa fasilitas','petugas terdaftar'],
+    ['peserta pelatihan','anggota kelompok belajar'],['petugas gudang','pemegang izin akses'],
+    ['anggota panitia','pengguna ruang rapat'],['pengelola data','penerima mandat']
   ];
   const tasks = [
     ['Arsip','Barang','Cetak','Data','Entri','Foto'], ['Gudang','Humas','Izin','Jadwal','Katalog','Loket'],
     ['Memo','Nota','Otorisasi','Pajak','Rapat','Surat'], ['Tiket','Unggah','Verifikasi','Wawancara','Audit','Bukti'],
     ['Kas','Terima','Dokumen','Mutasi','Label','Uji'], ['Saring','Bagi','Hitung','Cap','Salin','Kirim'],
     ['Kunci','Atur','Terbit','Buka','Umum','Validasi'], ['Terima','Sisir','Bungkus','Serah','Beri kode','Catat'],
-    ['Cetak ulang','Pustaka','Jilid','Distribusi','Simpan','Pindai']
+    ['Cetak ulang','Pustaka','Jilid','Distribusi','Simpan','Pindai'],
+    ['Rancang','Periksa','Susun','Terbitkan','Arsipkan','Laporkan'],
+    ['Ambil','Timbang','Kemas','Kirim','Segel','Terima'],
+    ['Daftar','Uji','Validasi','Umumkan','Dokumentasi','Sunting'],
+    ['Siapkan','Audit','Telaah','Setujui','Salin','Laporkan']
   ];
 
   add('Verbal', 'logika-lanjutan', 'Logika dan Penjadwalan Lanjutan', 'Verbal - Silogisme', [
