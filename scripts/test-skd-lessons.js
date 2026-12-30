@@ -10,14 +10,14 @@ const empty = () => null;
 const storage = new Map();
 const elements = new Map();
 const createElement = () => ({
-  dataset: {}, querySelector: empty, setAttribute: noop, removeAttribute: noop,
+  dataset: {}, querySelector: empty, querySelectorAll: () => [], setAttribute: noop, removeAttribute: noop,
   remove() { elements.delete('#' + this.id); },
   listeners: new Map(),
   addEventListener(name, handler) { this.listeners.set(name, handler); },
   classList: { add: noop, remove: noop, contains: () => false }
 });
 const sandbox = {
-  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop, getSelection: empty, scrollTo: noop,
+  assert, console, setTimeout: noop, clearTimeout: noop, addEventListener: noop, removeEventListener: noop, getSelection: empty, scrollTo: noop,
   localStorage: {
     getItem: key => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
@@ -29,7 +29,7 @@ const sandbox = {
     getElementById: id => elements.get('#' + id) || null,
     createElement,
     head: { appendChild: noop },
-    body: { appendChild: el => elements.set('#' + el.id, el) },
+    body: { appendChild: el => elements.set('#' + el.id, el), classList: { add: noop, remove: noop, contains: () => false } },
     documentElement: { classList: { toggle: noop, add: noop, remove: noop }, setAttribute: noop }
   },
   location: { hash: '#/materi', origin: 'http://localhost', protocol: 'http:' },
@@ -146,6 +146,51 @@ vm.runInContext(`
   console.log('Cakupan SKD: 276 pola, masing-masing minimal lima TO, diagnostik dan rotasi pola, serta materi terpisah lolos.');
 })()
 `,context,{filename:'test-cakupan-skd-2026'});
+
+vm.runInContext(`
+(() => {
+  const reserved = new Set(reservedFinalKeys());
+  const idsIn = html => [...html.matchAll(/data-rkp-pattern="([^"]+)"/g)].map(match => match[1]);
+  const all = [];
+  for (const cat of ['TWK', 'TIU', 'TKP']) {
+    const topics = skdSummary.catalog(cat);
+    assert.deepEqual(topics.map(t => t.id), skdStudy.syllabus[cat].map(([id]) => id));
+    const ids = topics.flatMap(t => t.patterns.map(p => p.id));
+    all.push(...ids);
+    assert.deepEqual([...ids].sort(), skdPatterns.entries.filter(p => p.cat === cat).map(p => p.id).sort());
+    assert.deepEqual(idsIn(skdSummary.screen(cat)), ids);
+    assert.deepEqual(idsIn(skdSummary.printDocument(cat).html), ids);
+    for (const topic of topics) {
+      const doc = skdSummary.printDocument(cat, { skill: topic.id });
+      assert.deepEqual(idsIn(doc.html), topic.patterns.map(p => p.id));
+      assert.ok(!doc.html.includes('<button') && doc.title.includes(topic.title));
+      for (const pattern of topic.patterns) {
+        const { q } = skdSummary.examples(cat).get(pattern.id);
+        assert.equal(skdPatterns.of(q)?.id, pattern.id);
+        assert.ok(questions.valid(q) && kisi2026.inScope(q, 'SKD_' + cat) && !reserved.has(questions.key(q)));
+        assert.ok(q.explanation, q.id);
+      }
+    }
+  }
+  const full = skdSummary.printDocument('ALL');
+  assert.deepEqual(idsIn(full.html), all);
+  assert.equal(new Set(all).size, skdPatterns.entries.length);
+  const deret = skdSummary.printDocument('TIU', { skill: 'deret' }).html;
+  assert.match(deret, /tiu-index-table/);
+  assert.match(deret, /tiu-pola-kotak-angka-jumlah-konstan/);
+  assert.match(deret, /<svg[ >]/);
+  assert.match(deret, /tiu-deret-jumlah-ke-suku/);
+  const serial = skdSummary.printDocument('TIU', { skill: 'serial' }).html;
+  assert.match(serial, /Periksa empat perubahan/);
+  assert.match(serial, /kotak ganjil biru dan genap merah/);
+  const uud = skdSummary.printDocument('TWK', { moduleId: 'twk-uud-lengkap' });
+  assert.deepEqual(idsIn(uud.html), all.filter(id => skdPatterns.get(id).topicId === 'twk-uud-lengkap'));
+  assert.equal(skdSummary.printDocument('TIU', { moduleId: 'pola-tiu-spasial' }), null);
+  GocpnsRangkuman.printPatterns('TIU', { skill: 'deret' });
+  assert.equal(document.getElementById('rk-print-sheet').innerHTML, deret);
+  console.log('Rangkuman SKD: 21 topik, 276 pola dan contoh terpetakan. Cetak subtes, topik, materi UUD, dan SKD lengkap lolos.');
+})()
+`, context, { filename: 'test-rangkuman-pola-skd' });
 
 vm.runInContext(`
 (() => {

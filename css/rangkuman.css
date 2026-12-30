@@ -792,6 +792,54 @@ html.dark body:not(.rk-printing) .rkv-seq-n.ans { background: #064e3b !important
 html.dark body:not(.rk-printing) .rkv-fig { background: #ffffff !important; } /* agar SVG/diagram tetap tajam & mudah dibaca */
 
 /* ---------- Print / Save as PDF Mode ---------- */
+.rkp-screen {
+  margin-bottom: 1rem;
+  color: var(--ui-ink, #172033);
+}
+.rkp-screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: .65rem;
+}
+.rkp-screen-head h2 { font-size: 1rem; font-weight: 800; }
+.rkp-screen-head p { font-size: .82rem; color: var(--ui-muted, #475569); }
+.rkp-screen-topic {
+  margin-bottom: .45rem;
+  border: 1px solid var(--ui-line, #cbd5e1);
+  border-radius: .75rem;
+  background: var(--ui-panel, #fff);
+}
+.rkp-screen-topic > summary, .rkp-screen-pattern > summary {
+  padding: .68rem .8rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rkp-screen-topic > summary span { margin-left: .5rem; color: var(--ui-muted, #475569); font-size: .78rem; }
+.rkp-topic-print { margin: 0 .75rem .45rem; }
+.rkp-screen-pattern { margin: 0 .75rem; border-top: 1px solid var(--ui-line, #cbd5e1); }
+.rkp-screen-pattern > summary { font-weight: 650; font-size: .88rem; padding-inline: 0; }
+.rkp-screen .rkp-example { padding: .25rem .15rem; font-size: .88rem; }
+.rkp-link { display: inline-block; padding: .55rem 0; text-decoration: underline; font-weight: 700; }
+.rkp-ink { display: flex; align-items: center; gap: .45rem; margin: .75rem 0; cursor: pointer; }
+.rkp-example p, .rkp-example ol { margin: .25em 0; }
+.rkp-text { white-space: pre-line; overflow-wrap: anywhere; }
+.rkp-options { list-style: none; padding: 0; }
+.rkp-options li {
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr);
+  align-items: start;
+  overflow-wrap: anywhere;
+  padding-block: .1em;
+}
+.rkp-options small { font-size: .85em; }
+.rkp-options .rkp-answer { font-weight: 700; }
+.rkp-steps { padding-inline-start: 1.4em; list-style: decimal; }
+.rkp-diagram svg, .rkp-example img { max-width: 100%; height: auto; vertical-align: middle; }
+.rkp-example img, .rkp-diagram svg { object-fit: contain; }
+
 @page rangkuman {
   size: A4 portrait;
   margin: 9mm 9mm 11mm;
@@ -851,6 +899,26 @@ html.dark body:not(.rk-printing) .rkv-fig { background: #ffffff !important; } /*
     text-align: center;
   }
   .rkv-page-break { break-before: page; page-break-before: always; }
+
+  .rkp-print { font: 10pt/1.34 system-ui, sans-serif; }
+  .rkp-print h2 {
+    margin: 6pt 0 4pt;
+    border-bottom: 1pt solid #475569;
+    font-size: 13pt;
+    font-weight: 800;
+    break-after: avoid-page;
+  }
+  .rkp-print-pattern { break-inside: avoid-page; padding: 4pt 0; border-bottom: .5pt solid #cbd5e1; }
+  .rkp-print h3 { font-size: 11pt; font-weight: 800; margin: 0 0 2pt; break-after: avoid-page; }
+  .rkp-print .rkp-diagram svg, .rkp-print .rkp-text img { max-height: 33mm !important; }
+  .rkp-print .rkp-options img { max-height: 15mm !important; }
+  .rkp-print .tiu-index-wrap { overflow: visible; }
+  .rkp-print :is(.tiu-index-table, .tiu-sequence-table) { margin: 3pt 0; border-collapse: collapse; }
+  .rkp-print :is(.tiu-index-table, .tiu-sequence-table) :is(th, td) {
+    padding: 1pt 4pt;
+    border: .5pt solid #64748b;
+    text-align: center;
+  }
 
   #rk-print-sheet .rkv-hero { break-inside: avoid; page-break-inside: avoid; margin-bottom: 8px; padding: 8px 10px; }
   #rk-print-sheet .rkv-hero-imgwrap img { max-height: 110px; }

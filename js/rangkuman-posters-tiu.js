@@ -473,7 +473,7 @@
           ${card(44, 1306, 1102, 294, '#64748b', 'PEMISAHAN NON KISI-KISI · KECUKUPAN DATA (PERNYATAAN 1 &amp; 2)',
             lines(72, 1378, [
               '• Istilah Kecukupan Data tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026.',
-              '• Seluruh 70 butir latihan Kecukupan Data telah dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).',
+              '• Latihan Kecukupan Data telah dipisahkan ke menu Non Kisi-Kisi (#/non-kisi).',
               '• Poster resmi ini berfokus pada Perbandingan Kuantitatif 2 dan 3 data (P vs Q atau P, Q, R).'
             ], { fz: 14, lh: 34, color: '#334155', fw: 700 }), { bg: '#f8fafc' })}
         `;
@@ -680,7 +680,7 @@
       materi: 'Diagram Venn',
       title: 'TIU 07 · Diagram Venn (2 &amp; 3 Himpunan)',
       desc: 'Visual Venn 2 & 3 himpunan ("tepat dua"). Permutasi, kombinasi, dan peluang dipisahkan ke Non Kisi-Kisi.',
-      filename: 'GOCPNS-TIU-07-Venn-Permutasi-Kombinasi-Peluang',
+      filename: 'GOCPNS-TIU-07-Diagram-Venn',
       svg: () => {
         const body = `
           ${card(44, 174, 540, 412, '#047857', 'DIAGRAM VENN 2 HIMPUNAN (ISI TENGAH DULU!)',
@@ -986,7 +986,7 @@
       materi: 'Figural (Serial, Analogi, Matriks)',
       title: 'TIU 10 · Figural Resmi (Serial, Analogi Gambar &amp; Matriks 3×3)',
       desc: 'Checklist 5 elemen visual, gambar rotasi 45°/90°/180°, pencerminan & matriks XOR (jaring kubus, dadu & Odd One Out di Non Kisi-Kisi).',
-      filename: 'GOCPNS-TIU-11-Figural-Matriks-Kubus',
+      filename: 'GOCPNS-TIU-11-Figural-Matriks',
       svg: () => {
         const body = `
           ${card(44, 174, 1102, 168, '#4338ca', 'CHECKLIST 5 LANGKAH SOAL GAMBAR (URUT DARI TERMUDAH!)',

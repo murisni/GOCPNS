@@ -1,9 +1,6 @@
 /* ==========================================================================
-   Engine Rangkuman Visual GOCPNS (v2 — 18 Poster Per-Materi + Ekspor Massal!)
-   - Mode: ✨ Rangkuman Visual (panah lompatan SVG!), 🖼️ Poster Dinding (18),
-           📚 Semua Bab Detail (legacy accordion)
-   - Unduh PDF massal per kategori: TIU (11), TWK (6), TKP (1), SKD Lengkap (18)
-   - Zero external deps, 100% offline PWA safe!
+   Rangkuman GOCPNS: Topik & Pola SKD, Rangkuman Visual, Poster Dinding,
+   dan Bab Detail. Cetak A4 di browser serta unduh poster secara luring.
    ========================================================================== */
 (function () {
   const FONT = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
@@ -28,9 +25,9 @@
   ].find(p => p.id === id);
 
   const state = {
-    mode: 'visual',          // 'visual' | 'posters' | 'legacy'
+    mode: 'patterns',        // 'patterns' | 'visual' | 'posters' | 'legacy'
     posterFilter: 'ALL',     // 'ALL' | 'TIU' | 'TWK' | 'TKP'
-    exportTarget: 'TIU',     // 'TWK' | 'TIU' | 'TKP' | 'DERET' | 'ALL_POSTERS' | 'ALL_HTML'
+    exportTarget: 'TIU',     // 'TWK' | 'TIU' | 'TKP' | 'DERET' | 'ALL'
     exportLayout: 'normal'   // 'normal' | 'poster' | 'bw'
   };
 
@@ -464,13 +461,13 @@
       <div class="rkv-hero ${activeGroup.toLowerCase()}">
         <div>
           <span class="rkv-hero-tag">${all.length} POSTER DINDING PER-MATERI · ISO A4/A3</span>
-          <h2 class="rkv-hero-title">Poster Lengkap Per-Materi: Gambar Cara Jawab + Soal + Trik Cepat!</h2>
-          <p class="rkv-hero-desc">Setiap materi punya poster sendiri (termasuk <b>1 Super Poster All-in-One 18 Pola Deret Angka</b> dengan panah lompatan SVG!). Klik satu tombol untuk mengunduh <b>SEMUA PDF sekaligus</b> per kategori.</p>
+          <h2 class="rkv-hero-title">Poster Ringkas untuk Belajar</h2>
+          <p class="rkv-hero-desc">Lembar visual berisi rumus, contoh dan trik pilihan. Untuk daftar pola yang lengkap, buka Topik &amp; Pola.</p>
           <div class="rkv-bulk-row">
             <button type="button" class="rkv-bulk-btn tiu" onclick="window.GocpnsRangkuman.downloadGroupPdf('TIU')">📄 Unduh SEMUA TIU (${tiuN} hal.)</button>
             <button type="button" class="rkv-bulk-btn twk" onclick="window.GocpnsRangkuman.downloadGroupPdf('TWK')">📄 Unduh SEMUA TWK (${twkN} hal.)</button>
             <button type="button" class="rkv-bulk-btn tkp" onclick="window.GocpnsRangkuman.downloadGroupPdf('TKP')">📄 Poster TKP (${tkpN} hal.)</button>
-            <button type="button" class="rkv-bulk-btn all" onclick="window.GocpnsRangkuman.downloadAllPostersPdf()">📦 SEMUA SKD (${all.length} hal.)</button>
+            <button type="button" class="rkv-bulk-btn all" onclick="window.GocpnsRangkuman.downloadAllPostersPdf()">📦 Semua Poster (${all.length} hal.)</button>
           </div>
         </div>
         <div class="rkv-hero-imgwrap"><img src="${esc(banner)}" alt="${esc(bannerAlt)}"></div>
@@ -503,10 +500,9 @@
     const totalN = getAllPosters().length;
     return `
       <div class="rkv-bar">
-        <div class="rkv-modes" role="tablist" aria-label="Pilih tampilan rangkuman">
-          <button type="button" class="rkv-mode-btn ${tone}${state.mode === 'visual' ? ' on' : ''}" onclick="window.GocpnsRangkuman.setMode('visual')">✨ Rangkuman Visual</button>
-          <button type="button" class="rkv-mode-btn ${tone}${state.mode === 'posters' ? ' on' : ''}" onclick="window.GocpnsRangkuman.setMode('posters')">🖼️ Poster Dinding (${totalN})</button>
-          <button type="button" class="rkv-mode-btn ${tone}${state.mode === 'legacy' ? ' on' : ''}" onclick="window.GocpnsRangkuman.setMode('legacy')">📚 Semua Bab Detail</button>
+        <div class="rkv-modes" role="group" aria-label="Pilih tampilan rangkuman">
+          ${[['patterns', 'Topik &amp; Pola'], ['visual', 'Rangkuman Visual'], ['posters', `Poster Dinding (${totalN})`], ['legacy', 'Bab Detail']]
+            .map(([id, label]) => `<button type="button" class="rkv-mode-btn ${tone}${state.mode === id ? ' on' : ''}" aria-pressed="${state.mode === id}" onclick="window.GocpnsRangkuman.setMode('${id}')">${label}</button>`).join('')}
         </div>
         <button type="button" class="rkv-print-cta" onclick="window.GocpnsRangkuman.openExport('${grp}')">🖨️ Cetak / Unduh PDF</button>
       </div>`;
@@ -687,19 +683,24 @@
     return sheet;
   }
 
-  function printHtmlContent(html, layout = 'normal') {
+  function printHtmlContent(html, layout = 'normal', title = '') {
+    if (document.body.classList.contains('rk-printing')) return;
     const sheet = ensurePrintSheet();
+    const originalTitle = document.title;
+    if (title) document.title = title;
     sheet.dataset.printMode = layout;
     sheet.innerHTML = html;
     document.body.classList.add('rk-printing');
     const clean = () => {
       document.body.classList.remove('rk-printing');
+      if (title && document.title === title) document.title = originalTitle;
+      sheet.innerHTML = '';
       window.removeEventListener('afterprint', clean);
     };
     window.addEventListener('afterprint', clean);
     const images = [...sheet.querySelectorAll('img')];
     images.forEach(img => { img.loading = 'eager'; });
-    Promise.allSettled(images.map(img => img.decode())).then(() => {
+    Promise.allSettled(images.map(img => Promise.resolve().then(() => img.decode?.()))).then(() => {
       if (!document.body.classList.contains('rk-printing')) { clean(); return; }
       try { window.print(); } catch (e) { clean(); notify('Gunakan Ctrl+P / menu Cetak browser.'); }
     });
@@ -786,16 +787,37 @@
 
   function paintExportDialog() {
     const dlg = ensureExportDialog();
+    if (state.mode === 'patterns') {
+      const groups = ['TWK', 'TIU', 'TKP', 'ALL'];
+      dlg.innerHTML = `<div class="modal-box rkv-dlg-box">
+        <div class="flex items-start justify-between gap-2">
+          <div><h3 class="text-lg font-black">Cetak Topik &amp; Pola SKD</h3>
+            <p class="text-sm">Pilih printer atau <b>Simpan sebagai PDF</b> pada dialog cetak.</p></div>
+          <button type="button" class="btn btn-circle btn-ghost btn-sm" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button>
+        </div>
+        <div class="rkv-opt-grid">
+          ${groups.map(cat => {
+            const topics = skdSummary.catalog(cat);
+            const label = cat === 'ALL' ? 'Semua SKD' : cat;
+            const selected = state.exportTarget === cat;
+            return `<button type="button" class="rkv-choice${selected ? ' on' : ''}" aria-pressed="${selected}" onclick="GocpnsRangkuman.setExport('exportTarget','${cat}')"><b>${label}</b><small>${topics.length} topik · ${topics.reduce((n, t) => n + t.patterns.length, 0)} pola</small></button>`;
+          }).join('')}
+        </div>
+        <label class="rkp-ink"><input type="checkbox" ${state.exportLayout === 'bw' ? 'checked' : ''} onchange="GocpnsRangkuman.setExport('exportLayout', this.checked ? 'bw' : 'normal')"> Hemat tinta</label>
+        <div class="rkv-exp-acts"><button type="button" class="rkv-exp-btn main" onclick="GocpnsRangkuman.execPrint()">Cetak / Simpan PDF A4</button></div>
+      </div><form method="dialog" class="modal-backdrop"><button aria-label="Tutup">tutup</button></form>`;
+      return;
+    }
     const all = getAllPosters();
     const tiuN = all.filter(p => p.group === 'TIU').length;
     const twkN = all.filter(p => p.group === 'TWK').length;
     const tkpN = all.filter(p => p.group === 'TKP').length;
     const targets = [
-      ['TIU', `SEMUA Poster TIU (${tiuN} hal.)`, 'Deret Master + seluruh materi TIU'],
+      ['TIU', `Kumpulan Poster TIU (${tiuN} hal.)`, 'Deret Master dan topik pilihan TIU'],
       ['TWK', `SEMUA Poster TWK (${twkN} hal.)`, 'Pasal 28 &amp; 29, UUD, Pancasila, EYD V'],
       ['TKP', `Poster TKP Ringkas (${tkpN} hal.)`, 'Tangga skor 5 &amp; checklist modern'],
-      ['ALL', `SEMUA SKD (${all.length} hal.!)`, 'Gabungan lengkap TWK + TIU + TKP'],
-      ['DERET', 'Super Poster Deret (1 hal.)', 'Semua 18 pola deret dalam 1 lembar']
+      ['ALL', `Semua Poster SKD (${all.length} hal.)`, 'Kumpulan poster TWK, TIU, dan TKP'],
+      ['DERET', 'Super Poster Deret (1 hal.)', '18 pola deret pilihan dalam 1 lembar']
     ];
     const layouts = [
       ['normal', 'A4 Lega', 'Teks lebih besar'],
@@ -863,9 +885,8 @@
       return;
     }
     if (legacyEl) legacyEl.hidden = true;
-    const body = state.mode === 'posters'
-      ? renderPosterHub(currentGroup)
-      : renderVisualDoc(DATA()[currentGroup]);
+    const render = { patterns: skdSummary.screen, posters: renderPosterHub, visual: group => renderVisualDoc(DATA()[group]) };
+    const body = render[state.mode](currentGroup);
     slot.innerHTML = bar + body;
   }
 
@@ -877,7 +898,6 @@
     mount(grp, opts = {}) {
       currentGroup = grp;
       if (opts.mode) state.mode = opts.mode;
-      else if (!['visual', 'posters', 'legacy'].includes(state.mode)) state.mode = 'visual';
       if (state.mode === 'posters') state.posterFilter = grp;
       paintActive();
     },
@@ -887,6 +907,16 @@
       paintActive();
       const scr = document.getElementById('rk-scroll');
       if (scr) scr.scrollTop = 0;
+    },
+    expandPattern(details) {
+      if (!details.open) return;
+      const slot = details.querySelector('[data-rkp-example]');
+      const pattern = skdPatterns.get(details.dataset.rkpPattern);
+      if (pattern && slot && !slot.firstChild) slot.innerHTML = skdSummary.workedExample(pattern);
+    },
+    printPatterns(group, scope, layout) {
+      const doc = skdSummary.printDocument(group, scope);
+      if (doc) printHtmlContent(doc.html, layout, doc.title);
     },
     openPosterHub(grp) {
       state.mode = 'posters';
@@ -940,6 +970,10 @@
     },
     execPrint() {
       document.getElementById('dlg-rk-export')?.close?.();
+      if (state.mode === 'patterns') {
+        this.printPatterns(state.exportTarget, {}, state.exportLayout === 'bw' ? 'bw' : 'normal');
+        return;
+      }
       printHtmlContent(buildPrintHtml(state.exportTarget), state.exportLayout);
     },
     execPrintPosters() {

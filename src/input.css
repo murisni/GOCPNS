@@ -714,7 +714,7 @@
 
 /* ---------- Cetak / Print PDF Rangkuman & Laporan Diktat ---------- */
 @media print {
-  body > *:not(#rangkuman):not(#dlg-kemen[open]) { display: none !important; }
+  body:not(.rk-printing) > *:not(#rangkuman):not(#dlg-kemen[open]) { display: none !important; }
   #rangkuman { position: static !important; inset: auto !important; overflow: visible !important; height: auto !important; background: #fff !important; color: #000 !important; }
   #rangkuman .lx-top .lx-x, #rangkuman .rk-tools, #rangkuman .rkg-search-wrap, #rangkuman .rkg-toc, #rangkuman .rkg-tabs, #rangkuman .rkg-chap-acts, #rangkuman .rk-read-row, #rangkuman .rk-sum-read, #rangkuman .rk-bm-btn, #rangkuman .lx-btn { display: none !important; }
   #rangkuman .lx-body { overflow: visible !important; }

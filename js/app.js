@@ -5739,6 +5739,7 @@ function rkOpen(id, chapter, restoreScroll = 0) {
     <div class="lx-body" id="rk-scroll"><div class="lx-wrap">
       <p class="rk-intro">Semua materi, rumus, studi kasus, dan contoh soal beserta cara mengerjakannya ada di sini. Ketuk judul untuk membuka atau klik <b>Tandai hafal</b> di kanan judul (<b id="rk-read-counter">${readN}/${n}</b> bagian ditandai hafal).</p>
       ${globalCta}
+      ${t.group !== 'SKB' && !kisi2026.isNonKisiTopic(t) ? skdSummary.screen(t.group, t.id) : ''}
       <div class="rk-tools"><button type="button" class="rk-tool" onclick="App.rangkumanToggle(true)">Buka semua</button><button type="button" class="rk-tool" onclick="App.rangkumanToggle(false)">Tutup semua</button><button type="button" class="rk-tool" id="rk-read-btn" aria-pressed="false" onclick="App.rangkumanToggleReadOnly(this)">✓ Sudah hafal (<span id="rk-read-pill-n">${readN}</span>)</button><button type="button" class="rk-tool" id="rk-unread-btn" aria-pressed="false" onclick="App.rangkumanToggleUnread(this)">Belum hafal saja</button><button type="button" class="rk-tool" onclick="App.rangkumanPrint()">🖨️ Cetak / PDF</button></div>
       ${rkBody(t)}
       <button type="button" class="lx-btn lx-ghost mt-4" onclick="App.rangkumanClose()">Tutup rangkuman</button>
@@ -5807,7 +5808,7 @@ function rkOpenGlobal(group = 'TWK', restoreScroll = 0) {
   const hasVisual = Boolean(window.GocpnsRangkuman && window.GocpnsRangkuman.supports(grp));
   el.innerHTML = `
     <div class="lx-top"><button type="button" class="lx-x" onclick="App.rangkumanClose()" aria-label="Tutup rangkuman">${icon('x', 'h-6 w-6')}</button>
-      <div class="rk-head"><div class="rk-kicker">${isSkbMode ? 'RANGKUMAN GLOBAL SKB' : 'RANGKUMAN GLOBAL SKD'}</div><div class="rk-title">${esc(meta.title)} · ${topics.length} Topik (${totalParts} Bagian)</div></div></div>
+      <div class="rk-head"><div class="rk-kicker">${isSkbMode ? 'RANGKUMAN GLOBAL SKB' : 'RANGKUMAN GLOBAL SKD'}</div><div class="rk-title">${esc(meta.title)}</div></div></div>
     <div class="lx-body" id="rk-scroll"><div class="lx-wrap">
       <div class="rkg-tabs" role="tablist" aria-label="Pilih Rangkuman Global">${tabs}</div>
       ${hasVisual ? '<div id="rkv-mount"></div>' : ''}
@@ -5964,11 +5965,12 @@ const rangkumanApi = {
     el.hidden = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
-  rangkumanGoTopic(id) {
+  rangkumanGoTopic(id, patternId) {
     rkClose(true);
     if (lesson) lessonClose(true);
     try { if (history.state && (history.state.rk || history.state.lx)) history.replaceState(null, ''); } catch (e) { /* abaikan */ }
-    go('#/materi/' + encodeURIComponent(id));
+    const pattern = skdPatterns.get(patternId);
+    go(pattern?.topicId === id ? skdPatternLink(pattern) : '#/materi/' + encodeURIComponent(id));
   },
   rangkumanFilter(val) {
     const root = $('#rangkuman'); if (!root) return;
