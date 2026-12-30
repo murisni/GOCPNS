@@ -918,6 +918,12 @@
       const doc = skdSummary.printDocument(group, scope);
       if (doc) printHtmlContent(doc.html, layout, doc.title);
     },
+    printWeakPatterns(patterns) {
+      const doc = skdSummary.wallDocument(patterns);
+      if (!doc) return;
+      doc.used.forEach(markSeen);
+      printHtmlContent(doc.html, 'normal', doc.title);
+    },
     openPosterHub(grp) {
       state.mode = 'posters';
       state.posterFilter = grp || 'ALL';

@@ -910,6 +910,16 @@ html.dark body:not(.rk-printing) .rkv-fig { background: #ffffff !important; } /*
   }
   .rkp-print-pattern { break-inside: avoid-page; padding: 4pt 0; border-bottom: .5pt solid #cbd5e1; }
   .rkp-print h3 { font-size: 11pt; font-weight: 800; margin: 0 0 2pt; break-after: avoid-page; }
+  .rkp-wall { font-size: 13pt; }
+  .rkp-wall header { border-bottom: 2pt solid #244a38; padding: 5pt 0 10pt; margin-bottom: 12pt; }
+  .rkp-wall header p { color: #244a38; font-weight: 700; }
+  .rkp-wall h1 { font-size: 24pt; line-height: 1.16; font-weight: 850; }
+  .rkp-wall h2 { margin-top: 11pt; }
+  .rkp-wall p, .rkp-wall .rkp-steps { margin: 5pt 0; }
+  .rkp-wall-rule { border-left: 2pt solid #244a38; padding-left: 8pt; }
+  .rkp-wall footer { margin-top: 14pt; padding-top: 7pt; border-top: .75pt solid #64748b; font-size: 10pt; }
+  .rkp-wall-drill h1 { font-size: 18pt; font-weight: 800; }
+  .rkp-wall-drill h2 img { max-height: 15mm; }
   .rkp-print .rkp-diagram svg, .rkp-print .rkp-text img { max-height: 33mm !important; }
   .rkp-print .rkp-options img { max-height: 15mm !important; }
   .rkp-print .tiu-index-wrap { overflow: visible; }

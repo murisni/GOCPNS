@@ -37,7 +37,7 @@ function inMeasureBank(q) {
   return measureIds.has(questions.resolve(q.id)) || measurePatterns.has(measureFingerprint(q));
 }
 const AUDITOR_MEASURE_KEY = 'SKB-UKUR-AUDITOR-2026-1';
-const timedMeasurement = pack => Boolean(pack?.measureDay || pack?.auditorMeasure);
+const timedMeasurement = pack => Boolean(pack?.measureDay || pack?.auditorMeasure || pack?.blindSkd);
 
 function auditorMeasurePack() {
   const pool = (BANK.SKB_AUDITOR || []).filter(q => q.auditorMeasureOnly && q.measureOnly && !q.pendingReview &&
@@ -100,7 +100,7 @@ function prepareMeasureCycle(at = Date.now()) {
   }
   const pools = Object.fromEntries(Object.keys(progressTools.blueprint).map(c => {
     const bucket = 'SKD_' + c;
-    const dedicated = (BANK[bucket] || []).filter(q => q.measureOnly && questions.valid(q) && !inMeasureBank(q) && kisi2026.inScope(q, bucket));
+    const dedicated = (BANK[bucket] || []).filter(q => q.measureOnly && !q.blindSkd && questions.valid(q) && !inMeasureBank(q) && kisi2026.inScope(q, bucket));
     const general = advancedSkdPool(bucket).filter(q => !q.tiuPatternTryout);
     return [c, dedicated.concat(general).filter(q => !q.casePattern && isPlanningSkdQuestion(q))];
   }));

@@ -192,6 +192,73 @@ vm.runInContext(`
 })()
 `, context, { filename: 'test-rangkuman-pola-skd' });
 
+vm.runInContext(String.raw`
+(() => {
+  const pack = skdBlindTest.pack();
+  assert.equal(pack.questions.length, 110);
+  assert.equal(pack.minutes, 100);
+  const available = [...planQIndex().values()].filter(q => !q.blindSkd);
+  const normalKeys = new Set(available.map(questions.key));
+  const skills = new Set();
+  assert.equal(new Set(pack.questions.map(questions.key)).size, 110);
+  for (const [cat, quota] of Object.entries(FULL_MIX)) {
+    const items = pack.questions.filter(q => q.category === cat);
+    assert.equal(items.length, quota);
+    const lengthClues = items.filter(q => {
+      const lengths = q.options.map(text => text.length);
+      return lengths[q.ans] === Math.max(...lengths) && new Set(lengths).size > 1;
+    });
+    if (cat === 'TKP' || cat === 'TWK') assert.ok(lengthClues.length <= Math.ceil(quota * .4), cat + ' isyarat dari panjang opsi');
+    for (const q of items) {
+      const pattern = skdPatterns.of(q);
+      assert.ok(pattern?.cat === cat && kisi2026.inScope(q, 'SKD_' + cat) && questions.valid(q), q.id);
+      assert.equal(pattern.topicId, q.materiId);
+      skills.add(pattern.skill);
+      assert.ok(q.measureOnly && !isActiveQuestion(q) && !normalKeys.has(questions.key(q)), q.id);
+      assert.ok(q.explanation.length > 40, q.id);
+      assert.doesNotMatch(q.explanation, /(?:jawaban|opsi|pilihan)\s*:?\s+[A-E]\b/i);
+      const reordered = orderQuestionOptions(q, [4, 3, 0, 1, 2]);
+      assert.equal(reordered.ans, 2);
+      if (cat === 'TKP') {
+        const contrast = skdStudy.feedback(reordered, reordered.scores.indexOf(4)).comparison;
+        assert.ok(contrast.includes(q.reasons[0]) && contrast.includes(q.reasons[1]), q.id);
+      }
+      if (cat === 'TWK') assert.match(q.source, /^https:\/\//);
+      if (cat === 'TIU') assert.ok(q.solutionSteps.length >= 2, q.id);
+    }
+  }
+  assert.equal(skills.size, 21);
+  for (const [type, quota] of Object.entries(TIU_MIX)) assert.equal(pack.questions.filter(q => tiuType(q) === type).length, quota);
+  const cycle = prepareMeasureCycle(Date.now());
+  assert.ok(cycle.state);
+  assert.ok(Object.values(cycle.state.forms).flat().every(id => !id.startsWith('UKUR-SKD-')));
+  assert.ok(Object.keys(FULL_MIX).every(cat => interleaveTryoutPool('SKD_' + cat).every(q => !q.blindSkd)));
+  const pattern = skdPatterns.get('tiu-deret-jumlah-ke-suku');
+  const wall = skdSummary.wallDocument([pattern]);
+  assert.match(wall.html, /Contoh terbimbing[\s\S]+Latihan mandiri[\s\S]+Kunci latihan mandiri/);
+  const before = new Map(wall.used.map(q => [q, seenKeys.has(questions.key(q))]));
+  try {
+    wall.used.forEach(q => seenKeys.add(questions.key(q)));
+    const recheck = patternRecheckPack(pattern.id);
+    assert.ok(recheck.questions.length >= 3 && recheck.questions.length <= 5);
+    assert.ok(recheck.questions.every(q => skdPatterns.of(q)?.id === pattern.id && !seenBefore(q) && !q.blindSkd));
+    const scores = recheck.questions.map(q => [pattern.id, q.id, 5]);
+    const max = scores.length * 5, evidence = {
+      id: 'test-pdf-recheck', date: Date.now(), group: 'SKD_TIU', packKey: recheck.key, patternRecheck: pattern.id,
+      score: max, max, skills: { TIU: { [pattern.skill]: [max, max, 0] } }, patternResults: { TIU: scores }
+    };
+    const restored = Auth.testMerge({ [HISTORY_KEY]: [evidence] }, {})[HISTORY_KEY][0];
+    assert.equal(restored.patternRecheck, pattern.id);
+    assert.equal(isSkdHistory(restored), false);
+    const { history } = skdPatternHistory('TIU', [restored]);
+    assert.match(patternRecheckEvidence(history.get(pattern.id).sessions), /Uji ulang terakhir/);
+    assert.equal(patternRecheckOutcome(20, 25), 'Target uji ulang tercapai');
+    assert.equal(patternRecheckOutcome(15, 15), 'Bukti masih terbatas');
+  } finally { for (const [q, visited] of before) if (!visited) seenKeys.delete(questions.key(q)); }
+  console.log('Tes Ukur: 110 soal terpisah, 21 topik, opsi dan pembahasan tervalidasi. PDF pengingat dan soal baru uji ulang terpisah.');
+})()
+`, context, { filename: 'test-tes-ukur-dan-pengingat' });
+
 vm.runInContext(`
 (() => {
   const preview = packsFor('SKD_FULL', { preview: true });

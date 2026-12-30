@@ -115,5 +115,55 @@ const skdSummary = (() => {
     return { title, html };
   }
 
-  return { catalog, examples, screen, workedExample, printDocument };
+  function freshForPattern(pattern) {
+    const worked = examples(pattern.cat).get(pattern.id)?.q;
+    const exclude = worked ? questions.key(worked) : '';
+    return (skdPatternPools(pattern.cat).get(pattern.id) || [])
+      .filter(q => !seenBefore(q) && questions.key(q) !== exclude);
+  }
+
+  function wallDocument(patterns) {
+    const title = 'GOCPNS – Pengingat Pola SKD';
+    const used = [];
+    const exercises = [];
+    const format = (q, value) => questionText(q, formatOptionReferences(q, value));
+    const diagram = q => q.svg ? `<div class="rkp-diagram">${q.svg}</div>` : '';
+    const cards = patterns.slice(0, 3).map((pattern, i) => {
+      const example = examples(pattern.cat).get(pattern.id);
+      if (!example) return '';
+      const { q, rule, formula } = example;
+      used.push(q);
+      const fresh = freshForPattern(pattern);
+      // Sisakan sedikitnya tiga soal untuk uji ulang di aplikasi.
+      if (fresh.length > 3) {
+        used.push(fresh[0]);
+        exercises.push({ pattern, q: fresh[0] });
+      }
+      const parent = skdStudy.syllabus[pattern.cat].find(([id]) => id === pattern.skill)?.[1];
+      const steps = q.solutionSteps?.length ? q.solutionSteps : [q.explanation];
+      const contrast = q.scoreContrast || q.reasons?.[q.scores.indexOf(4)];
+      return `<section class="rkp-wall${i ? ' rkv-page-break' : ''}" data-rkp-pattern="${escText(pattern.id)}">
+        <header><p>${pattern.cat} · ${escText(parent)}</p><h1>${escText(pattern.title)}</h1></header>
+        <h2>Ingat saat mengerjakan</h2><p>${format(q, rule || skdStudy.nextStep[pattern.skill])}</p>
+        ${formula ? `<p class="rkp-wall-rule">${format(q, formula)}</p>` : ''}
+        <h2>Contoh terbimbing</h2><div class="rkp-text">${escQ(q)}</div>${diagram(q)}
+        <p><b>${q.category === 'TKP' ? 'Respons +5' : 'Jawaban'}</b> · ${escO(q.options[q.ans], q)}</p>
+        <ol class="rkp-steps">${steps.map(step => `<li>${format(q, step)}</li>`).join('')}</ol>
+        ${q.category === 'TKP' && contrast && !q.explanation.includes(contrast) ? `<p><b>Bedakan dari +4</b> · ${format(q, contrast)}</p>` : ''}
+        <footer>Sesudah belajar, buka GOCPNS → Kelemahan → Uji ulang pola.</footer>
+      </section>`;
+    }).join('');
+    if (!cards) return null;
+    const drill = exercises.length ? `<section class="rkp-wall-drill rkv-page-break"><h1>Latihan mandiri</h1>
+      ${exercises.map(({ pattern, q }, i) => `<article class="rkp-print-pattern">
+        <h2>${i + 1}. ${escText(pattern.title)}</h2><div class="rkp-text">${escQ(q)}</div>${diagram(q)}
+        <ol class="rkp-options">${q.options.map((option, j) => `<li><b>${LETTERS[j]}.</b><span>${escO(option, q)}</span></li>`).join('')}</ol>
+      </article>`).join('')}
+      </section><section class="rkp-wall-drill rkv-page-break"><h1>Kunci latihan mandiri</h1>
+      ${exercises.map(({ q }, i) => `<article class="rkp-print-pattern"><h2>${i + 1}. ${LETTERS[q.ans]} · ${escO(q.options[q.ans], q)}</h2><p>${format(q, q.explanation)}</p></article>`).join('')}
+      </section>` : '';
+    return { title, html: `<main class="rkp-print">${cards}${drill}</main>`, used };
+  }
+
+  return { catalog, examples, screen, workedExample, printDocument, freshForPattern, wallDocument };
 })();

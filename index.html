@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/app.css?v=184">
   <link rel="stylesheet" href="css/profile.css?v=178">
   <link rel="stylesheet" href="css/study-ui.css?v=178">
-  <link rel="stylesheet" href="css/rangkuman.css?v=184">
+  <link rel="stylesheet" href="css/rangkuman.css?v=185">
   <link rel="stylesheet" href="css/materi-visual.css?v=154">
 </head>
 <body class="min-h-dvh font-sans antialiased">
@@ -156,8 +156,8 @@
   <script src="js/dedupe_v35.js?v=40"></script>
   <script src="js/study-content-v43.js?v=43"></script>
   <script src="js/config.js?v=100"></script>
-  <script src="js/progress-tools.js?v=180"></script>
-  <script src="js/auth.js?v=183"></script>
+  <script src="js/progress-tools.js?v=185"></script>
+  <script src="js/auth.js?v=185"></script>
   <script src="js/panduan_skd.js?v=136"></script>
   <script src="js/materi-inti-skd.js?v=90"></script>
   <script src="js/materi-inti-twk.js?v=88"></script>
@@ -216,7 +216,7 @@
   <script src="js/pola-tiu-spasial.js?v=157"></script>
   <script src="js/trik-tiu.js?v=181"></script>
   <script src="js/trik-twk.js?v=176"></script>
-  <script src="js/app-progress.js?v=178"></script>
+  <script src="js/app-progress.js?v=185"></script>
   <script src="js/rangkuman-data-twk.js?v=174"></script>
   <script src="js/rangkuman-data-tiu.js?v=161"></script>
   <script src="js/rangkuman-data-tkp.js?v=145"></script>
@@ -224,13 +224,13 @@
   <script src="js/rangkuman-posters-tiu.js?v=184"></script>
   <script src="js/rangkuman-posters-twk.js?v=174"></script>
   <script src="js/rangkuman-posters-tkp.js?v=145"></script>
-  <script src="js/rangkuman-visual.js?v=184"></script>
+  <script src="js/rangkuman-visual.js?v=185"></script>
   <script src="db/skd/twk-terapan.js?v=147"></script>
   <script src="db/skd/twk-penguatan.js?v=174"></script>
   <script src="js/materi-twk-terapan.js?v=174"></script>
   <script src="db/skd/kasus-prioritas.js?v=147"></script>
   <script src="db/skd/revisi-skd.js?v=147"></script>
-  <script src="js/skd-study.js?v=181"></script>
+  <script src="js/skd-study.js?v=185"></script>
   <script src="js/materi-visual.js?v=174"></script>
   <script src="js/skd-pattern-assignments.js?v=183"></script>
   <script src="js/skd-patterns.js?v=181"></script>
@@ -238,8 +238,12 @@
   <script src="js/tiu-visual.js?v=180"></script>
   <script src="js/skd-coverage-packs.js?v=182"></script>
   <script src="js/skd-tryout-rotation.js?v=183"></script>
-  <script src="js/rangkuman-pola-skd.js?v=184"></script>
-  <script src="js/app.js?v=184"></script>
+  <script src="db/skd/db_skd_tes_ukur_twk.js?v=185"></script>
+  <script src="db/skd/db_skd_tes_ukur_tiu.js?v=185"></script>
+  <script src="db/skd/db_skd_tes_ukur_tkp.js?v=185"></script>
+  <script src="js/rangkuman-pola-skd.js?v=185"></script>
+  <script src="js/skd-tes-ukur.js?v=185"></script>
+  <script src="js/app.js?v=185"></script>
   <script src="js/kemen_suite.js?v=161"></script>
   <script src="js/notif_v37.js?v=148"></script>
 
@@ -293,7 +297,7 @@
       dlg.addEventListener('close', function () { tunda(3); });   // ditutup lewat tombol/latar -> jangan muncul lagi 3 hari
       window.addEventListener('appinstalled', function () { evt = null; btn.hidden = true; if (dlg.open) dlg.close(); });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=184').catch(function () {}); });
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=185').catch(function () {}); });
       }
     })();
   </script>

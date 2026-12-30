@@ -11,7 +11,7 @@
     'cpns_custom_packs_v2', 'cpns_tombstones_v1', 'cpns_materi_favorites_v1',
     'cpns_trik_progress_v1',
     window.CPNSProgress.measureKey, window.CPNSProgress.reviewKey,
-    window.CPNSProgress.logKey, 'cpns_daily_log_reset_at'
+    window.CPNSProgress.logKey, 'cpns_daily_log_reset_at', 'cpns_skd_tes_ukur_mula_v1'
   ];
   const dict = value => value && typeof value === 'object' && !Array.isArray(value);
   const records = value => Object.entries(value || {}).filter(([key]) => !['__proto__', 'constructor', 'prototype'].includes(key));
@@ -218,6 +218,9 @@
           novel: Number.isFinite(item.novel) ? item.novel : 0 };
         if (typeof item.packKey === 'string' && item.packKey.length < 160) entry.packKey = item.packKey;
         if (item.planningDiagnostic === true && item.group === 'SKD_FULL' && entry.packKey?.startsWith('PLAN-')) entry.planningDiagnostic = true;
+        if (item.blindSkd === true && item.group === 'SKD_FULL' && /^TES-UKUR-SKD-\d{4}-\d+$/.test(entry.packKey || '')) entry.blindSkd = true;
+        if (typeof item.patternRecheck === 'string' && /^[a-z0-9-]{1,100}$/.test(item.patternRecheck) &&
+          entry.packKey === 'UJI-POLA-' + item.patternRecheck) entry.patternRecheck = item.patternRecheck;
         if (typeof item.packTitle === 'string' && item.packTitle.length < 160) entry.packTitle = item.packTitle;
         if (weak) {
           entry.weak = weak;
@@ -317,6 +320,11 @@
       cpns_tombstones_v1: tombstones
     };
     const logKey = window.CPNSProgress.logKey;
+    const blindLockKey = 'cpns_skd_tes_ukur_mula_v1';
+    const blindLock = [a[blindLockKey], b[blindLockKey]]
+      .filter(value => Number.isFinite(value?.at) && value.deadlineAt === value.at + window.CPNSProgress.minutes * 60000)
+      .sort((x, y) => x.at - y.at)[0];
+    if (blindLock) out[blindLockKey] = blindLock;
     const resetLogAt = Math.max(Number(a.cpns_daily_log_reset_at) || 0, Number(b.cpns_daily_log_reset_at) || 0);
     mergeStudy(a,b,out,resetLogAt);
     if (resetLogAt || Array.isArray(a[logKey]) || Array.isArray(b[logKey])) {

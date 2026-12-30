@@ -206,10 +206,10 @@ const skdStudy = (() => {
       explanation = rest.length && (compared.length || contrast)
         ? `<details class="ui-hint"><summary>Lihat ${rest.length} opsi lainnya</summary><div class="ui-hint-panel space-y-1.5">${rest.join('')}</div></details>`
         : rest.join('');
-    } else if (q.tiuExtraGroup && q.solutionSteps?.length) {
+    } else if ((q.tiuExtraGroup || q.blindSkd && q.category === 'TIU') && q.solutionSteps?.length) {
       explanation = q.solutionSteps.map(step => {
         const [label, ...body] = formatOptionReferences(q, step).split(' — ');
-        return `<p><b>${escText(label)}</b> · ${questionText(q, body.join(' — '))}</p>`;
+        return body.length ? `<p><b>${escText(label)}</b> · ${questionText(q, body.join(' — '))}</p>` : `<p>${questionText(q, label)}</p>`;
       }).join('');
     } else {
       const full = lines.length > 1 ? lines.map(line => `<p>${questionText(q, line)}</p>`).join('') : questionText(q, text);
@@ -220,5 +220,5 @@ const skdStudy = (() => {
     return { comparison: compared.filter(index => !pairIndices.includes(index)).map(choice).join('') + contrast,
       guide: show ? guidance(q, skill) : '', explanation: explanation + twkReasons(q, compared) };
   }
-  return { lesson, drill, feedback, syllabus, twkReasons };
+  return { lesson, drill, feedback, syllabus, twkReasons, nextStep };
 })();

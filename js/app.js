@@ -1160,6 +1160,7 @@ function trikAllWrongPack(group) {
 }
 
 function findPack(key, { preview = false } = {}) {
+  if (key === skdBlindTest.key) return skdBlindTest.pack();
   if (key === AUDITOR_MEASURE_KEY) return auditorMeasurePack();
   if (key.startsWith('FOKUS-')) return skdStudy.drill(key);
   const separator = key.indexOf('-');
@@ -3013,6 +3014,8 @@ function resolveResultWeak(packKey, snap, { allowHistory = true, fallbackDate = 
   return Array.isArray(match?.weak) ? match.weak : null;
 }
 function sessionModeInfo(h) {
+  if (h?.blindSkd) return ['Tes Ukur SKD', ''];
+  if (h?.patternRecheck) return ['Uji ulang pola', ''];
   if (h && independentTryout(h)) return ['CAT Ketat', ''];
   if (h?.assisted) return ['Berbantuan', ' is-practice'];
   if (h?.strict) return ['CAT Ketat (ulang pola)', ' is-practice'];
@@ -3303,7 +3306,7 @@ function openPackDetail(key, sessionId = null) {
   </details>` : '';
   renderResultDetailModal({
     title: pack.title, max, display: snapshot, best: r.best, parts, weak, isFull, dateLbl, modeLbl,
-    attempts: r.attempts, field, packKey: key, runsHtml, recordedParts: sameAttempt ? legacyMatch.parts : null,
+    attempts: r.attempts, field, packKey: pack.blindSkd ? null : key, runsHtml, recordedParts: sameAttempt ? legacyMatch.parts : null,
     patternRun: historyMatch?.patternResults ? historyMatch : display
   });
 }
@@ -3330,7 +3333,7 @@ function openHistoryDetail(sessionId) {
     parts: hasScoreParts(h.parts) ? h.parts : null,
     weak: Array.isArray(h.weak) ? h.weak : null,
     isFull, dateLbl, modeLbl, attempts: 0, field,
-    packKey: pack ? h.packKey : null, runsHtml
+    packKey: pack && !pack.blindSkd ? h.packKey : null, runsHtml, patternRun: h
   });
 }
 
@@ -3462,6 +3465,7 @@ function renderSkd() {
       ${packs.length ? `<div class="mt-2.5 flex items-center gap-3"><div class="lx-track !h-2.5"><div class="lx-fill" style="width:${pct}%"></div></div><span class="shrink-0 text-xs font-bold text-slate-600">${nDone} dari ${packs.length} paket</span></div>` : ''}
       ${skdRkRow}
     </div>
+    ${ui.skdTab === 'SKD_FULL' ? skdBlindTest.card() : ''}
     ${renderSkdCoverageSeries(ui.skdTab, drafts)}
     ${hotsCard}
     ${enrichment.length ? `<details class="study-guide mb-4">
@@ -7467,6 +7471,7 @@ function renderPlanning() {
       ${dailyFocusHTML({ standalone: true })}
       ${body}
       ${measureCardHTML()}
+      ${planCfg?.test !== 'SKB' ? skdBlindTest.card() : ''}
       ${skillReviewCardHTML()}
       <div class="progress-context-actions">${dailyReportButton()}
         <button type="button" class="btn btn-outline btn-sm" onclick="App.openQuestionReports()">Laporan soal (${questionReports().length})</button>
@@ -8175,6 +8180,11 @@ function restoreExamFromDraft(opts = {}) {
       rebuilt.push(Object.assign(q, { no: rebuilt.length + 1 }));
     }
   });
+  if (d.pack.blindSkd && (replaced.size || !skdBlindTest.draftIsValid(d, rebuilt))) {
+    clearExamDraft(d.pack.key);
+    toast('Naskah tes ukur berubah. Sesi ini tidak bisa dilanjutkan sebagai pengukuran.');
+    return false;
+  }
   if (!rebuilt.length) { clearExamDraft(d.pack.key); return false; }
   if (rebuilt.length < d.qs.length) toast('Soal yang keluar dari bank aktif dilewati. Sesi ini dihitung sebagai latihan.');
   const pickIdx = (arr, defVal) => keepIndices.map(k => (!replaced.has(k) && Array.isArray(arr) && k < arr.length ? arr[k] : defVal));
@@ -8216,6 +8226,11 @@ function restoreExamFromDraft(opts = {}) {
 function startExam(pack, opts = {}) {
   if (!pack || !Array.isArray(pack.questions) || !pack.questions.length) return false;
   if (pack.questions.some(q => q.pendingReview)) { toast('Soal sedang ditinjau. Pilih paket aktif.'); return false; }
+  if (pack.questions.some(q => q.blindSkd) && !pack.blindSkd) return false;
+  if (pack.blindSkd) {
+    pack = skdBlindTest.start(pack);
+    if (!pack) { toast('Tes ukur ini sudah pernah dibuka atau tidak tersedia.'); return false; }
+  }
   if (!timedMeasurement(pack) && pack.questions.some(q => q.measureOnly || inMeasureBank(q))) { toast('Sebagian soal dicadangkan untuk pengukuran. Pilih paket lain.'); return false; }
   if (skdTryoutRotation.supports(pack) && !pack.questions.every(skdTryoutRotation.eligible)) {
     toast('Isi paket sudah berubah. Buka paket kembali untuk mengambil soal sesuai kisi-kisi.');
@@ -8462,9 +8477,10 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     Object.values(window.CPNSAuditorTI.sources).some(([, url]) => q.source === url);
   const source = typeof q.source === 'string' && (
     auditorReference || q.source === kisi2026.skdSource || q.source === 'https://jdih.dpr.go.id/index/uu1945' || q.source.startsWith('https://jdih.lkpp.go.id/') ||
-    (q.hotsBatch === SKD_2026_BATCH && /^https:\/\/(data-jdih\.menpan\.go\.id|jdih\.dpr\.go\.id|peraturan\.bpk\.go\.id|setneg\.go\.id|ejaan\.kemendikdasmen\.go\.id|aclc\.kpk\.go\.id)\//.test(q.source))
+    ((q.hotsBatch === SKD_2026_BATCH || q.blindSkd) && /^https:\/\/(data-jdih\.menpan\.go\.id|jdih\.dpr\.go\.id|peraturan\.bpk\.go\.id|setneg\.go\.id|ejaan\.kemendikdasmen\.go\.id|aclc\.kpk\.go\.id)\//.test(q.source))
   ) ? q.source : '';
   const { comparison, guide, explanation } = skdStudy.feedback(q, chosen, isDk);
+  const strategy = q.trick || skdStudy.nextStep[skdPatterns.of(q)?.skill];
   return `
   <div class="overflow-hidden rounded-2xl border border-base-300 fade-in">
     <div class="ui-feedback-heading ${cls}" role="status">
@@ -8472,7 +8488,7 @@ function feedbackHtml(q, chosen, isDk = false, react = false) {
     </div>
     ${patternHtml}
     <div class="grid gap-3 bg-base-200/50 p-3 text-[0.95rem] sm:p-4 md:grid-cols-2">
-      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${questionText(q, formatOptionReferences(q, q.trick)) || '—'}${guide}</div></div>
+      <div class="min-w-0 rounded-xl bg-amber-50 p-3.5 ring-1 ring-amber-200"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-amber-900">${icon('bolt', 'h-4 w-4')} Cara cepat</div><div class="break-words leading-relaxed">${q.trick || !guide ? questionText(q, formatOptionReferences(q, strategy)) : ''}${guide}</div></div>
       <div class="min-w-0 rounded-xl bg-base-100 p-3.5 ring-1 ring-base-300"><div class="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-primary">${icon('bulb', 'h-4 w-4')} Pembahasan</div><div class="space-y-1.5 break-words leading-relaxed">${comparison}${explanation || '—'}</div></div>
     </div>
     ${source ? `<p class="px-3 text-xs"><a class="link link-primary" href="${esc(source)}" target="_blank" rel="noopener">${source.startsWith('https://jdih.lkpp.go.id/') ? 'Rujukan resmi · JDIH LKPP' : 'Rujukan resmi'}</a></p>` : ''}
@@ -8534,14 +8550,14 @@ function paintQuestion(react = false) {
     <div class="flex flex-1 flex-col gap-4 p-4 sm:p-6">
       <div class="ui-question-meta">
         <b>Soal ${q.no}/${exam.qs.length}</b>
-        <span>${catLabel} · ${esc(MateriVisual.clean(q.sub))}</span>
+        <span>${catLabel}${exam.pack.blindSkd && !exam.finished ? '' : ' · ' + esc(MateriVisual.clean(q.sub))}</span>
         <span id="x-pace">${paceHtml()}</span>
         ${exam.finished && q.category === 'TIU' && exam.spent[exam.idx] ? `<small>Waktu ${fmtClock(exam.spent[exam.idx])}</small>` : ''}
         <details class="ui-question-tools">
           <summary aria-label="Alat soal">${icon('dots', 'h-5 w-5')}</summary>
           <div>
-            <button type="button" onclick="App.toggleBookmarkCurrent()">${icon('bookmark', 'h-4 w-4')} ${bmOn ? 'Batal simpan' : 'Simpan soal'}</button>
-            <button type="button" onclick="this.closest('details').open=false; App.openQuestionReport()">${icon('flag', 'h-4 w-4')} Lapor soal</button>
+            ${exam.pack.blindSkd && !exam.finished ? '' : `<button type="button" onclick="App.toggleBookmarkCurrent()">${icon('bookmark', 'h-4 w-4')} ${bmOn ? 'Batal simpan' : 'Simpan soal'}</button>
+            <button type="button" onclick="this.closest('details').open=false; App.openQuestionReport()">${icon('flag', 'h-4 w-4')} Lapor soal</button>`}
             ${exam.finished ? '' : `${isTrikPack(exam.pack) ? '' : `<button type="button" onclick="App.clearAnswer()" ${chosen === null && !isDk ? 'disabled' : ''}>${icon('trash', 'h-4 w-4')} Hapus pilihan</button>`}
               <button type="button" onclick="App.toggleStrikeTools()" aria-pressed="${!!exam.showStrike}">${icon('sliders', 'h-4 w-4')} ${exam.showStrike ? 'Sembunyikan alat coret' : 'Coret opsi'}</button>`}
             <small>${rule}</small>
@@ -8799,7 +8815,7 @@ function profileTopics(scope) {
   return [...counts.values()].sort((a, b) => b.weight - a.weight || b.count - a.count);
 }
 
-const isSkdHistory = run => /^SKD_(FULL|TWK|TIU|TKP)$/.test(run?.group) &&
+const isSkdHistory = run => /^SKD_(FULL|TWK|TIU|TKP)$/.test(run?.group) && !run.blindSkd && !run.patternRecheck && run.packKey !== skdBlindTest.key &&
   (!run.packKey?.startsWith('PLAN-') || run.max === 550 && !run.planningDiagnostic) && validTimestamp(run.date) &&
   run.max > 0 && Number.isFinite(run.score) && run.score >= 0 && run.score <= run.max;
 function skdTryoutRuns() {
@@ -8834,7 +8850,7 @@ function skdTryoutRuns() {
 
 // Diagnostik memberi bukti pola, tetapi tidak dihitung pada tren skor CAT.
 function skdCoverageRuns() {
-  return [...skdTryoutRuns(), ...examHistory.filter(r => r.planningDiagnostic && r.patternResults && validTimestamp(r.date))]
+  return [...skdTryoutRuns(), ...examHistory.filter(r => (r.planningDiagnostic || r.blindSkd || r.patternRecheck) && r.patternResults && validTimestamp(r.date))]
     .sort((a,b) => a.date - b.date);
 }
 
@@ -9136,9 +9152,11 @@ function skdPatternDetails(topic, cat, catalog, history, notes, unattributed) {
           ${pattern.fresh ? `<button type="button" class="btn btn-primary" data-pattern-id="${escText(pattern.id)}" onclick="App.startPatternPractice(this.dataset.patternId)">Latih soal baru (${pattern.fresh})</button>`
             : '<small>Soal baru belum tersedia</small>'}
           ${priorIssues ? `<button type="button" class="btn ui-package-result" data-pattern-id="${escText(pattern.id)}" onclick="App.openPatternMistakes(this.dataset.patternId)">Tinjau catatan (${priorIssues})</button>` : ''}
+          ${status.key === 'weak' || seen?.sessions.some(session => session.run.patternRecheck) ? patternRecheckActions(pattern.id) : ''}
         </div>
+        ${patternRecheckEvidence(seen?.sessions)}
         ${seen ? `<details class="pf-pattern-sessions">
-          <summary>Riwayat pada Tryout (${seen.sessions.length})</summary>
+          <summary>Riwayat pengerjaan (${seen.sessions.length})</summary>
           ${seen.sessions.slice().reverse().map(({ run, result }) => `
             <button type="button" class="link link-primary" data-session-id="${escText(run.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)">
               ${esc(run.packTitle || (run.group === 'SKD_FULL' ? 'SKD lengkap' : 'Khusus ' + cat))} · ${esc(profileStamp.format(run.date))}
@@ -9189,7 +9207,7 @@ function renderSkdInsights(section = '') {
 function skdMappingBranches(runs = skdCoverageRuns()) {
   const counts = new Map();
   for (const q of planQIndex().values()) {
-    if (!['TWK', 'TIU', 'TKP'].includes(q.category) || archivedQuestions.has(q.id) || q.pendingReview) continue;
+    if (!['TWK', 'TIU', 'TKP'].includes(q.category) || q.blindSkd || archivedQuestions.has(q.id) || q.pendingReview) continue;
     const pattern = skdPatterns.of(q);
     if (pattern) counts.set(pattern.id, (counts.get(pattern.id) || 0) + 1);
   }
@@ -9330,7 +9348,9 @@ function mapLeafHTML(branch, topic, leaf, type) {
       ${leaf.href ? `<a class="btn ui-package-result" href="${leaf.href}" aria-label="Pelajari ${escText(leaf.name)}">${type === 'SKD' ? 'Pelajari' : 'Materi terkait'}</a>` : ''}
       ${leaf.fresh ? `<button type="button" class="btn btn-primary" data-pattern-id="${escText(leaf.id)}" onclick="App.startPatternPractice(this.dataset.patternId)">Latih soal baru (${leaf.fresh})</button>` : ''}
       ${leaf.priorIssues ? `<button type="button" class="btn ui-package-result" data-pattern-id="${escText(leaf.id)}" onclick="App.openPatternMistakes(this.dataset.patternId)">Tinjau catatan</button>` : ''}
+      ${type === 'SKD' && (status?.key === 'weak' || leaf.sessions?.some(session => session.run.patternRecheck)) ? patternRecheckActions(leaf.id) : ''}
     </div>
+    ${type === 'SKD' ? patternRecheckEvidence(leaf.sessions) : ''}
     ${leaf.sessions?.length ? `<details class="map-leaf-sessions"><summary>Riwayat pola (${leaf.sessions.length})</summary>
       ${leaf.sessions.slice().reverse().map(({ run, result }) => `<button type="button" class="link link-primary" data-session-id="${escText(run.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)">${esc(run.packTitle || 'Tryout')} · ${esc(profileStamp.format(run.date))} · ${skdPatternScoreLabel(branch.name, result)}</button>`).join('')}
     </details>` : ''}
@@ -9340,6 +9360,8 @@ function mapLeafHTML(branch, topic, leaf, type) {
 function renderMapping(section = '', focusCat = '') {
   const type = String(section).toUpperCase() === 'SKB' ? 'SKB' : 'SKD';
   const branches = type === 'SKD' ? skdMappingBranches() : skbMappingBranches();
+  const hasWeakPatterns = type === 'SKD' && branches.some(branch =>
+    branch.topics.some(topic => topic.leaves.some(leaf => leaf.status?.key === 'weak')));
   shell('mapping', `
     <section class="study-map">
       <h2 class="progress-section-title">Peta belajar</h2>
@@ -9354,6 +9376,7 @@ function renderMapping(section = '', focusCat = '') {
       </div>
       ${type === 'SKD' ? `<p class="map-evidence-note">Hasil per pola memakai hingga ${progressTools.skillWindow} sesi terbaru dan jawaban terakhir untuk soal yang diulang. Catatan kesalahan turut dipertimbangkan. Belum terukur bukan berarti lemah; cukup mahir memerlukan minimal 80% dari 5 soal berbeda.</p>` : '<p class="map-evidence-note">Peta kompetensi SKB; penilaian penguasaan per pola belum tersedia.</p>'}
       <div class="progress-context-actions">
+        ${hasWeakPatterns ? '<button type="button" class="btn btn-primary" onclick="App.printWeakPatterns()">Cetak pola prioritas</button>' : ''}
         <button type="button" class="btn btn-outline" onclick="App.openVault()">Bank salah &amp; bookmark</button>
         ${reviewIssues('ALL').length ? '<button type="button" class="btn btn-outline" onclick="App.openReview()">Latih kelemahan</button>' : ''}
         ${weakMateriList('ALL').length || reviewIssues('ALL').length ? '<button type="button" class="btn btn-outline" onclick="App.openKelemahanMateri()">Catatan kelemahan</button><button type="button" class="btn btn-outline" onclick="App.clearWeaknessesPrompt()">Reset kelemahan</button>' : ''}
@@ -9620,6 +9643,69 @@ function startPatternPractice(id, material = false) {
   }, { instant: true });
 }
 
+function patternRecheckActions(id) {
+  const data = `data-pattern-id="${escText(id)}"`;
+  return `<button type="button" class="btn ui-package-result" ${data} onclick="App.printWeakPatterns(this.dataset.patternId)">Cetak pengingat A4</button>
+    <button type="button" class="btn btn-primary" ${data} onclick="App.startPatternRecheck(this.dataset.patternId)">Uji ulang pola</button>`;
+}
+
+function patternRecheckOutcome(score, max) {
+  if (max < 25) return 'Bukti masih terbatas';
+  return score / max >= 0.8 ? 'Target uji ulang tercapai' : 'Perlu dilatih lagi';
+}
+
+function patternRecheckEvidence(sessions) {
+  const last = sessions?.findLast(session => session.run.patternRecheck);
+  if (!last) return '';
+  const { score, max, count } = last.result;
+  return `<p class="map-evidence-note"><b>Uji ulang terakhir</b> · ${score}/${max} poin dari ${count} soal baru · ${patternRecheckOutcome(score, max)}.</p>`;
+}
+
+function printWeakPatterns(id) {
+  const selected = skdPatterns.get(id);
+  const priority = selected ? [selected] : skdMappingBranches().flatMap(branch => branch.topics.flatMap(topic => topic.leaves))
+    .filter(leaf => leaf.status?.key === 'weak')
+    .sort((a, b) => (b.result.max - b.result.score) - (a.result.max - a.result.score) || b.priorIssues - a.priorIssues)
+    .slice(0, 3).map(leaf => skdPatterns.get(leaf.id));
+  if (!priority.length) { toast('Belum ada pola yang perlu dicetak.'); return; }
+  for (const selector of ['#dlg-pack-detail', '#dlg-profile']) $(selector)?.close?.();
+  window.GocpnsRangkuman.printWeakPatterns(priority);
+}
+
+function patternRecheckPack(id) {
+  const pattern = skdPatterns.get(id);
+  if (!pattern) return null;
+  const pool = skdSummary.freshForPattern(pattern);
+  const qs = selectQuestions(shuffle(pool), 5);
+  if (qs.length < 3) return null;
+  const seen = skdPatternHistory(pattern.cat, skdCoverageRuns()).history.get(id);
+  const baseline = patternScore(seen ? [...seen.latest.values()] : []);
+  return { key: 'UJI-POLA-' + id, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW',
+    adaptive: true, preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: '#/kelemahan/' + pattern.cat,
+    patternRecheck: { id, baseline }, noSave: true, forceTimed: true, minutes: 0,
+    title: 'Uji ulang · ' + pattern.title, compose: qs.length + ' soal berbeda tanpa Hint', questions: qs };
+}
+
+function startPatternRecheck(id) {
+  const existing = activeExamSummary(s => s.pack.key === 'UJI-POLA-' + id);
+  const pack = existing ? null : patternRecheckPack(id);
+  if (!existing && !pack) { toast('Uji ulang perlu minimal tiga soal yang belum pernah dilihat.'); return; }
+  for (const selector of ['#dlg-pack-detail', '#dlg-profile']) $(selector)?.close?.();
+  if (existing) App.resumeExamDraft(existing.pack.key);
+  else startExam(pack, { strict: true, instant: false });
+}
+
+function patternRecheckResult(pack, result) {
+  const baseline = pack.patternRecheck.baseline;
+  const pct = Math.round(result.total / result.max * 100);
+  return `<section class="ui-result-details">
+    <h3><b>Bukti uji ulang pola</b></h3>
+    <p>${result.total}/${result.max} poin · ${pct}% dari ${result.max / 5} soal baru.</p>
+    ${baseline.max ? `<p>Sebelum uji ulang · ${baseline.score}/${baseline.max} poin (${Math.round(baseline.score / baseline.max * 100)}% dari ${baseline.count} soal).</p>` : ''}
+    <p>${patternRecheckOutcome(result.total, result.max)}. Status cukup mahir perlu minimal 5 soal berbeda dan 80% poin.</p>
+  </section>`;
+}
+
 function openPatternMistakes(id) {
   const pattern = skdPatterns.get(id);
   if (!pattern) return;
@@ -9708,18 +9794,24 @@ function skdTryoutSkillScores(state, patternResults = null, answeredOnly = false
 
 function saveExamHistory(r, snap = null) {
   if (exam.pack.measureDay || exam.pack.skillReview) return;
-  const group = exam.pack.kind === 'FULL' ? 'SKD_FULL'
+  const recheck = exam.pack.patternRecheck;
+  const group = recheck ? exam.pack.reviewScope : exam.pack.kind === 'FULL' ? 'SKD_FULL'
     : exam.pack.skbBucket || (/^(?:SKD_(?:TWK|TIU|TKP)|SKB_)/.test(exam.pack.group) ? exam.pack.group : '');
-  if (!group || (!r.answered && !isScoredTryout(exam.pack) && !exam.pack.plan) || exam.pack.adaptive || exam.pack.noHistory) return;
+  if (!group || (!r.answered && !isScoredTryout(exam.pack) && !exam.pack.plan && !recheck) ||
+    (!recheck && (exam.pack.adaptive || exam.pack.noHistory)) ||
+    (recheck && (exam.revised || exam.assisted || !exam.strict))) return;
   const cur = snap || buildResultSnapshot(r, exam.pack);
   const date = cur.date, parts = { ...r.sum, ...tiuScores() };
   const patternResults = {};
   const planningDiagnostic = exam.pack.mode === 'SKD' && exam.pack.plan && ['diagnostic','retest'].includes(exam.pack.planPhase);
-  const skills = exam.pack.mode === 'SKD' && (isScoredTryout(exam.pack) || planningDiagnostic) ? skdTryoutSkillScores(exam, patternResults) : null;
+  const skills = recheck || exam.pack.mode === 'SKD' && (isScoredTryout(exam.pack) || planningDiagnostic || exam.pack.blindSkd)
+    ? skdTryoutSkillScores(exam, patternResults) : null;
   examHistory = progressTools.trimTryoutSkills([...examHistory, {
     id: cur.sessionId || progressId(), date, group,
     packKey: exam.pack.key, packTitle: exam.pack.title,
     ...(planningDiagnostic ? { planningDiagnostic: true } : {}),
+    ...(exam.pack.blindSkd ? { blindSkd: true } : {}),
+    ...(recheck ? { patternRecheck: recheck.id } : {}),
     score: r.total, max: r.max, parts, weak: cur.weak, weakComplete: cur.weakComplete,
     correct: cur.correct, wrong: cur.wrong, empty: cur.empty, elapsed: cur.elapsed,
     ...(skills ? { skills, patternResults } : {}),
@@ -9973,6 +10065,8 @@ function openResult({ animate = false } = {}) {
       ? 'Sesi ini tercatat di Laporan Harian. Siapkan siklus baru di Planning untuk mendapatkan skor yang bisa dibandingkan.'
       : 'Lihat selisih ke target dan fokus belajar di Planning.'}</p>` : ''}
       ${exam.pack.skillReview ? '<button class="btn btn-outline btn-sm" onclick="App.openSkillReviews()">Lihat jadwal uji ulang</button>' : ''}
+      ${exam.pack.patternRecheck ? patternRecheckResult(exam.pack, r) : ''}
+      ${exam.pack.blindSkd ? '<button class="btn btn-outline btn-sm" onclick="App.exitToList(\'#/kelemahan\')">Lihat pola yang perlu dilatih</button>' : ''}
       <details class="ui-result-details">
         <summary>Alat hasil</summary>
         <div class="flex flex-wrap gap-2">
@@ -9985,7 +10079,7 @@ function openResult({ animate = false } = {}) {
       </details>
       <div class="${isMateri ? 'study-practice-actions' : 'study-tryout-actions'}">
         ${isMateri ? `<button type="button" class="btn study-practice-exit" aria-label="Keluar ke materi" onclick="App.exitToList()">${icon('back', 'h-4 w-4')} Keluar</button>` : ''}
-        ${timedMeasurement(exam.pack) || exam.pack.skillReview ? '' : `<button class="btn btn-outline max-sm:h-12" onclick="App.restartExam(true)">${icon('refresh', 'h-4 w-4')} Ulangi</button>`}
+        ${timedMeasurement(exam.pack) || exam.pack.skillReview || exam.pack.patternRecheck ? '' : `<button class="btn btn-outline max-sm:h-12" onclick="App.restartExam(true)">${icon('refresh', 'h-4 w-4')} Ulangi</button>`}
         <button class="btn btn-primary max-sm:h-12" onclick="$('#dlg-result').close()">Tinjau Pembahasan</button>
         ${isMateri ? '' : `<button type="button" class="btn study-practice-exit" onclick="App.exitToList()">${exam.pack.measureDay ? 'Kembali ke Planning' : 'Keluar'}</button>`}
       </div>
@@ -10045,6 +10139,7 @@ function finishExam() {
   }
   const r = computeResult();
   const snap = buildResultSnapshot(r, exam.pack);
+  if (exam.pack.blindSkd) snap.blindReview = skdBlindTest.evidence(exam);
   exam.finishedAt = snap.date;
   let curWeakFromExam = [];
   if (exam.pack.nonKisi) {
@@ -10066,6 +10161,7 @@ function finishExam() {
     recordSkillReviewResult(exam, r);
     saveReview();
     recordWrongQuestions();
+    if (exam.pack.patternRecheck) saveExamHistory(r, snap);
     if (!exam.pack.noSave) {
       saveExamHistory(r, snap);
       const key = editionKey(exam.pack.key, exam.pack.edition);
@@ -10200,7 +10296,7 @@ function openStart(key) {
     </div>
     <ul class="mt-4 space-y-1.5 text-sm text-base-content/80">
       <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>${rules}${hasTkp ? ' Skor TKP mengikuti rubrik latihan GOCPNS. Satu pola dapat muncul dalam beberapa situasi.' : ''}</span></li>
-      <li class="flex gap-2">${icon('bolt', 'h-4 w-4 shrink-0 text-primary')}<span>${fresh} soal belum pernah dibuka · ${novel} pola baru${fresh < p.questions.length ? ` · ${p.questions.length - fresh} soal untuk pengulangan` : ''}</span></li>
+      <li class="flex gap-2">${icon('bolt', 'h-4 w-4 shrink-0 text-primary')}<span>${p.blindSkd ? 'Satu percobaan. Topik, pola, dan pembahasan tersedia setelah tes selesai.' : `${fresh} soal belum pernah dibuka · ${novel} pola baru${fresh < p.questions.length ? ` · ${p.questions.length - fresh} soal untuk pengulangan` : ''}`}</span></li>
       <li class="flex gap-2">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>${timedMeasurement(p) ? 'Waktu tetap berjalan saat sesi ditinggalkan.' : canDeferTryout(p) ? 'Tunda menyimpan jawaban, posisi soal, dan sisa waktu. Sesi yang ditunda tercatat sebagai latihan.' : p.psiAuditor ? 'Simulasi tanpa jeda.' : 'Jeda waktu tersedia pada mode latihan biasa.'}</span></li>
       <li class="hidden gap-2 md:flex">${icon('check', 'h-4 w-4 shrink-0 text-success')}<span>Pintasan keyboard: A–E untuk memilih, ← → untuk pindah soal.</span></li>
     </ul>
@@ -10301,7 +10397,7 @@ const App = {
       <div class="divide-y divide-base-200">
         ${timed && !exam.strict ? row(exam.paused ? 'play' : 'pause', exam.paused ? 'Lanjutkan waktu' : 'Jeda waktu', "$('#dlg-menu').close();App.togglePause()") : ''}
         ${exam.finished || isTrikPack(exam.pack) || exam.pack.forceTimed || exam.strict || isPlanDiagnosticPack(exam.pack) ? '' : `<label class="flex cursor-pointer items-center justify-between gap-3 px-3 py-3.5"><span class="flex items-center gap-3 text-[0.95rem] font-semibold">${icon('bulb', 'h-5 w-5 shrink-0 text-neutral')}Bahas instan</span><input type="checkbox" class="toggle toggle-primary shrink-0" ${exam.instant ? 'checked' : ''} onchange="App.toggleInstant(this.checked)"></label>`}
-        ${timedMeasurement(exam.pack) || exam.pack.skillReview ? '' : row('refresh', 'Mulai ulang paket', "$('#dlg-menu').close();App.restartExam()")}
+        ${timedMeasurement(exam.pack) || exam.pack.skillReview || exam.pack.patternRecheck ? '' : row('refresh', 'Mulai ulang paket', "$('#dlg-menu').close();App.restartExam()")}
       </div>
       <button class="btn btn-primary mt-4 w-full" onclick="$('#dlg-menu').close();${exam.finished ? 'App.openResult()' : 'App.finish()'}">${exam.finished ? 'Lihat hasil' : 'Akhiri ujian'}</button>
     </div>
@@ -10537,6 +10633,7 @@ const App = {
   },
   toggleBookmarkCurrent() {
     if (!exam) return;
+    if (exam.pack.blindSkd && !exam.finished) return;
     const q = exam.qs[exam.idx];
     const on = toggleBookmarkById(q.id);
     paintQuestion();
@@ -10808,6 +10905,7 @@ const App = {
   openDailyReport: paintDailyReport,
   setupMeasure,
   openMeasureDay,
+  reviewBlindSkd: skdBlindTest.review,
   openSkillReviews: paintSkillReviews,
   startDailyFocus,
   openQuestionReport,
@@ -10857,8 +10955,10 @@ const App = {
   mappingSearch, openPatternMistakes,
   startWeakness,
   startPatternPractice,
+  printWeakPatterns,
+  startPatternRecheck,
   async restartExam(skipAsk) {
-    if (!exam || timedMeasurement(exam.pack) || exam.pack.skillReview) return;
+    if (!exam || timedMeasurement(exam.pack) || exam.pack.skillReview || exam.pack.patternRecheck) return;
     if (skdTryoutRotation.supports(exam.pack)) {
       $('#dlg-result')?.close();
       openStart(exam.pack.key);
