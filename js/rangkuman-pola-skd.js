@@ -47,7 +47,7 @@ const skdSummary = (() => {
     return selected;
   }
 
-  function workedExample(pattern) {
+  function workedExample(pattern, { includeRule = true } = {}) {
     const example = examples(pattern.cat).get(pattern.id);
     if (!example) return '<p>Contoh untuk pola ini dapat dipelajari melalui materi terkait.</p>';
     const { q, rule, formula } = example;
@@ -66,7 +66,7 @@ const skdSummary = (() => {
         ? [5, 4].map(score => `<p><b>Alasan +${score}</b> · ${format(q.reasons[q.scores.indexOf(score)])}</p>`).join('')
         : '';
     return `<div class="rkp-example">
-      ${rule && !q.solutionSteps?.includes(rule) && !q.explanation.startsWith(rule) ? `<p><b>Cara mengenali</b> · ${format(rule)}</p>` : ''}
+      ${includeRule && rule && !q.solutionSteps?.includes(rule) && !q.explanation.startsWith(rule) ? `<p><b>Cara mengenali</b> · ${format(rule)}</p>` : ''}
       ${formula ? `<p><b>Rumus</b> · ${format(formula)}</p>` : ''}
       <div class="rkp-text"><b>Contoh</b> · ${escQ(q)}</div>
       ${q.svg ? `<div class="rkp-diagram">${q.svg}</div>` : ''}

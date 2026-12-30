@@ -2320,6 +2320,8 @@ function openKelemahanMateri(scope = 'ALL') {
   if (!d.open) d.showModal();
 }
 function materiLink(t, q) {
+  const pattern = !q.nonKisi && skdPatterns.of(q);
+  if (pattern) return skdPatternLink(pattern);
   const fallback = '#/materi/' + encodeURIComponent(t.id);
   if ((t.theme || (q.auditorTi || q.auditorCase) && q.materiId === t.id) && Number.isInteger(q.chapter) && t.sections?.[q.chapter]) {
     return fallback + '/subbab-' + q.chapter;
@@ -2387,6 +2389,13 @@ function route() {
       window.scrollTo(0, 0);
       return;
     }
+    const canonical = /^topik-(TWK|TIU|TKP)-([a-z-]+)$/.exec(sub || '');
+    if (canonical) {
+      const patternId = /^pola-([a-z0-9-]+)$/.exec(parts[2] || '')?.[1];
+      renderSkdCanonicalTopic(canonical[1], canonical[2], patternId);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (RETIRED_SKD_TOPICS.has(sub)) {
       location.replace('#/materi/' + RETIRED_SKD_TOPICS.get(sub));
       return;
@@ -2402,6 +2411,12 @@ function route() {
     } else {
       const chapter = /^subbab-(\d+)$/.exec(parts[2] || '');
       const patternId = /^pola-([a-z0-9-]+)$/.exec(parts[2] || '')?.[1];
+      const mappedPattern = patternId && skdPatterns.get(patternId);
+      if (mappedPattern && mappedPattern.topicId === sub) {
+        renderSkdCanonicalTopic(mappedPattern.cat, mappedPattern.skill, patternId);
+        window.scrollTo(0, 0);
+        return;
+      }
       renderMateri(sub, patternId);
       if (patternId && document.getElementById('materi-pola-' + patternId)) {
         document.getElementById('materi-pola-' + patternId).scrollIntoView({ block: 'center' });
@@ -2657,7 +2672,7 @@ function materiFavoriteButton(topic) {
 
 function toggleMateriFavorite(button) {
   const id = button.dataset.materiFavorite;
-  if (!MATERI.some(t => t.id === id)) return;
+  if (!MATERI.some(t => t.id === id) && ![...skdCanonicalCatalog(), ...skdCanonicalExtras()].some(t => t.id === id)) return;
   const current = store.get(MATERI_FAVORITES_KEY, materiFavorites) || {};
   const on = !current[id]?.on;
   materiFavorites = { ...current, [id]: { on, at: Date.now() } };
@@ -2679,13 +2694,13 @@ function materiShortcut(topic, subtitle = '') {
   const glyph = { TWK: 'flag', TIU: 'puzzle', TKP: 'bulb', SKB: 'briefcase' }[topic.group] || 'book';
   const group = topic.skbCategory ? `SKB · ${skbMeta('SKB_' + topic.skbCategory).short}` : topic.group;
   return `<li class="home-recent-row">
-    <a class="home-recent-open" href="#/materi/${encodeURIComponent(topic.id)}" onclick="this.closest('dialog').close()">
+    <a class="home-recent-open" href="${topic.href || '#/materi/' + encodeURIComponent(topic.id)}" onclick="this.closest('dialog').close()">
       <span class="ui-topic-icon">${icon(glyph)}</span>
       <span class="home-recent-text"><small>${escText(group)}</small><strong>${esc(topic.title)}</strong>
         ${subtitle ? `<span class="materi-search-match">${esc(subtitle)}</span>` : ''}
       </span>
     </a>
-    ${materiFavoriteButton(topic)}
+    ${topic.patternLink ? '' : materiFavoriteButton(topic)}
   </li>`;
 }
 
@@ -2725,6 +2740,34 @@ function searchMateri(query) {
   }).sort((a, b) => b.score - a.score);
 }
 
+function searchCanonicalMateri(query) {
+  const term = materiSearchText(query).trim();
+  if (term.length < 2) return [];
+  const words = term.split(' ');
+  const matches = text => words.every(w => hasSearchTerm(materiSearchText(text), w));
+  const hits = searchMateri(query);
+  const sourceHits = new Map(hits.map(hit => [hit.topic.id, hit.score]));
+  const sources = skdCanonicalSources();
+  const out = hits.filter(hit => hit.topic.group === 'SKB');
+  for (const t of skdCanonicalCatalog()) {
+    const direct = matches(t.title);
+    const related = Math.max(0, ...[...(sources.topics.get(t.cat + ':' + t.skill) || [])].map(id => sourceHits.get(id) || 0));
+    if (direct || related) out.push({ topic: t, related: t.patterns.length + ' pola', score: direct ? 100 : related });
+    for (const p of t.patterns) {
+      const variant = p.variants.find(v => matches(v.title));
+      if (!matches(p.title) && !variant) continue;
+      out.push({ topic: { id: p.id, title: p.title, group: t.cat, href: skdPatternLink(variant || p), patternLink: true },
+        related: t.title, score: direct ? 90 : 110 });
+    }
+  }
+  for (const t of skdCanonicalExtras()) {
+    const collectionMatch = /akurat|ebook|e book|pola tiu|trik|tambahan/.test(term);
+    const score = Math.max(0, ...hits.filter(h => h.topic.group === t.cat && h.topic.theme).map(h => h.score));
+    if (matches(t.title) || collectionMatch && score) out.push({ topic: t, related: 'Koleksi pengayaan', score: 120 });
+  }
+  return out.sort((a,b) => b.score - a.score);
+}
+
 function openMateriSearch() {
   const menu = $('#hmenu');
   if (menu) menu.hidden = true;
@@ -2749,7 +2792,7 @@ function openMateriSearch() {
   const status = $('.materi-search-status', dialog);
   input.addEventListener('input', () => {
     const query = input.value.trim();
-    const matches = searchMateri(query);
+    const matches = searchCanonicalMateri(query);
     const shown = matches.slice(0, 20);
     status.textContent = query.length < 2 ? ''
       : !matches.length ? 'Materi tidak ditemukan. Coba kata kunci lain.'
@@ -2782,7 +2825,7 @@ function paintHomePanel(panel, entries) {
           aria-label="${esc(item.removeLabel + ': ' + item.title)}" title="${item.removeLabel}">${icon(item.type === 'Latihan' ? 'trash' : 'x', 'h-4 w-4')}</button>
       </li>`).join('')}</ul>` : '<p class="home-panel-empty">Materi, sesi latihan, dan rangkuman yang bisa dilanjutkan akan muncul di sini.</p>';
   } else if (favorites) {
-    const list = MATERI.filter(t => materiFavorites[t.id]?.on)
+    const list = [...skdCanonicalCatalog(), ...skdCanonicalExtras(), ...MATERI].filter(t => materiFavorites[t.id]?.on)
       .sort((a, b) => materiFavorites[b.id].at - materiFavorites[a.id].at);
     content = list.length ? `<ul class="home-recent-list">${list.map(t => materiShortcut(t)).join('')}</ul>`
       : '<p class="home-panel-empty">Ketuk bintang pada kartu materi untuk menyimpannya di sini.</p>';
@@ -4039,6 +4082,273 @@ function topicPracticeLabel(t) {
   return n ? `${n} soal latihan` : 'Panduan belajar · rangkuman';
 }
 
+/* Canonical SKD navigation. Source books, exams and their persisted IDs stay
+ * intact; only the catalogue joins overlapping material through the taxonomy. */
+const SKD_PATTERN_FAMILIES = {
+  'tiu-pola-deret-tabel-indeks-lompat': {
+    title: 'Suku ke-n dari tabel · beda tetap',
+    variants: ['tiu-pola-suku-n-loncat', 'tiu-pola-suku-n-sisip', 'tiu-pola-suku-n-mundur', 'tiu-pola-deret-tabel-mundur-negatif']
+  },
+  'tiu-pola-deret-tabel-turun-lewati-nol': {
+    title: 'Deret menurun · beda negatif',
+    variants: ['tiu-pola-suku-n-turun']
+  },
+  'tiu-pola-deret-selisih-bertingkat': {
+    title: 'Selisih bertingkat · beda kedua tetap',
+    variants: ['tiu-deret-selisih-antar-suku', 'tiu-pola-deret-tabel-beda-kedua']
+  },
+  'tiu-pola-deret-selang': {
+    title: 'Deret selang-seling · ganjil dan genap',
+    variants: ['tiu-pola-deret-tabel-ganjil-genap']
+  }
+};
+const SKD_PATTERN_PARENT = new Map(Object.entries(SKD_PATTERN_FAMILIES).flatMap(([id, family]) =>
+  family.variants.map(alias => [alias, id])));
+const skdPrimaryPattern = id => SKD_PATTERN_PARENT.get(id) || id;
+const skdTopicRoute = (cat, skill) => '#/materi/topik-' + cat + '-' + skill;
+const skdTopicId = (cat, skill) => 'topik-' + cat + '-' + skill;
+const skdExtraRoute = cat => skdTopicRoute(cat, 'tambahan');
+const skdCanonicalKey = id => 'FOKUS-POLA-MATERI-' + skdPrimaryPattern(id);
+
+function skdCanonicalCatalog(cat = 'ALL') {
+  return skdSummary.catalog(cat).map(topic => {
+    const patterns = topic.patterns.filter(p => !SKD_PATTERN_PARENT.has(p.id)).map(p => {
+      const family = SKD_PATTERN_FAMILIES[p.id];
+      return { ...p, title: family?.title || p.title, variants: [p, ...(family?.variants || []).map(skdPatterns.get)] };
+    });
+    return { ...topic, patterns, group: topic.cat, skill: topic.id, id: skdTopicId(topic.cat, topic.id),
+      href: skdTopicRoute(topic.cat, topic.id) };
+  });
+}
+function skdCanonicalExtras(cat = 'ALL') {
+  return ['TWK', 'TIU', 'TKP'].filter(c => cat === 'ALL' || c === cat).map(c => ({
+    id: skdTopicId(c, 'tambahan'), cat: c, group: c, title: c + ' Tambahan',
+    href: skdExtraRoute(c)
+  }));
+}
+function skdCanonicalPattern(id) {
+  const p = skdPatterns.get(id);
+  return p && skdCanonicalCatalog(p.cat).find(t => t.skill === p.skill)?.patterns.find(x => x.id === skdPrimaryPattern(id));
+}
+let canonicalSourcesCache;
+function skdCanonicalSources() {
+  if (canonicalSourcesCache) return canonicalSourcesCache;
+  const topics = new Map(), patterns = new Map();
+  const add = (cat, skill, id, patternId) => {
+    const t = findTopicById(id);
+    if (!t || kisi2026.isNonKisiTopic(t) || !skdStudy.syllabus[cat]?.some(r => r[0] === skill)) return;
+    const key = cat + ':' + skill;
+    if (!topics.has(key)) topics.set(key, new Set());
+    topics.get(key).add(id);
+    if (patternId) {
+      if (!patterns.has(patternId)) patterns.set(patternId, new Set());
+      patterns.get(patternId).add(id);
+    }
+  };
+  for (const [cat, rows] of Object.entries(skdStudy.syllabus))
+    for (const [skill, , ...ids] of rows) ids.forEach(id => add(cat, skill, id));
+  skdPatterns.entries.forEach(p => add(p.cat, p.skill, p.topicId, p.id));
+  for (const q of planQIndex().values()) {
+    const p = skdPatterns.of(q);
+    if (p) add(p.cat, p.skill, q.materiId, p.id);
+  }
+  // Older material uses workshop questions, families or section quizzes rather
+  // than explicit materiId. Follow its actual question classification.
+  for (const t of MATERI.filter(t => ['TWK','TIU','TKP','SKD'].includes(t.group))) {
+    const associated = [...topics.values()].some(ids => ids.has(t.id));
+    for (const q of [...customQuestions(t), ...referenceLessonSteps(t).flatMap((st, i) => inlineLessonQuestions(t, st, i)),
+      ...(!associated ? materiPool(t) : [])]) {
+      const p = skdPatterns.of(q);
+      if (p) add(p.cat, p.skill, t.id, p.id);
+    }
+  }
+  canonicalSourcesCache = { topics, patterns };
+  return canonicalSourcesCache;
+}
+function skdCanonicalEvidence(cat, runs = skdCoverageRuns()) {
+  const { history } = skdPatternHistory(cat, runs);
+  const notes = skdPatternPreviousIssues(cat, history);
+  return new Map(skdPatterns.entries.filter(p => p.cat === cat).map(p => {
+    const seen = history.get(p.id);
+    const score = patternScore(seen ? [...seen.latest.values()] : []);
+    return [p.id, { score, status: skdPatternStatus(score, notes.get(p.id)?.length || 0) }];
+  }));
+}
+function skdFamilyEvidence(p, evidence) {
+  const rows = p.variants.map(v => evidence.get(v.id));
+  const weak = rows.filter(r => r.status.key === 'weak').length;
+  const measured = rows.filter(r => r.score.count).length;
+  const ready = rows.every(r => r.status.key === 'ready');
+  const last = results[skdCanonicalKey(p.id)]?.last;
+  const status = weak ? 'weak' : ready ? 'ready' : measured ? 'sample' : 'unseen';
+  const label = weak ? 'Perlu dilatih' : ready ? 'Cukup mahir' : measured ? 'Bukti terbatas' : last ? 'Sudah latihan · belum terukur' : 'Belum terukur';
+  return { weak, measured, total: rows.length, ready, status, label, last };
+}
+function skdCanonicalTopicArt(t) {
+  const source = findTopicById(skdStudy.syllabus[t.cat]?.find(r => r[0] === t.skill)?.[2]);
+  return source ? MateriVisual.card(source) : MateriVisual.card({ id: t.cat.toLowerCase() + '-tambahan', title: t.title, group: t.cat });
+}
+function skdCanonicalTopicCard(t, evidence, topicWeak = false) {
+  const rows = t.patterns.map(p => skdFamilyEvidence(p, evidence));
+  const measured = rows.filter(r => r.measured === r.total).length, weak = rows.filter(r => r.weak).length;
+  const ready = rows.filter(r => r.ready).length;
+  const total = rows.length;
+  return `<article class="study-topic-card canonical-topic-card">
+    <a href="${t.href}" data-canonical-topic="${t.id}" class="canonical-topic-link">
+      <span class="canonical-card-badges"><span class="badge ${catStyle(t.cat).badge}">${t.cat}</span>${weak ? `<span class="materi-weak-badge">⚠ ${weak} pola perlu latihan</span>` : topicWeak ? '<span class="materi-weak-badge">Topik perlu ditinjau</span>' : ''}</span>
+      <span class="mv-pair"><span><strong class="mv-title">${esc(t.title)}</strong><small>${total} pola belajar</small></span>${skdCanonicalTopicArt(t)}</span>
+      <span class="study-topic-progress"><span class="lx-track !h-2.5" role="progressbar" aria-label="Pola cukup mahir" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${ready}"><span class="lx-fill block" style="width:${total ? ready / total * 100 : 0}%"></span></span><small>${ready}/${total} mahir</small></span>
+      <small>${measured}/${total} pola terukur</small>
+    </a>${materiFavoriteButton(t)}
+  </article>`;
+}
+function skdCanonicalExtraCard(t) {
+  return `<article class="study-topic-card canonical-topic-card">
+    <a href="${t.href}" data-canonical-extra="${t.id}" class="canonical-topic-link">
+      <span class="canonical-card-badges"><span class="badge ${catStyle(t.cat).badge}">${t.cat}</span></span>
+      <span class="mv-pair"><span><strong class="mv-title">${esc(t.title)}</strong><small>Pengayaan dan koleksi latihan</small></span>${skdCanonicalTopicArt(t)}</span>
+      <small>Pola terkait · koleksi sumber</small>
+    </a>${materiFavoriteButton(t)}
+  </article>`;
+}
+function skdCanonicalList(group) {
+  const runs = skdCoverageRuns();
+  const cats = ['TWK','TIU','TKP'].filter(cat => !['TWK','TIU','TKP'].includes(group) || group === cat);
+  const sections = cats.map(cat => {
+    const evidence = skdCanonicalEvidence(cat, runs);
+    const weakTopics = new Set(skdTopicOverview(cat, runs).filter(r => r.status === 'weak').map(r => r.skill));
+    const rows = skdCanonicalCatalog(cat).filter(t => group !== 'WEAK' || weakTopics.has(t.skill) ||
+      t.patterns.some(p => skdFamilyEvidence(p, evidence).weak));
+    if (!rows.length && group === 'WEAK') return '';
+    const extra = group !== 'WEAK' ? skdCanonicalExtraCard(skdCanonicalExtras(cat)[0]) : '';
+    return `<section class="mv-group"><h2>${cat} · Topik <span>${rows.length}</span></h2><div class="canonical-grid">${rows.map(t => skdCanonicalTopicCard(t, evidence, weakTopics.has(t.skill))).join('')}${extra}</div></section>`;
+  }).join('');
+  return sections || '<div class="rkg-empty">Belum ada pola yang tercatat perlu dilatih.</div>';
+}
+function skdCanonicalPatternCard(p, evidence) {
+  const s = skdFamilyEvidence(p, evidence);
+  const link = skdPatternLink(p);
+  return `<a class="canonical-pattern-card" data-canonical-pattern="${p.id}" data-status="${s.status}" href="${link}">
+    ${skdPatternArt(p)}<span class="canonical-pattern-info"><strong>${esc(p.title)}</strong><small>${esc(s.label)}${p.variants.length > 1 ? ` · ${p.variants.length} variasi` : ''}</small></span>
+    <span class="canonical-pattern-arrow" aria-hidden="true">›</span>
+  </a>`;
+}
+function skdCanonicalSourceLinks(ids) {
+  return [...new Set(ids)].map(findTopicById).filter(t => t && !kisi2026.isNonKisiTopic(t)).map(t => {
+    const progress = lessonProgress(t);
+    return `<a class="canonical-source-link" href="#/materi/${encodeURIComponent(t.id)}"><span><b>${esc(t.title)}</b><small>${esc(t.theme || 'Materi pendalaman')} · ${progress.done}/${progress.total} langkah</small></span><span aria-hidden="true">›</span></a>`;
+  }).join('');
+}
+function skdCanonicalSourceDisclosure(ids, label = 'Materi pendalaman & sumber terkait') {
+  const links = skdCanonicalSourceLinks(ids);
+  return links ? `<details class="canonical-sources"><summary>${label}</summary>${links}</details>` : '';
+}
+function renderSkdCanonicalTopic(cat, skill, patternId) {
+  const topic = skdCanonicalCatalog(cat).find(t => t.skill === skill);
+  if (skill === 'tambahan') return renderSkdCanonicalExtra(cat);
+  if (!topic) return renderMateri(null);
+  ui.materiTab = 'SKD'; ui.materiGroup = cat;
+  const evidence = skdCanonicalEvidence(cat);
+  const selected = patternId && topic.patterns.find(p => p.id === skdPrimaryPattern(patternId));
+  const back = '<a class="canonical-back" href="#/materi/skd">‹ Materi SKD</a>';
+  if (selected) {
+    const p = selected, s = skdFamilyEvidence(p, evidence);
+    const source = skdCanonicalSources();
+    const ids = new Set(p.variants.flatMap(v => [...(source.patterns.get(v.id) || []), v.topicId]));
+    const packKey = skdCanonicalKey(p.id);
+    const count = canonicalPatternPool(p).length;
+    const last = s.last ? `<p class="canonical-meta">Latihan terakhir: <b>${s.last.score}/${s.last.max} poin</b> · bukan skor TO</p>` : '';
+    const variantBody = v => {
+      const row = evidence.get(v.id);
+      const heading = p.variants.length > 1 ? `<div class="canonical-variant-head">${skdPatternArt(v)}<h2>${esc(v.title)}</h2></div>` : '';
+      const ex = skdSummary.examples(cat).get(v.id);
+      const rule = window.CPNSSkdCoverage?.studies[v.id]?.rule || ex?.rule || skdStudy.nextStep[skill];
+      return `<article class="canonical-lesson" data-lesson-pattern="${v.id}">${heading}
+        <h3>Konsep & cara mengenali</h3><p>${escText(rule)}</p>
+        ${row.score.count ? `<p class="canonical-meta">${skdPatternScoreLabel(cat, row.score)} pada penilaian terakhir</p>` : ''}
+        ${skdSummary.workedExample(v, { includeRule: false })}
+      </article>`;
+    };
+    shell('materi', `<div class="canonical-detail">
+      <a class="canonical-back" href="${topic.href}">‹ ${esc(topic.title)}</a>
+      <header class="canonical-hero"><div><small>${cat} / ${esc(topic.title)}</small><h1>${esc(p.title)}</h1><span class="canonical-status" data-status="${s.status}">${esc(s.label)}</span></div>${skdPatternArt(p)}</header>
+      ${last}${renderExamResumeCard(d => d.pack.key === packKey, 'mb-3')}
+      ${[...p.variants].sort((a,b) => Number(b.id === patternId) - Number(a.id === patternId)).map(variantBody).join('')}
+      <button type="button" class="btn btn-primary canonical-practice" ${count ? '' : 'disabled'} onclick="App.startCanonicalPatternPractice('${patternId || p.id}')">Latih pola ini · ${Math.min(5, count)} soal</button>
+      ${skdCanonicalSourceDisclosure(ids)}
+      <a class="btn btn-outline w-full" href="${topic.href}">Pilih pola lain</a>
+    </div>`);
+    return;
+  }
+  const source = skdCanonicalSources();
+  shell('materi', `<div class="canonical-detail">
+    ${back}
+    <header class="canonical-hero"><div><small>${cat}</small><h1>${esc(topic.title)}</h1><p>${topic.patterns.length} pola · pilih yang ingin kamu pelajari.</p></div>${skdCanonicalTopicArt(topic)}</header>
+    <div class="canonical-pattern-list">${topic.patterns.map(p => skdCanonicalPatternCard(p, evidence)).join('')}</div>
+    ${cat === 'TWK' && skill === 'konsensus' ? `<a class="canonical-source-link" href="${UUD_INDEX}"><span><b>Indeks Pasal UUD 1945</b><small>Bunyi resmi dan latihan per pasal</small></span><span aria-hidden="true">›</span></a>` : ''}
+    ${skdCanonicalSourceDisclosure(source.topics.get(cat + ':' + skill) || [])}
+  </div>`);
+}
+function renderSkdCanonicalExtra(cat) {
+  if (!['TWK','TIU','TKP'].includes(cat)) return renderMateri(null);
+  ui.materiTab = 'SKD'; ui.materiGroup = cat;
+  const source = skdCanonicalSources(), evidence = skdCanonicalEvidence(cat);
+  const collections = ['AKURAT!', 'E-BOOK', ...(cat === 'TIU' ? ['Pola TIU'] : []),
+    ...Object.values(TRIK_THEMES).filter(t => t.name.includes(cat)).map(t => t.name)];
+  const books = MATERI.filter(t => t.group === cat || t.group === 'SKD');
+  const themes = new Set(collections);
+  const sourceSet = new Set([...source.topics.entries()].filter(([key]) => key.startsWith(cat + ':')).flatMap(([, ids]) => [...ids]));
+  const groups = skdCanonicalCatalog(cat).map(t => {
+    const patterns = t.patterns.filter(p => p.variants.some(v => [...(source.patterns.get(v.id) || []), v.topicId].some(id => themes.has(findTopicById(id)?.theme))));
+    return patterns.length ? `<details class="canonical-sources"><summary>${esc(t.title)} · ${patterns.length} pola</summary><div class="canonical-pattern-list">${patterns.map(p => skdCanonicalPatternCard(p, evidence)).join('')}</div></details>` : '';
+  }).join('');
+  shell('materi', `<div class="canonical-detail">
+    <a class="canonical-back" href="#/materi/skd">‹ Materi SKD</a>
+    <header class="canonical-hero"><div><small>${cat} · Pengayaan</small><h1>${cat} Tambahan</h1><p>Koleksi latihan untuk memperdalam pola, bukan topik kisi-kisi baru.</p></div>${skdCanonicalTopicArt(skdCanonicalExtras(cat)[0])}</header>
+    <h2 class="canonical-section-title">Pola pengayaan</h2>${groups}
+    <h2 class="canonical-section-title">Koleksi sumber</h2>
+    ${collections.map(theme => `<a class="canonical-source-link" href="#/materi/${materiThemeRoute(theme)}"><span><b>${esc(theme)}</b><small>Buka koleksi asli</small></span><span aria-hidden="true">›</span></a>`).join('')}
+    ${skdCanonicalSourceDisclosure(books.filter(t => !sourceSet.has(t.id) || !t.theme).map(t => t.id), 'Buku pendalaman dan materi lintas topik')}
+  </div>`);
+}
+function canonicalPatternPool(p, pools = skdPatternPools(p.cat)) {
+  const examples = new Set(p.variants.map(v => skdSummary.examples(v.cat).get(v.id)?.q).filter(Boolean).map(questions.key));
+  const ids = new Set(p.variants.map(v => v.id));
+  const chosen = new Map(), reserved = new Set(reservedFinalKeys());
+  // First use the dedicated exercises from the learning modules; use existing
+  // eligible practice bank only to add variation. Never use the displayed example.
+  for (const v of p.variants) {
+    const native = findTopicById(v.topicId)?.patterns?.[v.chapter]?.quiz || [];
+    const qs = [...(window.CPNSSkdCoverage?.studies[v.id]?.quiz || []), ...native, ...(pools.get(v.id) || [])];
+    for (const q of qs) {
+      const key = questions.key(q);
+      if (!examples.has(key) && !reserved.has(key) && questions.valid(q) && isActiveQuestion(q) && !q.pendingReview &&
+        !inMeasureBank(q) && !q.reviewOnly && !q.blindSkd && ids.has(skdPatterns.of(q)?.id) && !chosen.has(key)) chosen.set(key, q);
+    }
+  }
+  return [...chosen.values()];
+}
+function startCanonicalPatternPractice(id) {
+  const p = skdCanonicalPattern(id);
+  if (!p) return;
+  const key = skdCanonicalKey(p.id);
+  if (activeExamSummary(d => d.pack.key === key)) return App.resumeExamDraft(key);
+  const pool = canonicalPatternPool(p);
+  // Prefer untouched questions, and represent every variant of this method.
+  const qs = [], used = new Set();
+  const add = q => { const k = questions.key(q); if (!used.has(k) && qs.length < 5) { qs.push(q); used.add(k); } };
+  const sorted = [...pool].sort((a,b) => Number(seenBefore(a)) - Number(seenBefore(b)));
+  for (const v of [...p.variants].sort((a,b) => Number(b.id === id) - Number(a.id === id))) {
+    const q = sorted.find(q => skdPatterns.of(q)?.id === v.id);
+    if (q) add(q);
+  }
+  sorted.forEach(add);
+  if (!qs.length) return toast('Latihan untuk pola ini belum tersedia.');
+  startExam({ key, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', adaptive: true, preserveMix: true,
+    reviewScope: 'SKD_' + p.cat, returnHash: skdPatternLink(skdPatterns.get(id) || p), noHistory: true, noSave: false, minutes: 0,
+    title: 'Latihan · ' + p.title, compose: qs.length + ' soal pola terkait', questions: qs }, { instant: true });
+}
+
 function renderMateri(id, patternId) {
   const topic = id && id !== 'skd' && id !== 'skb' && findTopicById(id);
   if (topic) return renderMateriDetail(topic, patternId);
@@ -4052,7 +4362,6 @@ function renderMateri(id, patternId) {
   const weakMap = weakMateriMap();
   const skdAll = MATERI.filter(t => t.group !== 'SKB');
   const skbAll = MATERI.filter(t => t.group === 'SKB' && isMateriVisibleForTarget(t));
-  const weakSkdN = skdAll.filter(t => weakMap.has(t.id)).length;
   const weakSkbN = skbAll.filter(t => weakMap.has(t.id)).length;
 
   const skdChipsData = [
@@ -4061,8 +4370,6 @@ function renderMateri(id, patternId) {
     { id: 'TIU', name: 'TIU' },
     { id: 'TKP', name: 'TKP' }
   ];
-  const bookThemes = ['Pola TIU', 'AKURAT!', 'E-BOOK'];
-  const collections = bookThemes.concat(Object.values(TRIK_THEMES).map(t => t.name));
 
   const skbChipsData = actBucket
     ? [{ id: actCat, name: `🎯 Semua Materi ${actMeta.short} (${skbAll.length})` }]
@@ -4084,7 +4391,7 @@ function renderMateri(id, patternId) {
       { id: 'PERKANTORAN', name: 'Adm. Perkantoran' }
     ].concat(weakSkbN ? [{ id: 'WEAK', name: `⚠ Kelemahan (${weakSkbN})` }] : []);
 
-  if (isSkd && ui.materiGroup === 'WEAK' && !weakSkdN) ui.materiGroup = 'ALL';
+
   if (isSkd && ui.materiGroup === 'UNFIN') ui.materiGroup = 'ALL';
   if (!isSkd) {
     if (actCat && ui.materiSkbGroup !== 'WEAK') ui.materiSkbGroup = actCat;
@@ -4096,7 +4403,7 @@ function renderMateri(id, patternId) {
   const isThemed = isSkd && Boolean(materiThemeRoute(skdGroup));
   const trikKeys = Object.keys(TRIK_THEMES);
   const trikTheme = isSkd && trikKeys.find(key => TRIK_THEMES[key].name === skdGroup);
-  const catalogTrik = isSkd && !isThemed ? trikKeys.filter(key => skdGroup === 'ALL' || key === 'TRIK_' + skdGroup) : [];
+  const canonical = isSkd && !isThemed;
 
   const chipCls = on => `shrink-0 snap-start whitespace-nowrap rounded-full border-2 border-b-4 px-4 py-2 text-xs font-extrabold transition active:translate-y-[2px] active:border-b-2 ${on ? 'border-primary bg-sky-50 text-primary' : 'border-slate-200 bg-white text-slate-600'}`;
   const chips = isSkd
@@ -4119,12 +4426,13 @@ function renderMateri(id, patternId) {
 
   const resumeTopicIds = new Set((isSkd ? list : skbAll).map(t => t.id));
   const inMateriTab = ({ pack }) => {
-    if ((trikTheme && pack.group === trikTheme) || catalogTrik.includes(pack.group)) return true;
+    if (trikTheme && pack.group === trikTheme) return true;
+    if (canonical && pack.key?.startsWith('FOKUS-POLA-MATERI-')) return skdGroup === 'ALL' || skdGroup === 'WEAK' || skdPatterns.get(pack.key.slice('FOKUS-POLA-MATERI-'.length))?.cat === skdGroup;
     if (pack.group !== 'MATERI' || typeof pack.key !== 'string' || !pack.key.startsWith('MATERI-')) return false;
     const topicId = pack.key.slice('MATERI-'.length);
     return resumeTopicIds.has(RETIRED_SKD_TOPICS.get(topicId) || topicId);
   };
-  const progressById = new Map(list.map(t => {
+  const progressById = new Map((canonical ? [] : list).map(t => {
     const progress = lessonProgress(t);
     const entry = lessonEntry(t);
     const done = progress.total > 0 && progress.done === progress.total;
@@ -4132,8 +4440,7 @@ function renderMateri(id, patternId) {
     const status = done ? 'DONE' : started ? 'STARTED' : 'NEW';
     return [t.id, { progress, status }];
   }));
-  const nDone = [...progressById.values()].filter(({ status }) => status === 'DONE').length
-    + catalogTrik.reduce((total, key) => total + trikThemeStats(key).doneSets, 0);
+  const nDone = [...progressById.values()].filter(({ status }) => status === 'DONE').length;
   const topicCard = t => {
     const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
     const { progress: pr, status } = progressById.get(t.id);
@@ -4166,19 +4473,7 @@ function renderMateri(id, patternId) {
   const sections = isTiuPatterns ? tiuSections : skdSections;
   const groupedCards = (groups) => groups.map(([name, topics]) =>
     `<section class="mv-group"><h2>${esc(name)} <span>${topics.length}</span></h2>${topicGrid(topics)}</section>`).join('');
-  const catalogSection = (name, count, body) =>
-    `<section class="mv-group materi-collection"><h2>${esc(name)} <span>${count}</span></h2>${body}</section>`;
-  const bookCatalog = () => bookThemes.map(theme => {
-    const topics = list.filter(t => t.theme === theme);
-    if (!topics.length) return '';
-    const byPattern = theme === 'Pola TIU';
-    const groups = (byPattern ? tiuSections : skdSections).map(([group, label]) => {
-      const entries = topics.filter(t => (byPattern ? t.patternGroup : t.group) === group);
-      return entries.length ? `<h3 class="mb-2 mt-4 text-sm font-extrabold">${esc(label)}</h3>${topicGrid(entries)}` : '';
-    }).join('');
-    return catalogSection(theme, topics.length, groups);
-  }).join('');
-  const cards = isThemed
+  const cards = canonical ? skdCanonicalList(skdGroup) : isThemed
     ? sections.map(([group, label]) => {
       const topics = list.filter(t => (isTiuPatterns ? t.patternGroup : t.group) === group);
       const ebookTiu = isEbook && group === 'TIU';
@@ -4192,17 +4487,10 @@ function renderMateri(id, patternId) {
           ${grid}
         </section>` : '';
     }).join('')
-    : isSkd ? groupedCards(orderedCoreTopics(list.filter(t => !t.theme))) + bookCatalog()
-      : groupedCards(MateriVisual.groups(list));
-  const drafts = catalogTrik.length ? activeExamSummaries() : [];
-  const trikCatalog = catalogTrik.map(key => {
-    const { name, sets } = TRIK_THEMES[key];
-    return catalogSection(name, sets.length, renderTrikSets(key, { catalog: true, drafts }));
-  }).join('');
-
-  const totalTopics = list.length + catalogTrik.reduce((total, key) => total + TRIK_THEMES[key].sets.length, 0);
-  const progressLabel = catalogTrik.length ? 'materi dan set latihan selesai' : 'topik selesai';
-  const sum = totalTopics
+    : groupedCards(MateriVisual.groups(list));
+  const totalTopics = list.length;
+  const progressLabel = 'topik selesai';
+  const sum = !canonical && totalTopics
     ? `<div class="mb-3.5 flex items-center gap-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-slate-200"><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800">${nDone} dari ${totalTopics} ${progressLabel}</div><div class="lx-track mt-1.5 !h-2.5"><div class="lx-fill" style="width:${Math.round(nDone / totalTopics * 100)}%"></div></div></div></div>`
     : '';
 
@@ -4215,13 +4503,11 @@ function renderMateri(id, patternId) {
     : '';
   const collectionFilter = `
     <label class="materi-collection-filter">
-      <span>Koleksi dan progres</span>
+      <span>Filter materi</span>
       <select onchange="App.setMateriGroup(this.value)">
-        <option value="ALL">Semua koleksi</option>
-        <optgroup label="Koleksi">
-          ${collections.map(name => `<option value="${escText(name)}"${skdGroup === name ? ' selected' : ''}>${escText(name)}</option>`).join('')}
-        </optgroup>
-        ${weakSkdN ? `<option value="WEAK"${skdGroup === 'WEAK' ? ' selected' : ''}>Kelemahan (${weakSkdN})</option>` : ''}
+        <option value="ALL">Semua topik</option>
+        ${isThemed ? `<option selected value="${escText(skdGroup)}">${escText(skdGroup)}</option>` : ''}
+        <option value="WEAK"${skdGroup === 'WEAK' ? ' selected' : ''}>Pola perlu dilatih</option>
         <option value="NON_KISI">Non Kisi-Kisi (${NON_KISI_MATERI.length} modul terpisah →)</option>
       </select>
     </label>`;
@@ -4250,14 +4536,15 @@ function renderMateri(id, patternId) {
       ${collectionFilter}
     </div>` : `<div id="materi-chips" class="no-scrollbar relative -mx-3 mb-3.5 flex snap-x gap-2 overflow-x-auto px-3 pb-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">${chips}</div>`}
     ${isThemed && !trikTheme ? `<h2 class="mb-1 text-lg font-extrabold text-slate-900">Materi ${esc(ui.materiGroup)}</h2><p class="mb-3 text-sm text-slate-600">${isTiuPatterns ? 'Pelajari aturan, lihat contoh, lalu latih setiap pola sebelum tes akhir.' : isEbook ? 'SKD CPNS 2026 · Kurasi Materi, Contoh Soal & Uji Test E-Book' : 'SKD CPNS TA 2026 · Persiapan tes Februari 2027'}</p>` : ''}
+    ${isThemed ? `<div class="progress-context-actions">${['TWK','TIU','TKP'].filter(cat => !/TIU/.test(skdGroup) || cat === 'TIU').filter(cat => !/TWK/.test(skdGroup) || cat === 'TWK').map(cat => `<a class="btn btn-outline btn-sm" href="${skdExtraRoute(cat)}">${cat} Tambahan</a>`).join('')}</div>` : ''}
     ${sum}
     ${isSkd && skdGroup === 'ALL' ? `<details class="study-guide study-core-schedule mb-4">
       <summary>Urutan belajar</summary>
       <p><b>Mulai dari materi inti</b> · Ikuti satu subtes per hari lewat Planning.</p>
-      <p><b>Latih kelemahan</b> · Gunakan Pola TIU untuk tipe soal yang sering salah dan TRIK untuk melatih cara jawab setelah menguasai dasarnya.</p>
-      <p><b>Tambah variasi</b> · Pilih latihan AKURAT! atau E-BOOK pada topik yang sedang dipelajari, lalu ukur hasilnya dengan tryout campuran.</p>
+      <p><b>Latih kelemahan</b> · Buka topik dan pilih pola yang perlu dilatih. Gunakan Progres dan Mapping untuk mengetahui kelemahan terbaru.</p>
+      <p><b>Tambah variasi</b> · Buka kartu Tambahan untuk koleksi AKURAT!, E-BOOK, Pola TIU, dan TRIK, lalu ukur hasilnya dengan Tryout.</p>
     </details>` : ''}
-    ${trikTheme ? renderTrikSets(trikTheme) : (cards + trikCatalog) || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
+    ${trikTheme ? renderTrikSets(trikTheme) : cards || '<div class="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">Belum ada materi di bagian ini.</div>'}
   `);
   const cb = $('#materi-chips'), on = cb && cb.querySelector('[data-on]');
   if (on) cb.scrollLeft = Math.max(0, on.offsetLeft - (cb.clientWidth - on.offsetWidth) / 2);
@@ -7723,7 +8010,6 @@ function planDayOpen(no, expandedId = '') {
       const isW = !isRec && ((wEnt && (wEnt.at || 0) >= (planCfg.at || 0)) || snapWeakSet.has(t.id));
       const isRegression = day.regressionIds.includes(t.id);
       const reviewPatterns = day.patternIds.map(id => skdPatterns.get(id)).filter(p => p && (RETIRED_SKD_TOPICS.get(p.topicId) || p.topicId) === t.id);
-      const patternNames = reviewPatterns.map(p => p.title);
       const tagHtml = isRegression
         ? '<span class="materi-weak-badge">↻ Ulang ingat · Skor menurun</span>'
         : isRec
@@ -7758,10 +8044,10 @@ function planDayOpen(no, expandedId = '') {
           <span class="pl-topic-chevron" aria-hidden="true">${icon('arrowR', 'pl-topic-chevron-icon')}</span>
         </summary>
         <div class="pl-topic-actions">
-          ${patternNames.length ? `<p class="pl-topic-patterns">Ulang pola: ${esc(patternNames.join(', '))}</p>` : ''}
+          ${reviewPatterns.length ? `<div class="pl-topic-patterns"><b>Ulang pola</b>${reviewPatterns.map(p => `<button type="button" class="pl-topic-recall canonical-day-pattern" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(p.id)}')"><span>${esc(skdStudy.syllabus[p.cat].find(([id]) => id === p.skill)?.[1])} › ${esc(p.title)}</span>${icon('arrowR', 'h-4 w-4')}</button>`).join('')}</div>` : ''}
           ${planActivityButton(planLessonLabel(t, rev), rev, 'book', action, 'Materi & soal')}
           ${ebComp ? planActivityButton('Materi E-Book', ebDone, 'book', `App.planStudyDay(${day.no}, '${esc(t.id)}', true)`, 'Pelengkap opsional') : ''}
-          ${hasRecall ? `<button type="button" class="pl-topic-recall" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">${icon('refresh', 'h-4 w-4')} Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>` : ''}
+          ${hasRecall && !reviewPatterns.length ? `<button type="button" class="pl-topic-recall" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">${icon('refresh', 'h-4 w-4')} Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>` : ''}
           ${hasRecall || !hasLessonBook(t) ? `<button type="button" class="pl-topic-manual" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? 'Batalkan tanda selesai' : 'Tandai selesai (belajar mandiri)'}</button>` : ''}
         </div>
       </details>`;
@@ -9044,9 +9330,7 @@ function skdPatternHistory(cat, runs) {
 }
 
 function skdPatternLink(pattern) {
-  const base = '#/materi/' + encodeURIComponent(pattern.topicId);
-  if (window.CPNSSkdCoverage?.studies[pattern.id]) return base + '/pola-' + encodeURIComponent(pattern.id);
-  return base + (Number.isInteger(pattern.chapter) ? '/subbab-' + pattern.chapter : '');
+  return skdTopicRoute(pattern.cat, pattern.skill) + '/pola-' + encodeURIComponent(pattern.id);
 }
 
 function questionPatternHTML(q, currentLesson = null) {
@@ -9213,7 +9497,7 @@ function skdTopicDetails(cat, runs) {
           ${row.legacyLabel ? `<small>Tryout lama · ${esc(row.legacyLabel)}${row.legacyPct == null ? '' : ` · ${row.legacyPct}%`}${row.legacyEmpty ? ` · ${row.legacyEmpty} kosong` : ''}</small>` : ''}
           ${row.savedIssues ? `<small>${row.savedIssues} soal perlu ditinjau</small>` : ''}
         </div>
-        ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="#/materi/${encodeURIComponent(row.material)}" onclick="$('#dlg-profile')?.close()">Pelajari</a>` : ''}</div>
+        ${row.material && status !== 'ready' ? `<a class="btn ui-package-result" href="${skdTopicRoute(cat, row.skill)}" onclick="$('#dlg-profile')?.close()">Pelajari</a>` : ''}</div>
         ${skdPatternDetails(row, cat, catalog.filter(pattern => pattern.skill === row.skill), history, notes, Math.max(0, (row.max || 0) / 5 - (covered.get(row.skill) || 0)))}
       </li>`).join('')}</ul></section>`;
   }).join('');
@@ -9418,7 +9702,7 @@ function renderMapping(section = '', focusCat = '') {
               ${topic.row?.status === 'weak' ? '<small>Topik perlu diperkuat</small>' : ''}
               ${topic.row?.savedIssues ? `<small>${topic.row.savedIssues} soal perlu ditinjau</small>` : ''}
               ${topic.unattributed ? `<small>${topic.unattributed} soal tanpa rincian pola</small>` : ''}</summary>
-              ${topic.row?.material ? `<a class="link link-primary study-map-branch-action" href="#/materi/${encodeURIComponent(topic.row.material)}">Materi topik</a>` : ''}
+              ${topic.row?.material ? `<a class="link link-primary study-map-branch-action" href="${type === 'SKD' ? skdTopicRoute(branch.name, topic.row.skill) : '#/materi/' + encodeURIComponent(topic.row.material)}">Materi topik</a>` : ''}
               <ul class="study-map-leaves">${topic.leaves.map(leaf => mapLeafHTML(branch, topic, leaf, type)).join('')}</ul>
             </details>`).join('')}
             ${branch.href ? `<a class="link link-primary study-map-branch-action" href="${branch.href}">${branch.action}</a>` : ''}
@@ -9662,7 +9946,7 @@ function startPatternPractice(id, material = false) {
   }
   startExam({
     key: 'FOKUS-POLA-' + id, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', adaptive: true,
-    preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: material ? '#/materi/' + pattern.topicId : '#/kelemahan/' + pattern.cat,
+    preserveMix: true, reviewScope: 'SKD_' + pattern.cat, returnHash: material ? skdPatternLink(pattern) : '#/kelemahan/' + pattern.cat,
     noSave: true, noHistory: true, minutes: 0, title: 'Latihan · ' + pattern.title,
     compose: qs.length + ' soal baru dari pola ini', questions: qs
   }, { instant: true });
@@ -10451,7 +10735,7 @@ const App = {
     ui.trikFilter = 'ALL';
     const route = materiThemeRoute(id);
     if (route) go('#/materi/' + route);
-    else if (Object.hasOwn(MATERI_THEME_ROUTES, location.hash.split('/')[2])) go('#/materi/skd');
+    else if (Object.hasOwn(MATERI_THEME_ROUTES, location.hash.split('/')[2]) || /^topik-(TWK|TIU|TKP)-/.test(location.hash.split('/')[2] || '')) go('#/materi/skd');
     else renderMateri(null);
   },
   setMateriSkbGroup(id) { ui.materiSkbGroup = id; renderMateri(null); },
@@ -10980,6 +11264,7 @@ const App = {
   mappingSearch, openPatternMistakes,
   startWeakness,
   startPatternPractice,
+  startCanonicalPatternPractice,
   printWeakPatterns,
   startPatternRecheck,
   async restartExam(skipAsk) {
