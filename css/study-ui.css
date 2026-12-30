@@ -1572,3 +1572,61 @@ html.dark .ui-progress-warn::-moz-progress-bar { background: #f59e0b; }
 #dlg-plan-day .pl-daily-drill .pl-row-t { color: var(--ui-ink); }
 #dlg-plan-day .pl-daily-drill .pl-row-s { color: var(--ui-muted) !important; }
 #dlg-plan-day .pl-daily-drill .pl-activity { flex: none; width: auto; min-height: 2.75rem; justify-content: center; padding-inline: .65rem; }
+
+/* SKD: one official topic card, then one card for each learning method. */
+.canonical-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:.8rem; }
+@media (min-width: 640px) { .canonical-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width: 1024px) { .canonical-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.canonical-topic-card { position:relative; min-width:0; }
+.canonical-topic-link, .canonical-pattern-card, .canonical-hero, .canonical-lesson, .canonical-source-link, .canonical-sources {
+  color:var(--ui-ink); background:var(--ui-panel); border:1px solid var(--ui-line); border-radius:1.15rem;
+}
+.canonical-topic-link { display:flex; flex-direction:column; min-height:10rem; height:100%; padding:.95rem; text-decoration:none; gap:.4rem; }
+.canonical-topic-link:hover, .canonical-pattern-card:hover, .canonical-source-link:hover { border-color:var(--ui-muted); }
+.canonical-topic-link:focus-visible,.canonical-pattern-card:focus-visible,.canonical-source-link:focus-visible,.canonical-back:focus-visible { outline:3px solid var(--ui-ink); outline-offset:2px; }
+.canonical-card-badges { display:flex; flex-wrap:wrap; gap:.35rem; padding-right:2.25rem; min-height:1.5rem; align-items:center; }
+.canonical-card-badges .badge { border:none; font-size:.66rem; font-weight:800; }
+.canonical-topic-link small,.canonical-hero small,.canonical-hero p,.canonical-pattern-info small,.canonical-source-link small,.canonical-meta { color:var(--ui-muted); font-size:.78rem; line-height:1.4; }
+.canonical-topic-link .study-topic-progress { display:flex; align-items:center; gap:.5rem; margin-top:.15rem; }
+.canonical-topic-link .study-topic-progress > small { white-space:nowrap; font-weight:700; }
+.canonical-topic-link .lx-track { flex:1; }
+.canonical-detail { max-width:48rem; margin:0 auto; padding-bottom:1rem; display:flex; flex-direction:column; gap:.85rem; }
+.canonical-back { align-self:flex-start; display:inline-flex; align-items:center; gap:.45rem; min-height:44px; font-weight:800; color:var(--ui-ink); padding:.4rem .75rem; border-radius:.85rem; background:var(--ui-panel); border:1px solid var(--ui-line); }
+.canonical-hero { display:grid; grid-template-columns:minmax(0,1fr) clamp(4.8rem,28%,8rem); align-items:center; gap:.8rem; padding:1rem; }
+.canonical-hero h1 { margin:.2rem 0 .4rem; font-size:clamp(1.26rem,5vw,1.8rem); font-weight:850; line-height:1.28; overflow-wrap:anywhere; }
+.canonical-hero small { font-weight:750; }
+.canonical-hero p { margin:0; }
+.canonical-pattern-list { display:grid; gap:.65rem; grid-template-columns:minmax(0,1fr); }
+@media (min-width:768px) { .canonical-pattern-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.canonical-pattern-card { min-width:0; display:grid; grid-template-columns:clamp(4.4rem,24%,6.2rem) minmax(0,1fr) auto; align-items:center; gap:.75rem; padding:.7rem; min-height:5.6rem; text-decoration:none; }
+.canonical-pattern-info { min-width:0; display:flex; flex-direction:column; gap:.35rem; }
+.canonical-pattern-info strong { font-size:.95rem; font-weight:800; line-height:1.35; overflow-wrap:anywhere; }
+.canonical-pattern-arrow { font-size:1.45rem; color:var(--ui-muted); line-height:1; }
+.canonical-pattern-card[data-status="weak"] { border-color:#d9a33e; }
+.canonical-pattern-card[data-status="weak"] small,.canonical-status[data-status="weak"] { color:#9a560e; font-weight:800; }
+.canonical-pattern-card[data-status="ready"] { border-color:#77bca0; }
+.canonical-pattern-card[data-status="ready"] small,.canonical-status[data-status="ready"] { color:#176c48; font-weight:800; }
+html.dark .canonical-pattern-card[data-status="weak"] small,html.dark .canonical-status[data-status="weak"] { color:#facb78; }
+html.dark .canonical-pattern-card[data-status="ready"] small,html.dark .canonical-status[data-status="ready"] { color:#a0e7be; }
+.canonical-status { display:inline-block; font-size:.76rem; font-weight:750; background:var(--ui-soft); border-radius:.5rem; padding:.24rem .5rem; color:var(--ui-muted); }
+.pattern-art { display:block; width:100%; flex-shrink:0; }
+.pattern-art svg { display:block; width:100%; height:auto; font-family:system-ui,sans-serif; }
+.canonical-lesson { padding:1rem; min-width:0; overflow-wrap:anywhere; }
+.canonical-lesson h3 { margin:0 0 .45rem; font-size:1rem; font-weight:800; }
+.canonical-lesson > p { margin:0 0 .65rem; font-size:.94rem; line-height:1.6; }
+.canonical-lesson .rkp-example { margin-top:.8rem; }
+.canonical-lesson .rkp-diagram { overflow-x:auto; max-width:100%; }
+.canonical-variant-head { display:flex; align-items:center; gap:.7rem; margin-bottom:.8rem; }
+.canonical-variant-head .pattern-art { width:4.5rem; }
+.canonical-variant-head h2 { font-size:1.05rem; font-weight:800; }
+.canonical-practice { min-height:3rem; width:100%; font-size:.95rem; }
+.canonical-sources { padding:.8rem; min-width:0; }
+.canonical-sources summary { font-weight:800; cursor:pointer; line-height:1.5; padding:.35rem .1rem; }
+.canonical-sources[open] summary { margin-bottom:.6rem; }
+.canonical-source-link { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.8rem; margin-block:.35rem; text-decoration:none; }
+.canonical-source-link b { display:block; font-size:.9rem; line-height:1.35; }
+.canonical-source-link small { display:block; margin-top:.2rem; }
+.canonical-section-title { font-size:1.08rem; font-weight:800; }
+.pl-topic-patterns .canonical-day-pattern { display:flex; width:100%; align-items:center; justify-content:space-between; text-align:left; gap:.5rem; margin-top:.35rem; white-space:normal; padding:.5rem .65rem; }
+.canonical-day-pattern span { min-width:0; overflow-wrap:anywhere; }
+.canonical-day-pattern svg { flex-shrink:0; }
