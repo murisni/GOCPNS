@@ -1909,6 +1909,115 @@ console.log('Planning memilih satu bagian per hari dan hanya mengambil soal dari
 
 vm.runInContext(String.raw`
 (() => {
+  const previous = { cfg: planCfg, q: planQ, lessonStore, lesson, exam, weak: weakMateri, reviews, wrongMap, shell, hash: location.hash };
+  const storageBefore = new Map([PLAN_KEY, PLANQ_KEY, LESSON_KEY, REVIEW_KEY, WEAK_MATERI_KEY, WRONG_KEY].map(k => [k, localStorage.getItem(k)]));
+  planCfg = planSanitize({ test: 'SKD', days: 30, at: Date.now() });
+  planQ = null;
+  lessonStore = {};
+  weakMateri = {};
+  reviews = {};
+  wrongMap = {};
+  exam = null;
+  lesson = null;
+  shell = () => {};
+  location.hash = '#/progres';
+  const dialog = planDlg('dlg-plan-day');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  clearLessonDraft();
+  try {
+    const topics = planPoolTopics(planCfg).filter(t => t.group === 'TWK' && coreLesson(t) && ebookCompanionForTopic(t));
+    const t = topics.find(t => t.title.includes('Bahasa Indonesia')) || topics[0];
+    const ebook = ebookCompanionForTopic(t);
+    const other = topics.find(o => ebookCompanionForTopic(o).id !== ebook.id);
+    const dayNo = 2;
+    const ids = [t.id, other.id];
+    planCfg.phases[1] = { at: planCfg.at, weakIds: ids, dkIds: ids, weakGroups: ['TWK'],
+      sectionScores: { TWK: { score: 40, max: 150 }, TIU: { score: 170, max: 175 }, TKP: { score: 220, max: 225 } } };
+    planCfg.focusDays[dayNo] = ids;
+    planCfg.focusDetails[dayNo] = { recallIds: [], patternIds: [], regressionIds: [] };
+    const day = () => planBuild(planCfg)[dayNo - 1];
+    const card = () => dialog.innerHTML.split('data-topic="' + t.id + '"')[1].split('</details>')[0];
+    const green = () => (card().match(/class="pl-activity is-done"/g) || []).length;
+    const finishQuiz = () => {
+      App.lessonStartQuiz();
+      for (let n = 0; lesson.phase === 'quiz' && n < 40; n++) {
+        App.lessonPick(lesson.queue[0].ans);
+        App.lessonCheck();
+        App.lessonNext();
+      }
+      assert.equal(lesson.phase, 'result');
+    };
+
+    // Materi sudah pernah selesai sebelum hari ini, tetapi ulasan hari 2 belum.
+    for (let i = 0; i < stepCount(t); i++) lessonMarkDone(t, i);
+    for (let i = 0; i < stepCount(ebook) - 1; i++) lessonMarkDone(ebook, i);
+    App.planDay(dayNo);
+    assert.equal((dialog.innerHTML.match(/<details class="pl-topic"/g) || []).length, 2);
+    assert.match(card(), /^>/, 'dropdown tertutup awalnya');
+    assert.match(card(), /Ulangi materi/);
+    assert.match(card(), /Materi E-Book/);
+    assert.equal(green(), 0);
+    assert.doesNotMatch(dialog.innerHTML, /✓ Latihan selesai/);
+    assert.equal(planDayProg(day()).pct, 0);
+
+    // Membuka lalu menutup sebelum mengerjakan tidak menandai selesai.
+    App.planStudyDay(dayNo, t.id);
+    assert.equal(lesson.i, 1, 'review buku langsung membuka contoh dan latihan');
+    App.lessonClose();
+    assert.equal(dialog.open, true);
+    assert.match(card(), /^ open>/, 'kembali ke topik yang tadi dibuka');
+    assert.equal(green(), 0);
+    assert.equal(planDayProg(day()).pct, 0);
+
+    App.planStudyDay(dayNo, t.id);
+    finishQuiz();
+    App.lessonClose();
+    assert.equal(planTopicReviewed(planCfg, dayNo, t.id), true);
+    assert.equal(green(), 1, 'hanya materi utama yang berubah hijau');
+    assert.match(card(), /1\/2 aktivitas selesai/);
+    assert.equal(planDayProg(day()).pct, 33);
+
+    // E-book berlanjut dari bagian belum tuntas, tidak menggandakan progress wajib.
+    App.planStudyDay(dayNo, t.id, true);
+    assert.equal(lesson.t.id, ebook.id);
+    assert.equal(lesson.i, stepCount(ebook) - 1);
+    assert.equal(lesson.planning.companionFor, t.id);
+    finishQuiz();
+    App.lessonClose();
+    assert.equal(green(), 2);
+    assert.match(dialog.innerHTML, /class="pl-topic is-done" data-topic="/);
+    assert.match(card(), /Semua aktivitas selesai/);
+    assert.equal(planDayProg(day()).pct, 33);
+    assert.equal(planTopicReviewed(store.get(PLAN_KEY), dayNo, t.id), true);
+    assert.equal(planTopicReviewed(planCfg, dayNo, other.id), false);
+    dialog.close();
+    App.planDay(dayNo);
+    assert.match(card(), /^>/, 'setelah dibuka ulang dropdown kembali ringkas');
+    assert.equal(green(), 2, 'status tetap tersimpan');
+
+    // Bila E-Book selesai terlebih dahulu, materi utama tidak ikut hijau.
+    delete planCfg.reviewed[dayNo + ':' + t.id];
+    App.planDay(dayNo);
+    assert.equal(green(), 1);
+    assert.equal(planDayProg(day()).pct, 0);
+    assert.match(card(), /class="pl-activity is-done"[^>]*onclick="App.planStudyDay\(2, [^)]*, true\)"/);
+  } finally {
+    planCfg = previous.cfg; planQ = previous.q;
+    lessonStore = previous.lessonStore; lesson = previous.lesson; exam = previous.exam;
+    weakMateri = previous.weak; reviews = previous.reviews; wrongMap = previous.wrongMap;
+    shell = previous.shell; location.hash = previous.hash;
+    for (const [k, v] of storageBefore) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+    clearLessonDraft();
+    dialog.remove();
+  }
+})()
+`, context, { filename: 'test-planning-dropdown-harian' });
+console.log('Planning Harian: dropdown, status latihan dan E-Book independen, kembali ke topik, dan progres tersimpan lolos.');
+
+
+vm.runInContext(String.raw`
+(() => {
   clearExamDraft('__ALL__');
   planCfg = null;
   planQ = null;

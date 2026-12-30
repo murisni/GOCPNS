@@ -5281,9 +5281,10 @@ function lessonOpen(id, i, opts = {}) {
   try { if (!(history.state && history.state.lx)) history.pushState({ lx: 1 }, ''); } catch (e) { /* abaikan */ }
   lessonPaint();
 }
-function lessonClose(fromPop) {
+function lessonClose(fromPop, returnToDay = false) {
   if (!lesson) return;
   const t = lesson.t;
+  const planning = lesson.planning;
   if (lesson.phase === 'result') clearLessonDraft();
   else {
     if (lesson.phase === 'quiz') lessonSetPart(lesson);
@@ -5299,10 +5300,15 @@ function lessonClose(fromPop) {
     } catch (e) { /* abaikan */ }
   }
   if (location.hash.indexOf('#/materi/' + t.id) === 0) { const y = window.scrollY; renderMateriDetail(t); window.scrollTo(0, y); }
-  else if (isPlanningRoute()) { const y = window.scrollY; renderPlanning(); window.scrollTo(0, y); }   // v33: persen hari ikut diperbarui
+  else if (isPlanningRoute()) {
+    const y = window.scrollY; renderPlanning(); window.scrollTo(0, y);
+    if (returnToDay && planning && planning.at === planCfg?.at) {
+      planDayOpen(planning.day, planning.companionFor || t.id);
+    }
+  }
   else if (!exam && (!location.hash || location.hash === '#/')) renderHome();
 }
-window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true); });
+window.addEventListener('popstate', () => { if (lesson && !rk) lessonClose(true, true); });
 
 function lessonPaint(react = false) {
   const el = $('#lesson'); if (!el || !lesson) return;
@@ -5406,7 +5412,7 @@ function lessonPaint(react = false) {
 }
 const lessonApi = {
   lessonOpen,
-  lessonClose: () => lessonClose(false),
+  lessonClose: () => lessonClose(false, true),
   lessonBookMove,
   lessonReferenceBook() {
     if (!lesson || !hasLessonBook(lesson.t)) return;
@@ -5418,7 +5424,7 @@ const lessonApi = {
     if (lesson?.previewBook) {
       lesson.previewBook = false;
       lessonPaint();
-    } else lessonClose(false);
+    } else lessonClose(false, true);
   },
   lessonAdvance(i) {
     if (lesson) lessonOpen(lesson.t.id, i, { planning: lesson.planning });
@@ -7587,13 +7593,13 @@ function planPaintSetup() {
 }
 
 /* ---------- Lembar detail satu hari ---------- */
-function planPackRow(key, title, sub, rec, tag) {
+function planPackRow(key, title, sub, rec, tag, daily = false) {
   const act = activeExamSummary(s => s.pack.key === key);
   const st = act
     ? `⏳ Progres tersimpan: ${act.handled}/${act.total} soal${act.dk ? ` · ${act.dk} Tidak Tau` : ''}`
     : rec ? `Skor terakhir ${rec.last.score}/${rec.last.max} · terbaik ${rec.best.score}` : 'Belum dikerjakan';
   return `
-    <div class="pl-row ${act ? 'materi-card-weak' : rec ? 'ok' : ''}">
+    <div class="${daily ? 'pl-daily-drill' + (rec ? ' is-done' : '') : 'pl-row ' + (act ? 'materi-card-weak' : rec ? 'ok' : '')}">
       <div class="min-w-0 flex-1">
         <span class="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-extrabold text-amber-900">${tag}</span>
         <div class="pl-row-t mt-1">${esc(title)}</div>
@@ -7601,18 +7607,29 @@ function planPackRow(key, title, sub, rec, tag) {
         <div class="pl-row-s" style="color:${act ? '#b45309' : rec ? '#15803d' : '#64748b'}">${esc(st)}</div>
       </div>
       ${act
-      ? `<button type="button" class="pl-go" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft()">▶ Lanjut</button>`
-      : `<button type="button" class="pl-go" onclick="App.planPack('${esc(key)}')">${rec ? 'Ulangi' : 'Mulai'}</button>`}
+      ? `<button type="button" class="${daily ? 'pl-activity' : 'pl-go'}" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft('${esc(key)}')">${icon('play', 'h-4 w-4')} Lanjut</button>`
+      : `<button type="button" class="${daily ? 'pl-activity' + (rec ? ' is-done' : '') : 'pl-go'}" onclick="App.planPack('${esc(key)}')">${daily && rec ? icon('tick', 'h-4 w-4') : ''} ${rec ? 'Ulangi' : 'Mulai'}</button>`}
     </div>`;
 }
 function planLessonLabel(t, reviewed = false) {
-  if (!coreLesson(t)) return 'Belajar materi';
-  if (reviewed) return 'Ulangi materi';
+  const prog = lessonProgress(t);
+  if (reviewed || (prog.total > 0 && prog.done === prog.total)) return 'Ulangi materi';
+  if (!hasLessonBook(t)) return prog.done || prog.cur ? 'Lanjut materi' : 'Belajar materi';
   return lessonDone(t)[0] ? 'Lanjut ke latihan' : 'Baca Pendalaman';
 }
+function planActivityButton(label, done, glyph, action, hint = '') {
+  return `<button type="button" class="pl-activity${done ? ' is-done' : ''}" onclick="${action}">
+    ${icon(done ? 'tick' : glyph, 'pl-activity-icon')}
+    <span class="pl-activity-body"><b>${esc(label)}</b><small>${done ? 'Selesai' : 'Belum selesai'}${hint ? ' · ' + esc(hint) : ''}</small></span>
+    ${icon('arrowR', 'pl-activity-arrow')}
+  </button>`;
+}
 function lessonRecordPlanning(L) {
-  if (!planCfg || L.planning?.at !== planCfg.at) return;
-  if (!L.planning.revisit && lessonProgress(L.t).pct !== 100) return;
+  if (!planCfg || L.planning?.at !== planCfg.at || L.planning.companionFor) return;
+  // Membuka atau hanya membaca Pendalaman tidak menyelesaikan latihan topik.
+  const prog = lessonProgress(L.t);
+  if (L.steps?.[L.i]?.kind === 'pendalaman' && prog.total > 1) return;
+  if (!L.planning.revisit && (!prog.total || prog.done !== prog.total)) return;
   const day = L.planning.day;
   if (!planBuild(planCfg)[day - 1]?.topics?.some(t => t.id === L.t.id)) return;
   (planCfg.reviewed ||= {})[day + ':' + L.t.id] = Date.now();
@@ -7623,12 +7640,17 @@ function planDisplayCount(key, fallback) {
   const last = results[key]?.last || results[key]?.best;
   return draft?.total || (last?.max > 0 ? last.max / 5 : fallback);
 }
-function planDayOpen(no) {
+function planDayOpen(no, expandedId = '') {
   if (!planCfg) return;
   const days = planBuild(planCfg), day = days[no - 1];
   if (!day) return;
   if (day.kind !== 'learn' || day.ready !== false) planTouchDay(no);
   const p = planDayProg(day);
+  const d = planDlg('dlg-plan-day');
+  const expanded = new Set(expandedId ? [expandedId] : []);
+  if (d.open && d.dataset.day === String(no)) {
+    d.querySelectorAll('.pl-topic[open]').forEach(el => expanded.add(el.dataset.topic));
+  }
   let rows = '', cta = '', note = '';
   if (day.kind !== 'learn') {
     const desc = day.kind === 'diagnostic'
@@ -7711,43 +7733,42 @@ function planDayOpen(no) {
           : isW
             ? '<span class="materi-weak-badge">⚠ Kelemahan</span>'
             : '';
-      const ebComp = ebookCompanionForTopic(t);
-      const ebDone = ebComp && lessonProgress(ebComp).pct === 100;
+      const companion = ebookCompanionForTopic(t);
+      const ebComp = companion && companion.id !== t.id ? companion : null;
+      const ebProgress = ebComp ? lessonProgress(ebComp) : null;
+      const ebDone = !!(ebProgress?.total && ebProgress.done === ebProgress.total);
+      const hasRecall = isRec || isRegression || reviewPatterns.length > 0;
+      const total = 1 + Number(!!ebComp);
+      const completed = Number(rev) + Number(ebDone);
+      const complete = completed === total;
+      const action = `App.planStudyDay(${day.no}, '${esc(t.id)}')`;
       return `
-      <div class="pl-row ${rev ? 'ok' : (isDk || isW) ? 'materi-card-weak' : ''}">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${catStyle(t.group).badge}">${t.group === 'SKB' ? esc('SKB ' + (t.skbCategory || '')) : t.group}</span>
-            ${t.theme ? `<span class="inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[0.65rem] font-extrabold text-indigo-900">${esc(t.theme)}</span>` : ''}
-            ${tagHtml}
-          </div>
-          <div class="pl-row-t mt-1">${esc(t.title)}</div>
-          ${patternNames.length ? `<p class="pl-row-s">Ulang pola: ${esc(patternNames.join(', '))}</p>` : ''}
-          <div class="mt-2 flex flex-wrap gap-1.5">
-            ${isRec || isRegression || reviewPatterns.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">Ulang ringkas</button>` : ''}
-            <button type="button" class="btn btn-outline btn-sm" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}')">${planLessonLabel(t, rev)}</button>
-            ${ebComp ? `<button type="button" class="btn btn-outline btn-sm border-indigo-300 text-indigo-900" onclick="App.planStudyDay(${day.no}, '${esc(t.id)}', true)">${ebDone ? '✓ E-Book dibaca' : '📘 Materi E-Book'}</button>` : ''}
-            ${coreLesson(t) && !isRec && !isRegression && !reviewPatterns.length ? (rev ? '<span class="pl-row-t">✓ Latihan selesai</span>' : '') : `<button type="button" class="btn ${rev ? 'btn-success text-white' : 'btn-ghost'} btn-sm" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? '✓ Sudah diulang' : 'Tandai selesai'}</button>`}
-          </div>
+      <details class="pl-topic${complete ? ' is-done' : ''}" data-topic="${escText(t.id)}"${expanded.has(t.id) ? ' open' : ''}>
+        <summary class="pl-topic-toggle">
+          <span class="pl-topic-state">${icon(complete ? 'tick' : 'book', 'pl-topic-icon')}</span>
+          <span class="pl-topic-body">
+            <span class="pl-topic-tags">
+              <span class="inline-block rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold ${catStyle(t.group).badge}">${t.group === 'SKB' ? esc('SKB ' + (t.skbCategory || '')) : t.group}</span>
+              ${t.theme ? `<span class="badge badge-sm">${esc(t.theme)}</span>` : ''}
+              ${tagHtml}
+            </span>
+            <b class="pl-topic-title">${esc(t.title)}</b>
+            <span class="pl-topic-status">${complete ? 'Semua aktivitas selesai' : completed + '/' + total + ' aktivitas selesai'}${rev && !complete ? ' · Materi utama selesai' : ''}</span>
+          </span>
+          <span class="pl-topic-chevron" aria-hidden="true">${icon('arrowR', 'pl-topic-chevron-icon')}</span>
+        </summary>
+        <div class="pl-topic-actions">
+          ${patternNames.length ? `<p class="pl-topic-patterns">Ulang pola: ${esc(patternNames.join(', '))}</p>` : ''}
+          ${planActivityButton(planLessonLabel(t, rev), rev, 'book', action, 'Materi & soal')}
+          ${ebComp ? planActivityButton('Materi E-Book', ebDone, 'book', `App.planStudyDay(${day.no}, '${esc(t.id)}', true)`, 'Pelengkap opsional') : ''}
+          ${hasRecall ? `<button type="button" class="pl-topic-recall" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">${icon('refresh', 'h-4 w-4')} Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>` : ''}
+          ${hasRecall || !hasLessonBook(t) ? `<button type="button" class="pl-topic-manual" onclick="App.planToggleDayTopic(${day.no}, '${esc(t.id)}')">${rev ? 'Batalkan tanda selesai' : 'Tandai selesai (belajar mandiri)'}</button>` : ''}
         </div>
-      </div>`;
-    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, planDrillTitle(day), day.focusGroup ? `Hingga ${PLAN_DRILL_N} soal dari materi di atas` : `Hingga ${PLAN_DRILL_N} soal kelemahan dan penguatan`, p.rec, 'LATIHAN SOAL');
-    const drillSnap = activeExamSummary(s => s.pack.key === day.drillKey);
-    const firstTopic = day.topics.find(t => !planTopicReviewed(planCfg, day.no, t.id));
-    const firstPattern = firstTopic && day.patternIds.find(id => {
-      const p = skdPatterns.get(id);
-      return p && (RETIRED_SKD_TOPICS.get(p.topicId) || p.topicId) === firstTopic.id;
-    });
-    const firstRecall = firstTopic && (day.recallIds.includes(firstTopic.id) || day.regressionIds.includes(firstTopic.id) || firstPattern);
-    cta = drillSnap
-      ? `<button class="btn btn-warning font-extrabold" onclick="$('#dlg-plan-day')?.close(); App.resumeExamDraft('${esc(day.drillKey)}')">▶ Lanjutkan Soal (${drillSnap.handled}/${drillSnap.total}) ${icon('arrowR', 'h-4 w-4')}</button>`
-      : firstTopic
-        ? firstRecall
-          ? `<button class="btn btn-primary" onclick="App.planRecallTopic(${day.no}, '${esc(firstTopic.id)}', '${esc(firstPattern || '')}')">Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>`
-          : `<button class="btn btn-primary" onclick="App.planStudyDay(${day.no}, '${esc(firstTopic.id)}')">${planLessonLabel(firstTopic)} ${icon('arrowR', 'h-4 w-4')}</button>`
-        : `<button class="btn btn-primary" onclick="App.planPack('${esc(day.drillKey)}')">${p.rec ? 'Ulangi latihan' : 'Kerjakan latihan hari ini'} ${icon('arrowR', 'h-4 w-4')}</button>`;
+      </details>`;
+    }).join('') + `<div class="mt-2"></div>` + planPackRow(day.drillKey, planDrillTitle(day), day.focusGroup ? `Hingga ${PLAN_DRILL_N} soal dari materi di atas` : `Hingga ${PLAN_DRILL_N} soal kelemahan dan penguatan`, p.rec, 'LATIHAN SOAL', true);
+    // Pada hari belajar, aksi sudah tersedia di masing-masing kartu.
   }
-  const d = planDlg('dlg-plan-day');
+  d.dataset.day = String(no);
   d.innerHTML = `
   <div class="modal-box max-w-md">
     <div class="flex items-start justify-between gap-3">
@@ -7862,8 +7883,9 @@ const planApi = {
     const t = MATERI.find(x => x.id === id); if (!t) return;
     const d = $('#dlg-plan-day'); if (d && d.open) d.close();
     const next = planNextStep(t);
-    const revisit = Boolean(planning && coreLesson(t) && lessonProgress(t).pct === 100);
-    const i = revisit ? 1 : next;
+    const prog = lessonProgress(t);
+    const revisit = Boolean(planning && prog.total && prog.done === prog.total);
+    const i = revisit && hasLessonBook(t) && prog.total > 1 ? 1 : next;
     lessonOpen(id, i, { planning: planning ? { ...planning, revisit } : null });
   },
   planRecallTopic(dayNo, id, patternId = '') {
@@ -7882,7 +7904,10 @@ const planApi = {
     planTouchDay(dayNo, { topicId: id, lockFocus: true });
     if (companion) {
       const ebook = ebookCompanionForTopic(t);
-      if (ebook) { $('#dlg-plan-day')?.close(); lessonOpen(ebook.id, 0); }
+      if (ebook && ebook.id !== t.id) {
+        $('#dlg-plan-day')?.close();
+        lessonOpen(ebook.id, planNextStep(ebook), { planning: { day: dayNo, at: planCfg.at, companionFor: id } });
+      }
       return;
     }
     this.planStudy(id, { day: dayNo, at: planCfg.at });
@@ -7893,7 +7918,7 @@ const planApi = {
     const k = `${dayNo}:${id}`;
     if (planCfg.reviewed[k]) delete planCfg.reviewed[k]; else planCfg.reviewed[k] = Date.now();
     planTouchDay(dayNo, { topicId: id, lockFocus: true });
-    planDayOpen(dayNo);
+    planDayOpen(dayNo, id);
     if (isPlanningRoute()) renderPlanning();
   },
   planExtend(addDays = 5) {
