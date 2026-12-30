@@ -42,7 +42,7 @@ Tipe berikut **DILARANG** masuk `SKD_TWK`, `SKD_TIU`, `SKD_TKP`, `TIU_PENGAYAAN`
 - **Deret huruf** (termasuk EJOTY) atau campuran huruf pada soal deret.
 - **Permutasi, kombinasi, dan peluang** sebagai tipe soal tersendiri *(rasio, grafik/tabel, dan himpunan/Venn terapan tetap boleh jika menguji Soal Cerita resmi)*.
 - **Ketidaksamaan gambar (*Odd One Out*)**, **jaring-jaring kubus/dadu**, dan **lipatan kertas**.
-- **Kecukupan Data (Pernyataan 1 & 2) sebagai tipe tersendiri:** tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026 (teks byte PDF resmi belum diparsing langsung per 25 Des 2026), sehingga seluruh butirnya dipisahkan secara hati-hati ke `#/non-kisi`.
+- **Kecukupan Data (Pernyataan 1 & 2) sebagai tipe tersendiri:** tidak tercantum sebagai kompetensi TIU tersendiri dalam Lampiran I huruf F KepmenPANRB 674/2026. Seluruh butir yang menilai kecukupan dua pernyataan dipisahkan ke `#/non-kisi`.
 
 ### 2.3. Format, Ambang Batas, Pemeringkatan & Bobot
 - **SKD CAT:** **110 soal**, **100 menit** (**130 menit** disabilitas sensorik netra tertentu), maks **550**.

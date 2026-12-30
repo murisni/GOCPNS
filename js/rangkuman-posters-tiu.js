@@ -1092,7 +1092,7 @@
         + card(44, 830, 1102, 260, '#b45309', 'CATATAN KEPATUHAN REGULASI',
           lines(74, 910, [
             'Istilah Kecukupan Data (Pernyataan 1 &amp; 2) tidak tercantum sebagai judul terpisah dalam',
-            'ringkasan Lampiran I huruf F KepmenPANRB 674/2026 (teks byte PDF belum diparsing langsung).',
+            'Lampiran I huruf F KepmenPANRB 674/2026.',
             'Fokus numerik resmi: Berhitung, Deret Angka, Perbandingan Kuantitatif (2–3 data), Soal Cerita.'
           ], { fz: 15, lh: 36, color: '#78350f', fw: 700 }), { bg: '#fffbeb' }))
     },

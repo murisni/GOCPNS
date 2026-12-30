@@ -59,7 +59,7 @@
       return {
         id: `TRIK-TIU-${id}-${i + 1}`, category: 'TIU', sub: sub + ' · ' + title, fam: `trik-tiu-${id}`, q: data.q,
         options, ans, scores: options.map((_, index) => index === ans ? 5 : 0),
-        trikWays: data.ways, explanation: data.ways[1].join(' ')
+        patternId: guideData.patternId, trikWays: data.ways, explanation: data.ways[1].join(' ')
       };
     });
     addSet(group, id, title, guideData, questions, questions[0]);
@@ -422,6 +422,7 @@
   });
 
   set(roots, 'akar-dua-bentuk', 'Akar dalam akar (tanda tambah)', {
+    patternId: 'tiu-pola-berhitung-bentuk-dua-akar',
     summary: '√(a + 2√b) = √m + √n · cari 2 angka: ditambah = a, dikali = b',
     rumus: `√(a + 2√b) = √m + √n (dengan m + n = a dan m × n = b)`,
     trikInti: 'Pastikan ada angka 2 di depan akar dalam. Cari dua angka yang ditambah = angka depan dan dikali = isi akar dalam, lalu beri tanda akar keduanya. Contoh: √(12 + 2√35) = √7 + √5.',
@@ -437,6 +438,7 @@
   });
 
   set(roots, 'akar-selisih', 'Akar dalam akar (tanda kurang)', {
+    patternId: 'tiu-pola-berhitung-selisih-dua-akar',
     summary: '√(a − 2√b) = √besar − √kecil · cari 2 angka: ditambah = a, dikali = b',
     rumus: `√(a − 2√b) = √m − √n (dengan m + n = a, m × n = b, dan m > n)`,
     trikInti: 'Cari dua angka yang ditambah = angka depan dan dikali = isi akar dalam. Pakai tanda kurang dan wajib taruh angka yang lebih besar di depan agar hasilnya tidak negatif. Contoh: √(12 − 2√35) = √7 − √5.',

@@ -94,15 +94,6 @@
     const { make } = variantRegistry.get(id);
     for (const i of indices) { const q = make(i); bank.TIU.push({ ...q, trick: q.trick || q.studyHint.rule, coverage2026: 'variant' }); }
   }
-  const subs = {
-    konsensus:'Empat Konsensus Kebangsaan', nasionalisme:'Nasionalisme', 'bela-negara':'Bela Negara',
-    integritas:'Integritas', bahasa:'Bahasa Indonesia',
-    silogisme:'Verbal - Silogisme', induktif:'Verbal - Penalaran Induktif', analitis:'Verbal - Penalaran Analitis',
-    berhitung:'Numerik - Berhitung', deret:'Numerik - Deret Angka', perbandingan:'Numerik - Perbandingan Kuantitatif', cerita:'Numerik - Soal Cerita',
-    serial:'Figural - Serial', 'analogi-gambar':'Figural - Analogi Gambar', matriks:'Figural - Penalaran Matriks',
-    pelayanan:'Pelayanan Publik', jejaring:'Jejaring Kerja', 'sosial-budaya':'Sosial Budaya',
-    'adaptasi-tik':'Adaptasi TIK', profesionalisme:'Profesionalisme', antiradikalisme:'Anti Radikalisme'
-  };
   function question(id, i, data, practice = false) {
     const pattern = catalog.get(id);
     if (!pattern) throw Error('Pola penguatan tidak ditemukan: ' + id);
@@ -111,9 +102,11 @@
     const shift = (i*2+id.length)%5;
     const options = raw.slice(shift).concat(raw.slice(0,shift));
     const scores = options.map(o => pattern.cat === 'TKP' ? 5-raw.indexOf(o) : o===data.correct ? 5 : 0);
-    return { id: 'SKD-PENGUATAN-' + id + '-' + i, category: pattern.cat, examType:'SKD', sub: subs[pattern.skill],
+    return { id: 'SKD-PENGUATAN-' + id + '-' + i, category: pattern.cat, examType:'SKD', sub: catalog.subs[pattern.skill],
       fam:id, patternId:id, materiId:pattern.topicId, q:data.q, svg:data.svg, options, scores, ans:options.indexOf(data.correct),
       explanation:data.steps.join(' '), solutionSteps:data.steps, trick: data.steps[0],
+      ...(['tiu-banding-selisih-kuadrat', 'tiu-banding-persentase-sepadan', 'tiu-deret-jumlah-ke-suku'].includes(id) ? { revision: 2 } : {}),
+      ...(data.reasons ? {reasons: options.map(o => data.reasons[raw.indexOf(o)])} : {}),
       ...(practice ? {coveragePractice:true} : {coverage2026:'variant'}) };
   }
   // Dua latihan dan satu contoh tidak masuk bank TO.
@@ -144,6 +137,16 @@
     return nitem('Lengkapi deret dengan rasio tetap: '+sequence(Array.from({length:5},(_,j)=>a*r**j))+', …',x,
       ['Rasio adalah '+r+'.','Kalikan suku terakhir '+a*r**4+' dengan '+r+' sehingga diperoleh '+x+'.'],[x/r,x+r,x-r,x*r]);
   });
+  study('tiu-deret-kali-tambah', 'Coba bagi dua selisih berurutan untuk menduga pengali, lalu periksa konstanta pada setiap perpindahan.', i => {
+    const a = 3 + i, r = 2 + i % 2, c = [1, 4, -1, -2][i % 4];
+    const terms = [a];
+    for (let j = 0; j < 4; j++) terms.push(r * terms.at(-1) + c);
+    const last = terms.at(-1), next = r * last + c;
+    return nitem('Lengkapi barisan: ' + sequence(terms) + ', …', next,
+      ['Rasio antarsuku berubah. Bandingkan selisih: ' + sequence(terms.slice(1).map((n,j) => n - terms[j])) + '.',
+       'Setiap selisih dikali ' + r + '. Uji bentuk ' + r + ' × suku sebelumnya ' + (c < 0 ? '− ' + -c : '+ ' + c) + '; suku berikutnya ' + next + '.'],
+      [r * last, r * last - c, last + c, next + 2*r + Math.abs(c)]);
+  });
   study('tiu-deret-selisih-kuadrat','Hitung selisih antar suku, lalu uji apakah selisih tersebut bilangan kuadrat berurutan.',i=>{
     const a=15+i,b=2+i,rows=[a];
     for(let j=0;j<4;j++)rows.push(rows.at(-1)+(b+j)**2);
@@ -159,15 +162,20 @@
       ['Empat beda adalah '+sequence(primes.slice(start,start+4))+'.','Prima berikutnya '+primes[start+4]+', jadi '+x+'.']);
   });
   study('tiu-banding-selisih-kuadrat','Bandingkan produk faktor simetris dengan kuadrat titik tengah; cukup periksa selisih kuadrat.',i=>{
-    const a=25+3*i,d=2+i,x=a*a-d*d;
-    return answers('P = '+(a-d)+' × '+(a+d)+'. Q = '+a+'² − '+(d*d+1)+'. Tentukan hubungan P dan Q.',
-      'P > Q',['P < Q','P = Q','P = 2Q','Hubungan tidak dapat ditentukan'],
-      'P = '+a+'² − '+d+'² = '+x+'.','Q = '+(x-1)+', jadi P lebih besar tepat satu.');
+    const a = 25 + 3*i, d = 2 + i, offset = [2, 0, -3][i % 3];
+    const x = a*a - d*d, y = x - offset;
+    const relation = offset === 0 ? 'P = Q' : offset > 0 ? 'P > Q' : 'P < Q';
+    return answers('P = '+(a-d)+' × '+(a+d)+'. Q = '+a+'² − '+(d*d+offset)+'. Tentukan hubungan P dan Q.',
+      relation, ['P < Q', 'P = Q', 'P > Q', 'P = 2Q', 'Hubungan tidak dapat ditentukan'].filter(o => o !== relation),
+      'P = '+a+'² − '+d+'² = '+x+'.', 'Q = '+y+', sehingga '+relation+'.');
   });
-  study('tiu-banding-persentase-sepadan','Persentase harus dibandingkan terhadap basis yang sesuai. p% dari x = x% dari p.',i=>{
-    const a=12+i,b=45+3*i;
-    return answers('Bandingkan P = '+a+'% dari '+b+' dan Q = '+b+'% dari '+a+'.','P = Q',
-      ['P > Q','P < Q','P = 2Q','Hubungan tidak dapat ditentukan'],'Keduanya bernilai '+a+' × '+b+' ÷ 100.','Urutan faktor tidak memengaruhi perkalian.');
+  study('tiu-banding-persentase-sepadan','Tulis kedua persen sebagai perkalian per seratus. Bandingkan faktor yang tersisa setelah faktor sama dicoret.',i=>{
+    const a = 12 + i, b = 45 + 3*i, c = a + [0, 2, -1][i % 3];
+    const relation = a === c ? 'P = Q' : a > c ? 'P > Q' : 'P < Q';
+    return answers('Bandingkan P = '+a+'% dari '+b+' dan Q = '+b+'% dari '+c+'.', relation,
+      ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Hubungan tidak dapat ditentukan'].filter(o => o !== relation),
+      'P = '+a+' × '+b+' ÷ 100 dan Q = '+c+' × '+b+' ÷ 100.',
+      'Karena '+b+'/100 positif dan muncul pada keduanya, cukup bandingkan '+a+' dengan '+c+'. Jadi '+relation+'.');
   });
   study('tiu-banding-pecahan-sekawan','Ubah penyebut akar dengan bentuk sekawan dan bandingkan memakai nilai positif.',i=>{
     const k=5+i,d=2+i%2,top=k*k-d;
@@ -197,9 +205,16 @@
       ['Suku terakhir = '+a+' + '+(n-1)+' × '+d+' = '+last+'.','S = '+n+' × ('+a+' + '+last+') ÷ 2 = '+x+'.']);
   });
   study('tiu-deret-jumlah-ke-suku','Bila diketahui rumus jumlah, suku ke-n adalah selisih dua jumlah kumulatif.',i=>{
-    const a=2+i,b=7+i,n=8+i,x=a*(2*n-1)+b;
-    return nitem('Jumlah n suku pertama Sₙ = '+a+'n² + '+b+'n. Hitung suku ke-'+n+'.',x,
-      ['Uₙ = Sₙ − Sₙ₋₁.','U'+n+' = '+a+' × ('+2*n+' − 1) + '+b+' = '+x+'.']);
+    const a = 2 + i, b = 7 + i, n = 8 + i;
+    const form = i % 3;
+    const sum = k => form === 0 ? a*k*k+b*k : form === 1 ? k*k*k+b*k : a*k*(k+1)/2;
+    const cue = form === 0 ? 'Jumlah n suku pertama Sₙ = '+a+'n² + '+b+'n.'
+      : form === 1 ? 'Jumlah n suku pertama Sₙ = n³ + '+b+'n.'
+      : 'Jumlah kumulatif sampai tiap indeks tercatat sebagai berikut:\nIndeks | Jumlah kumulatif\n'+
+        [n-2,n-1,n,n+1].map(k => k+' | '+sum(k)).join('\n');
+    const x = sum(n) - sum(n-1);
+    return nitem(cue+'\nBerapakah nilai suku ke-'+n+'?', x,
+      ['Uₙ = Sₙ − Sₙ₋₁.', 'Jumlah sampai suku ke-'+n+' adalah '+sum(n)+'; jumlah sebelumnya '+sum(n-1)+'. Selisihnya '+x+'.']);
   });
   study('tiu-deret-rumus-indeks','Substitusi indeks ke rumus sebelum operasi lain; bedakan nilai suku dan jumlah.',i=>{
     const a=3+i,b=2+i,n=6+i,x=a*n*n-b*n+1;
@@ -452,13 +467,72 @@
     ['Warga menghormati kebebasan menjalankan ibadah dan tidak memaksakan keyakinan. Lambang sila yang paling langsung terkait?','Bintang','Padi dan kapas','Pohon beringin','Kepala banteng','Rantai','Sila pertama terkait Ketuhanan Yang Maha Esa dilambangkan bintang.']
   ]);
 
-  // TKP: rubrik latihan (bukan kunci rahasia BKN). Setiap kasus diskor relatif
-  // terhadap tindakan paling lengkap dan sesuai kewenangan.
-  function tkp(id,rule,rows) {
-    study(id,rule,i=>{
-      const [q,r,s,t,u,v,why]=rows[i];
-      return answers(q,r,[s,t,u,v],'+5: '+why+' +4: '+s+' — langkah konstruktif tetapi belum selengkap opsi tertinggi. +3: '+t+' — menangani sebagian masalah saja. +2: '+u+' — menunda, menghindar, atau berisiko. +1: '+v+' — mengabaikan tanggung jawab atau merugikan pihak lain.');
-    },rows.length);
+  const scoreFour = {
+    'tkp-profesionalisme-kendali-diri': [
+      'Memeriksa laporan membantu, tetapi fakta yang masih diperdebatkan belum diklarifikasi dan belum ada rencana koreksi.',
+      'Mengajak bicara dapat meredakan konflik, tetapi menunggu membuat tenggat satu jam rawan terlewat tanpa rencana pemulihan.',
+      'Mengganti berkas memulihkan presentasi, tetapi peserta belum tahu bagian mana dari versi sebelumnya yang perlu diverifikasi.',
+      'Permintaan maaf meredakan ketegangan, tetapi warga belum mendapat alternatif layanan yang bisa dipakai.',
+      'Mulai memperbaiki berguna, tetapi prioritas koreksi belum dipastikan bersama tim berdasarkan kriteria penolakan.',
+      'Memberi tahu pembaca membantu, tetapi revisi perlu dapat ditelusuri dan ejekan perlu diselesaikan secara wajar.',
+      'Mengurutkan pekerjaan membantu tenggat, tetapi tidak mengatasi turunnya fokus saat memverifikasi berkas.',
+      'Memberi kesempatan bicara menjaga suasana. Masukan masih perlu diuji terhadap kriteria kerja.'
+    ],
+    'tkp-profesionalisme-refleksi-pribadi': [
+      'Jadwal baru memberi struktur, tetapi sumber keterlambatan belum ditemukan dan dampak jadwal belum diperiksa.',
+      'Belajar mandiri berguna. Ulasan pekerjaan dan ukuran kemajuan diperlukan untuk menemukan kekeliruan yang belum disadari.',
+      'Komunikasi yang sederhana membantu, tetapi belum diketahui pesan mana yang tidak dipahami dan apakah perubahannya berhasil.',
+      'Kesesuaian dengan tugas harian berguna, tetapi pilihan belum didasarkan pada kesenjangan kompetensi dan rencana penerapan.',
+      'Menuntaskan bagian sendiri membantu, tetapi belum menyelesaikan pembagian peran dan tindak lanjut yang melibatkan tim.',
+      'Mendengar penjelasan mengurangi salah paham. Penilaian lama tetap perlu diperiksa terhadap kriteria yang konsisten.',
+      'Panduan membantu kesalahan yang sudah diketahui, tetapi penyebab penurunan dan hasil latihan ulang belum diukur.',
+      'Meminta alasan memperjelas masukan. Uji dengan tujuan laporan dan contoh sebelum menetapkan perubahan.'
+    ],
+    'tkp-profesionalisme-inisiatif': [
+      'Tawaran bantuan baik, tetapi waktu dan tugas prioritas perlu dikoordinasikan supaya tidak terlambat membantu.',
+      'Mencatat saran menjaga ide. Usulan uji terbatas dan ukuran hasil memberi atasan dasar untuk memutuskan.',
+      'Panduan membantu pegawai baru. Arahan awal dan kesepakatan bantuan lanjutan mengurangi risiko memilih formulir yang salah.',
+      'Peringatan dini berguna, tetapi penyusun jadwal belum mendapat benturan yang terverifikasi, alternatif, dan informasi pihak terdampak.',
+      'Pengingat resmi menjaga komunikasi, tetapi tenggat data dan pekerjaan yang bisa maju sambil menunggu belum disepakati.',
+      'Mengusulkan panduan sesuai wewenang. Data pertanyaan berulang dan uji keterbacaan membuat usulan lebih tepat sasaran.',
+      'Bantuan mendesak berguna, tetapi siapa yang mengambil alih dan siapa yang memeriksa data perlu disepakati.'
+    ],
+    'tkp-profesionalisme-kepatuhan': [
+      'Penolakan menjaga syarat wajib. Pemohon juga dapat diarahkan ke bantuan yang tersedia sesuai prosedur.',
+      'Memeriksa sumber resmi melindungi pekerjaan sendiri. Panduan lama yang beredar masih perlu diselaraskan untuk seluruh tim.',
+      'Menjaga pemeriksaan wajib sudah tepat. Risiko tenggat dan cara mempercepat langkah yang sah tetap perlu ditangani.',
+      'Meminta arahan menjaga kewenangan. Pengguna juga perlu kabar proses dan keputusan membutuhkan jejak alasan.',
+      'Pengingat berguna, tetapi catatan yang telanjur kurang perlu diperbaiki dan pelanggaran berulang perlu ditindaklanjuti.',
+      'Menanyakan alasan membuka dialog. Data beban kerja memberi dasar perubahan sambil tetap menjalankan jadwal sah.'
+    ],
+    'tkp-profesionalisme-kerahasiaan': [
+      'Rekap agregat mengurangi paparan, tetapi izin dan kanal pengiriman masih harus dipastikan.',
+      'Mengunci layar mengurangi paparan langsung. Prosedur insiden masih diperlukan agar kejadian dapat ditangani pengelola.',
+      'Penolakan menjaga akun. Membantu permintaan akses yang sah atau menyiapkan bagian yang disetujui memberi jalan kerja yang nyata.',
+      'Menghubungi penerima membantu, tetapi jejak insiden dan langkah pembatasan akses perlu dikoordinasikan melalui jalur resmi.',
+      'Menghapus nama membantu, tetapi nomor identitas, kombinasi rincian, atau metadata masih dapat mengenali orang.',
+      'Jalur resmi tepat untuk memulai. Hak peminta dan tujuan penggunaan perlu diverifikasi sebelum berkas benar-benar diserahkan.'
+    ],
+    'tkp-tik-adaptasi-alat': [
+      'Pelatihan membangun pengetahuan. Simulasi, pemeriksaan hasil, dan rencana bantuan menunjukkan kesiapan menjalankan tugas.',
+      'Bahan yang disetujui dan tinjauan hasil sudah baik. Otorisasi alat untuk jenis data dan tujuan tersebut tetap harus diperiksa.',
+      'Konsultasi admin membantu menemukan sumber selisih. Bagian terdampak perlu dibatasi agar angka yang belum sah tidak dipakai.',
+      'Bantuan langsung menuntaskan layanan saat itu. Uji dengan pengguna dan usulan perbaikan membantu mencegah hambatan berulang.',
+      'Jadwal dan salinan cadangan mengurangi risiko. Alur cadangan layanan dan pengujian setelah pembaruan masih diperlukan.'
+    ]
+  };
+
+  // Rubrik latihan. Alasan disimpan bersama isi opsi sebelum rotasi.
+  function tkp(id, rule, rows) {
+    study(id, rule, i => {
+      const [q, best, fourth, third, second, first, why] = rows[i];
+      const close = scoreFour[id][i];
+      if (!close) throw Error('Pembeda TKP belum diisi: ' + id + '/' + i);
+      return {
+        ...answers(q, best, [fourth, third, second, first], 'Skor 5 — ' + why, 'Skor 4 — ' + close),
+        reasons: [why, close]
+      };
+    }, rows.length);
   }
   tkp('tkp-profesionalisme-kendali-diri','Jeda sebelum bereaksi; tetap profesional, akui fakta, pulihkan mutu pekerjaan, dan gunakan bantuan bila perlu.',[
     ['Dalam rapat atasan mengkritik laporan Anda dengan nada keras. Sebagian kritik benar, sebagian perlu klarifikasi. Apa respons Anda?','Tenangkan diri, catat kritik, klarifikasi fakta dengan sopan, dan susun koreksi.','Terima masukan, lalu periksa laporan kembali setelah rapat.','Diam selama rapat dan hanya memperbaiki bagian yang jelas salah.','Hindari semua komunikasi dengan atasan hingga suasana berubah.','Balas kritik di depan peserta dengan nada yang sama kerasnya.','Mengelola emosi sekaligus menguji fakta dan memperbaiki hasil.'],
@@ -513,6 +587,254 @@
     ['Pembaruan perangkat penting mengganggu proses kerja yang sedang berlangsung. Anda…','Koordinasikan waktu pembaruan, lindungi data, uji sistem setelahnya, dan siapkan alur cadangan.','Tanyakan jadwal pembaruan kepada pengelola sistem dan buat cadangan.','Tunda pembaruan sampai pekerjaan selesai tanpa menilai risiko keamanan.','Mematikan pengaturan pembaruan tanpa persetujuan administrator.','Memasang perangkat lunak alternatif tidak resmi agar pekerjaan cepat selesai.','Perubahan dikelola dengan keamanan, kesinambungan dan verifikasi.']
   ]);
 
+  // Pola lama yang sudah masuk TO juga punya contoh dan latihan pada materi tujuan.
+  study('tiu-analitis-peringkat', 'Buat panah dari waktu terkecil ke terbesar. Bedakan waktu tempuh dari posisi juara.', i => {
+    const [a,b,c,d] = [['Dina','Rani','Tomi','Bima'], ['Ari','Lina','Gita','Tari'], ['Indah','Arman','Ratna','Tono']][i];
+    return answers('Waktu '+a+' lebih singkat dari '+b+'. '+c+' lebih lambat dari '+b+', tetapi lebih cepat dari '+d+'. Siapa tercepat?',
+      a, [b,c,d,'Tidak dapat ditentukan'], 'Urutkan waktu dari kecil ke besar: '+a+', '+b+', '+c+', '+d+'.');
+  }, 3);
+  study('tiu-berhitung-geometri', 'Luas segitiga memakai tinggi yang tegak lurus pada alas.', i => {
+    const a = 12 + i*2, h = 7 + i;
+    return nitem('Alas segitiga '+a+' cm dan tinggi tegak lurus '+h+' cm. Berapa luasnya dalam cm²?', a*h/2,
+      ['Luas = ½ × alas × tinggi = '+(a*h/2)+' cm².'], [a*h, a+h, a*h/2+h, a*h/2-h]);
+  }, 3);
+  study('tiu-berhitung-operasi-dasar', 'Kerjakan kurung, lalu kali atau bagi, lalu tambah atau kurang.', i => {
+    const a = 18 + 3*i, b = 12 + i;
+    return nitem('Hitung '+a+' − 3 × ('+b+' − 8).', a-3*(b-8),
+      ['Isi kurung = '+(b-8)+'.','Kalikan dengan 3 sebelum dikurangkan dari '+a+'.']);
+  }, 3);
+  study('tiu-berhitung-persamaan', 'Lakukan operasi yang sama pada kedua ruas sampai variabel sendiri.', i => {
+    const a = 5+i, b = 7+i, x = 12+i;
+    return nitem('Jika '+a+'x − '+b+' = '+(a*x-b)+', nilai x adalah ….', x,
+      ['Tambahkan '+b+' pada kedua ruas sehingga '+a+'x = '+(a*x)+'. Bagi kedua ruas dengan '+a+'.']);
+  }, 3);
+  study('tiu-berhitung-persentase', 'Cari nilai perubahan terhadap besaran awal, lalu sesuaikan arah naik atau turun.', i => {
+    const a = 150 + i*40, p = 20 + i*5, x = a*(100-p)/100;
+    return nitem('Hitung '+a+' setelah dikurangi '+p+'%.', x,
+      ['Sisa adalah '+(100-p)+'% dari '+a+', sehingga hasilnya '+x+'.']);
+  }, 3);
+  study('tiu-berhitung-statistik', 'Untuk median, urutkan data lebih dulu. Jika banyak data genap, rata-ratakan dua nilai tengah.', i => {
+    const a = 21 + 4*i;
+    return nitem('Tentukan median dari '+[a+14,a,a+6,a+1,a+8,a+18].join(', ')+'.', a+7,
+      ['Sesudah diurutkan, data ke-3 = '+(a+6)+' dan ke-4 = '+(a+8)+'. Rata-rata keduanya '+(a+7)+'.']);
+  }, 3);
+  study('tiu-cerita-bunga', 'Pada bunga tunggal, dasar bunganya tetap saldo awal. Samakan satuan waktu dengan tingkat bunga.', i => {
+    const a = 600000 + 120000*i, p = 10 + 2*i, x = a*p/200;
+    return nitem('Tabungan Rp'+a+' mendapat bunga tunggal '+p+'% per tahun. Berapa rupiah bunga setelah 6 bulan?', x,
+      ['Enam bulan = ½ tahun. Bunga = '+a+' × '+p+'% × ½ = Rp'+x+'.'], [2*x,x/2,x+a,3*x]);
+  }, 3);
+  study('tiu-cerita-jarak-kecepatan', 'Gunakan jarak = laju × waktu. Ubah menit menjadi pecahan jam jika laju dalam km/jam.', i => {
+    const v = 40 + i*20, x = v*3/4;
+    return nitem('Bus menempuh perjalanan selama 45 menit dengan laju tetap '+v+' km/jam. Berapa jarak yang ditempuh dalam km?', x,
+      ['45 menit = ¾ jam; jaraknya '+v+' × ¾ = '+x+' km.'], [v,v/2,v*1.5,x+5]);
+  }, 3);
+  study('tiu-cerita-rasio-sepadan', 'Samakan jumlah bagian untuk besaran penghubung sebelum menyatukan dua rasio.', i => {
+    const a = 2+i, b = 3+i, c = 2, d = 5+i;
+    return nitem('Rasio kotak merah : biru = '+a+' : '+b+' dan biru : hijau = '+c+' : '+d+'. Jika kotak merah ada '+(a*c*2)+' buah, berapa kotak hijau?', b*d*2,
+      ['Samakan bagian biru dengan mengalikan rasio pertama dengan '+c+' dan rasio kedua dengan '+b+'.',
+       'Rasio gabungan merah : biru : hijau menjadi '+[a*c,b*c,b*d].join(' : ')+'. Jumlah merah dua kali bagiannya, jadi jumlah hijau '+(2*b*d)+'.']);
+  }, 3);
+  study('tiu-cerita-tabel-opsi', 'Coret pilihan yang melanggar syarat minimum terlebih dahulu, lalu bandingkan biaya total pilihan yang tersisa.', i => {
+    const v = 22+i;
+    return answers('Pilih satu paket dengan kapasitas minimal '+v+' orang dan biaya terendah. Paket K: '+(v-1)+' orang/Rp70.000. Paket L: '+v+' orang/Rp95.000. Paket M: '+(v+3)+' orang/Rp90.000. Paket N: '+(v+5)+' orang/Rp100.000.',
+      'Paket M', ['Paket K','Paket L','Paket N','Semua paket memenuhi dengan biaya sama'],
+      'K gugur karena kapasitas. Dari L, M, dan N, biaya paling kecil Rp90.000.');
+  }, 3);
+  study('tiu-cerita-total-sisa', 'Pahami apakah bagian yang diambil dihitung dari jumlah awal atau sisa tahap pertama.', i => {
+    const a = 80 + i*20, b = 20 + i*4, x = (a-b)*3/4;
+    return nitem('Perpustakaan menyiapkan '+a+' buku. Sebanyak '+b+' dibawa ke kelas. Seperempat dari sisanya masuk gudang. Berapa buku yang masih di meja?', x,
+      ['Sesudah ke kelas, tersisa '+(a-b)+' buku. Seperempat dipindah, sehingga tiga perempat tetap di meja: '+x+'.']);
+  }, 3);
+  study('tiu-cerita-ukuran-bangun', 'Periksa apakah yang diminta luas permukaan, volume wadah, atau waktu. Ubah satuan volume sebelum membagi debit.', i => {
+    const h = 2+i, x = 40*h;
+    return nitem('Bak berukuran dalam 5 dm × 8 dm × '+h+' dm. Berapa liter air untuk mengisi bak kosong hingga penuh?', x,
+      ['Volume = 5 × 8 × '+h+' = '+x+' dm³. Satu dm³ setara satu liter.'], [x/2,2*x,4*x,x+8]);
+  }, 3);
+  study('tiu-induktif-batas-klaim', 'Jaga lingkup simpulan pada kelompok, waktu, dan hal yang benar-benar diamati.', i => {
+    const [setting, result] = [['dua kelas perdana','keterlambatan berkurang'], ['tiga loket uji coba','waktu antre turun'], ['empat pos baca','jumlah kunjungan naik']][i];
+    return answers('Laporan menyebut bahwa selama satu pekan di '+setting+', '+result+'. Simpulan apa yang dapat diambil dari data itu?',
+      'Perubahan itu teramati di lokasi uji coba selama satu pekan.',
+      ['Seluruh lokasi di luar uji coba mengalami perubahan serupa.','Setiap orang di lokasi itu mengalami perubahan yang sama.','Perubahan pasti bertahan sepanjang tahun.','Program menjadi satu-satunya penyebab.'],
+      'Data melaporkan hasil kelompok yang diamati pada satu periode saja. Klaim lain meminta bukti tambahan.');
+  }, 3);
+  study('tiu-induktif-memperkuat', 'Bukti kuat menguji akibat yang diklaim dengan pembanding yang setara.', i => {
+    const [tool,result] = [['pengingat SMS','ketidakhadiran'], ['label rak baru','waktu pencarian'], ['petunjuk visual','kesalahan pengisian']][i];
+    return answers('Pengelola menduga '+tool+' mengurangi '+result+'. Bukti mana yang paling menguatkan?',
+      'Kelompok yang mendapat perlakuan secara acak mengalami penurunan lebih besar dari kelompok pembanding.',
+      ['Banyak pegawai menyukai gagasan tersebut.','Penyedia alat memberi diskon.','Kelompok lain memakai alat berbeda tanpa mengukur hasil.','Pengelola mengulang klaim dalam laporan.'],
+      'Pembagian acak membantu mengurangi pengaruh perbedaan awal. Ukuran yang diuji sama dengan akibat dalam klaim.');
+  }, 3);
+  study('tiu-induktif-memperlemah', 'Cari penjelasan alternatif yang benar-benar dapat menyebabkan hasil yang sama.', i => {
+    const [tool,result] = [['portal baru','antrean di loket'], ['notifikasi baru','kesalahan pengiriman'], ['desain baru','panggilan bantuan']][i];
+    return answers('Laporan menyimpulkan '+tool+' menyebabkan penurunan '+result+'. Temuan mana yang paling melemahkan?',
+      'Penurunan serupa terjadi di unit tanpa perubahan tersebut pada periode yang sama.',
+      ['Pengguna dapat membedakan tampilan lama dan baru.','Unit uji coba memakai versi yang diumumkan.','Waktu penurunan sesuai hari peluncuran.','Jumlah pengguna selama uji coba sudah dicatat.'],
+      'Pembanding mengalami perubahan tanpa perlakuan. Faktor bersama dapat menjelaskan hasil tersebut.');
+  }, 3);
+  study('tiu-silogisme-syarat-kasus', 'Tulis semua syarat wajib, lalu uji syarat itu pada kasus. Jika satu syarat wajib gagal, hasilnya tidak terpenuhi.', i => {
+    const [group,a,b] = [['relawan piket','sertifikat pelatihan','surat tugas'], ['pemohon akses','izin kepala unit','akun terverifikasi'], ['peserta praktik','kartu praktik','jadwal resmi']][i];
+    return answers('Setiap '+group+' yang boleh masuk wajib punya '+a+' dan '+b+'. Nia punya '+a+', tetapi tidak punya '+b+'. Simpulan yang pasti?',
+      'Nia belum memenuhi syarat masuk.', ['Nia boleh masuk.','Nia otomatis menjadi pengawas.','Nia tidak punya '+a+'.','Semua orang tidak punya '+b+'.'],
+      'Karena '+b+' adalah syarat wajib, ketidakadaan syarat itu cukup untuk menolak simpulan bahwa Nia boleh masuk.');
+  }, 3);
+
+  const uud = 'UUD NRI Tahun 1945';
+  const perumusan = 'Keppres Nomor 24 Tahun 2016 tentang Hari Lahir Pancasila';
+  function twkStudy(id, rule, rows) {
+    study(id, rule, i => {
+      const { stem, correct, wrong, why, basis } = rows[i];
+      return answers(stem, correct, wrong, why, 'Dasar: ' + basis + '.');
+    }, rows.length);
+  }
+  twkStudy('twk-budaya-dan-globalisasi', 'Terima unsur yang bermanfaat, lindungi hak pemilik budaya, dan pertahankan makna tradisi.', [
+    {stem:'Sebuah festival ingin menayangkan cerita adat melalui platform luar negeri. Sebagian bagian hanya boleh disampaikan kepada anggota komunitas. Apa keputusan panitia?',
+     correct:'Sepakati bagian yang boleh dipublikasikan bersama komunitas dan beri konteks terjemahan.',
+     wrong:['Tayangkan semua bagian agar dokumentasi lengkap.','Hapus seluruh unsur lokal dari tayangan.','Batalkan seluruh kerja sama karena platformnya asing.','Serahkan keputusan kepada pengiklan.'],
+     why:'Musyawarah dengan pemilik tradisi menjaga ruang komunitas sekaligus membuka pertukaran budaya.',basis:'Pasal 32 ayat (1) '+uud},
+    {stem:'Aplikasi belajar bahasa asing membantu siswa, tetapi materi lokal makin jarang dipakai. Pilihan sekolah yang paling sesuai dengan pemajuan budaya?',
+     correct:'Gunakan aplikasi sebagai pelengkap dan libatkan penutur setempat untuk menghasilkan bahan lokal.',
+     wrong:['Ganti seluruh bahan lokal dengan konten aplikasi.','Larang siswa mempelajari bahasa asing.','Gunakan hanya materi dengan jumlah unduhan terbanyak.','Tunda pembelajaran sampai ada satu aplikasi yang memuat seluruh bahasa.'],
+     why:'Teknologi membantu belajar sambil memberi ruang kepada masyarakat untuk memelihara bahasanya.',basis:'Pasal 32 ayat (1)–(2) '+uud},
+    {stem:'Kelompok pemuda memadukan musik daerah dengan teknik produksi modern untuk pertunjukan. Langkah mana yang paling menjaga makna karya?',
+     correct:'Sepakati pengubahan bersama pelaku tradisi, jelaskan asal karya, dan pertahankan unsur yang disepakati penting.',
+     wrong:['Samarkan asal karya agar mudah dipasarkan.','Pertahankan judul tetapi ganti semua unsur sesuka produser.','Larangan memakai teknik luar diterapkan pada semua kegiatan.','Jual hak atas karya sebelum membicarakannya dengan pelaku tradisi.'],
+     why:'Pertukaran teknik dapat berjalan bersama penghormatan atas asal dan makna budaya.',basis:'Pasal 32 ayat (1) '+uud}
+  ]);
+  twkStudy('twk-bentuk-negara', 'Bedakan bentuk negara, cara pengisian jabatan, dan pembagian kewenangan pusat dengan daerah.', [
+    {stem:'Daerah menetapkan peraturan layanan dalam lingkup kewenangannya. Apakah keadaan itu menunjukkan daerah memiliki kedaulatan sendiri?',
+     correct:'Tidak. Otonomi dijalankan dalam kerangka negara kesatuan.',wrong:['Ya. Semua daerah menjadi negara bagian.','Ya. Setiap daerah boleh keluar dari NKRI.','Tidak. Daerah dilarang membuat peraturan apa pun.','Ya. Otonomi memindahkan kedaulatan kepada kepala daerah.'],
+     why:'Pasal 1 ayat (1) mengatur bentuk negara. Pasal 18 memberi daerah otonomi dalam kerangka tersebut.',basis:'Pasal 1 ayat (1) dan Pasal 18 '+uud},
+    {stem:'Mana yang menjelaskan bentuk Republik pada tingkat nasional dalam sistem ketatanegaraan Indonesia?',
+     correct:'Jabatan Presiden diisi melalui pemilihan dengan masa jabatan yang ditentukan UUD.',
+     wrong:['Presiden mewariskan jabatan kepada anggota keluarga.','Ketua DPR otomatis menjadi kepala negara.','Setiap provinsi mempunyai kepala negara sendiri.','Presiden menjabat seumur hidup.'],
+     why:'Pasal 6A mengatur pemilihan Presiden dan Wakil Presiden. Pasal 7 mengatur jangka masa jabatan.',basis:'Pasal 1 ayat (1), Pasal 6A, dan Pasal 7 '+uud},
+    {stem:'Dalam pembahasan amendemen, ada usul mengubah bentuk Negara Kesatuan Republik Indonesia. Ketentuan mana yang menentukan nasib usul itu?',
+     correct:'Bentuk NKRI tidak dapat diubah melalui perubahan UUD.',
+     wrong:['Bentuk NKRI dapat diubah dengan peraturan menteri.','Bentuk NKRI dapat diubah melalui keputusan MA.','Bentuk NKRI dapat diubah dengan suara bulat satu DPRD.','Bentuk NKRI dapat diubah lewat usul Presiden tanpa sidang.'],
+     why:'Ketentuan perubahan konstitusi secara khusus melindungi bentuk NKRI.',basis:'Pasal 37 ayat (5) '+uud}
+  ]);
+  twkStudy('twk-hierarki-norma', 'Identifikasi tingkat setiap norma dan periksa apakah aturan pelaksana selaras dengan aturan yang menjadi dasarnya.', [
+    {stem:'UU menetapkan syarat layanan dan PP pelaksana justru menambah batas yang bertentangan dengan UU. Norma mana menjadi acuan untuk menilai batas dalam PP?',
+     correct:'Undang-undang yang mengatur layanan tersebut.',wrong:['Keputusan pegawai loket.','Kebiasaan di satu instansi.','Komentar penulis rancangan.','Surat permintaan satu pemohon.'],
+     why:'UU berada di atas PP dalam hierarki. PP menjalankan pengaturan berdasarkan UU.',basis:'Pasal 7 UU Nomor 12 Tahun 2011 sebagaimana telah diubah terakhir dengan UU Nomor 13 Tahun 2022'},
+    {stem:'Penyunting diminta mengurutkan tiga aturan dari tingkat tertinggi. Manakah urutan UUD, Perpres, dan PP yang tepat?',
+     correct:'UUD, PP, Perpres',wrong:['PP, UUD, Perpres','Perpres, UUD, PP','UUD, Perpres, PP','PP, Perpres, UUD'],
+     why:'UUD berada di posisi teratas. PP berada pada tingkat di atas Perpres.',basis:'Pasal 7 ayat (1) UU Nomor 12 Tahun 2011 sebagaimana telah diubah terakhir dengan UU Nomor 13 Tahun 2022'},
+    {stem:'Apakah aturan yang ditetapkan kementerian dapat mengesampingkan UU semata karena diterbitkan belakangan?',
+     correct:'Tidak. Wewenang pembentukan dan kesesuaian dengan aturan lebih tinggi tetap harus diperiksa.',
+     wrong:['Ya. Setiap aturan terbaru selalu berada pada tingkat tertinggi.','Ya. Aturan menteri setingkat dengan UUD.','Ya. Persetujuan satu instansi cukup mengganti UU.','Tidak. Aturan kementerian tidak pernah diakui.'],
+     why:'Pengakuan dan daya ikat aturan kementerian bergantung pada perintah aturan lebih tinggi atau kewenangan pembentukannya.',basis:'Pasal 7–8 UU Nomor 12 Tahun 2011 sebagaimana telah diubah terakhir dengan UU Nomor 13 Tahun 2022'}
+  ]);
+  twkStudy('twk-pancasila-perumusan', 'Kenali peran tiap tahap: pengenalan gagasan, perumusan naskah, lalu pengesahan Pembukaan UUD.', [
+    {stem:'Museum menjelaskan perjalanan dasar negara dengan tiga label. Pasangan dokumen dan tahapan mana yang tepat?',
+     correct:'Piagam Jakarta — tahap perumusan oleh Panitia Sembilan.',wrong:['Piagam Jakarta — pengesahan UUD oleh PPKI.','Pembukaan UUD — naskah pidato satu tokoh sebelum perumusan.','Pidato 1 Juni — hasil pengesahan UUD oleh PPKI.','Pembukaan UUD — rancangan yang disahkan Panitia Sembilan.'],
+     why:'Piagam Jakarta merupakan bagian proses perumusan. Rumusan dalam Pembukaan UUD disahkan kemudian.',basis:perumusan},
+    {stem:'Seorang siswa menyebut pidato 1 Juni dan rumusan Pembukaan UUD sudah memiliki kedudukan yang sama. Bagaimana meluruskan pernyataan itu?',
+     correct:'Pidato memperkenalkan gagasan, sementara Pembukaan UUD memuat rumusan yang disahkan.',
+     wrong:['Keduanya hanya rancangan tanpa pengesahan.','Pengesahan Pembukaan UUD terjadi sebelum pengenalan.','Pidato adalah naskah UUD yang disahkan.','Piagam Jakarta menggantikan Pembukaan UUD sekarang.'],
+     why:'Pisahkan peran historis gagasan dengan kedudukan konstitusional rumusan dalam Pembukaan.',basis:perumusan+' dan Pembukaan '+uud},
+    {stem:'Penyusun arsip membutuhkan urutan yang menunjukkan perubahan dari gagasan menjadi dasar negara yang disahkan. Urutan mana yang tepat?',
+     correct:'Pidato 1 Juni, Piagam Jakarta, Pembukaan UUD yang disahkan PPKI.',
+     wrong:['Pembukaan UUD, Piagam Jakarta, pidato 1 Juni.','Piagam Jakarta, Pembukaan UUD, pidato 1 Juni.','Piagam Jakarta, pidato 1 Juni, Pembukaan UUD.','Pembukaan UUD, pidato 1 Juni, Piagam Jakarta.'],
+     why:'Pengenalan gagasan mendahului perumusan Piagam Jakarta, lalu pengesahan Pembukaan mengikuti tahap perumusan.',basis:perumusan}
+  ]);
+  twkStudy('twk-tatanan-negara', 'Bedakan kedaulatan rakyat, asas negara hukum, dan batas kewenangan penyelenggara.', [
+    {stem:'Pejabat menolak permohonan karena kebijakan lisan yang bertentangan dengan prosedur yang berlaku. Prinsip negara mana yang langsung membatasi keputusan tersebut?',
+     correct:'Negara hukum menuntut tindakan pejabat memiliki dasar dan prosedur yang sah.',
+     wrong:['Keputusan pribadi selalu berlaku bila pejabat dipilih.','Setiap prosedur bisa diganti persetujuan lisan.','Kepentingan pribadi merupakan dasar keputusan pemerintahan.','Pemohon wajib menyusun aturan layanan sendiri.'],
+     why:'Asas negara hukum mengikat pemerintah dalam menggunakan kewenangan.',basis:'Pasal 1 ayat (3) '+uud},
+    {stem:'Forum mengusulkan supaya keinginan sebagian warga otomatis menggantikan keputusan resmi. Apa batas prinsip kedaulatan rakyat menurut konstitusi?',
+     correct:'Pelaksanaannya mengikuti mekanisme dan kewenangan menurut UUD.',
+     wrong:['Setiap tuntutan mengganti keputusan seketika.','Kedaulatan diberikan kepada satu pejabat tanpa batas.','Semua keputusan publik hanya mengikuti media sosial.','Usul hanya dapat diajukan oleh pejabat pusat.'],
+     why:'UUD menyatakan kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD.',basis:'Pasal 1 ayat (2) '+uud},
+    {stem:'Pejabat memungut biaya untuk negara dengan alasan programnya telah disetujui mayoritas. Dasar apa yang perlu diperiksa jika pungutan itu bersifat memaksa?',
+     correct:'Pengaturannya dalam undang-undang.',wrong:['Pendapat pribadi pemungut.','Persetujuan lisan beberapa pembayar.','Lokasi kas pembayaran.','Hasil jajak pendapat tanpa aturan.'],
+     why:'Konstitusi mensyaratkan pengaturan pajak dan pungutan memaksa untuk keperluan negara dengan undang-undang.',basis:'Pasal 23A '+uud}
+  ]);
+
+  // Cadangan tambahan untuk Pengukuran. Tidak tersedia lewat paket latihan.
+  const measureReserve = [
+    ['tkp-versi', 'Tiga klinik menyerahkan rekap rujukan menggunakan periode berbeda. Rapat bersama dimulai besok dan laporan harus membandingkan periode yang sama. Tindakan Anda?',
+      'Sepakati satu periode dengan klinik, minta rekap ulang, dan konfirmasi batas data.',
+      'Sajikan rekap terpisah dengan catatan periode dan minta persetujuan pimpinan.',
+      'Gabungkan rekap dan tandai bahwa sebagian data mungkin tidak sebanding.',
+      'Gunakan periode klinik terbesar dan minta klinik lain menyesuaikan nanti.',
+      'Kirim angka sementara tanpa periode supaya rapat tetap bisa dimulai.',
+      'Satu periode yang dikonfirmasi ketiga klinik membuat laporan dapat dibandingkan.',
+      'Penyajian terpisah mencegah simpulan keliru, tetapi belum menghasilkan rekap sebanding yang dibutuhkan.'],
+    ['tkp-peran', 'Dua unit mengelola kunjungan yang sama. Keduanya sudah menyiapkan jadwal, tetapi belum ada petugas yang bertanggung jawab mengonfirmasi izin lokasi. Apa langkah Anda?',
+      'Sepakati penanggung jawab izin, batas konfirmasi dan tindak lanjut bersama.',
+      'Tawarkan mengambil urusan izin dan beri kabar setelah mendapat konfirmasi.',
+      'Minta dua unit menghubungi lokasi sendiri agar salah satunya berhasil.',
+      'Arahkan unit mitra menangani izin karena mereka memiliki kontak pertama.',
+      'Teruskan jadwal awal dan anggap izin sudah termasuk tanggung jawab mitra.',
+      'Kesepakatan menghindari pekerjaan ganda dan menentukan kapan tim harus bertindak bila izin belum turun.',
+      'Menawarkan diri menutup celah awal, tetapi batas waktu dan jalur tindak lanjut dengan kedua unit belum jelas.'],
+    ['tkp-mitra', 'Mitra pelatihan bisa menyediakan dua sesi, sedangkan permintaan awal Anda tiga sesi. Satu kelas dapat dilaksanakan oleh tim internal. Apa tindakan Anda?',
+      'Sepakati dua sesi mitra, tetapkan satu sesi internal, dan cek kapasitas keduanya.',
+      'Terima dua sesi mitra dan ajukan penyelenggaraan sesi tambahan kepada pimpinan.',
+      'Pangkas satu sesi sebelum memeriksa dampaknya terhadap peserta yang telah mendaftar.',
+      'Minta mitra memenuhi tiga sesi sesuai surat awal, dengan jadwal lain bila perlu.',
+      'Pindahkan seluruh jadwal agar setiap sesi tetap ditangani oleh pihak mitra.',
+      'Kebutuhan peserta terpenuhi dengan membagi tanggung jawab secara jelas dan memeriksa kapasitas nyata.',
+      'Pengajuan ke pimpinan membuka solusi, tetapi kebutuhan sesi ketiga belum dikoordinasikan dengan tim pelaksana.'],
+    ['tkp-penghubung', 'Kontak lama di unit mitra sudah pindah. Pengecekan bersama akan dilakukan sore ini dan petugas baru belum mengetahui tugas yang harus diverifikasi. Respons Anda?',
+      'Konfirmasi pengganti resmi, kirim daftar pemeriksaan, dan cek kesiapan sebelum jadwal.',
+      'Minta unit mitra menunjuk pengganti dan berikan jadwal pengecekan sore ini.',
+      'Hubungi kembali petugas lama untuk meminta berkas melalui percakapan pribadi.',
+      'Minta salah seorang petugas yang tersedia mewakili mitra tanpa penunjukan tertulis.',
+      'Lanjutkan pemeriksaan sepihak, lalu beri tahu mitra sesudah berita acara dibuat.',
+      'Penunjukan memastikan wewenang, sementara daftar dan cek kesiapan memastikan tugas bisa dilanjutkan.',
+      'Penunjukan dan jadwal membantu, tetapi pengganti belum mempunyai daftar hal yang harus ia cek.'],
+    ['tkp-kapasitas', 'Stok perlengkapan di satu unit habis sehari sebelum kegiatan. Unit tetangga punya stok, namun sebagian disiapkan untuk keadaan darurat. Apa langkah terbaik?',
+      'Cocokkan kebutuhan minimum, lindungi stok darurat, dan sepakati jumlah serta pengembalian.',
+      'Minta pinjaman sesuai stok yang dicatat tersedia dan berjanji segera mengembalikannya.',
+      'Tunda kegiatan tanpa meninjau jumlah minimum yang bisa dipenuhi unit sendiri.',
+      'Usulkan pelaksana kegiatan meminjam langsung tanpa berkoordinasi dengan pengelola.',
+      'Minta seluruh stok cadangan dan serahkan penanganan darurat pada unit lain.',
+      'Kesepakatan berbasis kebutuhan dan stok riil menolong kegiatan sambil melindungi kesiapan mitra.',
+      'Peminjaman tercatat membantu, tetapi stok yang sudah dicadangkan untuk darurat belum diperiksa.'],
+    ['tkp-sengketa', 'Dua unit berbeda pendapat tentang tanggal data dianggap final. Laporan gabungan perlu diserahkan dua hari lagi. Catatan sumber masih tersedia. Apa langkah Anda?',
+      'Bandingkan catatan dengan kedua unit dan sepakati kriteria final serta cara memperbarui.',
+      'Ajukan kedua tanggal kepada koordinator untuk memilih satu tanggal pelaporan.',
+      'Pilih tanggal terbaru tanpa mengecek perbedaan yang terjadi sebelum tanggal itu.',
+      'Gunakan tanggal masing-masing dan gabungkan seluruh data pada satu tabel akhir.',
+      'Terbitkan laporan dengan tanggal unit sendiri agar pekerjaan selesai tepat waktu.',
+      'Pemeriksaan sumber menyelesaikan penyebab sengketa dan kriteria bersama membuat pembaruan konsisten.',
+      'Koordinator bisa menentukan tanggal, tetapi perbedaan catatan serta kriteria final keduanya belum diselesaikan.'],
+    ['tkp-ringkasan', 'Aplikasi menyusun ringkasan pengaduan setiap sore. Pada kasus yang dibaca, ringkasan melewatkan tenggat yang tertulis di akhir satu lampiran. Laporan akan dipakai untuk menentukan prioritas besok. Apa tindakan Anda?',
+      'Tandai ringkasan terdampak, uji dokumen sejenis, dan pakai tenggat yang terverifikasi.',
+      'Periksa lampiran pada kasus itu, lalu masukkan tenggat yang benar pada ringkasan kasus.',
+      'Tunda seluruh laporan sambil mempertahankan semua ringkasan keluaran untuk besok.',
+      'Tambahkan tanda pengingat umum dan tetap pakai urutan yang disusun aplikasi.',
+      'Hilangkan seluruh tenggat dari ringkasan agar hasil otomatis terlihat konsisten.',
+      'Pengujian dokumen sejenis menentukan cakupan kesalahan. Prioritas mengacu pada tenggat yang sudah diperiksa.',
+      'Koreksi kasus pertama berguna, tetapi ringkasan lain dengan format lampiran yang sama masih berisiko.'],
+    ['tkp-rilis', 'Sistem antrean baru sudah diuji pada jam sepi. Besok puncak pendaftaran dan petugas masih bisa memakai prosedur resmi sementara. Apa langkah Anda sebelum perluasan sistem?',
+      'Uji lonjakan di lingkungan latihan dan sepakati prosedur kembali bila layanan terganggu.',
+      'Minta pengelola menjaga dukungan teknis dan tambah petugas bantuan selama puncak.',
+      'Perluas sistem ke semua loket dan periksa kapasitas ketika antrean mulai panjang.',
+      'Jadwalkan pengujian setelah perluasan dan minta petugas mencatat keluhan pemohon.',
+      'Ganti alur resmi loket dengan aplikasi pribadi bila sistem baru tidak bisa diakses.',
+      'Pengujian kapasitas membatasi risiko sebelum perluasan. Prosedur cadangan menjaga layanan tetap bisa berjalan.',
+      'Tambahan dukungan membantu saat terjadi masalah, tetapi kapasitas dan pemulihan belum diuji sebelum penggunaan.'],
+    ['tkp-akses-data', 'Sistem punya peran baca dan peran edit. Pegawai pengganti dua hari hanya harus mencocokkan jumlah dokumen, tanpa mengubah isi. Pemilik sistem bersedia menyiapkan peran baru. Apa yang Anda minta?',
+      'Berikan baca folder tugas selama dua hari, dengan pencatatan persetujuan pemilik.',
+      'Berikan baca folder tugas dan minta pengganti mengingatkan saat penugasan selesai.',
+      'Berikan akses edit selama dua hari dengan syarat setiap perubahan dilaporkan.',
+      'Gunakan akun pegawai tetap agar pengganti tak perlu proses aktivasi akses baru.',
+      'Salin folder ke penyimpanan umum supaya verifikasi bisa dilakukan siapa saja.',
+      'Peran baca menutup risiko perubahan data, sementara kedaluwarsa dan catatan persetujuan membatasi akses berdasarkan waktu dan wewenang.',
+      'Peran yang dipilih sesuai, tetapi pencabutan akses bergantung pada ingatan pengganti dan persetujuannya belum tercatat.']
+  ];
+  for (const [i, [id, q, correct, fourth, third, second, first, why, close]] of measureReserve.entries()) {
+    const data = {
+      ...answers(q, correct, [fourth, third, second, first], 'Skor 5 — ' + why, 'Skor 4 — ' + close),
+      reasons: [why, close]
+    };
+    bank.TKP.push({ ...question(id, 90 + i, data), coverage2026: undefined, measureOnly: true, reserve2026: true });
+  }
+
   // Pemeriksaan gerbang dan pola dilakukan sebelum registrasi; tidak pernah
   // memindahkan soal dari Non Kisi-Kisi atau mengubah isi soal lama.
   for (const [cat, rows] of Object.entries(bank)) {
@@ -524,5 +846,5 @@
     }
     window.registerCPNSQuestions({packId:'skd-penguatan-2026-'+cat,bucket,requirePattern:true,questions:rows});
   }
-  window.CPNSSkdCoverage={studies,questionIds:Object.fromEntries(Object.entries(bank).map(([cat,qs])=>[cat,qs.map(q=>q.id)]))};
+  window.CPNSSkdCoverage={studies,questionIds:Object.fromEntries(Object.entries(bank).map(([cat,qs])=>[cat,qs.filter(q => !q.measureOnly).map(q=>q.id)]))};
 })();

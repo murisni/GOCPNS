@@ -332,35 +332,68 @@
         },
         {
           "title": "Cara menghitung nilai",
-          "html": "<h3>Dasar materi</h3><p><strong>Sistem penilaian BKN menilai ambang batas (Passing Grade) secara terpisah per subtes</strong>, bukan sekadar menjumlah total akhir! Artinya, memiliki nilai total besar sekalipun tetap otomatis gugur apabila satu subtes tertinggal di bawah ambang batas minimalnya:</p>\n        <ul>\n          <li><strong>Bobot Nilai Resmi:</strong> TWK (benar = <code>+5</code>, salah/kosong = <code>0</code>, maks. <code>150</code>); TIU (benar = <code>+5</code>, salah/kosong = <code>0</code>, maks. <code>175</code>); TKP (opsi berbobot <code>1 s.d. 5</code>, kosong = <code>0</code>, maks. <code>225</code>). Total skor maksimal resmi SKD = <strong>550</strong> (tanpa sistem minus!).</li>\n          <li><strong>Nilai Ambang Batas Kebutuhan Umum:</strong> <strong>TWK ≥ 65</strong> (min. 13 benar), <strong>TIU ≥ 80</strong> (min. 16 benar), dan <strong>TKP ≥ 166</strong> (minimal rata-rata &gt; 3,69/soal). Untuk kebutuhan khusus (cumlaude, diaspora, disabilitas, putra/putri Papua &amp; Kalimantan), ikuti ketentuan Lampiran II peraturan terkait.</li>\n          <li><strong>Strategi Hitung Tambahan Poin TKP:</strong> apabila pada suatu soal TKP Anda mengubah jawaban bernilai <code>2</code> menjadi bernilai <code>5</code>, kontribusi kenaikannya adalah selisih <code>5 − 2 = +3 poin</code> (bukan bertambah 5 poin!), sedangkan mengisi satu soal TKP yang masih kosong minimal memberi <code>+1</code> hingga <code>+5</code> poin!</li>\n        </ul><h3>Contoh dibahas</h3><p><strong>Simulasi Menghitung Ambang &amp; Peningkatan Skor:</strong> Peserta mendapat <code>12 TWK benar (60)</code>, <code>16 TIU benar (80)</code>, TKP <code>163</code>, dengan 3 nomor TKP masih kosong. Jika berhasil membetulkan satu nomor TWK (<code>60 → 65</code>, lolos!), TIU tetap <code>80</code> (lolos!), maka TKP (<code>163</code> menuju ambang <code>166</code>) membutuhkan tambahan minimal <strong><code>3 poin</code></strong> dari butir-butir kosong tersebut agar ketiga subtes serentak memenuhi ambang batas.</p>"
+          "html": "<h3>Dasar materi</h3><p><strong>Untuk kebutuhan umum, tiga ambang batas dinilai per subtes.</strong> Nilai total yang tinggi tetap harus disertai pemenuhan ambang TWK, TIU, dan TKP:</p>\n        <ul>\n          <li><strong>Bobot Nilai Resmi:</strong> TWK (benar = <code>+5</code>, salah/kosong = <code>0</code>, maks. <code>150</code>); TIU (benar = <code>+5</code>, salah/kosong = <code>0</code>, maks. <code>175</code>); TKP (opsi berbobot <code>1 s.d. 5</code>, kosong = <code>0</code>, maks. <code>225</code>). Total skor maksimal resmi SKD = <strong>550</strong> (tanpa sistem minus!).</li>\n          <li><strong>Nilai Ambang Batas Kebutuhan Umum:</strong> <strong>TWK ≥ 65</strong> (min. 13 benar), <strong>TIU ≥ 80</strong> (min. 16 benar), dan <strong>TKP ≥ 166</strong> (166 poin setara rata-rata sekitar 3,69 per soal). Untuk cumlaude dan diaspora, total ≥ 311 dan TIU ≥ 85. Untuk penyandang disabilitas dan putra/putri Papua, total ≥ 286 dan TIU ≥ 60. Bagi olahragawan berprestasi, ambang mengikuti nilai terendah dari pelamar pada kebutuhan khusus tersebut. Acuan: <a href=\"https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf#page=23\">Lampiran II KepmenPANRB 674/2026</a>.</li>\n          <li><strong>Strategi Hitung Tambahan Poin TKP:</strong> apabila pada suatu soal TKP Anda mengubah jawaban bernilai <code>2</code> menjadi bernilai <code>5</code>, kontribusi kenaikannya adalah selisih <code>5 − 2 = +3 poin</code> (bukan bertambah 5 poin!), sedangkan mengisi satu soal TKP yang masih kosong minimal memberi <code>+1</code> hingga <code>+5</code> poin!</li>\n        </ul><h3>Contoh dibahas</h3><p><strong>Simulasi Menghitung Ambang &amp; Peningkatan Skor:</strong> Peserta mendapat <code>12 TWK benar (60)</code>, <code>16 TIU benar (80)</code>, TKP <code>163</code>, dengan 3 nomor TKP masih kosong. Jika berhasil membetulkan satu nomor TWK (<code>60 → 65</code>, lolos!), TIU tetap <code>80</code> (lolos!), maka TKP (<code>163</code> menuju ambang <code>166</code>) membutuhkan tambahan minimal <strong><code>3 poin</code></strong> dari butir-butir kosong tersebut agar ketiga subtes serentak memenuhi ambang batas.</p>"
         },
         {
           "title": "Cara menguji pemahaman lintas subtes",
-          "html": "<h3>Dasar materi</h3><p>Pada simulasi terpadu, soal datang bersilangan antardisiplin dalam hitungan detik (dari integritas regulasi TWK ke logika 3-premis TIU, lalu laju produksi bersih, lalu respons loket TKP). Terapkan lensa diagnosis instan ini agar otak tidak tertukar peran:</p>\n        <table class=\"table table-sm\">\n          <thead><tr><th>Lensa Subtes</th><th>Pertanyaan Kunci Sebelum Memilih Opsi</th><th>Contoh Kesalahan Umum yang Harus Dihindari</th></tr></thead>\n          <tbody>\n            <tr><td><strong>TWK</strong></td><td>Apakah soal menguji <em>dasar hukum/pasal</em> atau <em>prinsip integritas/konsensus</em>?</td><td>Mengganti kewenangan resmi undang-undang dengan kesepakatan informal semata.</td></tr>\n            <tr><td><strong>TIU</strong></td><td>Apakah simpulan mematuhi seluruh premis (termasuk kuantor <em>sebagian</em>) dan apakah pembilang sudah bersih dari hasil ditolak?</td><td>Menghitung laju menggunakan hasil produksi kotor tanpa mengurangi produk cacat lebih dulu.</td></tr>\n            <tr><td><strong>TKP</strong></td><td>Apakah respons memenuhi <em>kebutuhan mendesak pemohon</em>, menghormati <em>kewenangan pemeriksa</em>, menutup <em>sumber masalah</em>, serta menjaga <em>privasi data</em>?</td><td>Membuka daftar lengkap pemohon di loket umum hanya untuk menenangkan satu warga (melanggar privasi!).</td></tr>\n          </tbody>\n        </table><h3>Contoh dibahas</h3><p><strong>Bedah Tiga Kasus Lintas Subtes Sekaligus:</strong> (1) <em>Silogisme 3 Premis:</em> Semua aduan mendesak masuk antrean khusus; setiap antrean khusus wajib punya catatan pemeriksa; tak satu pun tanpa catatan boleh selesai; sebagian aduan daring punya catatan → karena kata <em>sebagian</em> menyisakan adanya aduan daring <em>tanpa</em> catatan, maka aduan tanpa catatan tersebut pasti <strong>bukan aduan mendesak dan belum boleh dinyatakan selesai</strong>.<br/>(2) <em>TKP Meja Depan vs Wewenang Pemeriksa:</em> Pemohon terancam kehilangan jadwal bila menunggu lama, sedangkan pemeriksa teknis belum memberi keputusan → langkah terbaik ialah <strong>menelusuri status langsung ke pemeriksa dan menyepakati waktu kabar yang pasti bagi pemohon</strong> tanpa mengintervensi putusan teknis atau membocorkan daftar warga lain.</p>"
+          "html": "<h3>Dasar materi</h3><p>Pada simulasi terpadu, soal datang bersilangan antardisiplin dalam hitungan detik (dari integritas regulasi TWK ke logika 3-premis TIU, lalu laju produksi bersih, lalu respons loket TKP). Terapkan lensa diagnosis instan ini agar otak tidak tertukar peran:</p>\n        <table class=\"table table-sm\">\n          <thead><tr><th>Lensa Subtes</th><th>Pertanyaan Kunci Sebelum Memilih Opsi</th><th>Contoh Kesalahan Umum yang Harus Dihindari</th></tr></thead>\n          <tbody>\n            <tr><td><strong>TWK</strong></td><td>Apakah soal menguji <em>dasar hukum/pasal</em> atau <em>prinsip integritas/konsensus</em>?</td><td>Mengganti kewenangan resmi undang-undang dengan kesepakatan informal semata.</td></tr>\n            <tr><td><strong>TIU</strong></td><td>Apakah simpulan mematuhi seluruh premis (termasuk kuantor <em>sebagian</em>) dan apakah pembilang sudah bersih dari hasil ditolak?</td><td>Menghitung laju menggunakan hasil produksi kotor tanpa mengurangi produk cacat lebih dulu.</td></tr>\n            <tr><td><strong>TKP</strong></td><td>Apakah respons memenuhi <em>kebutuhan mendesak pemohon</em>, menghormati <em>kewenangan pemeriksa</em>, menutup <em>sumber masalah</em>, serta menjaga <em>privasi data</em>?</td><td>Membuka daftar lengkap pemohon di loket umum hanya untuk menenangkan satu warga (melanggar privasi!).</td></tr>\n          </tbody>\n        </table><h3>Contoh dibahas</h3><p><strong>Bedah Tiga Kasus Lintas Subtes Sekaligus:</strong> (1) <em>Silogisme 3 Premis:</em> Semua aduan mendesak masuk antrean khusus; setiap antrean khusus wajib punya catatan pemeriksa; tak satu pun tanpa catatan boleh selesai; sebagian aduan daring tidak punya catatan → ambil satu aduan daring yang tidak bercatatan. Aduan itu pasti <strong>bukan aduan mendesak dan belum boleh dinyatakan selesai</strong>.<br/>(2) <em>TKP Meja Depan vs Wewenang Pemeriksa:</em> Pemohon terancam kehilangan jadwal bila menunggu lama, sedangkan pemeriksa teknis belum memberi keputusan → langkah terbaik ialah <strong>menelusuri status langsung ke pemeriksa dan menyepakati waktu kabar yang pasti bagi pemohon</strong> tanpa mengintervensi putusan teknis atau membocorkan daftar warga lain.</p>"
         }
       ]
     }
   ];
 
-  const tiuSkills = {
-    'tiu-verbal': ['Verbal · Silogisme', 'Verbal · Induktif', 'Verbal · Analitis'],
-    'tiu-numerik': ['Berhitung', 'Deret angka', 'Perbandingan kuantitatif', 'Soal cerita'],
-    'tiu-figural': ['Figural · Serial', 'Figural · Analogi', 'Figural · Matriks']
+  // Urutan ini mengikuti butir di db_skd_akurat_2026.js. Setiap butir memiliki pola sendiri.
+  const finalPatterns = {
+    'twk-konsensus': ['pancasila-kedudukan', 'pancasila-penerapan', 'pancasila-simbol', 'pancasila-perumusan', 'kesatuan-dan-otonomi'],
+    'twk-nasionalisme': ['kepentingan-bersama', 'identitas-bersama', 'identitas-bersama', 'kritik-berbukti', 'kepentingan-bersama'],
+    'twk-bela-negara': ['bela-dasar-hukum', 'bela-nilai-tindakan', 'bela-nilai-tindakan', 'bela-nilai-tindakan', 'bela-literasi-informasi'],
+    'twk-integritas': ['jejak-koreksi', 'keputusan-imparsial', 'pemberian-terkait-jabatan', 'pemberian-terkait-jabatan', 'temuan-dan-bukti'],
+    'twk-bahasa': ['sunting-konteks', 'bahasa-kedudukan', 'bahasa-kalimat-efektif', 'ide-pokok', 'bukti-teks'],
+    'tiu-verbal': ['pola-silogisme-sebagian-negatif', 'pola-silogisme-tollens', 'pola-induktif-pengganggu', 'pola-analitis-jarak', 'pola-analitis-tim'],
+    'tiu-numerik': ['pola-cerita-persen-balik', 'pola-deret-selang', 'banding-tiga-data', 'pola-cerita-kerja-bertahap', 'pola-cerita-kerja-bertahap'],
+    'tiu-figural': ['serial-jumlah-sisi-warna-arah', 'serial-dua-jarum', 'pola-analogi-lapis-dua', 'pola-matriks-intersection', 'matriks-rotasi-atribut'],
+    'tkp-pelayanan': ['status', 'akses', 'batas', 'antrean', 'keluhan'],
+    'tkp-jejaring': ['mitra', 'versi', 'peran', 'mitra', 'penghubung'],
+    'tkp-sosbud': ['forum', 'waktu', 'bahasa', 'nama', 'bahasa'],
+    'tkp-tik': ['ringkasan', 'akses-data', 'akses-data', 'rilis', 'ganda'],
+    'tkp-profesional': ['profesionalisme-pengembangan', 'benturan', 'temuan', 'serah', 'temuan'],
+    'tkp-antiradikalisme': ['label', 'paksaan', 'paksaan', 'keselamatan', 'radikal-dialog-dan-pencegahan'],
+    gabungan: ['uji-norma', 'pola-silogisme-sebagian-negatif', 'banding-tiga-data', 'keluhan', 'benturan']
   };
+  const studyPatterns = {
+    'twk-konsensus': ['pancasila-kedudukan', 'pancasila-penerapan', 'pancasila-perumusan', 'kesatuan-dan-otonomi'],
+    'twk-nasionalisme': ['kepentingan-bersama', 'identitas-bersama', 'kritik-berbukti'],
+    'twk-bela-negara': ['bela-dasar-hukum', 'bela-nilai-tindakan', 'bela-nilai-tindakan'],
+    'twk-integritas': ['jejak-koreksi', 'keputusan-imparsial', 'pemberian-terkait-jabatan'],
+    'twk-bahasa': ['sunting-konteks', 'bahasa-kalimat-efektif', 'bukti-teks'],
+    'tiu-verbal': ['pola-silogisme-sebagian', 'pola-induktif-pengganggu', 'pola-analitis-urutan'],
+    'tiu-numerik': ['pola-cerita-persen-balik', 'pola-deret-selang', 'banding-tiga-data', 'pola-cerita-kerja-bertahap'],
+    'tiu-figural': ['serial-jumlah-sisi-warna-arah', 'pola-analogi-cermin-datar', 'pola-matriks-intersection'],
+    'tkp-pelayanan': ['status', 'akses', 'keluhan'],
+    'tkp-jejaring': ['mitra', 'versi', 'peran'],
+    'tkp-sosbud': ['forum', 'sosbud-adaptasi-toleransi', 'nama'],
+    'tkp-tik': ['ringkasan', 'akses-data', 'rilis'],
+    'tkp-profesional': ['profesionalisme-pengembangan', 'benturan', 'temuan'],
+    'tkp-antiradikalisme': ['label', 'paksaan', 'keselamatan'],
+    gabungan: [null, null, 'pelayanan-kebutuhan-warga']
+  };
+  const patternId = (category, suffix) => suffix ? category.toLowerCase() + '-' + suffix : undefined;
   for (const topic of topics) {
     const id = topic.id === 'gabungan' ? 'akurat-skd-2026' : 'akurat-2026-' + topic.id;
     const patterns = window.AKURAT_2026_PATTERNS[topic.id].map(({ title, cue, example, practice }, chapter) => {
       const item = (q, role, version) => ({
         ...q, id: [id, version, chapter + 1, role].join('-'), materiId: id, chapter,
         category: q.category || topic.group,
-        sub: tiuSkills[topic.id]?.[chapter] || (topic.group === 'SKD' && q.category === 'TKP' ? 'Pelayanan Publik' : topic.title),
+        patternId: patternId(q.category || topic.group, studyPatterns[topic.id][chapter]),
         scores: q.scores || q.options.map((_, i) => i === q.ans ? 5 : 0)
       });
       return { kind: 'core', title, cue, example: item(example, 'contoh', lessonEdition), quiz: [item(practice, 'latihan', edition)] };
     });
     const questions = window.AKURAT_2026_BY_TOPIC[topic.id].map((q, i) => ({
       ...q,
-      id: 'MATERI-' + id + '-' + edition + '-' + (i + 1),
+      id: 'MATERI-' + id + '-' + edition + '-' + (q.replacement || i + 1),
+      category: q.category || topic.group,
+      patternId: patternId(q.category || topic.group, finalPatterns[topic.id][i]),
       ans: q.scores ? q.scores.indexOf(5) : q.ans
     }));
     window.MATERI.push({ ...topic, id, edition, lessonEdition, patterns, theme: 'AKURAT!', assessment: true, buckets: [], questions });

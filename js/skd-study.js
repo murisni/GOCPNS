@@ -144,6 +144,14 @@ const skdStudy = (() => {
         const letter = fromOption || bracket?.[1];
         if (!letter || matchesScore(letter, score)) saveReason(score, bracket?.[2] || body);
       }
+      const signedRank = /(?:^|\s)\+([1-5])\s*:\s*(.+?)(?=\s\+[1-5]\s*:|$)/gs;
+      for (const [, score, reason] of (q.explanation || '').matchAll(signedRank)) saveReason(Number(score), reason);
+      const afterOrder = (q.explanation || '').match(/^(?:Urutan skor tertinggi ke terendah:\s*)?(?:[A-E]\s*\([1-5]\)\s*,\s*){4}[A-E]\s*\([1-5]\)\.\s*(.+)$/s);
+      if (afterOrder) saveReason(5, afterOrder[1]);
+      const byOption = /\bBandingkan dengan ([A-E])\s*:\s*([^\n.]+(?:\.[^\n.]+)?)/gi;
+      for (const [, letter, reason] of (q.explanation || '').matchAll(byOption)) {
+        if (matchesScore(letter, 4)) saveReason(4, reason);
+      }
       const contrasted = (q.explanation || '').match(/\b(?:berbeda dari|sedangkan|sementara)\s+(?:opsi|skor)\s+4\s+(?:yang\s+)?([^.)\n]+?)(?=\s+atau opsi [1-5]\b|[.)\n]|$)/i);
       if (contrasted) saveReason(4, contrasted[1]);
     }
@@ -166,6 +174,14 @@ const skdStudy = (() => {
 
     const scorePair = graded && [4,5].every(score => q.scores.filter(s => s === score).length === 1) ? [4,5] : [];
     const pairIndices = scorePair.map(score => q.scores.indexOf(score));
+    const comparisonPrompts = {
+      pelayanan: 'Mana yang menyelesaikan kebutuhan pemohon tepat waktu dan memberi kepastian sesuai wewenang?',
+      jejaring: 'Mana yang menyepakati penanggung jawab, hasil yang dibutuhkan, dan waktu tindak lanjut dengan mitra?',
+      'sosial-budaya': 'Mana yang menghapus hambatan partisipasi sambil menjaga tujuan dan standar yang setara?',
+      'adaptasi-tik': 'Mana yang menguji hasil, melindungi data sesuai tugas, dan menjaga kelangsungan layanan?',
+      profesionalisme: 'Mana yang menjaga prioritas, mutu hasil, dan tanggung jawab jika ada yang perlu dikoreksi?',
+      antiradikalisme: 'Mana yang mengurangi dampak nyata, melindungi pihak terdampak, dan menggunakan saluran berwenang?'
+    };
     const contrast = scorePair.length ? `<section class="tkp-contrast" aria-label="Perbedaan skor 4 dan 5">
       <h4>Perbedaan skor 4 dan 5</h4>
       ${pairIndices.map(index => {
@@ -177,7 +193,7 @@ const skdStudy = (() => {
         </div>`;
       }).join('')}
       ${q.scoreContrast ? `<p><b>Pembeda dalam kasus ini</b> · ${questionText(q, formatOptionReferences(q, q.scoreContrast))}</p>` :
-        pairIndices.some(index => !reasonFor(index)) ? '<p>Alasan terperinci untuk pasangan ini belum tersedia. Gunakan Lapor soal jika pembeda masih meragukan.</p>' : ''}
+        pairIndices.some(index => !reasonFor(index)) ? `<p><b>Panduan membandingkan</b> · ${escText(comparisonPrompts[skill] || 'Periksa tindakan langsung, wewenang, dan tindak lanjut di kedua opsi.')} Alasan per opsi belum tersedia lengkap.</p>` : ''}
     </section>` : '';
     let explanation;
     if (complete) {

@@ -24,7 +24,7 @@
     'SKD-TWK-0032', 'SKD-TWK-0242', 'SKD-TWK-0248', 'SKD-TWK-N0035', 'SKD-TWK-N0036',
     'SKD-TWK-N0140', 'SKD-TWK-X0097', 'SKD-TWK-X3833', 'SKD-TWK-X8094', 'SKD-TIU-EB-145'
   ]);
-  const peluangKombinatorika = new Set(['SKD-TIU-X6014']);
+  const peluangKombinatorika = new Set(['SKD-TIU-X6014', 'SKD-TIU-X8083']);
   // Sandi huruf, bahasa, dan soal sikap yang salah kamar di TIU lama.
   const wrongTiuTopic = new Set([
     'SKD-TIU-N0017', 'SKD-TIU-EB-63', 'SKD-TIU-EB-147', 'SKD-TIU-EB-148',
@@ -87,7 +87,11 @@
     const sub = String(q?.sub || '').toLowerCase();
     const fam = String(q?.fam || '').toLowerCase();
     const id = String(q?.id || '');
-    return fam === 'kecukupan-data' || /kecukupan data/.test(sub) || /^SKD-TIU-(?:K26-KD|EB-KD-)/.test(id);
+    if (fam === 'kecukupan-data' || /kecukupan data/.test(sub) || /^SKD-TIU-(?:K26-KD|EB-KD-)/.test(id)) return true;
+    const options = q.options || [];
+    if (options.filter(option => /\b(?:cukup|memadai)\b/i.test(option)).length < 3) return false;
+    const statements = /pernyataan\s*\(?1\)?[\s\S]*pernyataan\s*\(?2\)?/i;
+    return statements.test(String(q.q || '')) || statements.test(options.join(' '));
   };
 
   function nonKisiReason(q, bucket) {
@@ -112,6 +116,8 @@
       if (isKecukupanData(q)) return 'kecukupan-data';
       if (kataBakuSinonim.has(q.id)) return 'kata-baku-sinonim';
       if (peluangKombinatorika.has(q.id)) return 'peluang-kombinatorika';
+      if (/^numerik/.test(sub) && /\b(?:dipilih|memilih|disusun|dibentuk) dari\b/.test(stem) &&
+        /berapa(?:kah)? banyak(?:nya)? susunan .*?(?:dapat|bisa) dibentuk/.test(stem)) return 'peluang-kombinatorika';
       if (/^figural/.test(sub)) {
         if (/(ketidaksamaan|odd one out)/.test(sub) && !/matriks, serial/.test(sub)) return 'figural-spasial';
         if (/^(?:skd-tiu-x810[5-7]|skd-tiu-x6019)$/i.test(q.id) || /kubus|jaring-jaring|lipatan kertas/.test(stem)) return 'figural-spasial';
@@ -134,15 +140,15 @@
 
   const skillCache = new WeakMap();
   function skill(q, bucket) {
-    const { id, sub, q: stem, fam, materiId, tiuEnrichment, auditorTi, auditorCase, auditorSkill } = q;
+    const { id, sub, q: stem, options, fam, materiId, nonKisi, tiuEnrichment, auditorTi, auditorCase, auditorSkill } = q;
     const prev = skillCache.get(q);
     if (prev && prev.bucket === bucket && prev.id === id && prev.sub === sub && prev.stem === stem &&
-      prev.fam === fam && prev.materiId === materiId && prev.tiuEnrichment === tiuEnrichment &&
+      prev.options === options && prev.fam === fam && prev.materiId === materiId && prev.nonKisi === nonKisi && prev.tiuEnrichment === tiuEnrichment &&
       prev.auditorTi === auditorTi && prev.auditorCase === auditorCase && prev.auditorSkill === auditorSkill) {
       return prev.value;
     }
     const value = classifySkill(q, bucket);
-    skillCache.set(q, { bucket, id, sub, stem, fam, materiId, tiuEnrichment, auditorTi, auditorCase, auditorSkill, value });
+    skillCache.set(q, { bucket, id, sub, stem, options, fam, materiId, nonKisi, tiuEnrichment, auditorTi, auditorCase, auditorSkill, value });
     return value;
   }
 
@@ -150,9 +156,12 @@
     const sub = String(q.sub || '').toLowerCase();
     const stem = String(q.q || '').toLowerCase();
     const fam = q.fam || '';
+    if (bucket?.startsWith('SKD_') || bucket === 'TIU_PENGAYAAN') {
+      if (q.nonKisi || defectiveExcluded.has(q.id) || nonKisiReason(q, bucket)) return null;
+    }
     switch (bucket) {
       case 'SKD_TWK':
-        if (defectiveExcluded.has(q.id) || trivia.has(q.id) || kataBakuSinonim.has(q.id) || /strategi nilai/.test(sub)) return null;
+        if (/strategi nilai/.test(sub)) return null;
         if (/bahasa|eyd|ejaan|kalimat efektif/.test(sub)) return 'bahasa';
         if (/bela negara|ketahanan|pertahanan/.test(sub)) return 'bela-negara';
         if (/integritas|akuntabilitas|etika|netralitas/.test(sub)) return 'integritas';
@@ -168,10 +177,7 @@
         if (/profesional|akuntabilitas|etos kerja/.test(sub)) return 'profesionalisme';
         return null;
       case 'SKD_TIU':
-        if (wrongTiuTopic.has(q.id) || isKecukupanData(q) || kataBakuSinonim.has(q.id) || peluangKombinatorika.has(q.id)) return null;
         if (/^figural/.test(sub)) {
-          if (/(ketidaksamaan|odd one out)/.test(sub) && !/matriks, serial/.test(sub)) return null;
-          if (/^(?:skd-tiu-x810[5-7]|skd-tiu-x6019)$/i.test(q.id) || /kubus|jaring-jaring|lipatan kertas/.test(stem)) return null;
           if (/matriks/.test(stem)) return 'matriks';
           if (/deret gambar|gambar ke-\d|gambar (?:berikutnya|selanjutnya)|gambar berikut yang melanjutkan/.test(stem)) return 'serial';
           if (/analogi/.test(sub) || /pasangan (?:gambar|kedua)|gambar pertama ke gambar kedua/.test(stem)) return 'analogi-gambar';
@@ -186,15 +192,14 @@
           return null;
         }
         if (/kuantitatif|kuantitas p vs q/.test(sub)) return 'perbandingan';
-        if (/deret huruf|(?:dua )?huruf berikut/.test(stem) || /deret huruf|pangkat memangkat/.test(sub)) return null;
-        if (/deret angka & huruf/.test(sub) && /huruf/.test(fam + ' ' + stem)) return null;
+        if (/pangkat memangkat/.test(sub)) return null;
         if (/deret & hitung/.test(sub)) {
           if (/deret/.test(stem)) return 'deret';
           return /\b2\^\(3x|sisa pembagian 3¹⁰⁰/.test(stem) ? null : 'berhitung';
         }
         if (/deret angka/.test(sub)) return 'deret';
         if (/soal cerita|aplikasi cerita|grafik data|tabel .*(data|debit)|proyek & tambah/.test(sub)) {
-          return /\bpeluang\b|berapa (?:banyak )?cara membentuk/.test(stem) ? null : 'cerita';
+          return 'cerita';
         }
         if (/himpunan|peluang|kombinator/.test(sub)) {
           if (/himpunan-tiga-lingkaran/.test(fam) || /mahir keduanya|bisa keduanya|menyukai materi|siswa mengikuti kelas|memakai materi|dua lampu menyala/.test(stem)) return 'cerita';
@@ -215,7 +220,6 @@
         }
         return null;
       case 'TIU_PENGAYAAN':
-        if (q.tiuEnrichment || NON_KISI_TOPIC_IDS.has(q.materiId)) return null;
         if (/analitis/.test(sub)) return 'analitis';
         if (/soal cerita/.test(sub)) return 'cerita';
         if (/berhitung/.test(sub)) return 'berhitung';

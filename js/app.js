@@ -807,7 +807,68 @@ function distributeTkp(pool, count) {
       parts[b.part][b.index] = save;
     }
   }
+  balanceTkpOptionLength(parts, early);
   return parts.map((part, i) => shuffle(part, 'tkp-paket-' + i));
+}
+
+function balanceTkpOptionLength(parts, early) {
+  const label = q => kisi2026.skill(q, 'SKD_TKP');
+  const shapes = new Map(parts.flat().map(q => [q, progressTools.optionShape(q)]));
+  const totals = parts.map(part => part.reduce((sum, q) => {
+    const { long, short } = shapes.get(q);
+    return { long: sum.long + long, short: sum.short + short };
+  }, { long: 0, short: 0 }));
+  const earlyPatterns = new Map();
+  for (const q of parts.slice(0, early).flat()) {
+    const key = questions.pattern(q);
+    earlyPatterns.set(key, (earlyPatterns.get(key) || 0) + 1);
+  }
+  const allows = (index, incoming, outgoing) => index >= early ||
+    questions.pattern(incoming) === questions.pattern(outgoing) || !earlyPatterns.has(questions.pattern(incoming));
+  // Turunkan paket yang mudah ditebak dari panjang opsi saja. Tukar hanya
+  // dalam kompetensi yang sama dan pertahankan slot kasus khusus.
+  const limit = 162 / 45;
+  for (const metric of ['long', 'short']) for (const [i, part] of parts.entries()) {
+    const otherMetric = metric === 'long' ? 'short' : 'long';
+    const cap = limit * part.length;
+    if (totals[i][metric] < cap) continue;
+    const peers = totals.map((_, j) => j).filter(j => j !== i)
+      .sort((a, b) => totals[a][metric] / parts[a].length - totals[b][metric] / parts[b].length);
+    for (const [ai, q] of part.entries()) {
+      if (totals[i][metric] < cap) break;
+      if (q.casePattern || shapes.get(q)[metric] < 4) continue;
+      const skill = label(q);
+      for (const j of peers) {
+        const other = parts[j];
+        if (totals[j][metric] > (limit - 0.15) * other.length) continue;
+        const bi = other.findIndex(r => {
+          if (r.casePattern || label(r) !== skill || !allows(i, r, q) || !allows(j, q, r)) return false;
+          const shapeQ = shapes.get(q), shapeR = shapes.get(r), gain = shapeQ[metric] - shapeR[metric];
+          const shift = shapeQ[otherMetric] - shapeR[otherMetric];
+          return gain > 0 && totals[j][metric] + gain < limit * other.length &&
+            (shift >= 0 || totals[i][otherMetric] - shift < cap) &&
+            (shift <= 0 || totals[j][otherMetric] + shift < limit * other.length);
+        });
+        if (bi < 0) continue;
+        const r = other[bi];
+        if ((i < early) !== (j < early)) {
+          const outgoing = questions.pattern(i < early ? q : r), incoming = questions.pattern(i < early ? r : q);
+          const count = earlyPatterns.get(outgoing);
+          if (count > 1) earlyPatterns.set(outgoing, count - 1);
+          else earlyPatterns.delete(outgoing);
+          earlyPatterns.set(incoming, (earlyPatterns.get(incoming) || 0) + 1);
+        }
+        part[ai] = r;
+        other[bi] = q;
+        for (const key of ['long', 'short']) {
+          const delta = shapes.get(q)[key] - shapes.get(r)[key];
+          totals[i][key] -= delta;
+          totals[j][key] += delta;
+        }
+        break;
+      }
+    }
+  }
 }
 
 function packsFor(group, { preview = false, limit = Infinity } = {}) {
@@ -826,30 +887,6 @@ function packsFor(group, { preview = false, limit = Infinity } = {}) {
     const patterns = distributeTiuTryoutPatterns(tiu.filter(q => q.tiuPatternTryout), n);
     const usedTwk = new Set(), usedTiu = new Set();
     const tkpForms = distributeTkp(tkp, n);
-    // Balance the length-only scoring heuristic without changing the content,
-    // skills, or unique IDs of the complete set of packets.
-    const scores = tkpForms.map(part => part.reduce((n,q)=>n+progressTools.optionShape(q).long,0));
-    const earlyPatterns = new Set(tkpForms.slice(0,4).flatMap(part=>part.map(questions.pattern)));
-    for (let i=0; i<tkpForms.length; i++) {
-      for (let attempts=0; scores[i]>=162 && attempts<20; attempts++) {
-        let swapped = false;
-        for (const [j] of scores.map((score,j)=>[j,score]).sort((a,b)=>scores[a[0]]-scores[b[0]])) {
-          if (j===i || scores[j]>=155) continue;
-          const a=tkpForms[i], b=tkpForms[j];
-          const ai=a.findIndex(q=>q.category==='TKP' && !q.casePattern && progressTools.optionShape(q).long>=4 && b.some(r=>r.category==='TKP' && !r.casePattern && kisi2026.skill(q,'SKD_TKP')===kisi2026.skill(r,'SKD_TKP') && progressTools.optionShape(r).long<=2 && (i>=4 || !earlyPatterns.has(questions.pattern(r)))));
-          if (ai<0) continue;
-          const q=a[ai], bi=b.findIndex(r=>r.category==='TKP' && !r.casePattern && kisi2026.skill(q,'SKD_TKP')===kisi2026.skill(r,'SKD_TKP') && progressTools.optionShape(r).long<=2 && (i>=4 || !earlyPatterns.has(questions.pattern(r))) && (j>=4 || !earlyPatterns.has(questions.pattern(q))));
-          if (bi<0) continue;
-          const r=b[bi], delta=progressTools.optionShape(q).long-progressTools.optionShape(r).long;
-          a[ai]=r; b[bi]=q; scores[i]-=delta; scores[j]+=delta;
-          if(i<4) earlyPatterns.add(questions.pattern(r));
-          if(j<4) earlyPatterns.add(questions.pattern(q));
-          swapped=true; break;
-        }
-        if (!swapped) break;
-      }
-    }
-
     for (let i = 0; i < size; i++) {
       const twkPart = shuffle(selectSkdBySkill(twk, 'SKD_TWK', FULL_MIX.TWK, usedTwk), 'skd-full-twk-' + i);
       twkPart.forEach(q => usedTwk.add(questions.key(q)));
@@ -882,17 +919,25 @@ function packsFor(group, { preview = false, limit = Infinity } = {}) {
 function preparePack(pack) {
   if (pack.plan || pack.preserveMix) return pack; // Planning & Mode HOTS sudah menyusun komposisi soal.
   const groups = pack.kind === 'FULL' ? Object.keys(FULL_MIX).map(c => 'SKD_' + c) : [pack.group];
+  let tiuFocusPatterns;
   const selected = groups.flatMap(bucket => {
     const base = pack.kind === 'FULL' ? pack.questions.filter(q => q.category === bucket.slice(4)) : pack.questions;
     if (bucket === 'SKD_TKP' && base.every(q => isActiveQuestion(q) && !seenBefore(q))) return base;
     const pool = base.concat(SKD_GROUPS[bucket] ? interleaveTryoutPool(bucket) : ordered(bucket));
     if (pack.kind !== 'FULL') return selectQuestions(pool, base.length);
     if (bucket !== 'SKD_TIU') return selectSkdBySkill(pool, bucket, base.length);
-    const assigned = base.filter(q => q.tiuPatternTryout && isActiveQuestion(q) && !seenBefore(q) && !seenPatterns.has(questions.pattern(q)));
-    return selectTiuByMix(pool, base.length, pack.key + ':tiu', new Set(), assigned);
+    const target = skdTryoutRotation.tiuFocus(pack);
+    const unseen = q => isActiveQuestion(q) && !seenBefore(q) && !seenPatterns.has(questions.pattern(q));
+    const focus = target.map(id => pool.find(q => unseen(q) && skdPatterns.of(q)?.id === id)).filter(Boolean);
+    const keys = new Set(focus.map(questions.key));
+    const assigned = focus.concat(base.filter(q => q.tiuPatternTryout && unseen(q) && !keys.has(questions.key(q))));
+    const part = selectTiuByMix(pool, base.length, pack.key + ':tiu', new Set(), assigned);
+    const patterns = new Set(part.map(q => skdPatterns.of(q)?.id));
+    tiuFocusPatterns = target.filter(id => patterns.has(id));
+    return part;
   });
   const mix = Object.keys(TIU_MIX).map(type => `${selected.filter(q => tiuType(q) === type).length} ${type.toLowerCase()}`).join(', ');
-  return { ...pack, questions: selected, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
+  return { ...pack, questions: selected, tiuFocusPatterns, compose: pack.kind === 'FULL' ? pack.compose + ' · TIU: ' + mix : pack.compose };
 }
 
 function tiuEnrichmentPacks(group, regularPacks, { preview = false } = {}) {
@@ -1131,6 +1176,8 @@ function findPack(key, { preview = false } = {}) {
   if (key === 'SKB_ULTRA_PERKANTORAN-1') return skbPerkantoranUltraPack();
   if (key === 'SKD_HOTS-1') return skdHotsPack();
   if (ULTRA_KEY_TO_GROUP[key]) return skdUltraPack(ULTRA_KEY_TO_GROUP[key]);
+  const coverage = skdCoveragePacks.seriesKey.exec(key);
+  if (coverage) return skdCoveragePacks.forGroup(coverage[1]).packs.find(pack => pack.key === key) || null;
   const enrichment = /^(SKD_FULL|SKD_TIU)_PENGAYAAN-[1-9]\d*$/.exec(key);
   if (enrichment) return tiuEnrichmentPacks(enrichment[1], null, { preview }).find(p => p.key === key) || null;
   if (key.startsWith('NON_KISI-')) return nonKisiPacks('ALL').find(p => p.key === key) || null;
@@ -1950,7 +1997,11 @@ function materiPool(t) {
     });
   });
   const reserved = new Set(reservedFinalKeys());
-  return customQuestions(t).concat(out).filter(q => !reserved.has(questions.key(q)));
+  return customQuestions(t).concat(out).filter(q => {
+    if (reserved.has(questions.key(q))) return false;
+    const bucket = 'SKD_' + q.category;
+    return !SKD_GROUPS[bucket] || kisi2026.isNonKisiTopic(t) || kisi2026.inScope(q, bucket);
+  });
 }
 // Topic drills use exclusive ownership. A base topic can own a general
 // label shared with a survey topic. Explicit question families take priority.
@@ -2348,8 +2399,13 @@ function route() {
       ui.materiTab = 'SKB';
       renderMateri(null);
     } else {
-      renderMateri(sub);
       const chapter = /^subbab-(\d+)$/.exec(parts[2] || '');
+      const patternId = /^pola-([a-z0-9-]+)$/.exec(parts[2] || '')?.[1];
+      renderMateri(sub, patternId);
+      if (patternId && document.getElementById('materi-pola-' + patternId)) {
+        document.getElementById('materi-pola-' + patternId).scrollIntoView({ block: 'center' });
+        return;
+      }
       if (chapter && sub) rkOpen(sub, Number(chapter[1]));
       else if (sub && !lesson && !rk) {
         const ld = loadLessonDraft();
@@ -3078,6 +3134,7 @@ function packCard(p, drafts) {
   const bodyHtml = `
     <h3>${esc(p.title)}</h3>
     <p>${total} soal${duration}</p>
+    ${p.coverageSeries ? `<p>${p.patternIds.length} pola yang diuji</p>` : ''}
     ${act ? `<span class="ui-package-date is-reset">${act.handled}/${act.total} terjawab · soal ${act.idx + 1}${act.remaining != null ? ' · sisa ' + fmtClock(act.remaining) : ''}</span>` : dateBadge}
     ${showResult ? `<div class="ui-package-best">
       <span>${showBest ? `Terbaru (terbaik ${r.best.score})` : 'Skor'}</span><b>${display.score}/${max}</b>
@@ -3093,6 +3150,7 @@ function packCard(p, drafts) {
       ${act
       ? `<button type="button" class="btn btn-primary ui-package-resume" data-pack-key="${safeKey}" onclick="App.resumeExamDraft(this.dataset.packKey)">${icon('play', 'h-4 w-4')} Lanjutkan</button>`
       : `<button type="button" class="btn ${showResult ? 'ui-package-retry' : 'btn-primary'}" data-pack-key="${safeKey}" onclick="App.openStart(this.dataset.packKey)">${showResult ? icon('refresh', 'h-4 w-4') + ' Ulangi' : 'Mulai'}</button>`}
+      ${p.coverageSeries ? `<button type="button" class="btn ui-package-result" data-pack-key="${safeKey}" onclick="App.openSkdCoverage(this.dataset.packKey)" aria-label="Lihat pola ${escText(p.title)}">Lihat pola</button>` : ''}
     </div>
   </article>`;
 }
@@ -3288,6 +3346,45 @@ function psikotesTryoutCards() {
 }
 
 /* ---------- SKD ---------- */
+function renderSkdCoverageSeries(group, drafts) {
+  const { packs, total, covered, missing } = skdCoveragePacks.forGroup(group);
+  const done = packs.filter(p => results[p.key]?.last).length;
+  const open = packs.some(p => drafts.has(p.key));
+  return `<details class="study-guide mb-4"${open ? ' open' : ''}>
+    <summary>Cakupan Pola · ${covered}/${total} pola · ${packs.length} paket</summary>
+    <p class="mb-3 text-sm">Cakupan dihitung dari seluruh paket dalam seri ini. ${done}/${packs.length} paket selesai. Gunakan <b>Lihat pola</b> untuk memeriksa topik dan pola tiap paket.</p>
+    ${missing.length ? `<p class="mb-3 text-sm" role="status">Stok aktif belum cukup untuk pola ${missing.map(id => esc(skdPatterns.get(id).title)).join(', ')}.</p>` : ''}
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">${packCards(packs, drafts)}</div>
+  </details>`;
+}
+
+function openSkdCoverage(key) {
+  const pack = findPack(key);
+  if (!pack?.coverageSeries) return;
+  const included = pack.patternIds.map(skdPatterns.get);
+  const d = planDlg('dlg-skd-coverage');
+  d.setAttribute('aria-labelledby', 'skd-coverage-title');
+  const chapters = Object.entries(skdStudy.syllabus).flatMap(([cat, topics]) => topics.map(([skill, title]) => {
+    const patterns = included.filter(p => p.cat === cat && p.skill === skill);
+    return patterns.length ? `<details class="rounded-xl border border-base-300 p-2.5">
+      <summary class="cursor-pointer break-words font-semibold">${esc(cat + ' · ' + title)} <small class="text-base-content/60">${patterns.length} pola</small></summary>
+      <ul class="mt-2 list-disc space-y-1 pl-5">${patterns.map(p => `<li><a class="link link-primary break-words" href="${skdPatternLink(p)}" onclick="this.closest('dialog').close()">${esc(p.title)}</a></li>`).join('')}</ul>
+    </details>` : '';
+  }));
+  d.innerHTML = `<div class="modal-box max-w-lg">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 id="skd-coverage-title" class="text-lg font-extrabold">${esc(pack.title)}</h3>
+        <p class="text-sm text-base-content/70">${chapters.filter(Boolean).length} topik · ${included.length} pola</p>
+      </div>
+      <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle" aria-label="Tutup">${icon('x', 'h-5 w-5')}</button></form>
+    </div>
+    <div class="mt-3 space-y-2 text-sm">${chapters.join('')}</div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label="Tutup">Tutup</button></form>`;
+  if (!d.open) d.showModal();
+}
+
 function renderSkd() {
   const tabs = Object.entries(SKD_GROUPS).map(([id, g]) => {
     const on = ui.skdTab === id;
@@ -3356,7 +3453,7 @@ function renderSkd() {
   })();
   shell('skd', `
     ${breadcrumb([['#/', 'Beranda'], ['#/tryout', 'Tryout'], [null, 'SKD']])}
-    ${pageHead('Seleksi Kompetensi Dasar (SKD)', 'Pilih jenis latihan, lalu pilih paket soal. Paket mengutamakan soal yang belum pernah kamu buka.',
+    ${pageHead('Seleksi Kompetensi Dasar (SKD)', 'Pilih jenis latihan, lalu pilih paket soal.',
     `<a href="#/tryout" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 text-slate-700 hover:bg-slate-100 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Pilih SKD / SKB</a>`)}
     <div role="tablist" class="mb-3.5 grid w-full grid-cols-4 gap-2 sm:inline-grid sm:w-auto">${tabs}</div>
     ${renderExamResumeCard(s => s.pack.mode === 'SKD' && !s.pack.plan)}
@@ -3365,6 +3462,7 @@ function renderSkd() {
       ${packs.length ? `<div class="mt-2.5 flex items-center gap-3"><div class="lx-track !h-2.5"><div class="lx-fill" style="width:${pct}%"></div></div><span class="shrink-0 text-xs font-bold text-slate-600">${nDone} dari ${packs.length} paket</span></div>` : ''}
       ${skdRkRow}
     </div>
+    ${renderSkdCoverageSeries(ui.skdTab, drafts)}
     ${hotsCard}
     ${enrichment.length ? `<details class="study-guide mb-4">
       <summary>Penguatan TIU Resmi · ${enrichment.length} paket</summary>
@@ -3447,7 +3545,7 @@ function renderNonKisi() {
     `<a href="#/skd" class="hidden sm:inline-flex btn btn-ghost btn-sm gap-2 rounded-xl">${icon('back', 'h-4 w-4 text-primary')} Kembali ke Tryout SKD</a>`)}
     <div class="non-kisi-banner mb-4">
       <p><b>Status pemisahan:</b> Seluruh soal, modul, dan poster di halaman ini <b>tidak pernah masuk</b> ke Tryout lengkap/reguler, Planning, HOTS, Pengukuran, maupun Materi inti. Skor latihan disimpan terpisah dan ID riwayat pengguna lama tetap aman.</p>
-      <p class="mt-1"><b>Catatan Kecukupan Data (Pernyataan 1 &amp; 2):</b> Istilah <i>Kecukupan Data</i> tidak tercantum sebagai judul terpisah dalam ringkasan Lampiran I huruf F KepmenPANRB 674/2026 (teks byte PDF resmi belum diparsing langsung), sehingga seluruh ${counts['kecukupan-data'] || 0} butirnya ditempatkan di sini agar latihan resmi tetap akurat.</p>
+      <p class="mt-1"><b>Kecukupan Data:</b> ${counts['kecukupan-data'] || 0} soal yang menilai apakah Pernyataan (1) dan (2) cukup untuk menjawab ada di arsip ini. Latihan resmi memakai Perbandingan Kuantitatif dengan dua atau tiga data sesuai <a class="link" href="${kisi2026.skdSource.split('#')[0]}#page=17" target="_blank" rel="noopener">Lampiran I huruf F KepmenPANRB 674/2026</a>.</p>
     </div>
     ${renderExamResumeCard(s => s.pack.nonKisi, 'mb-4')}
     <div role="tablist" class="mb-4 flex flex-wrap gap-2" aria-label="Bagian Non Kisi-Kisi">${tabsHtml}</div>
@@ -3937,9 +4035,9 @@ function topicPracticeLabel(t) {
   return n ? `${n} soal latihan` : 'Panduan belajar · rangkuman';
 }
 
-function renderMateri(id) {
+function renderMateri(id, patternId) {
   const topic = id && id !== 'skd' && id !== 'skb' && findTopicById(id);
-  if (topic) return renderMateriDetail(topic);
+  if (topic) return renderMateriDetail(topic, patternId);
 
   const isSkd = ui.materiTab !== 'SKB';
   const actBucket = activeSkbBucket();
@@ -5003,7 +5101,7 @@ function renderUudReference(id) {
   });
 }
 
-function renderMateriDetail(t) {
+function renderMateriDetail(t, patternId) {
   const isSkb = t.group === 'SKB';
   const st = GROUP_STYLE[t.group] || GROUP_STYLE.SKB;
   const relatedPractice = {
@@ -5103,7 +5201,7 @@ function renderMateriDetail(t) {
       ${t.coverageStudy?.length ? `<section class="mt-4 rounded-xl border border-slate-200 bg-white p-3">
         <h2 class="font-extrabold">Penguatan pola</h2>
         <p class="text-xs text-slate-600">Contoh terbimbing dan latihan berbeda dari soal Tryout.</p>
-        ${t.coverageStudy.map(st => `<details class="ui-result-details mt-2"><summary>${esc(skdPatterns.get(st.id).title)}</summary>
+        ${t.coverageStudy.map(st => `<details id="materi-pola-${st.id}" class="ui-result-details mt-2"${st.id === patternId ? ' open' : ''}><summary>${esc(skdPatterns.get(st.id).title)}</summary>
           <p class="my-2 text-sm">${esc(st.rule)}</p>${rkQuestion(st.example, 1, true, t.group === 'TKP')}
           <button class="btn btn-primary btn-sm w-full mt-2" onclick="App.startPatternPractice('${st.id}', true)">Latih pola ini</button></details>`).join('')}
       </section>` : ''}
@@ -6751,10 +6849,19 @@ function planCoverageMix(cfg, phase, seed, blocked = new Set()) {
   };
   const history = new Map();
   const addEvidence = records => {
-    for (const rows of Object.values(records || {})) for (const [id, , score] of rows) history.set(id, score);
+    for (const rows of Object.values(records || {})) for (const [id, questionId, score] of rows) {
+      if (!history.has(id)) history.set(id, new Map());
+      const recent = history.get(id);
+      // Ambil bukti pertama per soal. Mengulang soal yang sama tidak menambah sampel.
+      if (!recent.has(questionId)) recent.set(questionId, score ?? 0);
+    }
   };
   Object.values(cfg.phases || {}).sort((a,b)=>a.at-b.at).forEach(s => addEvidence(s.patternEvidence));
   skdCoverageRuns().filter(r => r.date >= cfg.at).forEach(r => addEvidence(r.patternResults));
+  const evidence = new Map([...history].map(([id, answers]) => {
+    const scores = [...answers.values()].slice(-5);
+    return [id, { count: scores.length, weak: scores.reduce((total, score) => total + score, 0) < 4 * scores.length }];
+  }));
   const selected = [], keys = new Set(blocked), usedPatterns = new Set();
   for (const cat of Object.keys(targets)) {
     const bucket = 'SKD_' + cat;
@@ -6766,9 +6873,10 @@ function planCoverageMix(cfg, phase, seed, blocked = new Set()) {
         const wantWeak = !full && n % 2 === 0;
         const rank = q => {
           const id = skdPatterns.of(q).id;
-          const measured = history.has(id), weak = measured && (history.get(id) ?? 0) < 4;
+          const values = evidence.get(id);
+          const measured = values?.count >= 2, weak = measured && values.weak;
           return (usedPatterns.has(id) ? 100 : 0) + (seenBefore(q) ? 12 : 0)
-            + (wantWeak ? weak ? 0 : measured ? 8 : 4 : measured ? 8 : 0) - (q.coverage2026 ? 1 : 0)
+            + (wantWeak ? weak ? 0 : values?.weak ? 2 : measured ? 8 : 4 : measured ? 8 : values ? 2 : 0) - (q.coverage2026 ? 1 : 0)
             // Pastikan latihan kotak angka dan perbandingan tiga data ikut tersampel.
             - (full && n === 0 && !usedPatterns.has(id) && (
                skill === 'deret' && q.materiId === 'pola-tiu-kotak-angka' ||
@@ -8013,12 +8121,44 @@ function restoreExamFromDraft(opts = {}) {
   if (!d) return false;
   const idxMap = planQIndex();
   const rebuilt = [], keepIndices = [], replaced = new Set();
+  const assessment = d.pack.assessment && MATERI.find(t => 'MATERI-' + t.id === d.pack.key);
+  const replacements = new Map((assessment?.questions || []).filter(q => q.replaces).map(q => [q.replaces, idxMap.get(q.id)]));
+  const officialTryout = skdTryoutRotation.supports(d.pack);
+  const savedKeys = new Set();
+  let fallbackTryout;
   d.qs.forEach((item, i) => {
     let q = null;
     const id = item?.id || item?.raw?.id;
     const base = id && (idxMap.get(questions.resolve(id)) || idxMap.get(id));
-    if (base?.pendingReview || item?.raw?.pendingReview) return;
-    if (base && questionRevisionChanged(base, item)) {
+    if (!officialTryout && (base?.pendingReview || item?.raw?.pendingReview)) return;
+    const savedShape = (base || item?.raw) && { ...(base || item.raw), options: item.opts || item.raw?.options || base?.options };
+    const isOutside = !d.pack.nonKisi && savedShape &&
+      (base?.nonKisi || item.raw?.nonKisi || kisi2026.nonKisiReason(savedShape, 'SKD_' + savedShape.category));
+    const successor = replacements.get(id);
+    // Dua butir E-BOOK lama berbagi ID. Opsi tersimpan membedakan deret dan kecukupan.
+    if (officialTryout && (isOutside || !skdTryoutRotation.eligible(savedShape) || item?.raw?.pendingReview)) {
+      if (!fallbackTryout) {
+        fallbackTryout = findPack(d.pack.key)?.questions || [];
+        for (const ref of d.qs) {
+          const old = idxMap.get(questions.resolve(ref?.id || ref?.raw?.id)) || ref?.raw;
+          if (old) savedKeys.add(questions.key(old));
+        }
+      }
+      const slot = fallbackTryout[i];
+      const sameCategory = savedShape && (slot?.category === savedShape.category ? slot :
+        fallbackTryout.find(q => q.category === savedShape.category) || savedShape);
+      const target = savedShape && skdPatterns.of(savedShape) ? savedShape : sameCategory || slot;
+      const substitute = skdTryoutRotation.replaceDraftQuestion(d.pack, target, savedKeys, id);
+      if (!substitute) return;
+      savedKeys.add(questions.key(substitute));
+      q = d.strict ? shuffleQuestionOptions(substitute) : { ...substitute };
+      replaced.add(i);
+    } else if (successor && (!base || isOutside)) {
+      q = d.strict ? shuffleQuestionOptions(successor) : { ...successor };
+      replaced.add(i);
+    } else if (isOutside) {
+      return;
+    } else if (base && questionRevisionChanged(base, item)) {
       // Reset hanya jawaban untuk soal yang naskahnya diganti.
       q = d.strict ? shuffleQuestionOptions(base) : { ...base };
       replaced.add(i);
@@ -8034,7 +8174,7 @@ function restoreExamFromDraft(opts = {}) {
     }
   });
   if (!rebuilt.length) { clearExamDraft(d.pack.key); return false; }
-  if (rebuilt.length < d.qs.length) toast('Soal yang sedang ditinjau dilewati. Sesi ini dihitung sebagai latihan.');
+  if (rebuilt.length < d.qs.length) toast('Soal yang keluar dari bank aktif dilewati. Sesi ini dihitung sebagai latihan.');
   const pickIdx = (arr, defVal) => keepIndices.map(k => (!replaced.has(k) && Array.isArray(arr) && k < arr.length ? arr[k] : defVal));
   const deadline = timedMeasurement(d.pack) ? Number(d.pack.deadlineAt) : 0;
   const timedRemainder = deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : null;
@@ -8075,6 +8215,10 @@ function startExam(pack, opts = {}) {
   if (!pack || !Array.isArray(pack.questions) || !pack.questions.length) return false;
   if (pack.questions.some(q => q.pendingReview)) { toast('Soal sedang ditinjau. Pilih paket aktif.'); return false; }
   if (!timedMeasurement(pack) && pack.questions.some(q => q.measureOnly || inMeasureBank(q))) { toast('Sebagian soal dicadangkan untuk pengukuran. Pilih paket lain.'); return false; }
+  if (skdTryoutRotation.supports(pack) && !pack.questions.every(skdTryoutRotation.eligible)) {
+    toast('Isi paket sudah berubah. Buka paket kembali untuk mengambil soal sesuai kisi-kisi.');
+    return false;
+  }
   if (pack.auditorMeasure) {
     if (!auditorMeasurePack() || pack.questions.length !== 100 || pack.questions.some(q => !q.auditorMeasureOnly)) return false;
     pack = { ...pack, deadlineAt: Date.now() + pack.minutes * 60000 };
@@ -8091,9 +8235,12 @@ function startExam(pack, opts = {}) {
     const item = strict || pack.key?.startsWith('FOKUS-') ? shuffleQuestionOptions(q) : Object.assign({}, q);
     return Object.assign(item, { no: i + 1 });
   });
+  const exposure = skdTryoutRotation.supports(pack) ? skdTryoutRotation.exposure(pack.questions) : {
+    fresh: qs.map(q => !seenBefore(q)),
+    novel: unseenInSession(pack.questions, Boolean(pack.skillReview))
+  };
   exam = {
-    pack, qs, sessionId: progressId(), fresh: qs.map(q => !seenBefore(q)),
-    novel: unseenInSession(pack.questions, Boolean(pack.skillReview)),
+    pack, qs, sessionId: progressId(), ...exposure,
     answers: new Array(qs.length).fill(null),
     doubts: new Array(qs.length).fill(false),
     dontKnow: new Array(qs.length).fill(false),
@@ -8106,6 +8253,7 @@ function startExam(pack, opts = {}) {
     _trikRecorded: new Set()
   };
   saveExamDraft();
+  skdTryoutRotation.remember(pack);
   if (!timerHandle) timerHandle = setInterval(tick, 1000);
   go('#/ujian');
   return true;
@@ -8236,17 +8384,17 @@ function paintScores() {
 function formatOptionReferences(q, text) {
   const value = String(text || '');
   if (!q._letterMap) return value;
-  const reference = /(\b(?:[Oo]psi|[Pp]ilihan|[Jj]awaban(?: yang benar)?(?: adalah)?|[Kk]unci(?: jawaban)?(?:nya)?|[Ss]kor [1-5])(?:\s*[:=]\s*|\s+))([A-E])\b|\b([A-E])(?=\s*\(\s*[1-5]\s*\))/g;
+  const reference = /(\b(?:[Oo]psi|[Pp]ilihan|[Jj]awaban(?: yang benar)?(?: adalah)?|[Kk]unci(?: jawaban)?(?:nya)?|[Ss]kor [1-5])(?:\s*[:=]\s*|\s+)['"‘“]?)([A-E])\b|\b([A-E])(?=\s*\(\s*[1-5]\s*\))/g;
   return value.replace(reference, (_, prefix, named, scored) => {
     const letter = named || scored;
     return (prefix || '') + (LETTERS[q._letterMap[LETTERS.indexOf(letter)]] || letter);
   });
 }
 function questionHint(q, group, inExam = false, cue = '', reveal = false, pattern = null, inLesson = false) {
-  const { rule, example, steps = [], formula, figure, sequenceTable, horizontal, start } = window.practiceHintFor(q, group);
+  const { rule, example, steps = [], formula, figure, sequenceTable, horizontal, start, matchedPattern } = window.practiceHintFor(q, group);
   const category = q.category || group;
   const isTiu = category === 'TIU';
-  const lead = cue || (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || rule;
+  const lead = (q.hotsBatch === SKD_2026_BATCH ? q.trick : '') || (matchedPattern ? rule : cue || rule);
   const other = pattern?.independentHint ? null : pattern?.example;
   const paired = other && !figure && !sequenceTable && questions.key(other) !== questions.key(q) &&
     window.practiceHintFor(other, group).example === example;
@@ -8261,7 +8409,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
         </div>
       </div>
       ${example || figure ? `<div class="ui-hint-example">
-          <span class="ui-hint-label">Contoh lain dengan pola yang sama</span>
+          <span class="ui-hint-label">${matchedPattern || paired ? 'Contoh lain dengan pola yang sama' : 'Contoh lain untuk melatih cara berpikir'}</span>
           ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
           <p class="whitespace-pre-line">${quantitativeText(example, category)}</p>
           ${window.CPNSTiuPola.sequenceTableHtml(sequenceTable, horizontal)}
@@ -8401,7 +8549,7 @@ function paintQuestion(react = false) {
       ${isDiag && !exam.finished ? planDiagRuleHTML('exam', isDk) : ''}
       <div class="study-question whitespace-pre-line break-words font-medium text-neutral">${escQ(q)}</div>
       ${q.svg ? `<div class="q-svg overflow-auto rounded-xl bg-base-200/60 p-3">${q.svg}</div>` : ''}
-      ${!exam.finished && !exam.paused && chosen === null && !isDk && (!exam.strict || exam.pack.assessment) &&
+      ${!exam.finished && !exam.paused && chosen === null && !isDk && !exam.strict &&
       !q.trikWays && !timedMeasurement(exam.pack) && !exam.pack.skillReview && !isPlanDiagnosticPack(exam.pack) && !(exam.pack.psiAuditor && exam.pack.psiSet) ? questionHint(q, catLabel, true) : ''}
       <div class="space-y-3" role="group" aria-label="Pilihan jawaban">${opts}</div>
       ${key && (chosen !== null || isDk || exam.finished) ? feedbackHtml(q, chosen, isDk, react) : ''}
@@ -8657,12 +8805,14 @@ function skdTryoutRuns() {
   const signature = r => JSON.stringify([r.group, r.date, r.score, r.max]);
   const recorded = new Map(runs.map((run, i) => [signature(run), i]));
   for (const [packKey, rec] of Object.entries(results)) {
-    const group = /^(SKD_(?:FULL|TWK|TIU|TKP))-\d+$/.exec(packKey)?.[1];
+    const coverage = skdCoveragePacks.seriesKey.exec(packKey);
+    const group = coverage?.[1] || /^(SKD_(?:FULL|TWK|TIU|TKP))-\d+$/.exec(packKey)?.[1];
     const last = rec?.last || rec?.best;
     if (!group || !last) continue;
     const row = {
       ...last, date: last.date ?? (rec.dateReset ? rec.prevDate : null),
-      group, packKey, packTitle: group === 'SKD_FULL' ? 'Tryout Paket ' + packKey.split('-')[1] : packKey.slice(4).replace('-', ' Paket '), legacy: true
+      group, packKey, packTitle: coverage ? (group === 'SKD_FULL' ? 'SKD' : group.slice(4)) + ' Cakupan Pola ' + coverage[2]
+        : group === 'SKD_FULL' ? 'Tryout Paket ' + packKey.split('-')[1] : packKey.slice(4).replace('-', ' Paket '), legacy: true
     };
     if (!isSkdHistory(row)) continue;
     const sig = signature(row), i = recorded.get(sig);
@@ -8851,8 +9001,9 @@ function skdPatternHistory(cat, runs) {
 }
 
 function skdPatternLink(pattern) {
-  return '#/materi/' + encodeURIComponent(pattern.topicId) +
-    (Number.isInteger(pattern.chapter) && !window.CPNSSkdCoverage?.studies[pattern.id] ? '/subbab-' + pattern.chapter : '');
+  const base = '#/materi/' + encodeURIComponent(pattern.topicId);
+  if (window.CPNSSkdCoverage?.studies[pattern.id]) return base + '/pola-' + encodeURIComponent(pattern.id);
+  return base + (Number.isInteger(pattern.chapter) ? '/subbab-' + pattern.chapter : '');
 }
 
 function questionPatternHTML(q, currentLesson = null) {
@@ -9985,7 +10136,10 @@ function openDiagConfirmModal(p, opts) {
 }
 function openStart(key) {
   const pack = findPack(key); if (!pack) return;
-  const p = pendingPack = preparePack(pack);
+  const prepared = preparePack(pack);
+  const p = skdTryoutRotation.supports(prepared) ? skdTryoutRotation.pick(prepared) : prepared;
+  if (!p) { toast('Stok soal aktif belum cukup untuk mengisi paket ini sesuai kisi-kisi.'); return; }
+  pendingPack = p;
   const d = $('#dlg-start');
   const hasTkp = p.questions.some(q => q.category === 'TKP');
   const hasGraded = p.questions.some(isGradedQ);
@@ -9994,8 +10148,17 @@ function openStart(key) {
     ? 'TWK &amp; TIU: benar +5, salah 0. TKP: tiap opsi bernilai 1–5. Soal kosong bernilai 0.'
     : hasTkp ? 'TKP: tiap opsi bernilai 1–5, kosong 0.' : hasGraded ? 'Campuran benar +5 (kognitif/klerikal) &amp; skor 1–5 (respons kerja), kosong 0.' : 'Benar +5, salah atau kosong 0.')
     + (isDiag ? ' Jika tidak tahu jawabannya, tekan tombol merah Tidak Tau.' : '');
-  const fresh = p.questions.filter(q => !seenBefore(q)).length;
-  const novel = unseenInSession(p.questions).filter(Boolean).length;
+  const exposure = p.rotation ? skdTryoutRotation.exposure(p.questions) : null;
+  const fresh = exposure ? exposure.fresh.filter(Boolean).length : p.questions.filter(q => !seenBefore(q)).length;
+  const novel = (exposure?.novel || unseenInSession(p.questions)).filter(Boolean).length;
+  const rotationNotice = p.rotation ? (() => {
+    const { former, same, target } = p.rotation;
+    if (former == null) return 'Isi soal diacak sesuai cakupan paket.';
+    const counted = same + ' dari ' + p.questions.length + ' soal sama dengan sesi paket terakhir.';
+    const incomplete = former > 0 && former < p.questions.length ? ` Pembanding lama mencatat ${former} ID soal.` : '';
+    return (former ? counted : 'Riwayat lama belum mencatat ID soal paket ini.') + incomplete +
+      (same > target ? ` Stok sesuai cakupan belum cukup untuk membatasi pengulangan ke ${target} soal.` : '');
+  })() : '';
   const existingSame = activeExamSummary(s => s.pack.key === p.key);
   const existingOther = !existingSame ? activeExamSummary() : null;
   const prevRes = (p.nonKisi ? nonKisiResults : results)[editionKey(p.key, p.edition)];
@@ -10025,6 +10188,7 @@ function openStart(key) {
   <div class="modal-box max-w-md">
     <h3 class="text-xl font-extrabold text-neutral">${esc(p.title)}</h3>
     <p class="mt-1 text-sm text-base-content/70">${esc(p.compose)}</p>
+    ${rotationNotice ? `<p class="mt-2 rounded-lg bg-base-200 p-2 text-sm" role="status">${esc(rotationNotice)}</p>` : ''}
     ${draftNoticeHtml}
     ${resetDateNotice}
     <div class="mt-4 grid grid-cols-3 divide-x divide-base-300 rounded-2xl border border-base-300 text-center">
@@ -10040,7 +10204,7 @@ function openStart(key) {
     </ul>
     ${isDiag ? planDiagRuleHTML('start') : ''}
     ${p.forceTimed ? `<p class="mt-4 text-xs text-base-content/70">${p.psiAuditor || timedMeasurement(p) ? 'Soal dikerjakan tanpa Hint. ' : ''}Pembahasan tersedia setelah simulasi selesai.</p>` : (() => {
-      const defStrict = store.get(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', p.kind === 'FULL');
+      const defStrict = p.coverageSeries || store.get(p.kind === 'FULL' ? 'cpns_strict_full' : 'cpns_strict', p.kind === 'FULL');
       const defInst = isDiag ? false : (defStrict ? false : store.get('cpns_instant', p.kind !== 'FULL'));
       return `<div class="mt-4 space-y-2.5">
       ${isDiag ? `<div class="flex items-center justify-between gap-4 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-3">
@@ -10143,6 +10307,7 @@ const App = {
     d.showModal();
   },
   openMateriSearch, toggleMateriFavorite,
+  openSkdCoverage,
   setSkdTab(id) { ui.skdTab = id; renderSkd(); },
   setNonKisiTab(id) { ui.nonKisiTab = ['soal', 'materi', 'poster'].includes(id) ? id : 'soal'; renderNonKisi(); },
   setNonKisiReason(id) { ui.nonKisiReason = id || 'ALL'; renderNonKisi(); },
@@ -10487,7 +10652,7 @@ const App = {
 
   /* navigasi soal */
   noteHint(panel) {
-    if (!panel.open || !panel.isConnected || !exam || exam.finished || exam.paused || exam.assisted || timedMeasurement(exam.pack)) return;
+    if (!panel.open || !panel.isConnected || !exam || exam.finished || exam.paused || exam.assisted || exam.strict || timedMeasurement(exam.pack)) return;
     exam.assisted = true;
     saveExamDraft();
   },
@@ -10692,6 +10857,11 @@ const App = {
   startPatternPractice,
   async restartExam(skipAsk) {
     if (!exam || timedMeasurement(exam.pack) || exam.pack.skillReview) return;
+    if (skdTryoutRotation.supports(exam.pack)) {
+      $('#dlg-result')?.close();
+      openStart(exam.pack.key);
+      return;
+    }
     const rKey = editionKey(exam.pack.key, exam.pack.edition);
     const prevRes = (exam.pack.nonKisi ? nonKisiResults : results)[rKey];
     const hasDate = Boolean(!exam.pack.noSave && prevRes && !prevRes.dateReset && validTimestamp(prevRes.last?.date));
@@ -10915,7 +11085,8 @@ window.registerCPNSQuestions({
     a.download = 'db_tambahan_contoh.js'; a.click(); URL.revokeObjectURL(a.href);
   },
   async resetProgress() {
-    if (!await ask({ title: 'Reset progres latihan?', text: 'Riwayat skor, laporan harian, siklus pengukuran, soal terbuka, soal salah, dan catatan kelemahan akan dihapus. Target formasi Profil tetap tersimpan.', ok: 'Reset sekarang', danger: true })) return;
+    if (!await ask({ title: 'Reset progres latihan?', text: 'Riwayat skor, laporan harian, siklus pengukuran, soal salah, dan catatan kelemahan akan dihapus. Target formasi dan catatan ID soal untuk pengacakan Tryout tetap tersimpan.', ok: 'Reset sekarang', danger: true })) return;
+    skdTryoutRotation.retainBeforeReset();
     seen.clear(); seenKeys.clear(); seenPatterns.clear(); results = {}; nonKisiResults = {};
     exam = null; lesson = null; rk = null;
     clearExamDraft('__ALL__'); clearLessonDraft(); clearRkDraft();

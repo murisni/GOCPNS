@@ -946,7 +946,7 @@
       'E. Kewajiban bergabung ke kesatuan TNI'
     ] },
     'SKD-TWK-X8037': { a: 0, o: [
-      'A. Manajemen karier, kinerja, dan pensiun jadi transparan dan terukur',
+      'A. Proses dan keputusan Manajemen ASN menjadi lebih efisien, efektif, dan akurat',
       'B. Pegawai negeri tidak lagi perlu mengikuti uji kompetensi saat pindah jabatan',
       'C. Instansi daerah dapat menetapkan standar penggajian tanpa koordinasi pusat',
       'D. Data pribadi pegawai dapat diakses bebas oleh publik',

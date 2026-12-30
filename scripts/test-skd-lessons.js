@@ -52,7 +52,47 @@ for (const filename of scripts) {
 
 vm.runInContext(`
 (() => {
-  assert.equal(skdPatterns.entries.length, 275);
+  assert.equal(skdPatterns.entries.length, 276);
+  const assessments = MATERI.filter(topic => topic.assessment && !kisi2026.isNonKisiTopic(topic));
+  const assessmentIds = new Set();
+  for (const topic of assessments) {
+    const pool = materiPracticePool(topic);
+    assert.equal(pool.length, 5, topic.id);
+    for (const q of pool) {
+      assert.ok(questions.valid(q) && kisi2026.inScope(q, 'SKD_' + q.category) && skdPatterns.of(q), q.id);
+      assert.ok(!assessmentIds.has(q.id), 'ID ganda pada Tes Akhir: ' + q.id);
+      assessmentIds.add(q.id);
+    }
+  }
+  const moved = [
+    'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-KD1', 'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q2',
+    'MATERI-akurat-2026-tiu-numerik-2026-12-penalaran-5'
+  ];
+  for (const id of moved) {
+    assert.equal(planQIndex().get(id)?.nonKisiReason, 'kecukupan-data', id);
+    assert.ok(nonKisiPacks('kecukupan-data').some(p => p.noHistory && p.questions.some(q => q.id === id)), id);
+  }
+  const mislabeled = { sub: 'Numerik - Perbandingan Kuantitatif', q: 'Pernyataan (1): P = 3. Pernyataan (2): Q = 2.',
+    options: ['(1) cukup','(2) cukup','Keduanya cukup','Keduanya diperlukan','Keduanya tidak cukup'] };
+  assert.equal(kisi2026.inScope(mislabeled, 'SKD_TIU'), false);
+  assert.equal(kisi2026.inScope({ ...mislabeled, options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Tidak dapat ditentukan'] }, 'SKD_TIU'), true);
+  for (const [id, step] of [['tiu-deret-jumlah-ke-suku', 'kumulatif'], ['tiu-banding-selisih-kuadrat', 'titik tengah']]) {
+    const q = planQIndex().get('SKD-PENGUATAN-' + id + '-3');
+    const hint = practiceHintFor(q, 'TIU');
+    assert.equal(hint.matchedPattern, id);
+    assert.ok(hint.start.includes(step) && hint.example !== q.q && hint.steps.length >= 2, id);
+    const pattern = skdPatterns.get(id);
+    assert.ok(skdPatternLink(pattern).endsWith('/pola-' + id));
+  }
+  assert.match(practiceHintFor(planQIndex().get('SKD-TIU-EB-140'), 'TIU').start, /harus terpisah/);
+  const matrix = planQIndex().get('SKD-TIU-EB-FIG-M2-4');
+  const rotated = orderQuestionOptions(matrix, [4,0,1,2,3]);
+  assert.equal(formatOptionReferences(rotated, "opsi 'E'"), "opsi 'A'");
+  assert.doesNotMatch(rotated.explanation, /opsi ['"][A-E]/);
+  const work = activeBank('SKD_TKP').find(q => q.coverage2026 && q.reasons?.filter(Boolean).length === 2);
+  const shuffled = orderQuestionOptions(work, [3,4,0,1,2]);
+  const fourth = shuffled.scores.indexOf(4);
+  assert.ok(skdStudy.feedback(shuffled, fourth).comparison.includes(work.reasons[work.scores.indexOf(4)]));
   for (const cat of ['TWK','TIU','TKP']) {
     const pool=interleaveTryoutPool('SKD_'+cat);
     for (const p of skdPatterns.entries.filter(p=>p.cat===cat)) {
@@ -103,7 +143,7 @@ vm.runInContext(`
   assert.equal(Auth.testMerge({[HISTORY_KEY]:[diagnostic]}, {})[HISTORY_KEY][0].planningDiagnostic,true);
   const prior=examHistory;
   try { examHistory=[diagnostic];assert.ok(skdCoverageRuns().includes(diagnostic));assert.ok(!skdTryoutRuns().includes(diagnostic)); } finally { examHistory=prior; }
-  console.log('Cakupan SKD: 275 pola, masing-masing minimal lima TO, diagnostik dan rotasi pola, serta materi terpisah lolos.');
+  console.log('Cakupan SKD: 276 pola, masing-masing minimal lima TO, diagnostik dan rotasi pola, serta materi terpisah lolos.');
 })()
 `,context,{filename:'test-cakupan-skd-2026'});
 
@@ -255,7 +295,7 @@ vm.runInContext(String.raw`
     const correct = q.options[q.ans];
     assert.equal([...correct.matchAll(/<circle /g)].length, 2 ** numberOfFolds, q.id);
   }
-  // Pastikan seluruh kebocoran SKD & 70 Kecukupan Data sudah terpisah ke NON_KISI_BANK.
+  // Pastikan seluruh kebocoran SKD & 73 Kecukupan Data sudah terpisah ke NON_KISI_BANK.
   for (const id of [
     'SKD-TWK-EB-124','SKD-TWK-EB-141','SKD-TWK-X8099','SKD-TWK-K26-BI11','SKD-TWK-X8105',
     'SKD-TWK-0032','SKD-TWK-0242','SKD-TWK-0248','SKD-TWK-N0035','SKD-TWK-N0036','SKD-TWK-N0140','SKD-TWK-X0097',
@@ -264,7 +304,7 @@ vm.runInContext(String.raw`
     assert.ok(nkIds.has(id), id + ' harus berada di NON_KISI_BANK');
     assert.ok(!activeBank('SKD_TWK').some(q => q.id === id) && !activeBank('SKD_TIU').some(q => q.id === id), id + ' tidak boleh aktif di SKD');
   }
-  assert.equal(NON_KISI_BANK.filter(q => q.nonKisiReason === 'kecukupan-data').length, 70);
+  assert.equal(NON_KISI_BANK.filter(q => q.nonKisiReason === 'kecukupan-data').length, 73);
   // Pastikan 27 label sub figural sudah bersih.
   for (const q of activeBank('SKD_TIU')) {
     assert.doesNotMatch(q.sub || '', /Odd One Out|Jaring-Jaring Kubus/i, q.id + ': ' + q.sub);
@@ -282,7 +322,7 @@ vm.runInContext(String.raw`
     assert.ok(html.includes('SKD_TIU_PENGAYAAN-1'));
     renderNonKisi();
     assert.match(html, /Arsip Non Kisi-Kisi/);
-    assert.match(html, /Kecukupan Data \(70\)/);
+    assert.match(html, /Kecukupan Data \(73\)/);
     App.setNonKisiReason('kecukupan-data');
     assert.ok(html.includes('NON_KISI-kecukupan-data-1'));
     App.setNonKisiTab('materi');
@@ -1325,12 +1365,28 @@ vm.runInContext(`
     App.toggleInstant(true);
     assert.equal(showKey(), false);
     paintQuestion();
-    assert.ok($('#x-q').innerHTML.includes('ui-hint-label'), 'Hint tersedia sebagai bantuan opsional pada tes akhir');
+    assert.ok(!$('#x-q').innerHTML.includes('ui-hint-label'), 'Tes Akhir ketat menyembunyikan Hint');
     assert.equal(exam.assisted, false);
     App.noteHint({ open: true, isConnected: true });
-    assert.equal(exam.assisted, true, 'membuka Hint menandai sesi berbantuan');
+    assert.equal(exam.assisted, false, 'Tes Akhir ketat tidak berubah menjadi sesi berbantuan');
     assert.ok(!sideHtml().includes('Skor 5:'));
     assert.ok(!sideHtml().includes('Kurang tepat'));
+
+    if (topic.id === 'akurat-2026-tiu-numerik') {
+      const draft = serializeExamDraft();
+      const old = 'MATERI-akurat-2026-tiu-numerik-2026-12-penalaran-5';
+      const replace = exam.qs.findIndex(q => q.replaces === old);
+      assert.ok(replace >= 0);
+      draft.qs[replace] = { id: old };
+      draft.answers[replace] = 1;
+      draftStore.set(EXAM_DRAFT_KEY, draft);
+      exam = null;
+      assert.ok(restoreExamFromDraft({ silentHash: true, packKey: key }));
+      assert.equal(exam.qs.length, 5);
+      assert.equal(exam.qs[replace].replaces, old);
+      assert.equal(exam.answers[replace], null);
+      assert.equal(exam.revised, true);
+    }
 
     const first = exam.qs[0];
     const points = first.category === 'TKP' ? 3 : 5;
@@ -2743,3 +2799,193 @@ vm.runInContext(String.raw`
 })()
 `, context, { filename: 'test-planning-adaptif-recall' });
 console.log('Planning adaptif: TWK/TIU/TKP, penurunan & pemulihan pola, drill terarah, jadwal terkunci, dan checkpoint alternatif lolos.');
+
+vm.runInContext(String.raw`
+(() => {
+  const groups = { SKD_FULL: 7, SKD_TWK: 2, SKD_TIU: 7, SKD_TKP: 2 };
+  const originalShell = shell, originalTab = ui.skdTab;
+  const dialogs = ['dlg-start', 'dlg-skd-coverage'].map(id => {
+    const d = planDlg(id);
+    d.showModal = () => { d.open = true; };
+    d.close = () => { d.open = false; };
+    return d;
+  });
+  const strictToggle = document.createElement('input');
+  strictToggle.id = 'st-strict';
+  strictToggle.checked = true;
+  document.body.appendChild(strictToggle);
+  let html = '';
+  shell = (_, markup) => { html = markup; };
+  const active = measureState();
+  try {
+    for (const [group, count] of Object.entries(groups)) {
+      location.hash = '#/skd';
+      App.setSkdTab(group);
+      const series = skdCoveragePacks.forGroup(group);
+      assert.equal(series.packs.length, count, group);
+      assert.ok(html.includes('Cakupan Pola · ' + series.total + '/' + series.total + ' pola · ' + count + ' paket'));
+      const [pack] = series.packs;
+      assert.ok(html.includes('data-pack-key="' + pack.key + '"'));
+      assert.ok(html.includes('Lihat pola ' + pack.title));
+      App.openSkdCoverage(pack.key);
+      assert.equal(dialogs[1].open, true);
+      const patterns = pack.patternIds.map(skdPatterns.get);
+      assert.ok(patterns.every(p => dialogs[1].innerHTML.includes(skdPatternLink(p))));
+      dialogs[1].close();
+
+      App.openStart(pack.key);
+      assert.match(dialogs[0].innerHTML, /id="st-strict"[^>]*checked/, group);
+      assert.ok(pendingPack.rotation, group);
+      const preview = pendingPack.questions.map(q => q.id);
+      assert.deepEqual(pendingPack.questions.map(q => skdPatterns.of(q).id).sort(),
+        pack.questions.map(q => skdPatterns.of(q).id).sort(), group);
+      App.confirmStart(pack.key);
+      assert.equal(exam.pack.key, pack.key);
+      assert.equal(exam.strict, true);
+      assert.equal(exam.remaining, pack.minutes * 60);
+      assert.deepEqual(exam.qs.map(q => q.id), preview);
+      exam.answers = exam.qs.map(q => q.ans);
+      const question = exam.qs[0];
+      exam.answers[0] = question.scores.indexOf(question.category === 'TKP' ? 4 : 0);
+      const expected = pack.questions.length * 5 - (question.category === 'TKP' ? 1 : 5);
+      finishExam();
+      assert.equal(results[pack.key].last.score, expected);
+      const run = skdTryoutRuns().findLast(result => result.packKey === pack.key);
+      assert.equal(run?.group, group);
+      assert.equal(run.score, expected);
+      assert.equal(new Set(Object.values(run.patternResults).flat().map(([id]) => id)).size, pack.patternIds.length);
+      const pattern = skdPatterns.of(question);
+      assert.ok(skdPatternHistory(question.category, [run]).history.get(pattern.id).latest.has(question.id));
+      clearExamDraft(pack.key);
+      exam = null;
+      location.hash = '#/skd';
+    }
+    const state = prepareMeasureCycle(Date.UTC(2026, 11, 30, 4)).state;
+    assert.ok(state);
+    storeMeasure(state);
+    const reserved = new Set(Object.values(state.forms).flat());
+    for (const [group, count] of Object.entries(groups)) {
+      const series = skdCoveragePacks.forGroup(group);
+      assert.equal(series.packs.length, count, group);
+      assert.equal(series.covered, series.total, group);
+      assert.ok(series.packs.every(pack => pack.questions.every(q => !reserved.has(q.id) && !inMeasureBank(q))));
+    }
+  } finally {
+    storeMeasure(active);
+    clearExamDraft('__ALL__');
+    shell = originalShell;
+    ui.skdTab = originalTab;
+    strictToggle.remove();
+    dialogs.forEach(d => d.remove?.());
+  }
+  console.log('Cakupan Pola: 18 paket, modal per paket, Mulai CAT, hasil per pola, dan isolasi Pengukuran lolos.');
+})()
+`, context, { filename: 'test-skd-coverage-packs' });
+
+vm.runInContext(String.raw`
+(async () => {
+  const previous = { ask, shell, hash: location.hash };
+  const dialog = planDlg('dlg-start');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  const resultDialog = planDlg('dlg-result');
+  resultDialog.close = () => { resultDialog.open = false; };
+  const strict = document.createElement('input');
+  strict.id = 'st-strict';
+  strict.checked = true;
+  document.body.appendChild(strict);
+  shell = () => {};
+  ask = async () => true;
+  const key = 'SKD_FULL-1';
+  try {
+    location.hash = '#/skd';
+    App.openStart(key);
+    const initial = pendingPack.questions.map(q => q.id);
+    assert.equal(initial.length, 110);
+    App.confirmStart(key);
+    assert.equal(exam.remaining, 6000);
+    assert.deepEqual(exam.qs.map(q => q.id), initial);
+    for (const q of exam.qs) markSeen(q);
+    exam.answers = exam.qs.map(q => q.ans);
+    finishExam();
+    assert.equal(results[key].last.score, 550);
+    store.del(skdTryoutRotation.storageKey); // Simulasikan hasil dari versi sebelum pengacakan.
+    location.hash = '#/skd';
+    await App.resetProgress();
+    assert.equal(results[key], undefined);
+    assert.equal(examHistory.length, 0);
+    assert.equal(seen.size, 0);
+    const preserved = store.get(skdTryoutRotation.storageKey);
+    assert.equal(preserved.last[key].ids.length, 110);
+    assert.ok(initial.every(id => preserved.retained.includes(id)));
+
+    App.openStart(key);
+    const second = pendingPack.questions.map(q => q.id);
+    const overlaps = second.filter(id => initial.includes(id)).length;
+    assert.ok(overlaps <= 10, 'batas pengulangan setelah reset');
+    assert.equal(pendingPack.rotation.former, 110);
+    assert.equal(pendingPack.rotation.same, overlaps);
+    assert.ok(dialog.innerHTML.includes(overlaps + ' dari 110 soal sama'));
+    App.confirmStart(key);
+    const answers = [exam.qs[0].ans, exam.qs[1].ans];
+    exam.answers.splice(0, 2, ...answers);
+    exam.idx = 1;
+    exam.remaining = 5712;
+    exam.paused = true;
+    saveExamDraft();
+    exam = null;
+    assert.ok(restoreExamFromDraft({ silentHash: true, packKey: key }));
+    assert.deepEqual(exam.qs.map(q => q.id), second);
+    assert.deepEqual(exam.answers.slice(0, 2), answers);
+    assert.equal(exam.idx, 1);
+    assert.equal(exam.remaining, 5712);
+
+    const outdated = serializeExamDraft();
+    outdated.qs[0] = { id: 'SKD-TWK-EB-124' }; // Soal lama yang dipindahkan ke Non Kisi-Kisi.
+    draftStore.set(EXAM_DRAFT_KEY, outdated);
+    exam = null;
+    assert.ok(restoreExamFromDraft({ silentHash: true, packKey: key }));
+    assert.equal(exam.qs.length, 110);
+    assert.equal(exam.qs[0].category, 'TWK');
+    assert.ok(exam.qs.every(skdTryoutRotation.eligible));
+    assert.equal(exam.answers[0], null);
+    assert.equal(exam.answers[1], answers[1]);
+    assert.deepEqual(exam.qs.slice(1).map(q => q.id), second.slice(1));
+    assert.equal(exam.remaining, 5712);
+    assert.equal(exam.revised, true);
+
+    location.hash = '#/skd';
+    await App.restartExam(false);
+    assert.equal(dialog.open, true);
+    assert.equal(pendingPack.key, key);
+    assert.ok(pendingPack.rotation.same <= 10);
+    assert.equal(exam.remaining, 5712, 'membuka dialog Ulangi tidak mengubah draf aktif');
+
+    const disguised = {
+      ...interleaveTryoutPool('SKD_TIU').find(q => kisi2026.skill(q, 'SKD_TIU') === 'analitis'),
+      id: 'TEST-ANALITIS-LUAR', materiId: 'pola-tiu-analogi-bahasa'
+    };
+    assert.equal(kisi2026.inScope(disguised, 'SKD_TIU'), false);
+    const combinatorics = planQIndex().get('SKD-TIU-X8083');
+    assert.equal(combinatorics.nonKisiReason, 'peluang-kombinatorika');
+    assert.ok(!activeBank('SKD_TIU').includes(combinatorics));
+    const newStory = planQIndex().get('SKD-TIU-X8083R');
+    assert.equal(skdPatterns.of(newStory).id, 'tiu-cerita-total-sisa');
+    assert.ok(interleaveTryoutPool('SKD_TIU').includes(newStory));
+    const remaining = 420 - (420 * 2 / 5 + 14);
+    assert.equal(newStory.options[newStory.ans], (remaining - remaining * 2 / 7 + 9) + ' paket');
+    const rejected = { ...findPack(key), questions: [disguised] };
+    assert.equal(startExam(rejected), false, 'gerbang resmi juga berlaku saat jalur persiapan dilewati');
+  } finally {
+    ask = previous.ask;
+    shell = previous.shell;
+    location.hash = previous.hash;
+    clearExamDraft('__ALL__');
+    strict.remove();
+  }
+  console.log('Pengacakan TO: ulang paket, migrasi sebelum reset, rasio pengulangan, draf tertunda, dan penggantian soal Non Kisi-Kisi lolos.');
+})()
+`, context, { filename: 'test-skd-tryout-rotation' }).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

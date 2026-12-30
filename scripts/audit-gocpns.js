@@ -38,7 +38,8 @@ for (const [, filename] of read('index.html').matchAll(/<script src="([^"?]+)[^"
 const app = vm.runInContext('({activeBank, bankTotal, interleaveTryoutPool, packsFor, findPack, ' +
   'preparePack, prepareMeasureCycle, seen, seenKeys, seenPatterns, seenBefore, unseenInSession, ' +
   'questions, kisi2026, reviewAlternate, materiForQuestion, feedbackHtml, orderQuestionOptions, ' +
-  'PSI_TRYOUT_SETS, skbPsikotesAuditorPack, planQIndex, skdPatterns})', ctx);
+  'PSI_TRYOUT_SETS, skbPsikotesAuditorPack, planQIndex, skdPatterns, skdCoveragePacks, skdTryoutRotation, ' +
+  'NON_KISI_BANK, skdHotsPack, skdUltraPack, tiuEnrichmentPacks, isActiveQuestion, tiuType})', ctx);
 const testDate = Date.UTC(2026, 11, 21, 4); // 21 Desember, 12.00 WITA
 const skd = ['SKD_TWK', 'SKD_TIU', 'SKD_TKP'];
 const findings = new Map();
@@ -166,6 +167,7 @@ summary.measure = measurement.state ? {
 } : measurement.missing;
 const full = app.packsFor('SKD_FULL');
 const runs = [];
+const fullPatterns = new Set();
 let firstShortage = null;
 for (const { key } of full) {
   // Bangun ulang daftar seperti saat menekan Mulai. Seluruh butir dianggap dibuka.
@@ -183,6 +185,7 @@ for (const { key } of full) {
     tkpLongest: score
   });
   qs.forEach((q, i) => {
+    fullPatterns.add(app.skdPatterns.of(q)?.id);
     findings.get(q.id).positions.push('P' + pack.no + '-N' + (i + 1));
     expose(q);
   });
@@ -193,11 +196,97 @@ for (const { key } of full) {
 }
 summary.full = {
   runs, unique: app.seen.size, firstShortage,
+  missingPatterns: app.skdPatterns.entries.map(p => p.id).filter(id => !fullPatterns.has(id)),
   tkpShortestMean: runs.reduce((n,r) => n + r.tkpShortest, 0) / runs.length,
   tkpLongestMean: runs.reduce((n, r) => n + r.tkpLongest, 0) / runs.length,
   tkpLongestAtLeast166: count(runs, r => r.tkpLongest >= 166)
 };
 resetSeen();
+summary.dedicatedTkp = app.packsFor('SKD_TKP').map(pack => {
+  const qs = app.preparePack(pack).questions;
+  const at45 = metric => qs.reduce((n, q) => n + ctx.CPNSProgress.optionShape(q)[metric], 0) * 45 / qs.length;
+  qs.forEach(expose);
+  return { key: pack.key, longestAt45: at45('long'), shortestAt45: at45('short') };
+});
+resetSeen();
+const coverageQuestions = new Set();
+summary.coverageSeries = Object.fromEntries(['SKD_FULL', ...skd].map(group => {
+  const series = app.skdCoveragePacks.forGroup(group);
+  const covered = new Set();
+  const topics = group === 'SKD_FULL' ? 21 : { SKD_TWK: 5, SKD_TIU: 10, SKD_TKP: 6 }[group];
+  for (const { key } of series.packs) {
+    const pack = app.preparePack(app.findPack(key));
+    const qs = pack.questions;
+    const full = group === 'SKD_FULL';
+    const expected = full ? { TWK: 30, TIU: 35, TKP: 45 } : { [group.slice(4)]: { TWK: 30, TIU: 35, TKP: 45 }[group.slice(4)] };
+    assert.equal(pack.minutes, full ? 100 : qs.length, key);
+    assert.deepEqual(frequency(qs.map(q => q.category)), expected, key);
+    for (const q of qs) {
+      const pattern = app.skdPatterns.of(q);
+      assert.ok(pattern && app.kisi2026.inScope(q, 'SKD_' + q.category) && !q.nonKisi && !q.measureOnly, q.id);
+      assert.ok(!coverageQuestions.has(q.id), 'ID berulang antarseri Cakupan Pola: ' + q.id);
+      coverageQuestions.add(q.id);
+      covered.add(pattern.id);
+    }
+    const tested = new Set(qs.map(q => app.skdPatterns.of(q).id));
+    assert.equal(new Set(qs.map(q => app.skdPatterns.of(q).skill)).size, topics, key);
+    assert.equal(tested.size, pack.patternIds.length, key);
+    assert.ok(pack.patternIds.every(id => tested.has(id)), key);
+    const tkp = qs.filter(q => q.category === 'TKP');
+    assert.ok(['long', 'short'].every(metric => tkp.reduce((sum, q) => sum + ctx.CPNSProgress.optionShape(q)[metric], 0) < 166), key);
+    qs.forEach(expose);
+  }
+  assert.equal(covered.size, series.total, group);
+  assert.equal(series.missing.length, 0, group);
+  resetSeen();
+  return [group, { packages: series.packs.length, topics, patterns: covered.size, total: series.total }];
+}));
+summary.coverageUnique = coverageQuestions.size;
+
+const categories = ['SKD_FULL', ...skd];
+const ordinary = full.concat(...skd.map(group => app.packsFor(group)));
+const coverage = categories.flatMap(group => app.skdCoveragePacks.forGroup(group).packs);
+const extras = [app.skdHotsPack(), ...categories.map(group => app.skdUltraPack(group)),
+  ...app.tiuEnrichmentPacks('SKD_FULL', full), ...app.tiuEnrichmentPacks('SKD_TIU')];
+const outsideIds = new Set(app.NON_KISI_BANK.map(q => q.id));
+const outsideKeys = new Set(app.NON_KISI_BANK.map(app.questions.key));
+const outside = q => q.nonKisi || outsideIds.has(q.id) || outsideKeys.has(app.questions.key(q)) ||
+  !app.kisi2026.inScope(q, 'SKD_' + q.category) || !!app.kisi2026.nonKisiReason(q, 'SKD_' + q.category);
+const rotations = [];
+for (const base of ordinary.concat(coverage, extras)) {
+  const pack = app.preparePack(base);
+  for (const q of pack.questions) assert.ok(!outside(q), pack.key + ': soal Non Kisi-Kisi ' + q.id);
+  const firstPack = app.skdTryoutRotation.pick(pack, { seed: 'audit-first:' + pack.key });
+  assert.ok(firstPack, pack.key + ': sesi pertama');
+  app.skdTryoutRotation.remember(firstPack);
+  const shuffled = app.skdTryoutRotation.pick(pack, { seed: 'audit-retry:' + pack.key });
+  assert.ok(shuffled, pack.key + ': sesi ulang');
+  for (const session of [firstPack, shuffled]) {
+    const qs = session.questions;
+    assert.equal(qs.length, pack.questions.length, pack.key);
+    assert.equal(new Set(qs.map(app.questions.key)).size, qs.length, pack.key);
+    assert.ok(qs.every(q => app.skdTryoutRotation.eligible(q) && app.isActiveQuestion(q) && !outside(q)), pack.key);
+    if (pack.kind === 'FULL') {
+      assert.deepEqual(frequency(qs.map(q => q.category)), { TWK: 30, TIU: 35, TKP: 45 }, pack.key);
+      assert.deepEqual(frequency(qs.filter(q => q.category === 'TIU').map(app.tiuType)), { Verbal: 11, Numerik: 16, Figural: 8 }, pack.key);
+      assert.equal(session.minutes, 100, pack.key);
+    }
+    if (pack.coverageSeries) assert.equal(
+      JSON.stringify(qs.map(q => app.skdPatterns.of(q).id).sort()),
+      JSON.stringify(pack.questions.map(q => app.skdPatterns.of(q).id).sort()), pack.key);
+  }
+  const prev = new Set(firstPack.questions.map(app.questions.key));
+  const repeats = count(shuffled.questions, q => prev.has(app.questions.key(q)));
+  assert.equal(shuffled.rotation.same, repeats, pack.key);
+  rotations.push({ key: pack.key, questions: shuffled.questions.length, repeats, target: shuffled.rotation.target });
+}
+summary.randomTryout = {
+  packages: rotations.length, regular: ordinary.length, coverage: coverage.length, extras: extras.length,
+  maxFullRepeat: Math.max(...rotations.filter(row => row.questions === 110).map(row => row.repeats)),
+  maxRepeat: Math.max(...rotations.map(row => row.repeats)),
+  aboveTarget: rotations.filter(row => row.repeats > row.target)
+};
+
 summary.auditor = [];
 for (let attempt = 1; attempt <= 3; attempt++) {
   const pack = app.preparePack(app.findPack('SKBFULL-SKB_AUDITOR'));
@@ -225,8 +314,12 @@ function report() {
     assert.ok(full.length >= 23);
     assert.equal(summary.measure.unique, 330);
     assert.equal(summary.full.unique, full.length * 110, 'ID soal berulang dalam simulasi berurutan');
+    assert.equal(summary.full.missingPatterns.length, 0, 'Pola absen di Tryout Lengkap: ' + summary.full.missingPatterns.join(', '));
+    assert.ok(!firstShortage || firstShortage.after > 15, 'Pengukuran harus bisa dibuka setelah 15 paket penuh');
+    assert.ok(summary.dedicatedTkp.every(p => p.longestAt45 < 166 && p.shortestAt45 < 166));
     assert.ok(runs.every(r => r.labels === 21 && r.tkpLongest < 166 && r.tkpShortest < 166));
     assert.ok(runs.slice(0,4).every(r => r.novel === 110), 'Pola berulang di empat paket awal');
+    assert.equal(summary.randomTryout.aboveTarget.length, 0, JSON.stringify(summary.randomTryout.aboveTarget));
     assert.ok(Object.values(summary.transfer).every(Boolean));
     assert.equal(summary.flagged, 0, JSON.stringify(rows.slice(0, 5)));
   }

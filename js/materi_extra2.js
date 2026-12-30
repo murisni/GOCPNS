@@ -37,7 +37,7 @@
           'Perancang lambang negara: <b>Sultan Hamid II</b>, disempurnakan Presiden Soekarno; resmi dengan PP 66/1951.'])
     },
     {
-      title: 'Sejarah Perumusan (Hafal Tanggal & Tokoh)',
+      title: 'Sejarah Perumusan Pancasila',
       html: tbl(['Tanggal', 'Peristiwa', 'Isi / tokoh'], [
         ['29 Mei 1945', 'Pidato <b>Mr. Moh. Yamin</b> (BPUPKI)', '5 asas: peri kebangsaan, peri kemanusiaan, peri ketuhanan, peri kerakyatan, kesejahteraan rakyat'],
         ['31 Mei 1945', 'Pidato <b>Prof. Soepomo</b>', 'Asas negara integralistik: persatuan, kekeluargaan, keseimbangan lahir-batin, musyawarah, keadilan rakyat'],
@@ -61,7 +61,7 @@
         'Pancasila sebagai <b>sistem filsafat</b>: sila-sila bersifat <b>hierarkis piramidal</b> dan saling mengisi (kesatuan majemuk-tunggal). Sila 1 menjiwai sila 2–5.',
         'Tiga ideologi dunia pembanding: liberalisme (individu), komunisme/sosialisme (kolektif-materialis), <b>Pancasila (keseimbangan individu–masyarakat, berketuhanan)</b>.'])
     }
-  ], ['Soal "tindakan ↔ sila": cari <b>kata kunci inti</b> pada tabel lalu cocokkan, abaikan latar cerita (rapat desa, pelayanan publik, dsb.).', 'Hafal: 29 Mei Yamin · 31 Mei Soepomo · <b>1 Juni Soekarno</b> · 22 Juni Piagam Jakarta · <b>18 Agustus PPKI</b>.', 'Idealitas = cita-cita · Normatif = hukum · Realitas = berakar di masyarakat.']));
+  ], ['Soal "tindakan ↔ sila": cari <b>kata kunci inti</b> pada tabel lalu cocokkan, abaikan latar cerita (rapat desa, pelayanan publik, dsb.).', 'Bedakan tiga tahap: pengenalan gagasan pada 1 Juni, perumusan Piagam Jakarta pada 22 Juni, dan pengesahan Pembukaan UUD pada 18 Agustus.', 'Idealitas = cita-cita · Normatif = hukum · Realitas = berakar di masyarakat.']));
 
   add('integritas-asn', M('TWK', 'twk-integritas-lengkap', 'Integritas & Antikorupsi ASN: Gratifikasi, Suap, KPK, BerAKHLAK',
     'Definisi pembeda, 9 nilai KPK, kewajiban lapor 30 hari kerja, benturan kepentingan, LHKPN, SPIP, kode etik & BerAKHLAK.',

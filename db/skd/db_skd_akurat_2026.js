@@ -125,9 +125,9 @@
       soal(3, 'Pekerjaan dalam tiga tahap', 'Tim harus menyortir 270 berkas. Dua jam pertama hanya mesin A bekerja dengan laju 30 berkas per jam. Berikutnya B bergabung dengan laju 45 berkas per jam. Setelah keduanya bekerja bersama dua jam, A berhenti; B dapat tetap bekerja dengan laju semula. Berapa total waktu hingga pekerjaan selesai sejak A mulai?',
         ['4 jam 50 menit', '5 jam', '5 jam 10 menit', '5 jam 20 menit', '6 jam'], 3,
         'Dua jam awal menghasilkan 60. Dua jam berikutnya menghasilkan 2 × 75 = 150. Sisa 60 ditangani B dalam 60/45 jam, yaitu 1 jam 20 menit. Total 5 jam 20 menit.'),
-      soal(3, 'Kecukupan informasi pada laju gabungan', 'Dua pompa bekerja bersama dengan laju masing-masing konstan. Berapa lama keduanya diperlukan untuk mengisi tangki 600 liter?\n(1) Dalam empat menit, kedua pompa mengisi 40% kapasitas tangki.\n(2) Pompa A sendiri mengisi 90 liter dalam tiga menit.\nInformasi yang cukup untuk menjawab adalah …',
-        ['Pernyataan (2) saja', 'Pernyataan (1) saja', 'Keduanya harus digabung', 'Masing-masing pernyataan cukup sendiri', 'Keduanya digabung pun belum cukup'], 1,
-        'Pernyataan (1) memberi laju gabungan 240/4 = 60 liter per menit, jadi tangki selesai dalam 10 menit. Pernyataan (2) hanya memberi laju A, tanpa laju B.')
+      { ...soal(3, 'Laju gabungan setelah pompa berhenti', 'Tangki berkapasitas 600 liter mula-mula kosong. Selama 4 menit pertama, dua pompa mengisi 40% kapasitas tangki. Setelah itu pompa B berhenti. Pompa A sendiri mengisi 90 liter setiap 3 menit dengan laju tetap. Berapa total waktu pengisian sejak kedua pompa dinyalakan?',
+        ['10 menit', '12 menit', '14 menit', '16 menit', '20 menit'], 3,
+        'Empat menit pertama menghasilkan 0,40 × 600 = 240 liter. Sisa 360 liter diisi pompa A pada laju 90 ÷ 3 = 30 liter per menit, jadi perlu 12 menit lagi. Totalnya 4 + 12 = 16 menit.'), replacement: 'debit-bertahap', replaces: 'MATERI-akurat-2026-tiu-numerik-2026-12-penalaran-5' }
     ],
     'tiu-figural': [
       figural(0, 'Serial tiga atribut', 'Baca urutan panel dari kiri ke kanan. Setiap panel memuat dua bentuk dan satu panah. Perubahan posisi, isi bentuk, dan arah panah masing-masing mengikuti aturan sendiri. Panel manakah yang melengkapi serial?',
@@ -254,12 +254,12 @@
         'Persetujuan menentukan dukungan yang bisa digunakan dan siapa yang perlu tahu. Pengecekan ulang memberi kesempatan menyesuaikan dukungan setelah relawan kembali.')
     ],
     gabungan: [
-      { ...soal(1, 'Ambang per subtes dan prioritas peningkatan', 'Pada simulasi dengan aturan kebutuhan umum, peserta menjawab 12 TWK dan 16 TIU dengan benar, memperoleh TKP 163, serta memiliki 3 butir TKP kosong. Dalam skenario perbaikan, ia bisa membetulkan satu jawaban TWK dan mengisi satu TKP kosong. Berapa bobot minimum opsi TKP itu agar ketiga ambang terpenuhi?',
-        ['1', '2', '3', '4', '5'], 2,
-        'Perbaikan satu TWK menaikkan 60 menjadi 65. TIU tetap di 80. TKP harus mencapai 166, sehingga butir kosong paling sedikit perlu memberi 3 poin.'), category: 'TWK' },
-      { ...soal(0, 'Rantai implikasi dan anggota irisan', 'Semua pengaduan mendesak masuk antrean khusus. Setiap pengaduan antrean khusus wajib memiliki catatan pemeriksa. Tidak satu pun pengaduan tanpa catatan pemeriksa boleh dinyatakan selesai. Hanya sebagian pengaduan daring memiliki catatan pemeriksa. Pernyataan apa yang pasti benar?',
+      { ...soal(0, 'Kewenangan menguji norma', 'Sebuah perkumpulan mempersoalkan dua norma. Norma pertama ada dalam undang-undang dan diduga bertentangan dengan UUD 1945. Norma kedua ada dalam peraturan menteri dan diduga bertentangan dengan undang-undang. Lembaga mana yang berwenang menguji masing-masing norma itu secara berurutan?',
+        ['MA dan MA', 'MK dan MA', 'MA dan MK', 'DPR dan MA', 'MK dan DPR'], 1,
+        'Pasal 24C ayat (1) UUD NRI Tahun 1945 memberi MK kewenangan menguji undang-undang terhadap UUD. Pasal 24A ayat (1) memberi MA kewenangan menguji peraturan perundang-undangan di bawah undang-undang terhadap undang-undang.'), category: 'TWK', materiId: 'akurat-2026-twk-konsensus', replacement: 'uji-norma', replaces: 'MATERI-akurat-skd-2026-2026-12-penalaran-1' },
+      { ...soal(0, 'Rantai implikasi dan anggota irisan', 'Semua pengaduan mendesak masuk antrean khusus. Setiap pengaduan antrean khusus wajib memiliki catatan pemeriksa. Tidak satu pun pengaduan tanpa catatan pemeriksa boleh dinyatakan selesai. Sebagian pengaduan daring tidak memiliki catatan pemeriksa. Pernyataan apa yang pasti benar?',
         ['Semua pengaduan daring masuk antrean khusus', 'Sebagian pengaduan daring tanpa catatan bukan pengaduan mendesak dan belum boleh dinyatakan selesai', 'Setiap pengaduan dengan catatan termasuk pengaduan mendesak', 'Sebagian pengaduan daring pasti mendesak', 'Semua pengaduan yang belum boleh ditutup berasal dari kanal daring'], 1,
-        'Ada pengaduan daring tanpa catatan karena hanya sebagian yang memiliki catatan. Pengaduan itu tidak bisa mendesak sebab semua yang mendesak wajib memiliki catatan, dan premis ketiga melarang pengaduan tersebut dinyatakan selesai.'), category: 'TIU', materiId: 'akurat-2026-tiu-verbal' },
+        'Premis terakhir memastikan adanya pengaduan daring tanpa catatan. Pengaduan itu tidak bisa mendesak sebab semua yang mendesak wajib memiliki catatan, dan premis ketiga melarang pengaduan tersebut dinyatakan selesai.'), category: 'TIU', materiId: 'akurat-2026-tiu-verbal' },
       { ...soal(2, 'Membandingkan laju bersih tiga perangkat', 'Tiga alat menyortir masing-masing satu paket dalam satu siklus. A menghasilkan 108 berkas dalam 9 menit dengan 12 hasil ditolak. B menghasilkan 100 dalam 8 menit dengan 4 hasil ditolak. C menghasilkan 130 dalam 10 menit dengan 10 hasil ditolak. Jika siklus terus berulang dengan hasil yang sama, pernyataan tentang laju berkas diterima per menit yang benar adalah …',
         ['A = B > C', 'C > A = B', 'C > B > A', 'B > C > A', 'B = C > A'], 4,
         'Kurangi hasil ditolak sebelum membagi waktu. A = 96/9 = 10⅔. B = 96/8 = 12 dan C = 120/10 = 12. B dan C memiliki laju sama.'), category: 'TIU', materiId: 'akurat-2026-tiu-numerik' },
@@ -271,4 +271,67 @@
         'Tarif yang belum diperiksa berpengaruh langsung pada warga. Angka terverifikasi sebagai keluaran antara membantu rapat dengan lingkup yang telah disepakati.'), materiId: 'akurat-2026-tkp-profesional' }
     ]
   };
+
+  const difference = {
+    'tkp-pelayanan': [
+      'Memeriksa syarat membantu, tetapi warga belum memperoleh waktu pembaruan sebelum tenggat.',
+      'Ruang privat tepat, tetapi pemohon belum diberi kendali atas bagian yang perlu dibacakan untuk verifikasi.',
+      'Petunjuk pelacakan berguna, tetapi Anda belum memastikan sendiri apakah penerusan berhasil sebelum tenggat.',
+      'Pemeriksaan tiket membantu, tetapi giliran belum dikoreksi berdasarkan log asli dan SOP.',
+      'Mengubah satu kanal mengurangi sebagian kebingungan. Kanal resmi lainnya masih bisa mengarahkan warga ke alamat lama.'
+    ],
+    'tkp-jejaring': [
+      'Permintaan resmi menjaga akses, tetapi format, penanggung jawab, dan waktu validasi belum disepakati dengan mitra.',
+      'Penyajian terpisah menghindari penjumlahan keliru, tetapi angka bersama masih dapat dibuat dengan definisi dan penghitungan ulang yang disepakati.',
+      'Pembagian tugas dicatat. Jadwal konfirmasi perlu memastikan persetujuan dan kendaraan siap sebelum tenggat.',
+      'Dua wilayah final berguna. Pengingat internal belum memastikan kapan mitra memperbarui tabel dan siapa yang bertanggung jawab.',
+      'Penunjukan dan akses penting. Pengganti juga perlu menerima serta memahami tugas verifikasi yang belum selesai.'
+    ],
+    'tkp-sosbud': [
+      'Klarifikasi sebelum hasil diumumkan membantu. Kesempatan menyampaikan usulan dengan rubrik yang sama perlu ada sebelum pemberian skor.',
+      'Uji setara sudah terjaga, tetapi peserta belum dilibatkan secara privat untuk memastikan slot cadangan dapat mereka pakai.',
+      'Tanya jawab memperjelas istilah. Memilih kartu belum membuktikan peserta bisa melakukan bagian praktik yang sebelumnya keliru.',
+      'Meminta bukti menjaga penilaian objektif, tetapi panel juga perlu menilai ulang dan membahas pengaruh prasangka terhadap logat.',
+      'Templat bersama berguna. Kesepakatan makna dan uji pada pekerjaan nyata membantu mengetahui apakah salah baca sudah teratasi.'
+    ],
+    'tkp-tik': [
+      'Rekap parsial dapat berguna dengan batasan, tetapi jenis yang terdampak masih perlu dibandingkan dengan kuitansi sumber.',
+      'Folder resmi membatasi akses, tetapi sel kecil dalam agregat masih bisa mengungkap identitas kepada penerima.',
+      'Lingkup sudah dibatasi. Kedaluwarsa otomatis dan jejak persetujuan lebih andal daripada pengingat pencabutan manual.',
+      'Pelatihan sukarela membantu petugas yang menyadari kekurangannya. Uji praktik semua petugas dan pendamping harian menutup kesenjangan yang tersisa.',
+      'Pencocokan mencegah duplikasi. Giliran awal yang terbukti dan dokumentasi penyelesaiannya belum dijaga secara eksplisit.'
+    ],
+    'tkp-profesional': [
+      'Data yang valid tetap bisa dipakai, tetapi bahan dan pertanyaan untuk penelaahan ahli belum disiapkan.',
+      'Pilihan beserta risiko membantu koordinator. Bahan yang mengunci pekerjaan loket dapat didahulukan sambil langsung menawarkan keluaran antara.',
+      'Konfirmasi penyimpanan berguna. Unit yang hampir memutuskan perlu dihubungi lebih dulu untuk memastikan versi lama tidak jadi dasar keputusan.',
+      'Daftar tertulis menjaga jejak, tetapi langkah yang akan dilakukan pengganti saat berkas tertunda perlu dikonfirmasi.',
+      'Cakupan sah memberi gambaran layanan. Batas survei dan jadwal evaluasi diperlukan agar rapat mengetahui kapan kesimpulan dampak bisa dipakai.'
+    ],
+    'tkp-antiradikalisme': [
+      'Kembali ke agenda membantu diskusi, tetapi pelabelan dan ancaman pengucilan perlu dihentikan agar hak bicara tetap terjaga.',
+      'Akses dipertahankan. Penghentian syarat dalam wewenang dan pelaporan bukti terbatas diperlukan agar tekanan tidak berulang.',
+      'Laporan moderasi menangani pelaku. Orang yang mengalami tekanan juga perlu segera ditawari dukungan.',
+      'Memberi tahu ketua berguna, tetapi risiko langsung meminta petugas yang berwenang dihubungi tanpa penundaan yang tidak perlu.',
+      'Penawaran privat menjaga pilihan relawan, tetapi belum menyepakati batas pihak yang perlu tahu dan kapan dukungan akan dievaluasi.'
+    ],
+    gabungan: [
+      'Petunjuk lokasi yang sah menolong pemohon hari itu. Perbedaan informasi antarkanal masih bisa menyesatkan pemohon lain.',
+      'Penyesuaian rapat membantu jadwal. Pemilik agenda sudah bersedia menerima tiga angka terverifikasi sehingga rekap sementara yang belum diperiksa kurang berguna.'
+    ]
+  };
+  for (const [topic, reasons] of Object.entries(difference)) {
+    const cases = window.AKURAT_2026_BY_TOPIC[topic].filter(q => q.category === 'TKP');
+    for (const [i, q] of cases.entries()) {
+      q.scoreContrast = reasons[i];
+    }
+  }
+
+  window.MASTER_DB.SKD_TIU.push({
+    ...soal(3, 'Kecukupan informasi pada laju gabungan', 'Dua pompa bekerja bersama dengan laju masing-masing konstan. Berapa lama keduanya diperlukan untuk mengisi tangki 600 liter?\n(1) Dalam empat menit, kedua pompa mengisi 40% kapasitas tangki.\n(2) Pompa A sendiri mengisi 90 liter dalam tiga menit.\nInformasi yang cukup untuk menjawab adalah …',
+        ['Pernyataan (2) saja', 'Pernyataan (1) saja', 'Keduanya harus digabung', 'Masing-masing pernyataan cukup sendiri', 'Keduanya digabung pun belum cukup'], 1,
+        'Pernyataan (1) memberi laju gabungan 240/4 = 60 liter per menit, jadi tangki selesai dalam 10 menit. Pernyataan (2) hanya memberi laju A, tanpa laju B.'),
+    id: 'MATERI-akurat-2026-tiu-numerik-2026-12-penalaran-5', category: 'TIU',
+    sub: 'Numerik - Kecukupan Data', fam: 'kecukupan-data', scores: [0, 5, 0, 0, 0]
+  });
 })();

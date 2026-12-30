@@ -169,7 +169,7 @@ window.SKDOldPatternAssignments = [
     ~K26-OPT01 ~K26-OPT02 ~K26-OPT03 ~K26-OPT04 ~K26-OPT05 ~K26-OPT06 ~K26-OPT07 ~K26-OPT08 ~K26-OPT09 ~K26-OPT10
   `],
   ["tiu-cerita-total-sisa", "TIU", "cerita", "Menyusun hitungan dari jumlah, selisih, dan sisa", "pola-tiu-cerita", null, `
-    ~EB-109 ~EB-371 ~EB-373 ~EB-87 ~EB-94 ~X0358 ~X8074 ~X8083 akurat-2026-tiu-numerik-2026-12-buku-4-contoh
+    ~EB-109 ~EB-371 ~EB-373 ~EB-87 ~EB-94 ~X0358 ~X8074 akurat-2026-tiu-numerik-2026-12-buku-4-contoh
     akurat-2026-tiu-numerik-2026-12-penalaran-4-latihan
   `],
   ["tiu-cerita-ukuran-bangun", "TIU", "cerita", "Ukuran, luas, atau volume dalam soal cerita", "pola-tiu-cerita", null, `
@@ -177,7 +177,7 @@ window.SKDOldPatternAssignments = [
   `],
   ["tiu-deret-geometri", `
     ~0039 ~0044 ~0049 ~0064 ~0074 ~0084 ~0089 ~0094 ~0099 ~0104 ~EB-225 ~EB-312 ~EB-320 ~EB-328 ~EB-336 ~N0028
-    ~N0029 ~UKUR-05 ~UKUR-15 ~V8003 ~X3853 ~X3854 ~X3855 ~X3856
+    ~N0029 ~UKUR-05 ~UKUR-15 ~X3853 ~X3854 ~X3855 ~X3856
   `],
   ["tiu-deret-jumlah-aritmetika", "TIU", "deret", "Menjumlah suku deret aritmetika", "pola-tiu-deret", null, `
     ~X0647 ~X3849 ~X3850 ~X3851 ~X3852
@@ -193,7 +193,7 @@ window.SKDOldPatternAssignments = [
     ~0103 ~UKUR-02 ~UKUR-06 ~UKUR-12 ~UKUR-14 ~UKUR-16 ~V8022 ~X0643 ~X0644 ~X0645 ~X0646 ~X0648
   `],
   ["tiu-deret-selisih-antar-suku", "TIU", "deret", "Menelusuri perubahan antar suku berurutan", "pola-tiu-deret", null, `
-    EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q1 ~0152 ~EB-210 ~EB-214 ~EB-218 ~EB-222 ~EB-226 ~EB-230 ~EB-309 ~EB-313
+    ~0152 ~EB-210 ~EB-214 ~EB-218 ~EB-222 ~EB-226 ~EB-230 ~EB-309 ~EB-313
     ~EB-317 ~EB-321 ~EB-325 ~EB-329 ~EB-333 ~N0025 ~N0026 ~N0027 ~N0036 ~N0038 ~UKUR-07 ~UKUR-08 ~UKUR-11 ~X0513
     ~X0514 ~X0515 ~X0516 ~X3857 ~X3858 ~X3859 ~X3860 ~X7408 TRIK-TIU-deret-pasangan-1 TRIK-TIU-deret-pasangan-10
     TRIK-TIU-deret-pasangan-11 TRIK-TIU-deret-pasangan-12 TRIK-TIU-deret-pasangan-13 TRIK-TIU-deret-pasangan-14
@@ -1144,7 +1144,7 @@ window.SKDOldPatternAssignments = [
     ~EB-152 ~EB-157 ~EB-163 ~EB-179 ~EB-188 ~EB-214 ~EB-218 ~EB-259 ~EB-260 ~EB-282 ~EB-294 ~EB-297 ~EB-310
     ~EB-313 ~EB-319 ~EB-320 ~EB-322 ~EB-325 ~EB-328 ~EB-330 ~EB-35 ~EB-352 ~EB-372 ~EB-373 ~EB-67 ~EB-72 ~EB-83
     ~H7804 ~H7806 ~N0013 ~N0202 ~N0211 ~N0212 ~N0214 ~N0219 ~N0220 ~NEW-W03 ~X0005 ~X0049 ~X0051 ~X0054 ~X0055
-    ~X0208 ~X3801 ~X3806 ~X3811 ~X3812 ~X3837 ~X5604 ~X8005 ~X8023 ~X8024 ~X8037 ~X9701
+    ~X0208 ~X3801 ~X3806 ~X3811 ~X3812 ~X3837 ~X5604 ~X8005 ~X8023 ~X8024 ~X9701
     TRIK-TWK-bhinneka-simbol-10 TRIK-TWK-bhinneka-simbol-2 TRIK-TWK-bhinneka-simbol-3 TRIK-TWK-hafalan-uud-3
     TRIK-TWK-pancasila-dasar-1 TRIK-TWK-pancasila-dasar-11 TRIK-TWK-pancasila-dasar-3 TRIK-TWK-pancasila-dasar-8
     akurat-2026-twk-konsensus-2026-12-penalaran-3-latihan

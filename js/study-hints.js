@@ -377,6 +377,21 @@
     'Pada segitiga siku-siku, sisi miring² = jumlah kuadrat dua sisi lainnya': 'Tandai sisi yang berhadapan dengan sudut siku-siku. Bayangkan persegi yang dibangun pada tiap sisi. Luas dua persegi kecil mengisi persegi terbesar.'
   };
 
+  function coverageHintFor(q) {
+    const pattern = window.CPNSSkdPatterns.of(q);
+    const study = window.CPNSSkdCoverage?.studies[pattern?.id];
+    if (!study || q.sequenceTable || q.svg || q.img) return null;
+    const key = window.CPNSQuestions.key(q);
+    const other = [study.example, ...study.quiz].find(item =>
+      item.id !== q.id && window.CPNSQuestions.key(item) !== key && !item.svg);
+    return other ? {
+      rule: study.rule, example: other.q, steps: other.solutionSteps,
+      formula: pattern.id === 'tiu-berhitung-persentase' ? 'Bagian = persentase/100 × total' : '',
+      matchedPattern: pattern.id
+    } : null;
+  }
+  window.CPNSCoverageHintFor = coverageHintFor;
+
   window.studyHintFor = (q, group) => {
     if (q.studyHint?.rule && q.studyHint.example) {
       return { steps: [], ...q.studyHint, figure: window.TiuFigural.trustedHintFigure(q.studyHint.figure) };
@@ -404,7 +419,7 @@
           : category === 'TKP'
             ? 'Kenali tanggung jawab Anda di kasus ini. Bandingkan dua opsi terkuat dari sisi dampak, wewenang, dan tindak lanjut.'
             : 'Kenali istilah teknis, pihak yang bertanggung jawab, dan tahap yang ditanya. Coret pilihan yang menjawab tahap atau tujuan lain.';
-      return { rule: instruction, example: '', steps: [], formula: '' };
+      return coverageHintFor(q) || { rule: instruction, example: '', steps: [], formula: '' };
     }
     const [rule, example, ...steps] = chosen.slice(1);
     const movement = category === 'TIU' ? intuition[rule] : '';

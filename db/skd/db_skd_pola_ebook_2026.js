@@ -25,7 +25,7 @@
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "(Mengabaikan masalah ini karena bukan tanggung jawab langsungnya): Salah. Mengabaikan masalah yang berkaitan dengan pendidikan kewarganegaraan menunjukkan kurangnya komitmen terhadap bela negara. Jawaban: A (Melaporkan masalah ini kepada atasan dan meminta instruksi lebih lanjut): Kurang tepat. Meskipun melaporkan masalah adalah langkah awal yang baik, tindakan ini se (Jawaban: A)"
+      "explanation": "(Mengabaikan masalah ini karena bukan tanggung jawab langsungnya): Salah. Mengabaikan masalah yang berkaitan dengan pendidikan kewarganegaraan menunjukkan kurangnya komitmen terhadap bela negara. Jawaban: A (Melaporkan masalah ini kepada atasan dan meminta instruksi lebih lanjut): Kurang tepat. Meskipun melaporkan masalah adalah langkah awal yang baik, tindakan ini se"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-KONSENSUS-Q2",
@@ -50,7 +50,7 @@
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "(Menyediakan lebih banyak tempat penampungan darurat di wilayah rawan bencana): Salah. Tempat penampungan penting, tetapi tanpa pengetahuan tentang cara evakuasi, tidak akan cukup membantu. Jawaban C (Melaporkan masalah ini kepada BNPB pusat untuk mendapatkan bantuan lebih lanjut): Kurang tepat. Meskipu (Jawaban: B)"
+      "explanation": "(Menyediakan lebih banyak tempat penampungan darurat di wilayah rawan bencana): Salah. Tempat penampungan penting, tetapi tanpa pengetahuan tentang cara evakuasi, tidak akan cukup membantu. Jawaban C (Melaporkan masalah ini kepada BNPB pusat untuk mendapatkan bantuan lebih lanjut): Kurang tepat. Meskipu"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-KONSENSUS-Q3",
@@ -75,7 +75,7 @@
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Jawaban A: Salah. Mengabaikan praktik yang tidak transparan tidak mendukung penerapan nilai-nilai UUD 1945. Jawaban B: Salah. Melaporkan tanpa mencari solusi tidak membantu memperbaiki keadaan. Jawaban D: Salah. Mengikuti praktik tidak transparan tidak sesuai dengan prinsip-prinsip UUD 1945. Jawaban E: Salah. Mengundurkan diri bukan solusi yang konstruktif untuk memp (Jawaban: C)"
+      "explanation": "Jawaban A: Salah. Mengabaikan praktik yang tidak transparan tidak mendukung penerapan nilai-nilai UUD 1945. Jawaban B: Salah. Melaporkan tanpa mencari solusi tidak membantu memperbaiki keadaan. Jawaban D: Salah. Mengikuti praktik tidak transparan tidak sesuai dengan prinsip-prinsip UUD 1945. Jawaban E: Salah. Mengundurkan diri bukan solusi yang konstruktif untuk memp"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-KONSENSUS-Q4",
@@ -100,7 +100,7 @@
         0
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Jawaban: D: Salah. Mengabaikan keluhan tidak sesuai dengan prinsip keadilan sosial. Jawaban: D: Salah. Menyalahkan staf tanpa solusi tidak menyelesaikan masalah. Jawaban: D: Salah. Menyampaikan bahwa tidak ada yang bisa dilakukan menunjukkan sikap pasif dan tidak berkomitmen. Jawaban: D: Salah. Memindahkan staf tanpa pelatihan tidak menyelesaikan masalah uta (Jawaban: D)"
+      "explanation": "Jawaban: D: Salah. Mengabaikan keluhan tidak sesuai dengan prinsip keadilan sosial. Jawaban: D: Salah. Menyalahkan staf tanpa solusi tidak menyelesaikan masalah. Jawaban: D: Salah. Menyampaikan bahwa tidak ada yang bisa dilakukan menunjukkan sikap pasif dan tidak berkomitmen. Jawaban: D: Salah. Memindahkan staf tanpa pelatihan tidak menyelesaikan masalah uta"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-KONSENSUS-Q5",
@@ -125,7 +125,7 @@
         5
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Jawaban: E: Salah. Mengikuti prosedur yang lambat tanpa perubahan tidak mencerminkan efisiensi. Jawaban: E: Salah. Mengusulkan masyarakat lebih sabar tidak menyelesaikan masalah. Jawaban: E: Salah. Menyampaikan keluhan tanpa solusi menunjukkan kurangnya inisiatif. Jawaban: E: Salah. Menerima tambahan biaya bertentangan dengan prinsip keadilan dan integritas. Jawaban: E ad (Jawaban: E)"
+      "explanation": "Jawaban: E: Salah. Mengikuti prosedur yang lambat tanpa perubahan tidak mencerminkan efisiensi. Jawaban: E: Salah. Mengusulkan masyarakat lebih sabar tidak menyelesaikan masalah. Jawaban: E: Salah. Menyampaikan keluhan tanpa solusi menunjukkan kurangnya inisiatif. Jawaban: E: Salah. Menerima tambahan biaya bertentangan dengan prinsip keadilan dan integritas. Jawaban: E ad"
     }
   ],
   "ebook-2026-twk-nasionalisme": [
@@ -152,7 +152,7 @@
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "Benar: Kampanye besar-besaran dapat meningkatkan kesadaran dan rasa bangga masyarakat terhadap produk lokal, menunjukkan sikap proaktif dalam meningkatkan nasionalisme. B. Salah: Memaksa warga akan menimbulkan resistensi dan berpotensi melanggar hak konsumen. C. Salah: Memberikan insentif bisa membantu, tetapi t (Jawaban: B)"
+      "explanation": "Benar: Kampanye besar-besaran dapat meningkatkan kesadaran dan rasa bangga masyarakat terhadap produk lokal, menunjukkan sikap proaktif dalam meningkatkan nasionalisme. B. Salah: Memaksa warga akan menimbulkan resistensi dan berpotensi melanggar hak konsumen. C. Salah: Memberikan insentif bisa membantu, tetapi t"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-NASIONALISME-Q2",
@@ -177,7 +177,7 @@
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "Salah: Pelatihan intensif bagus, tetapi memerlukan waktu dan sumber daya yang besar. B. Benar: Kampanye di media sosial dapat menjangkau banyak orang dengan cepat dan efektif, terutama generasi muda yang aktif di platform tersebut. C. Salah: Diskusi terbuka penting, tetapi dampaknya terbatas dibandingkan dengan kampanye luas. D. Salah: Melaporkan kelompok (Jawaban: C)"
+      "explanation": "Salah: Pelatihan intensif bagus, tetapi memerlukan waktu dan sumber daya yang besar. B. Benar: Kampanye di media sosial dapat menjangkau banyak orang dengan cepat dan efektif, terutama generasi muda yang aktif di platform tersebut. C. Salah: Diskusi terbuka penting, tetapi dampaknya terbatas dibandingkan dengan kampanye luas. D. Salah: Melaporkan kelompok"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-NASIONALISME-Q3",
@@ -202,7 +202,7 @@
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "Salah: Menyusun panduan mengajar bagus, tetapi tidak cukup tanpa pelatihan langsung. B. Salah: Mengirim tim pengawas hanya bersifat pengawasan dan tidak memberikan solusi jangka panjang. C. Benar: Pelatihan bagi guru-guru memberikan mereka keterampilan dan pengetahuan untuk mengajarkan nasionalisme dengan cara yang (Jawaban: D)"
+      "explanation": "Salah: Menyusun panduan mengajar bagus, tetapi tidak cukup tanpa pelatihan langsung. B. Salah: Mengirim tim pengawas hanya bersifat pengawasan dan tidak memberikan solusi jangka panjang. C. Benar: Pelatihan bagi guru-guru memberikan mereka keterampilan dan pengetahuan untuk mengajarkan nasionalisme dengan cara yang"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-NASIONALISME-Q4",
@@ -227,7 +227,7 @@
         5
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "Salah: Mengadakan lomba-lomba bertema budaya lokal bagus, tetapi hanya bersifat sementara dan tidak selalu menjangkau seluruh anak muda. B. Benar: Menggunakan media sosial sangat efektif karena anak muda sangat aktif di platform tersebut. Konten yang menarik dan relevan dapat meningkatkan minat dan rasa bangga terhadap budaya lokal. C. Salah: Mengundang tokoh-toko (Jawaban: E)"
+      "explanation": "Salah: Mengadakan lomba-lomba bertema budaya lokal bagus, tetapi hanya bersifat sementara dan tidak selalu menjangkau seluruh anak muda. B. Benar: Menggunakan media sosial sangat efektif karena anak muda sangat aktif di platform tersebut. Konten yang menarik dan relevan dapat meningkatkan minat dan rasa bangga terhadap budaya lokal. C. Salah: Mengundang tokoh-toko"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-NASIONALISME-Q5",
@@ -252,7 +252,7 @@
         0
       ],
       "trick": "Utamakan persatuan bangsa di atas kepentingan golongan, menolak etnosentrisme/primordialisme sempit.",
-      "explanation": "(Mengabaikan masalah ini karena tidak ingin terlibat dalam urusan politik): Salah. Mengabaikan masalah yang bisa mengancam persatuan negara menunjukkan kurangnya komitmen terhadap bela negara. Jawaban: A (Menginformasikan kepada pihak keamanan dan membiarkan mereka yang menangani): Kurang tepat. Meskipun menginformasikan kepada pihak keamanan penting, (Jawaban: A)"
+      "explanation": "(Mengabaikan masalah ini karena tidak ingin terlibat dalam urusan politik): Salah. Mengabaikan masalah yang bisa mengancam persatuan negara menunjukkan kurangnya komitmen terhadap bela negara. Jawaban: A (Menginformasikan kepada pihak keamanan dan membiarkan mereka yang menangani): Kurang tepat. Meskipun menginformasikan kepada pihak keamanan penting,"
     }
   ],
   "ebook-2026-twk-bela-negara": [
@@ -279,7 +279,7 @@
         0
       ],
       "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "(Mengabaikan laporan tersebut karena wilayah tersebut terlalu jauh dan sulit dijangkau): Salah. Mengabaikan laporan menunjukkan kurangnya komitmen terhadap tugas dan tanggung jawab, serta mengabaikan upaya bela negara yang seharusnya mencakup seluruh wilayah. Jawaban B (Mengadakan seminar besar di kota terdekat dan mengundang perwak (Jawaban: C)"
+      "explanation": "(Mengabaikan laporan tersebut karena wilayah tersebut terlalu jauh dan sulit dijangkau): Salah. Mengabaikan laporan menunjukkan kurangnya komitmen terhadap tugas dan tanggung jawab, serta mengabaikan upaya bela negara yang seharusnya mencakup seluruh wilayah. Jawaban B (Mengadakan seminar besar di kota terdekat dan mengundang perwak"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BELA-NEGARA-Q2",
@@ -304,7 +304,7 @@
         0
       ],
       "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "a. Salah: Bela negara penting dalam segala situasi, tidak hanya saat perang. b. Benar: Bela negara adalah tanggung jawab semua warga negara dalam situasi damai maupun perang. c. Salah: TNI dan Polri penting, tetapi bela negara adalah tanggung jawab semua warga. d. Salah: Mengabaikan pertanyaan tidak menunjukkan komitmen bela negara. e. Salah: Mengkritik warga bukan pendekatan (Jawaban: D)"
+      "explanation": "a. Salah: Bela negara penting dalam segala situasi, tidak hanya saat perang. b. Benar: Bela negara adalah tanggung jawab semua warga negara dalam situasi damai maupun perang. c. Salah: TNI dan Polri penting, tetapi bela negara adalah tanggung jawab semua warga. d. Salah: Mengabaikan pertanyaan tidak menunjukkan komitmen bela negara. e. Salah: Mengkritik warga bukan pendekatan"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BELA-NEGARA-Q3",
@@ -329,7 +329,7 @@
         5
       ],
       "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "a. Salah: Mengabaikan pelatihan bela negara menunjukkan kurangnya komitmen. b. Salah: Menyelesaikan tanggung jawab kantor di waktu luang bisa mengurangi efektivitas pelatihan. c. Salah: Meninggalkan semua tanggung jawab kantor tidak menunjukkan profesionalisme. d. Benar: Melaporkan dan mencari solusi adalah langkah bijak untuk menyeimbangkan keduanya. e. Sal (Jawaban: E)"
+      "explanation": "a. Salah: Mengabaikan pelatihan bela negara menunjukkan kurangnya komitmen. b. Salah: Menyelesaikan tanggung jawab kantor di waktu luang bisa mengurangi efektivitas pelatihan. c. Salah: Meninggalkan semua tanggung jawab kantor tidak menunjukkan profesionalisme. d. Benar: Melaporkan dan mencari solusi adalah langkah bijak untuk menyeimbangkan keduanya. e. Sal"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BELA-NEGARA-Q4",
@@ -354,7 +354,7 @@
         0
       ],
       "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "a. Salah: Menolak tidak menunjukkan komitmen untuk belajar dan berpartisipasi. b. Benar: Belajar lebih lanjut menunjukkan tanggung jawab dan dedikasi untuk memberikan informasi yang benar. c. Salah: Meminta rekan kerja menggantikan adalah langkah baik, tetapi seharusnya Dimas belajar lebih dulu. d. Salah: Memberikan presentasi seadanya tidak membe (Jawaban: A)"
+      "explanation": "a. Salah: Menolak tidak menunjukkan komitmen untuk belajar dan berpartisipasi. b. Benar: Belajar lebih lanjut menunjukkan tanggung jawab dan dedikasi untuk memberikan informasi yang benar. c. Salah: Meminta rekan kerja menggantikan adalah langkah baik, tetapi seharusnya Dimas belajar lebih dulu. d. Salah: Memberikan presentasi seadanya tidak membe"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BELA-NEGARA-Q5",
@@ -379,7 +379,7 @@
         0
       ],
       "trick": "Hubungkan bentuk ancaman (militer, hibrida, siber, ekonomi) dengan peran ASN sesuai Pasal 27(3) & 30 UUD 1945.",
-      "explanation": "a. Salah: Melakukan gotong royong sendiri tidak melibatkan partisipasi masyarakat. b. Salah: Memaksa dengan ancaman tidak sesuai dengan prinsip bela negara. c. Benar: Mengedukasi warga membantu meningkatkan kesadaran dan partisipasi. d. Salah: Membatalkan kegiatan bukan solusi terbaik tetapi menunjukkan inisiatif untuk mencari partisipasi. e. Salah: Mengalihkan tanggung jawab (Jawaban: B)"
+      "explanation": "a. Salah: Melakukan gotong royong sendiri tidak melibatkan partisipasi masyarakat. b. Salah: Memaksa dengan ancaman tidak sesuai dengan prinsip bela negara. c. Benar: Mengedukasi warga membantu meningkatkan kesadaran dan partisipasi. d. Salah: Membatalkan kegiatan bukan solusi terbaik tetapi menunjukkan inisiatif untuk mencari partisipasi. e. Salah: Mengalihkan tanggung jawab"
     }
   ],
   "ebook-2026-twk-integritas": [
@@ -406,7 +406,7 @@
         0
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "Salah: Membiarkan tindakan yang tidak etis akan merusak integritas instansi. B. Salah: Menegur saja tidak cukup; perlu ada tindakan lebih lanjut untuk memastikan perubahan perilaku. C. Benar: Melaporkan dan mengusulkan pelatihan adalah tindakan proaktif yang memastikan integritas terjaga dan memberikan solusi jangka panjang. D. Salah: Mengabaikan ma (Jawaban: D)"
+      "explanation": "Salah: Membiarkan tindakan yang tidak etis akan merusak integritas instansi. B. Salah: Menegur saja tidak cukup; perlu ada tindakan lebih lanjut untuk memastikan perubahan perilaku. C. Benar: Melaporkan dan mengusulkan pelatihan adalah tindakan proaktif yang memastikan integritas terjaga dan memberikan solusi jangka panjang. D. Salah: Mengabaikan ma"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-INTEGRITAS-Q2",
@@ -431,7 +431,7 @@
         5
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "Salah: Mengingatkan penting, tetapi tidak cukup; perlu tindakan resmi. B. Benar: Melaporkan kejadian adalah tindakan yang tepat untuk menjaga integritas dan menghindari konflik kepentingan. C. Salah: Membiarkan menerima hadiah bisa dianggap sebagai persetujuan tindakan yang tidak etis. D. Salah: Menanyakan alasan tidak diperlukan, kare (Jawaban: E)"
+      "explanation": "Salah: Mengingatkan penting, tetapi tidak cukup; perlu tindakan resmi. B. Benar: Melaporkan kejadian adalah tindakan yang tepat untuk menjaga integritas dan menghindari konflik kepentingan. C. Salah: Membiarkan menerima hadiah bisa dianggap sebagai persetujuan tindakan yang tidak etis. D. Salah: Menanyakan alasan tidak diperlukan, kare"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-INTEGRITAS-Q3",
@@ -456,7 +456,7 @@
         0
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "Salah: Mengabaikan menunjukkan kurangnya tanggung jawab terhadap integritas. B. Salah: Memberitahu saja tidak cukup; perlu tindakan resmi. C. Benar: Melaporkan kepada komite pengadaan barang memastikan bahwa indikasi kecurangan ditangani dengan prosedur yang benar. D. Salah: Mengumpulkan (Jawaban: A)"
+      "explanation": "Salah: Mengabaikan menunjukkan kurangnya tanggung jawab terhadap integritas. B. Salah: Memberitahu saja tidak cukup; perlu tindakan resmi. C. Benar: Melaporkan kepada komite pengadaan barang memastikan bahwa indikasi kecurangan ditangani dengan prosedur yang benar. D. Salah: Mengumpulkan"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-INTEGRITAS-Q4",
@@ -481,7 +481,7 @@
         0
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "Salah: Menerima uang meskipun sebagai tanda terima kasih tetap melanggar integritas dan bisa dianggap sebagai suap. B. Salah: Menolak uang dan memproses izin sesuai prosedur penting, tetapi melaporkan juga perlu dilakukan. C. Benar: Melaporkan dan memberikan bukti adalah tindakan yang benar untuk menjaga integritas dan transparansi. D. Salah: Menyarankan member (Jawaban: B)"
+      "explanation": "Salah: Menerima uang meskipun sebagai tanda terima kasih tetap melanggar integritas dan bisa dianggap sebagai suap. B. Salah: Menolak uang dan memproses izin sesuai prosedur penting, tetapi melaporkan juga perlu dilakukan. C. Benar: Melaporkan dan memberikan bukti adalah tindakan yang benar untuk menjaga integritas dan transparansi. D. Salah: Menyarankan member"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-INTEGRITAS-Q5",
@@ -506,7 +506,7 @@
         0
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "Jawaban A: Salah. Mengikuti prosedur yang salah tanpa perubahan tidak mencerminkan kejujuran dan keadilan. Jawaban B: Salah. Melaporkan tanpa usulan perubahan menunjukkan kurangnya inisiatif. Jawaban D: Salah. Mengabaikan masalah tidak membantu dalam memperbaiki sistem. Jawaban E: Salah. Mendapatkan keuntungan pribadi dari sistem yang salah jelas (Jawaban: C)"
+      "explanation": "Jawaban A: Salah. Mengikuti prosedur yang salah tanpa perubahan tidak mencerminkan kejujuran dan keadilan. Jawaban B: Salah. Melaporkan tanpa usulan perubahan menunjukkan kurangnya inisiatif. Jawaban D: Salah. Mengabaikan masalah tidak membantu dalam memperbaiki sistem. Jawaban E: Salah. Mendapatkan keuntungan pribadi dari sistem yang salah jelas"
     }
   ],
   "ebook-2026-twk-bahasa": [
@@ -533,7 +533,7 @@
         5
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Anton kirimkan surat itu ke Jakarta. Salah satu ciri kalimat pasif yaitu apabila subjek kalimat menderita (dikenai suatu tindakan atau mengalami keadaan tertentu). Satu-satunya subjek yang dikenai tindakan yaitu surat itu yang terdapat pada kalimat B. (Jawaban: E)"
+      "explanation": "Anton kirimkan surat itu ke Jakarta. Salah satu ciri kalimat pasif yaitu apabila subjek kalimat menderita (dikenai suatu tindakan atau mengalami keadaan tertentu). Satu-satunya subjek yang dikenai tindakan yaitu surat itu yang terdapat pada kalimat B."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BAHASA-Q2",
@@ -558,7 +558,7 @@
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Sebelum membuat topi, ibu mengukur-ukur kepala adik agar hasilnya tidak kekecilan ataupun kebesaran. Adapun mengikat-ngikatkan (B) seharusnya mengikat-ikatkan; pada kalimat C, D, dan E kata selalu, para dan semua seharusnya dihilangkan. SOAL CPNS Bahasa Indonesia (Jawaban: A)"
+      "explanation": "Sebelum membuat topi, ibu mengukur-ukur kepala adik agar hasilnya tidak kekecilan ataupun kebesaran. Adapun mengikat-ngikatkan (B) seharusnya mengikat-ikatkan; pada kalimat C, D, dan E kata selalu, para dan semua seharusnya dihilangkan. SOAL CPNS Bahasa Indonesia"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BAHASA-Q3",
@@ -583,7 +583,7 @@
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Pemerintah Jepang melarang segala bentuk penggunaan bahasa Belanda dan bahasa Inggris yang dianggapnya sebagai musuh. Pemerintah Jepang melarang segala bentuk penggunaan bahasa Belanda dan bahasa Inggris yang dianggapnya sebagai bahasa musuh. Sementara bangsa Indonesia disarankan berbahasa Jepang, tetapi tetap tidak dapat juga. Oleh sebab itu untuk sementara waktu bahasa Indonesia diperbolehkan untuk digunakan berkomunikasi. SOAL CPNS Bahasa Indonesia PEMAHAMAN BACAAN SOAL 08 s/d 11 Mengapa angka urbanisasi masih cukup tinggi? Pada sisi ini bisa memberikan gambaran bahwa upaya pemerataan pembangunan belum mencapai sasaran yang dikehendaki bersama. Daerah-daerah perkotaan berkembang maju sangat pesat. Tapi sebaliknya, gerak pembangunan daerah pedesaan berjalan terasa sangat lamban. Akibatnya, kesempatan berusaha dan lapangan pekerjaan di daerah-daerah tidak semakin berkembang, tetapi cenderung menjadi sebaliknya. Kelompok masyarakat desa berusia muda berpikir kritis, biasanya memiliki kecenderungan untuk lari dari desanya berusaha mencari pengalaman dan kemajuan di kota-kota besar. Pada sisi lain, naiknya angka urbanisasi juga dapat memberikan indikasi kemajuan pembangunan, khususnya di daerah-daerah perkotaan. Dengan kata lain, kemajuan pembangunan yang dicapai kota-kota besar pada akhirnya menetes ke kota-kota kecil atau sedang yang berada di sekitarnya. Kota-kota kecil yang semula merupakan daerah pinggiran, kini sudah banyak yang menjadi \"kota baru\" yang memiliki prospek atau daya tarik tersendiri bagi masyarakat pedesaan. Berbagai kemajuan fisik pembangunan daerah perkotaan (lama atau baru), sedikitnya telah berhasil mengangkat derajat kehidupan warga kotanya yang sebagian juga kaum pendatang. (Jawaban: B)"
+      "explanation": "Pemerintah Jepang melarang segala bentuk penggunaan bahasa Belanda dan bahasa Inggris yang dianggapnya sebagai musuh. Pemerintah Jepang melarang segala bentuk penggunaan bahasa Belanda dan bahasa Inggris yang dianggapnya sebagai bahasa musuh. Sementara bangsa Indonesia disarankan berbahasa Jepang, tetapi tetap tidak dapat juga. Oleh sebab itu untuk sementara waktu bahasa Indonesia diperbolehkan untuk digunakan berkomunikasi. SOAL CPNS Bahasa Indonesia PEMAHAMAN BACAAN SOAL 08 s/d 11 Mengapa angka urbanisasi masih cukup tinggi? Pada sisi ini bisa memberikan gambaran bahwa upaya pemerataan pembangunan belum mencapai sasaran yang dikehendaki bersama. Daerah-daerah perkotaan berkembang maju sangat pesat. Tapi sebaliknya, gerak pembangunan daerah pedesaan berjalan terasa sangat lamban. Akibatnya, kesempatan berusaha dan lapangan pekerjaan di daerah-daerah tidak semakin berkembang, tetapi cenderung menjadi sebaliknya. Kelompok masyarakat desa berusia muda berpikir kritis, biasanya memiliki kecenderungan untuk lari dari desanya berusaha mencari pengalaman dan kemajuan di kota-kota besar. Pada sisi lain, naiknya angka urbanisasi juga dapat memberikan indikasi kemajuan pembangunan, khususnya di daerah-daerah perkotaan. Dengan kata lain, kemajuan pembangunan yang dicapai kota-kota besar pada akhirnya menetes ke kota-kota kecil atau sedang yang berada di sekitarnya. Kota-kota kecil yang semula merupakan daerah pinggiran, kini sudah banyak yang menjadi \"kota baru\" yang memiliki prospek atau daya tarik tersendiri bagi masyarakat pedesaan. Berbagai kemajuan fisik pembangunan daerah perkotaan (lama atau baru), sedikitnya telah berhasil mengangkat derajat kehidupan warga kotanya yang sebagian juga kaum pendatang."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BAHASA-Q4",
@@ -608,7 +608,7 @@
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "Sanggupkah kita mengatasi seluruh cobaan yang diberikan oleh Yang Maha Kuasa. Kalimat terakhir bermajas retorik, yaitu pertanyaan yang tidak membutuhkan jawaban. Kalimat jawaban yang berupa retorik terdapat pada E, hanya saja pertanyaan itu kurang tanda tanya. SOAL CPNS Bahasa Indonesia (Jawaban: C)"
+      "explanation": "Sanggupkah kita mengatasi seluruh cobaan yang diberikan oleh Yang Maha Kuasa. Kalimat terakhir bermajas retorik, yaitu pertanyaan yang tidak membutuhkan jawaban. Kalimat jawaban yang berupa retorik terdapat pada E, hanya saja pertanyaan itu kurang tanda tanya. SOAL CPNS Bahasa Indonesia"
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TWK-BAHASA-Q5",
@@ -633,7 +633,7 @@
         0
       ],
       "trick": "Cek kaidah EYD V/PUEBI, kalimat efektif S-P-O-K tanpa kemubaziran, kata baku KBBI, atau ide pokok paragraf.",
-      "explanation": "E. khusus – umum Mendirikan sekolah, memperbanyak pusat kesehatan, memperbanyak lapangan pekerjaan, dan membangun tempat ibadah merupakan hal-hal khusus, sedangkan tugas pemerintah merupakan bentuk utamanya. SOAL CPNS Bahasa Indonesia (Jawaban: D)"
+      "explanation": "E. khusus – umum Mendirikan sekolah, memperbanyak pusat kesehatan, memperbanyak lapangan pekerjaan, dan membangun tempat ibadah merupakan hal-hal khusus, sedangkan tugas pemerintah merupakan bentuk utamanya. SOAL CPNS Bahasa Indonesia"
     }
   ],
   "ebook-2026-tiu-verbal": [
@@ -660,7 +660,7 @@
         0
       ],
       "trick": "Memperkuat = dukung kausalitas premis atau buktikan manfaat nyata; Memperlemah = patahkan asumsi tersembunyi atau beri bukti tandingan; Simpulan = jaga batas data (hindari kata mutlak \"pasti/semua/selalu\")!",
-      "explanation": "Menyimpulkan dampak langsung terhadap keselamatan pembacaan resep tanpa menyimpang ke klaim absolut. (Jawaban: A)"
+      "explanation": "Menyimpulkan dampak langsung terhadap keselamatan pembacaan resep tanpa menyimpang ke klaim absolut."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-VERBAL-Q2",
@@ -685,7 +685,7 @@
         0
       ],
       "trick": "Memperkuat = dukung kausalitas premis atau buktikan manfaat nyata; Memperlemah = patahkan asumsi tersembunyi atau beri bukti tandingan; Simpulan = jaga batas data (hindari kata mutlak \"pasti/semua/selalu\")!",
-      "explanation": "Menunjukkan keunggulan koordinasi sinkron interaktif saat menangani ambiguitas lintas bidang yang tak tergantikan email. (Jawaban: B)"
+      "explanation": "Menunjukkan keunggulan koordinasi sinkron interaktif saat menangani ambiguitas lintas bidang yang tak tergantikan email."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-VERBAL-Q3",
@@ -710,7 +710,7 @@
         0
       ],
       "trick": "Memperkuat = dukung kausalitas premis atau buktikan manfaat nyata; Memperlemah = patahkan asumsi tersembunyi atau beri bukti tandingan; Simpulan = jaga batas data (hindari kata mutlak \"pasti/semua/selalu\")!",
-      "explanation": "Menghubungkan langsung materi pelatihan (komunikasi atasan) dengan alasan bertahannya pegawai (keterlibatan & turn-over). (Jawaban: C)"
+      "explanation": "Menghubungkan langsung materi pelatihan (komunikasi atasan) dengan alasan bertahannya pegawai (keterlibatan & turn-over)."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-VERBAL-Q4",
@@ -735,7 +735,7 @@
         0
       ],
       "trick": "Memperkuat = dukung kausalitas premis atau buktikan manfaat nyata; Memperlemah = patahkan asumsi tersembunyi atau beri bukti tandingan; Simpulan = jaga batas data (hindari kata mutlak \"pasti/semua/selalu\")!",
-      "explanation": "Membandingkan dua perlakuan secara langsung dan menyimpulkan keunggulan program integrasi magang. (Jawaban: D)"
+      "explanation": "Membandingkan dua perlakuan secara langsung dan menyimpulkan keunggulan program integrasi magang."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-VERBAL-Q5",
@@ -760,59 +760,37 @@
         5
       ],
       "trick": "Memperkuat = dukung kausalitas premis atau buktikan manfaat nyata; Memperlemah = patahkan asumsi tersembunyi atau beri bukti tandingan; Simpulan = jaga batas data (hindari kata mutlak \"pasti/semua/selalu\")!",
-      "explanation": "Data 64% kegagalan akibat buruknya pembukuan & pencampuran kas membantah klaim bahwa pinjaman murah saja sudah cukup. (Jawaban: E)"
+      "explanation": "Data 64% kegagalan akibat buruknya pembukuan & pencampuran kas membantah klaim bahwa pinjaman murah saja sudah cukup."
     }
   ],
   "ebook-2026-tiu-numerik": [
     {
-      "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q1",
-      "category": "TIU",
-      "sub": "Numerik - Perbandingan Kuantitatif",
-      "fam": "perbandingan-tiga-data",
-      "level": "HOTS",
-      "q": "Pada barisan aritmetika dengan suku ketiga 14, P = suku kelima dan Q = 22. Pernyataan (1): Beda barisan adalah 4. Pernyataan (2): Suku pertama adalah 6.",
-      "options": [
-        "DUA pernyataan BERSAMA-SAMA cukup menjawab, tetapi SATU pernyataan SAJA tidak cukup",
-        "Pernyataan (1) SAJA cukup dan Pernyataan (2) SAJA cukup untuk menjawab",
-        "Pernyataan (1) dan (2) tidak cukup untuk menjawab",
-        "Pernyataan (1) SAJA cukup menjawab, sedangkan (2) tidak cukup",
-        "Pernyataan (2) SAJA cukup menjawab, sedangkan (1) tidak cukup"
-      ],
-      "ans": 1,
-      "scores": [
-        0,
-        5,
-        0,
-        0,
-        0
-      ],
-      "trick": "Uji kecukupan (1) secara terpisah, lalu (2) secara terpisah. Jangan langsung menggabungkan keduanya sebelum membuktikan masing-masing gagal memberi nilai/hubungan tunggal!",
-      "explanation": "Dari (1): U5 = U3 + 2b = 14 + 8 = 22 (= Q). Dari (2): U3 = a + 2b = 14 -> 6 + 2b = 14 -> b = 4 -> U5 = 22 (= Q). (Jawaban: B)"
+      id: 'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-PQR1',
+      replaces: 'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q1',
+      category: 'TIU',
+      sub: 'Numerik - Perbandingan Kuantitatif',
+      fam: 'perbandingan-tiga-data',
+      level: 'HOTS',
+      q: 'Suku ketiga suatu barisan aritmetika adalah 14 dan bedanya 4. Bandingkan P = suku kelima, Q = rata-rata suku keempat dan keenam, dan R = suku keenam.',
+      options: ['P < Q < R', 'Q < P < R', 'P = Q < R', 'P < Q = R', 'P = Q = R'],
+      ans: 2,
+      scores: [0, 0, 5, 0, 0],
+      trick: 'Tulis tiga suku berurutan di sekitar suku kelima. Periksa posisi rata-rata kedua suku di ujung.',
+      explanation: 'U₄ = 18, U₅ = 22 dan U₆ = 26. Rata-rata U₄ dan U₆ adalah (18 + 26) ÷ 2 = 22, sehingga P = Q < R.'
     },
     {
-      "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q2",
-      "category": "TIU",
-      "sub": "Numerik - Perbandingan Kuantitatif",
-      "fam": "perbandingan-tiga-data",
-      "level": "HOTS",
-      "q": "Diketahui sudut segitiga ABC berturut-turut α, β, γ. P = γ dan Q = 80°. Pernyataan (1): α = 55° dan β = 45°. Pernyataan (2): α + β = 100°.",
-      "options": [
-        "Pernyataan (2) SAJA cukup menjawab, sedangkan (1) tidak cukup",
-        "DUA pernyataan BERSAMA-SAMA cukup menjawab, tetapi SATU pernyataan SAJA tidak cukup",
-        "Pernyataan (1) SAJA cukup dan Pernyataan (2) SAJA cukup untuk menjawab",
-        "Pernyataan (1) dan (2) tidak cukup untuk menjawab",
-        "Pernyataan (1) SAJA cukup menjawab, sedangkan (2) tidak cukup"
-      ],
-      "ans": 2,
-      "scores": [
-        0,
-        0,
-        5,
-        0,
-        0
-      ],
-      "trick": "Uji kecukupan (1) secara terpisah, lalu (2) secara terpisah. Jangan langsung menggabungkan keduanya sebelum membuktikan masing-masing gagal memberi nilai/hubungan tunggal!",
-      "explanation": "Jumlah sudut segitiga 180°. Dari (1): γ = 180-100 = 80° (= Q). Dari (2): γ = 180-100 = 80° (= Q). (Jawaban: C)"
+      id: 'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-PQR2',
+      replaces: 'EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q2',
+      category: 'TIU',
+      sub: 'Numerik - Perbandingan Kuantitatif',
+      fam: 'perbandingan-tiga-data',
+      level: 'HOTS',
+      q: 'P adalah 35% dari 80. Q adalah 40% dari 65. R adalah 30% dari 90. Urutan ketiga nilai dari yang terkecil adalah ….',
+      options: ['Q < R < P', 'R < Q < P', 'P < R < Q', 'Q < P < R', 'R = Q < P'],
+      ans: 0,
+      scores: [5, 0, 0, 0, 0],
+      trick: 'Ubah persen menjadi per seratus dan hitung tiap persentase dari dasar yang ditentukan pada soal.',
+      explanation: 'P = 0,35 × 80 = 28, Q = 0,40 × 65 = 26, dan R = 0,30 × 90 = 27. Jadi Q < R < P.'
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q3",
@@ -837,7 +815,7 @@
         0
       ],
       "trick": "Sederhanakan ketiganya ke satu bentuk/satuan yang sama (pecahan, desimal, atau pembagian/perkalian setara) agar langsung terlihat urutan atau kesamaannya!",
-      "explanation": "Untuk x = -4: P = 12, Q = (-4)² = 16, R = 2×4 = 8. Maka R < P < Q. (Jawaban: D)"
+      "explanation": "Untuk x = -4: P = 12, Q = (-4)² = 16, R = 2×4 = 8. Maka R < P < Q."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q4",
@@ -862,10 +840,11 @@
         5
       ],
       "trick": "Sederhanakan ketiganya ke satu bentuk/satuan yang sama (pecahan, desimal, atau pembagian/perkalian setara) agar langsung terlihat urutan atau kesamaannya!",
-      "explanation": "Dengan pembagian setara (pembilang dan penyebut dikali/dibagi rasio sama), P = 56, Q = 56, R = 56 -> P = Q = R. (Jawaban: E)"
+      "explanation": "Dengan pembagian setara (pembilang dan penyebut dikali/dibagi rasio sama), P = 56, Q = 56, R = 56 -> P = Q = R."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q1",
+      "patternId": "tiu-pola-deret-beda",
       "category": "TIU",
       "sub": "Numerik - Deret Angka",
       "fam": "ebook-deret",
@@ -887,7 +866,7 @@
         0
       ],
       "trick": "Cek selisih berurutan (1–2 tingkat) terlebih dahulu, lalu rasio perkalian atau pola larik ganda loncat 1–2 suku!",
-      "explanation": "Pola : mengurangi bilangan sebelumnya dengan angka 6. (94-6=88),88- 6=82), dst . . . (Jawaban: B)"
+      "explanation": "Pola : mengurangi bilangan sebelumnya dengan angka 6. (94-6=88),88- 6=82), dst . . ."
     }
   ],
   "ebook-2026-tiu-figural": [
@@ -1786,18 +1765,19 @@
   ],
   "ebook-skd-2026": [
     {
-      "id": "EBOOK-MATERI-EBOOK-SKD-2026-Q1",
+      "id": "EBOOK-MATERI-EBOOK-SKD-2026-KONSENSUS",
+      "patternId": "twk-bhinneka-dalam-layanan",
       "category": "TWK",
       "sub": "Pilar Negara - Empat Konsensus",
       "fam": "ebook-konsensus",
       "level": "HOTS",
-      "q": "Andi adalah seorang manajer di sebuah perusahaan multinasional. Timnya terdiri dari karyawan dengan latar belakang budaya yang berbeda-beda. Suatu hari, terjadi konflik kecil di antara dua karyawan karena perbedaan pandangan budaya. Andi ingin memastikan bahwa timnya tetap harmonis dan produktif, yang dilakukan Andi adalah ...",
+      "q": "Panitia layanan lintas daerah memakai syarat pendaftaran yang sama untuk seluruh peserta. Sebagian warga belum memahami penjelasan kebijakan dalam bahasa Indonesia. Tindakan mana yang paling sesuai dengan Bhinneka Tunggal Ika?",
       "options": [
-        "Memisahkan kedua karyawan tersebut agar tidak bekerja sama lagi.",
-        "Memberikan peringatan keras kepada kedua karyawan tersebut agar tidak mengulangi kesalahan yang sama.",
-        "Mengabaikan konflik dan fokus pada tugastugas lainnya.",
-        "Mengundang ahli budaya untuk memberikan pelatihan tentang keberagaman kepada timnya.",
-        "Mengajak kedua karyawan yang berkonflik untuk berbicara dan mencari solusi bersama."
+        "Memberlakukan syarat berbeda sesuai bahasa asal peserta.",
+        "Meminta warga yang kesulitan menunggu pendaftaran tahun depan.",
+        "Mengganti naskah resmi dengan dokumen berbeda di setiap wilayah.",
+        "Menerapkan satu syarat dan memberikan bantuan penjelasan hanya setelah tenggat.",
+        "Mempertahankan satu syarat dan menawarkan bantuan penjelasan sebelum tenggat."
       ],
       "ans": 4,
       "scores": [
@@ -1808,10 +1788,11 @@
         5
       ],
       "trick": "Kaitkan soal dengan pokok pikiran Pembukaan UUD 1945, pasal konstitusi terkait, atau filosofi sila Pancasila!",
-      "explanation": "Jawaban: E: Salah. Mengabaikan konflik bisa memperburuk situasi dan mengganggu produktivitas tim. Jawaban: E: Baik, tetapi pelatihan saja mungkin tidak cukup untuk menyelesaikan konflik yang sudah terjadi. Jawaban: E: Salah. Memisahkan karyawan tidak menyelesaikan akar masalah dan bisa menciptakan ketegangan lebih lanjut. Jawaban: E: Salah. Memberikan peringa (Jawaban: E)"
+      "explanation": "Panitia menerapkan satu persyaratan untuk semua, sambil menyediakan penjelasan yang bisa dipahami peserta dari beragam latar. Ini menerapkan Bhinneka Tunggal Ika dalam standar layanan. Pasal 36A UUD NRI Tahun 1945 mencantumkan semboyan Bhinneka Tunggal Ika."
     },
     {
-      "id": "EBOOK-MATERI-EBOOK-SKD-2026-Q1",
+      "id": "EBOOK-MATERI-EBOOK-SKD-2026-INTEGRITAS",
+      "patternId": "twk-temuan-dan-bukti",
       "category": "TWK",
       "sub": "TWK - Integritas",
       "fam": "ebook-integritas",
@@ -1833,15 +1814,16 @@
         5
       ],
       "trick": "Pegangan utama: kejujuran, tolak suap/gratifikasi, cegah benturan kepentingan, dan patuhi kode etik ASN.",
-      "explanation": "a. Salah: Mengabaikan ketidaksesuaian anggaran melanggar prinsip integritas. b. Benar: Melaporkan ketidaksesuaian dan mengikuti prosedur audit menunjukkan kepatuhan pada prinsip integritas dan transparansi. c. Salah: Menyembunyikan masalah tidak mencerminkan integritas. d. Salah: Menyalahkan sistem tanpa mela (Jawaban: E)"
+      "explanation": "Temuan perlu dicatat berdasarkan bukti dan disampaikan sesuai jalur yang berwenang. Menyembunyikan atau membiarkan selisih membuat laporan tidak dapat dipertanggungjawabkan. Acuan perilaku ASN: Pasal 4 UU Nomor 20 Tahun 2023 tentang ASN."
     },
     {
-      "id": "EBOOK-MATERI-EBOOK-SKD-2026-Q1",
+      "id": "EBOOK-MATERI-EBOOK-SKD-2026-SILOGISME",
+      "patternId": "tiu-pola-silogisme-invers",
       "category": "TIU",
       "sub": "Verbal - Silogisme",
       "fam": "ebook-silogisme",
       "level": "HOTS",
-      "q": "Semua guide pandai berbahasa asing. Fido bukanlah seorang guide.",
+      "q": "Semua pemandu wisata dalam tim ini pandai berbahasa asing. Fido bukan pemandu wisata dalam tim ini. Kesimpulan mana yang pasti benar?",
       "options": [
         "Fido tidak pandai berbahasa asing",
         "Fido adalah sarjana sastra",
@@ -1858,15 +1840,16 @@
         5
       ],
       "trick": "Gunakan aturan penarikan kesimpulan sah (Modus Ponens/Tollens/Silogisme); bila ada \"sebagian\", kesimpulan tidak boleh pakai \"semua\"!",
-      "explanation": "Premis 1: Semua guide pandai berbahasa asing. Premis 2: Fido bukanlah seorang guide. Perhatikan kalimatnya ! Semua guide pandai berbahasa asing. Kalimat tersebut tidak dapat dibalik. Artinya yang pandai berbahasa asing bukan hanya guide saja. Sehingga jika dikatakan bahwa Fido bukanlah seorang guide, maka belum tentu ia tidak pandai berbahasa asing. Jadi tidak ada ke (Jawaban: E)"
+      "explanation": "Jika seseorang pemandu, ia pandai berbahasa asing. Fido bukan pemandu, sehingga premis tidak menentukan kemampuannya. Orang di luar kelompok pemandu masih bisa pandai berbahasa asing. Ini jebakan menyangkal syarat."
     },
     {
-      "id": "EBOOK-MATERI-EBOOK-SKD-2026-Q1",
+      "id": "EBOOK-MATERI-EBOOK-SKD-2026-KERJA",
+      "patternId": "tiu-cerita-rasio-sepadan",
       "category": "TIU",
       "sub": "Numerik - Soal Cerita",
       "fam": "ebook-cerita",
       "level": "HOTS",
-      "q": "Empat orang membangun jembatan untuk sungai dan selesai dalam 15 hari. Jika jembatan ingin diselesaikan dalam 6 hari, makberapa orang yang diperlukan untuk menyelesaikannya?",
+      "q": "Empat pekerja menyelesaikan sebuah jembatan dalam 15 hari. Jika laju tiap pekerja sama dan tetap, berapa total pekerja yang dibutuhkan agar jembatan selesai dalam 6 hari?",
       "options": [
         "8 orang",
         "4 orang",
@@ -1883,10 +1866,11 @@
         5
       ],
       "trick": "Terjemahkan kalimat ke persamaan linear/rasio kerja-waktu-jarak (S = v×t, 1/t_gab = 1/t1 + 1/t2) secara cermat.",
-      "explanation": "Kasus perbandingan berbalik nilai. Artinya semakin banyak pekerja, semakin cepat waktu pengerjaannya. 4 orang ➡️15 hari x ➡️ 6 hari 4/x = 6/15 6 x = 60 x = 60/6 = 10 orang (Jawaban: E)"
+      "explanation": "Untuk target sama dan laju tiap pekerja tetap, kebutuhan ialah 4 × 15 = 60 orang-hari. Dibagi 6 hari, hasilnya 10 pekerja seluruhnya. Enam pekerja adalah tambahan yang diperlukan, sedangkan soal meminta total."
     },
     {
       "id": "EBOOK-MATERI-EBOOK-SKD-2026-Q1",
+      "patternId": "tkp-pelayanan-kebutuhan-warga",
       "category": "TKP",
       "sub": "Pelayanan Publik",
       "fam": "ebook-pelayanan",
@@ -1908,10 +1892,64 @@
         5
       ],
       "trick": "Pilih solusi yang paling ramah, adil, solutif, cepat menindaklanjuti keluhan pemohon tanpa melanggar aturan!",
-      "explanation": "a. Meningkatkan pelatihan internal untuk meningkatkan keterampilan komunikasi pegawai: Pilihan ini memberikan poin sedang karena meningkatkan keterampilan komunikasi penting, tetapi tidak secara langsung mengatasi masalah ketersediaan informasi yang akurat kepada masyarakat. b. Memperbarui situs web dengan informasi yang lebih terperinci dan mudah diakses: Pilihan ini memberikan poin tert [Urutan poin 5→1: E(5), B(4), D(3), A(2), C(1)]"
+      "explanation": "Memperbarui situs resmi membuat sumber informasi yang jelas, mutakhir, dan mudah dijangkau sebelum warga datang. Brosur di kantor membantu pengunjung yang sudah datang, tetapi jangkauannya lebih terbatas. Kedua kanal dapat saling melengkapi."
     }
   ]
 };
+  // Masukkan soal lama ke gerbang resmi agar ID tetap dapat dibuka dari riwayat.
+  window.MASTER_DB.SKD_TIU.push(
+    {
+      "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-KD1",
+      "category": "TIU",
+      "sub": "Numerik - Kecukupan Data",
+      "fam": "kecukupan-data",
+      "level": "HOTS",
+      "q": "Pada barisan aritmetika dengan suku ketiga 14, P = suku kelima dan Q = 22. Pernyataan (1): Beda barisan adalah 4. Pernyataan (2): Suku pertama adalah 6.",
+      "options": [
+        "DUA pernyataan BERSAMA-SAMA cukup menjawab, tetapi SATU pernyataan SAJA tidak cukup",
+        "Pernyataan (1) SAJA cukup dan Pernyataan (2) SAJA cukup untuk menjawab",
+        "Pernyataan (1) dan (2) tidak cukup untuk menjawab",
+        "Pernyataan (1) SAJA cukup menjawab, sedangkan (2) tidak cukup",
+        "Pernyataan (2) SAJA cukup menjawab, sedangkan (1) tidak cukup"
+      ],
+      "ans": 1,
+      "scores": [
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      "trick": "Uji kecukupan (1) secara terpisah, lalu (2) secara terpisah. Jangan langsung menggabungkan keduanya sebelum membuktikan masing-masing gagal memberi nilai/hubungan tunggal!",
+      "explanation": "Dari (1): U5 = U3 + 2b = 14 + 8 = 22 (= Q). Dari (2): U3 = a + 2b = 14 -> 6 + 2b = 14 -> b = 4 -> U5 = 22 (= Q)."
+    },
+    {
+      "id": "EBOOK-MATERI-EBOOK-2026-TIU-NUMERIK-Q2",
+      "category": "TIU",
+      "sub": "Numerik - Kecukupan Data",
+      "fam": "kecukupan-data",
+      "level": "HOTS",
+      "q": "Diketahui sudut segitiga ABC berturut-turut α, β, γ. P = γ dan Q = 80°. Pernyataan (1): α = 55° dan β = 45°. Pernyataan (2): α + β = 100°.",
+      "options": [
+        "Pernyataan (2) SAJA cukup menjawab, sedangkan (1) tidak cukup",
+        "DUA pernyataan BERSAMA-SAMA cukup menjawab, tetapi SATU pernyataan SAJA tidak cukup",
+        "Pernyataan (1) SAJA cukup dan Pernyataan (2) SAJA cukup untuk menjawab",
+        "Pernyataan (1) dan (2) tidak cukup untuk menjawab",
+        "Pernyataan (1) SAJA cukup menjawab, sedangkan (2) tidak cukup"
+      ],
+      "ans": 2,
+      "scores": [
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      "trick": "Uji kecukupan (1) secara terpisah, lalu (2) secara terpisah. Jangan langsung menggabungkan keduanya sebelum membuktikan masing-masing gagal memberi nilai/hubungan tunggal!",
+      "explanation": "Jumlah sudut segitiga 180°. Dari (1): γ = 180-100 = 80° (= Q). Dari (2): γ = 180-100 = 80° (= Q)."
+    },
+  );
+
   window.EBOOK_2026_PATTERNS = {
   "ebook-2026-twk-konsensus": [
     {

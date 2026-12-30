@@ -82,6 +82,8 @@ const skdPatterns = (() => {
   row('TIU', 'deret', 'deret-larik-pangkat', 'Larik bergantian dengan pola pangkat', 'tiu-6pola-deret-angka-v80', 'Pola 5', [], ['SKD-TIU-V8017','SKD-TIU-K26-DRT05']);
   row('TIU', 'deret', 'deret-kubik', 'Deret kubik (pangkat tiga)', 'tiu-6pola-deret-angka-v80', 'Pola 5', [], ['SKD-TIU-X0441','SKD-TIU-V8018','SKD-TIU-NEW-D05']);
   row('TIU', 'deret', 'deret-geometri', 'Geometri dengan rasio positif', 'tiu-6pola-deret-angka-v80', 'Pola 2', [], ['SKD-TIU-V8008','SKD-TIU-V8009']);
+  row('TIU', 'deret', 'deret-kali-tambah', 'Mengalikan lalu menambah atau mengurangi konstanta', 'pola-tiu-deret', null,
+    ['v80-deret-diagnosis'], ['SKD-TIU-V8003']);
   row('TIU', 'deret', 'deret-selisih-kuadrat', 'Selisih berupa bilangan kuadrat', 'pola-tiu-deret', 'Selisih yang bertambah', [], ['SKD-TIU-X8060']);
   row('TIU', 'deret', 'deret-selisih-prima', 'Selisih berupa bilangan prima', 'tiu-6pola-deret-angka-v80', 'Pola 5', [], ['SKD-TIU-V8019']);
 
@@ -217,14 +219,35 @@ const skdPatterns = (() => {
     identify(id, { questions: ids.trim().split(/\s+/).map(key => key.startsWith('~') ? prefix + key.slice(1) : key) });
   }
 
+  const subs = {
+    konsensus:'Empat Konsensus Kebangsaan', nasionalisme:'Nasionalisme', 'bela-negara':'Bela Negara',
+    integritas:'Integritas', bahasa:'Bahasa Indonesia',
+    silogisme:'Verbal - Silogisme', induktif:'Verbal - Penalaran Induktif', analitis:'Verbal - Penalaran Analitis',
+    berhitung:'Numerik - Berhitung', deret:'Numerik - Deret Angka', perbandingan:'Numerik - Perbandingan Kuantitatif', cerita:'Numerik - Soal Cerita',
+    serial:'Figural - Serial', 'analogi-gambar':'Figural - Analogi Gambar', matriks:'Figural - Penalaran Matriks',
+    pelayanan:'Pelayanan Publik', jejaring:'Jejaring Kerja', 'sosial-budaya':'Sosial Budaya',
+    'adaptasi-tik':'Adaptasi TIK', profesionalisme:'Profesionalisme', antiradikalisme:'Anti Radikalisme'
+  };
+
+  for (const topic of topics.values()) {
+    if (topic.theme !== 'AKURAT!') continue;
+    const items = [...topic.questions, ...topic.patterns.flatMap(step => [step.example, ...step.quiz])];
+    for (const q of items) {
+      if (!q.patternId) continue; // Orientasi aturan SKD tidak menguji kompetensi subtes.
+      const pattern = entries.get(q.patternId);
+      if (!pattern || pattern.cat !== q.category) throw Error('Pola AKURAT! tidak terdaftar: ' + q.patternId);
+      q.sub = subs[pattern.skill];
+    }
+  }
+
   function of(question, cat = question?.category, parent = null) {
     if (!question || question.nonKisi || !inScope(question, 'SKD_' + cat)) return null;
     parent ||= skill(question, 'SKD_' + cat);
     const id = question.patternId || byQuestion.get(question.id) || byFamily.get(question.fam);
     const entry = entries.get(id);
-    return entry?.cat === cat && entry.skill === parent ? entry : null;
+    return entry && entry.cat === cat && entry.skill === parent ? entry : null;
   }
 
-  return { of, get: id => entries.get(id), entries: [...entries.values()] };
+  return { of, subs, get: id => entries.get(id), entries: [...entries.values()] };
 })();
 window.CPNSSkdPatterns = skdPatterns;

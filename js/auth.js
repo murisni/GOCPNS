@@ -679,7 +679,9 @@
     if (!ok) return;
     clearTimeout(timer);
     if (await push(false) !== true || rd('cpns_dirty')) { if (window.toast) window.toast('Gagal menyimpan ke server. Coba lagi saat online.'); return; }
-    KEYS.concat(EXTRA_KEYS).forEach(del); del(SK); del(GUEST); del('cpns_dirty'); location.reload();
+    KEYS.concat(EXTRA_KEYS).forEach(del);
+    if (window.CPNSSkdTryoutRotation) del(window.CPNSSkdTryoutRotation.storageKey);
+    del(SK); del(GUEST); del('cpns_dirty'); location.reload();
   }
   function menuHTML() {
     if (!HAS_SERVER) return '';
@@ -722,6 +724,7 @@
       if (!copied || !code) return;
       q('#rs-go').disabled = true; q('#rs-go').classList.add('loading');
       clearTimeout(timer);
+      window.CPNSSkdTryoutRotation?.retainBeforeReset();
       KEYS.concat(EXTRA_KEYS).filter(key => key !== 'cpns_target_v1').forEach(del); del('cpns_dirty');
       if (sess()) { wr('cpns_dirty', 1); await push(false); }
       location.reload();

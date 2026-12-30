@@ -5,6 +5,9 @@
     const base = window.studyHintFor(q, group);
     const pair = window.CPNSHintScenarios.get(q.id);
     if (pair) return { ...pair, rule: pair.rule || q.studyHint?.rule || q.trick || base.rule };
+    const coverage = !q.studyHint?.example && (q.coverage2026 || q.coveragePractice || !base.example || base.matchedPattern) &&
+      window.CPNSCoverageHintFor(q);
+    if (coverage) return coverage;
     if (base.figure || base.sequenceTable || q.studyHint?.example || window.CPNSHintCases.forQuestion(q)) return base;
     if (q.id === 'SKB-AUD-PSI7209' || q.id === 'SKB-AUD-PSI7210') {
       const xor = q.id === 'SKB-AUD-PSI7210';
@@ -49,6 +52,8 @@
       return 'Perhatikan arah pertanyaannya. Tandai pilihan yang memenuhi aturan, lalu periksa yang tersisa sebagai pengecualian.';
     }
     if (q.category === 'TIU') {
+      if (h.matchedPattern === 'tiu-deret-jumlah-ke-suku') return 'Tulis dua jumlah kumulatif yang tepat sebelum dan sesudah suku yang diminta. Kurangkan keduanya.';
+      if (h.matchedPattern === 'tiu-banding-selisih-kuadrat') return 'Tandai titik tengah kedua faktor dan jaraknya. Setelah faktorisasi, coret bagian yang sama di P dan Q.';
       const topic = [q.sub, q.fam, h.kind].join(' ');
       if (/\(1\).*\(2\)/.test(text) && /kecukupan|cukup|EB-KD-/i.test([topic, text, q.id].join(' '))) {
         return 'Tutup (2) ketika menguji (1), lalu lakukan sebaliknya. Gabungkan hanya jika keduanya belum cukup sendiri.';
@@ -65,7 +70,7 @@
       if (/hanya jika/i.test(text)) return 'Tulis syarat sesudah “hanya jika” di ujung panah. Periksa apakah pilihan mengikuti arah panah itu.';
       if (/memperlemah|melemahkan|dilemahkan/i.test(last)) return 'Uji pilihan dengan pertanyaan “Kalau fakta ini benar, apakah alasan untuk percaya klaim tadi berkurang?”';
       if (/memperkuat|menguatkan klaim/i.test(last)) return 'Cari bukti tambahan yang menutup celah pada penjelasan, bukan pengulangan kesimpulan.';
-      if (/tidak (?:boleh |pernah )?(?:berdampingan|bersebelahan)/i.test(text)) return 'Tandai pasangan yang harus terpisah. Saat menempatkan salah satunya, coret posisi tetangga untuk pasangannya.';
+      if (/(?:tidak (?:boleh |pernah )?|dilarang\s+)(?:duduk\s+)?(?:berdampingan|bersebelahan)/i.test(text)) return 'Tandai pasangan yang harus terpisah. Saat menempatkan salah satunya, coret posisi tetangga untuk pasangannya.';
       if (/tepat (?:sebelum|sesudah|setelah)|berdampingan/i.test(text)) return 'Gambar pasangan yang wajib berdekatan sebagai satu blok. Geser blok utuh ketika menguji kemungkinan lain.';
       if (/suku|deret|barisan/i.test(q.sub)) return 'Uji aturan pada angka yang sudah diketahui di sekitar bagian kosong. Periksa urutan isian sebelum memilih.';
       if (/silogisme|kuantor/i.test(q.sub)) return 'Coba buat satu keadaan yang mematuhi semua premis tetapi menggugurkan opsi. Jika bisa, opsi itu belum pasti.';
