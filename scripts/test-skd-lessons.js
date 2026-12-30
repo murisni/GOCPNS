@@ -1335,17 +1335,22 @@ vm.runInContext(`
 
   location.hash = '#/materi/skd';
   route();
-  const topicLinks = () => Array.from(rendered.matchAll(/href="#\\/materi\\/([^"]+)" data-progress=/g), m => decodeURIComponent(m[1]));
+  const topicLinks = () => Array.from(rendered.matchAll(/data-canonical-topic="([^"]+)"/g), m => m[1]);
+  const extraLinks = () => Array.from(rendered.matchAll(/data-canonical-extra="([^"]+)"/g), m => m[1]);
   for (const filter of ['ALL', 'TWK', 'TIU', 'TKP']) {
     App.setMateriGroup(filter);
-    const expected = MATERI.filter(t => filter === 'ALL' ? t.group !== 'SKB' : t.group === filter).map(t => t.id);
+    const expected = skdCanonicalCatalog(filter).map(t => t.id);
     assert.deepEqual(topicLinks().sort(), expected.sort(), filter);
+    assert.deepEqual(extraLinks().sort(), skdCanonicalExtras(filter).map(t => t.id).sort());
     assert.equal((rendered.match(/class="materi-collection-filter"/g) || []).length, 1);
-    for (const [group, theme] of Object.entries(TRIK_THEMES)) {
-      const calls = rendered.matchAll(/App\\.startTrik\\('(TRIK_TIU|TRIK_TWK)','([^']+)'\\)/g);
-      const sets = Array.from(calls).filter(m => m[1] === group).map(m => m[2]);
-      assert.deepEqual(sets.sort(), filter === 'ALL' || group === 'TRIK_' + filter ? theme.sets.map(s => s.id).sort() : []);
-    }
+    assert.ok(MATERI.filter(t => t.group !== 'SKB').every(t => !displayed(t)), 'Sumber lama bukan kartu topik utama');
+    assert.ok(!rendered.includes('App.startTrik('), 'TRIK dipindah ke kartu tambahan');
+  }
+  for (const [group, theme] of Object.entries(TRIK_THEMES)) {
+    location.hash = skdExtraRoute(group.slice(5)); route();
+    assert.ok(rendered.includes('#/materi/' + theme.route), 'TRIK tetap dapat diakses dari tambahan');
+    location.hash = '#/materi/' + theme.route; route();
+    assert.ok(theme.sets.every(set => rendered.includes("App.startTrik('" + group + "','" + set.id + "')")));
   }
   // Sesi lima soal yang tersimpan tetap bisa dibuka lewat draf.
   for (const selected of ['TWK', 'TIU', 'TKP']) {
@@ -1395,7 +1400,7 @@ vm.runInContext(`
       assert.equal(reviewTopic.theme, topic.theme);
       if (topic.group !== 'SKD') assert.equal(reviewTopic.id, topic.id);
       assert.ok(reviewTopic.sections[q.chapter], q.id);
-      assert.equal(materiLink(reviewTopic, q), '#/materi/' + reviewTopic.id + '/subbab-' + q.chapter);
+      assert.equal(materiLink(reviewTopic, q), skdPatterns.of(q) ? skdPatternLink(skdPatterns.of(q)) : '#/materi/' + reviewTopic.id + '/subbab-' + q.chapter);
       assert.ok(q.explanation);
       assert.ok(!ids.has(q.id));
       assert.ok(!stems.has(q.q));
@@ -1512,7 +1517,7 @@ vm.runInContext(`
     assert.equal(computeResult().total, points);
     assert.equal(computeResult().max, 25);
     assert.ok($('#dlg-result').innerHTML.includes('Nilai per kompetensi'));
-    assert.ok($('#dlg-result').innerHTML.includes('/subbab-'));
+    assert.ok($('#dlg-result').innerHTML.includes('/pola-'), 'Pembahasan membuka pola yang sama');
     assert.equal(results[resultKey].first.score, points);
 
     location.hash = '#/materi/' + topic.id;
@@ -1535,6 +1540,7 @@ vm.runInContext(`
   route();
   assert.equal(ui.materiGroup, 'E-BOOK');
   assert.ok(rendered.includes('Materi E-BOOK'));
+  location.hash = skdExtraRoute('TIU'); route();
   const akPos = rendered.indexOf('AKURAT!');
   const ebPos = rendered.indexOf('E-BOOK');
   assert.ok(akPos >= 0 && ebPos > akPos, 'E-BOOK tampil setelah AKURAT! di pilihan koleksi');
@@ -1598,14 +1604,14 @@ vm.runInContext(String.raw`
   try {
     location.hash = '#/materi/skd'; route();
     App.setMateriGroup('TIU');
+    assert.ok(cards().length === 0, 'Buku sumber bukan topik ganda di katalog utama');
+    assert.match(html, /data-canonical-topic="topik-TIU-deret"/);
+    location.hash = skdTopicRoute('TIU', 'deret'); route();
+    assert.ok(html.includes('1/6 langkah') || html.includes(lessonProgress(done).done + '/' + lessonProgress(done).total + ' langkah'));
+    location.hash = '#/materi/pola-tiu'; route();
     const tableIds = new Set([done.id, started.id, fresh.id]);
     const tableCards = () => cards().filter(([id]) => tableIds.has(id));
     assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
-    assert.doesNotMatch(html, /id="materi-status"|Status belajar/);
-    assert.match(html, /1 dari \d+ materi dan set latihan selesai/);
-    App.setMateriGroup('ALL');
-    assert.deepEqual(tableCards(), [[fresh.id, 'new'], [done.id, 'done'], [started.id, 'started']]);
-    location.hash = '#/materi/pola-tiu'; route();
     assert.ok(cards().some(([id, status]) => id === book.id && status === 'started'));
     const patternCards = cards();
     assert.ok(patternCards.findIndex(([id]) => id === fresh.id) < patternCards.findIndex(([id]) => id === book.id));
@@ -1640,13 +1646,12 @@ vm.runInContext(String.raw`
       const headings = Array.from(html.matchAll(/<section class="mv-group"><h2>(TWK|TIU|TKP) · /g), match => match[1]);
       const order = headings.filter((group, index) => group !== headings[index - 1]);
       assert.deepEqual(order, filter === 'ALL' ? ['TWK', 'TIU', 'TKP'] : [filter]);
-      const tableSection = html.match(/<section class="mv-group materi-collection"><h2>Pola TIU [\s\S]*?<\/section>/)?.[0];
-      for (const id of newIds) {
-        const cards = html.split('href="#/materi/' + id + '"').length - 1;
-        assert.equal(cards, ['ALL', 'TIU'].includes(filter) ? 1 : 0, filter + ' · ' + id);
-        if (cards) assert.ok(tableSection?.includes('href="#/materi/' + id + '"'), filter + ' · ' + id);
-      }
+      for (const id of newIds) assert.equal(html.split('href="#/materi/' + id + '"').length - 1, 0, filter + ' · ' + id);
+      if (['ALL','TIU'].includes(filter)) assert.match(html, /data-canonical-extra="topik-TIU-tambahan"/);
     }
+    location.hash = skdExtraRoute('TIU'); route();
+    assert.match(html, /TIU Tambahan/);
+    assert.match(html, /#\/materi\/pola-tiu/);
     location.hash = '#/materi/pola-tiu'; route();
     assert.match(html, /Materi Pola TIU/);
     assert.match(html, /pola-tiu-Verbal[\s\S]+pola-tiu-Numerik[\s\S]+pola-tiu-Figural/);
@@ -2270,7 +2275,7 @@ vm.runInContext(String.raw`
     App.setMateriGroup('TRIK TIU');
     assert.equal(location.hash, suffix);
     route();
-    assert.match(markup, /<option value="E-BOOK">E-BOOK<\/option>\s*<option value="TRIK TIU" selected>TRIK TIU<\/option>/);
+    assert.match(markup, /<option selected value="TRIK TIU">TRIK TIU<\/option>/);
     assert.match(markup, /888 soal verbal, numerik, dan figural/);
     assert.equal((markup.match(/App\.startTrik\('TRIK_TIU',/g) || []).length, 53);
     assert.match(markup, /App\.openStart\('SKD_ULTRA_TIU-1'\)[^>]*>Tryout TIU 35 soal/);
@@ -2844,7 +2849,7 @@ vm.runInContext(String.raw`
   finally { reviews = priorIssues.reviews; wrongMap = priorIssues.wrongMap; }
   assert.match(dashboard, /Deret kuadrat dan koreksi tetap.*Perlu dilatih · 1[/]2 benar · 1 kosong/s);
   assert.match(dashboard, /Rincian pola Silogisme dan logika.*Modus tollens.*Belum terukur/s);
-  assert.match(dashboard, /pola-tiu-deret[/]subbab-[0-9]+/);
+  assert.match(dashboard, /topik-TIU-deret[/]pola-tiu-(?:pola-)?deret-/);
   assert.match(dashboard, /data-session-id="pola-2"/);
   assert.match(resultPatternsHTML(cat, cat.group), /Hasil per pola pada sesi ini.*1[/]2 benar/s);
   assert.match(resultPatternsHTML({ ...full, patternResults: undefined }, full.group), /Rincian pola sesi ini tidak tersedia/);
@@ -3210,3 +3215,90 @@ vm.runInContext(String.raw`
   console.error(error);
   process.exitCode = 1;
 });
+
+vm.runInContext(String.raw`
+(() => {
+  const originalShell = shell, originalUi = {...ui}, originalHash = location.hash;
+  let html = '';
+  shell = (_, markup) => { html = markup; };
+  try {
+    const catalog = skdCanonicalCatalog();
+    const variants = catalog.flatMap(t => t.patterns.flatMap(p => p.variants));
+    assert.equal(catalog.length, 21);
+    assert.equal(new Set(catalog.map(t => t.id)).size, 21);
+    assert.equal(catalog.flatMap(t => t.patterns).length, 268, 'Eight overlapping variants co-located, not deleted');
+    assert.deepEqual(variants.map(p => p.id).sort(), skdPatterns.entries.map(p => p.id).sort());
+    assert.equal(Object.keys(SKD_PATTERN_ART).length, 276);
+    assert.equal(new Set(variants.map(p => skdPatternArt(p))).size, variants.length);
+    const sourceIndex = skdCanonicalSources();
+    const mapped = new Set([...sourceIndex.topics.values()].flatMap(ids => [...ids]));
+    assert.ok(MATERI.filter(t => t.group !== 'SKB').every(t => mapped.has(t.id)), 'All 93 active source modules are reachable');
+    assert.ok([...mapped].every(id => !kisi2026.isNonKisiTopic(findTopicById(id))));
+    const pools = new Map(['TWK','TIU','TKP'].map(cat => [cat, skdPatternPools(cat)]));
+    for (const t of catalog) {
+      location.hash = t.href; route();
+      const ids = [...html.matchAll(/data-canonical-pattern="([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(ids, t.patterns.map(p => p.id), t.id);
+      assert.equal(new Set(ids).size, ids.length, t.title);
+      for (const p of t.patterns) {
+        assert.ok(SKD_PATTERN_ART[p.id].every(Boolean), p.id);
+        assert.ok(p.variants.every(v => v.cat === t.cat && v.skill === t.skill));
+        const exercises = canonicalPatternPool(p, pools.get(t.cat));
+        const ids = new Set(p.variants.map(v => v.id));
+        const examples = new Set(p.variants.map(v => questions.key(skdSummary.examples(t.cat).get(v.id).q)));
+        assert.ok(exercises.length >= 5, p.id + ' has enough practice');
+        assert.ok(exercises.every(q => ids.has(skdPatterns.of(q)?.id) && !examples.has(questions.key(q))
+          && kisi2026.inScope(q, 'SKD_' + t.cat) && isActiveQuestion(q) && !q.measureOnly && !q.pendingReview), p.id);
+        assert.equal(new Set(exercises.map(questions.key)).size, exercises.length, p.id);
+        for (const v of p.variants) {
+          assert.ok(skdSummary.workedExample(v).includes('Cara menjawab'), v.id);
+          assert.ok(skdPatternLink(v).startsWith(t.href + '/pola-'), v.id);
+        }
+      }
+    }
+    for (const cat of ['TWK','TIU','TKP']) {
+      location.hash = skdExtraRoute(cat); route();
+      assert.match(html, new RegExp(cat + ' Tambahan'));
+      assert.match(html, /#\/materi\/akurat/);
+      assert.match(html, /#\/materi\/ebook/);
+      const links = [...html.matchAll(/data-canonical-pattern="([^"]+)"/g)].map(m => m[1]);
+      assert.equal(links.length, new Set(links).size, cat + ' supplementary patterns are deduplicated');
+      assert.ok(links.every(id => skdPatterns.get(id).cat === cat));
+      const v = skdPatterns.entries.find(p => p.cat === cat);
+      location.hash = skdPatternLink(v); route();
+      assert.match(html, /Konsep & cara mengenali/);
+      assert.match(html, /Cara menjawab/);
+      assert.match(html, /Latih pola ini · 5 soal/);
+      assert.ok(html.includes('data-lesson-pattern="' + v.id + '"'));
+    }
+    const alias = skdPatterns.get('tiu-pola-suku-n-loncat');
+    location.hash = skdPatternLink(alias); route();
+    assert.equal([...html.matchAll(/data-lesson-pattern="([^"]+)"/g)][0][1], alias.id, 'Deep link opens the exact weak variant first');
+    assert.equal(skdCanonicalPattern(alias.id).id, 'tiu-pola-deret-tabel-indeks-lompat');
+    const q = skdSummary.examples('TIU').get(alias.id).q;
+    assert.equal(materiLink(findTopicById(alias.topicId), q), skdPatternLink(alias));
+    const evidence = skdCanonicalEvidence('TIU', [{date:Date.now(), skills:{TIU:{deret:[0,5,0]}}, patternResults:{TIU:[[alias.id,q.id,0]]}}]);
+    assert.equal(skdFamilyEvidence(skdCanonicalPattern(alias.id), evidence).status, 'weak');
+    assert.ok(searchCanonicalMateri('Deret angka').some(hit => hit.topic.id === 'topik-TIU-deret'));
+    assert.ok(searchCanonicalMateri('Selisih tetap').some(hit => hit.topic.href === skdPatternLink(skdPatterns.get('tiu-pola-deret-beda'))));
+    // Preserve the original source link including a previous lesson book.
+    location.hash = '#/materi/tiu-deret-kasus-v25'; route();
+    assert.match(html, /Mengenali Pola Deret Angka/);
+    const previousStart = startExam;
+    try {
+      let pack;
+      startExam = p => { pack = p; return true; };
+      startCanonicalPatternPractice(alias.id);
+      assert.ok(pack && pack.questions.length === 5);
+      assert.ok(pack.questions.some(q => skdPatterns.of(q).id === alias.id));
+      assert.ok(pack.questions.every(q => skdCanonicalPattern(skdPatterns.of(q).id).id === skdPrimaryPattern(alias.id)));
+      assert.equal(pack.returnHash, skdPatternLink(alias));
+      assert.equal(pack.noHistory, true, 'Guided practice does not inflate CAT tryout trends');
+      assert.equal(pack.noSave, false, 'Practice result persists');
+    } finally { startExam = previousStart; }
+    console.log('Katalog SKD baru: 21 topik, 3 tambahan, 268 kartu/276 ID pola, semua 93 sumber, ikon, latihan, tautan dan bukti pola lolos.');
+  } finally {
+    shell = originalShell; Object.assign(ui,originalUi); location.hash = originalHash;
+  }
+})()
+`, context, { filename: 'test-canonical-skd-catalog' });
