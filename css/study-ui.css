@@ -1621,8 +1621,6 @@ html.dark .canonical-pattern-card[data-status="ready"] small,html.dark .canonica
 .canonical-variant-head h2 { font-size:1.05rem; font-weight:800; }
 .canonical-practice { min-height:3rem; width:100%; font-size:.95rem; }
 .canonical-sources { padding:.8rem; min-width:0; }
-.canonical-sources summary { font-weight:800; cursor:pointer; line-height:1.5; padding:.35rem .1rem; }
-.canonical-sources[open] summary { margin-bottom:.6rem; }
 .canonical-source-link { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.8rem; margin-block:.35rem; text-decoration:none; }
 .canonical-source-link b { display:block; font-size:.9rem; line-height:1.35; }
 .canonical-source-link small { display:block; margin-top:.2rem; }
@@ -1630,3 +1628,26 @@ html.dark .canonical-pattern-card[data-status="ready"] small,html.dark .canonica
 .pl-topic-patterns .canonical-day-pattern { display:flex; width:100%; align-items:center; justify-content:space-between; text-align:left; gap:.5rem; margin-top:.35rem; white-space:normal; padding:.5rem .65rem; }
 .canonical-day-pattern span { min-width:0; overflow-wrap:anywhere; }
 .canonical-day-pattern svg { flex-shrink:0; }
+
+/* Inline folders: native disclosure controls keep the catalog one screen deep. */
+.canonical-pattern-groups { display:grid; gap:.65rem; min-width:0; }
+.canonical-pattern-group { min-width:0; border:1px solid var(--ui-line); border-radius:1rem; background:var(--ui-panel); }
+.canonical-pattern-group-toggle { display:flex; align-items:center; justify-content:space-between; gap:.75rem; min-height:3.75rem; padding:.85rem 1rem; cursor:pointer; list-style:none; border-radius:inherit; color:var(--ui-ink); }
+.canonical-pattern-group-toggle::-webkit-details-marker { display:none; }
+.canonical-pattern-group-toggle:focus-visible { outline:3px solid var(--ui-ink); outline-offset:2px; }
+.canonical-group-copy { display:grid; gap:.3rem; min-width:0; }
+.canonical-group-copy strong { font-size:1.02rem; font-weight:800; line-height:1.35; overflow-wrap:anywhere; }
+.canonical-group-copy small { font-size:.8rem; line-height:1.35; color:var(--ui-muted); }
+.canonical-group-chevron { width:.65rem; height:.65rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); color:var(--ui-muted); flex-shrink:0; margin:.1rem .2rem .28rem 0; }
+.canonical-pattern-group[open] .canonical-group-chevron { transform:rotate(225deg); margin:.28rem .2rem .1rem 0; }
+.canonical-pattern-group[open] > .canonical-pattern-group-toggle { background:var(--ui-soft); border-bottom:1px solid var(--ui-line); border-radius:.95rem .95rem 0 0; }
+.canonical-pattern-group > .canonical-pattern-list { padding:.55rem; }
+.canonical-pattern-group[data-status="weak"] { border-color:#d9a33e; }
+.canonical-pattern-group[data-status="weak"] .canonical-group-copy small { color:#9a560e; font-weight:800; }
+.canonical-pattern-group[data-status="ready"] { border-color:#77bca0; }
+.canonical-pattern-group[data-status="ready"] .canonical-group-copy small { color:#176c48; font-weight:800; }
+html.dark .canonical-pattern-group[data-status="weak"] .canonical-group-copy small { color:#facb78; }
+html.dark .canonical-pattern-group[data-status="ready"] .canonical-group-copy small { color:#a0e7be; }
+/* Keep supplemental topic headings distinct from nested group headers. */
+.canonical-sources > summary { font-weight:800; cursor:pointer; line-height:1.5; padding:.35rem .1rem; }
+.canonical-sources[open] > summary { margin-bottom:.6rem; }

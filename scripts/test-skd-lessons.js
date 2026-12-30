@@ -3228,6 +3228,16 @@ vm.runInContext(String.raw`
     assert.equal(new Set(catalog.map(t => t.id)).size, 21);
     assert.equal(catalog.flatMap(t => t.patterns).length, 268, 'Eight overlapping variants co-located, not deleted');
     assert.deepEqual(variants.map(p => p.id).sort(), skdPatterns.entries.map(p => p.id).sort());
+    const definitions = Object.values(SKD_PATTERN_GROUPS).flat();
+    assert.equal(definitions.length, 75, 'Approved group count');
+    assert.equal(Object.keys(SKD_PATTERN_GROUPS).length, catalog.length);
+    assert.equal(definitions.flatMap(g => g[2]).length, 268);
+    assert.equal(new Set(definitions.flatMap(g => g[2])).size, 268);
+    assert.equal(SKD_GROUP_BY_PATTERN.size, 268);
+    for (const cat of ['TWK','TIU','TKP']) {
+      assert.equal(catalog.filter(t => t.cat === cat).flatMap(t => skdCanonicalPatternGroups(t)).length,
+        {TWK:15,TIU:43,TKP:17}[cat]);
+    }
     assert.equal(Object.keys(SKD_PATTERN_ART).length, 276);
     assert.equal(new Set(variants.map(p => skdPatternArt(p))).size, variants.length);
     const sourceIndex = skdCanonicalSources();
@@ -3238,8 +3248,22 @@ vm.runInContext(String.raw`
     for (const t of catalog) {
       location.hash = t.href; route();
       const ids = [...html.matchAll(/data-canonical-pattern="([^"]+)"/g)].map(m => m[1]);
-      assert.deepEqual(ids, t.patterns.map(p => p.id), t.id);
+      const groups = skdCanonicalPatternGroups(t);
+      const configured = SKD_PATTERN_GROUPS[t.cat + ':' + t.skill];
+      assert.deepEqual(groups.map(g => g.id), configured.map(g => g[0]), t.id + ' no uncurated folder');
+      assert.deepEqual(groups.flatMap(g => g.patterns.map(p => p.id)).sort(), t.patterns.map(p => p.id).sort(), t.id);
+      assert.deepEqual(ids, groups.flatMap(g => g.patterns.map(p => p.id)), t.id + ' same cards in grouped order');
       assert.equal(new Set(ids).size, ids.length, t.title);
+      assert.equal(new Set(groups.map(g => g.id)).size, groups.length);
+      assert.ok(groups.every(g => g.patterns.length >= 2), 'Each approved folder has related patterns');
+      const renderedGroups = [...html.matchAll(/data-canonical-group="([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(renderedGroups, groups.map(g => g.id));
+      assert.equal((html.match(/data-canonical-group="[^"]+" data-status="[^"]+" open/g) || []).length, 1);
+      for (const group of groups) {
+        for (const p of group.patterns) {
+          assert.ok(p.variants.every(v => skdPatternGroup(v.id).title === group.title), p.id);
+        }
+      }
       for (const p of t.patterns) {
         assert.ok(SKD_PATTERN_ART[p.id].every(Boolean), p.id);
         assert.ok(p.variants.every(v => v.cat === t.cat && v.skill === t.skill));
@@ -3264,6 +3288,12 @@ vm.runInContext(String.raw`
       const links = [...html.matchAll(/data-canonical-pattern="([^"]+)"/g)].map(m => m[1]);
       assert.equal(links.length, new Set(links).size, cat + ' supplementary patterns are deduplicated');
       assert.ok(links.every(id => skdPatterns.get(id).cat === cat));
+      const themes = new Set(['AKURAT!', 'E-BOOK', ...(cat === 'TIU' ? ['Pola TIU'] : []),
+        ...Object.values(TRIK_THEMES).filter(t => t.name.includes(cat)).map(t => t.name)]);
+      const expected = catalog.filter(t => t.cat === cat).flatMap(t => t.patterns.filter(p =>
+        p.variants.some(v => [...(sourceIndex.patterns.get(v.id) || []), v.topicId].some(id => themes.has(findTopicById(id)?.theme)))));
+      assert.deepEqual(links.sort(), expected.map(p => p.id).sort(), 'No supplementary card is lost');
+      assert.ok(html.includes('data-canonical-group-scope='));
       const v = skdPatterns.entries.find(p => p.cat === cat);
       location.hash = skdPatternLink(v); route();
       assert.match(html, /Konsep & cara mengenali/);
@@ -3279,6 +3309,41 @@ vm.runInContext(String.raw`
     assert.equal(materiLink(findTopicById(alias.topicId), q), skdPatternLink(alias));
     const evidence = skdCanonicalEvidence('TIU', [{date:Date.now(), skills:{TIU:{deret:[0,5,0]}}, patternResults:{TIU:[[alias.id,q.id,0]]}}]);
     assert.equal(skdFamilyEvidence(skdCanonicalPattern(alias.id), evidence).status, 'weak');
+    const deret = catalog.find(t => t.cat === 'TIU' && t.skill === 'deret');
+    const aliasGroup = skdCanonicalPatternGroups(deret).find(g => g.patterns.some(p => p.id === skdPrimaryPattern(alias.id)));
+    assert.equal(aliasGroup.id, 'suku-jumlah');
+    assert.equal(skdPatternGroup(alias.id).id, 'suku-jumlah');
+    assert.equal(skdCanonicalGroupEvidence(aliasGroup, evidence).weak, 1);
+    assert.equal(skdCanonicalGroupEvidence(aliasGroup, evidence).status, 'weak');
+    // A weak variant does not mark the whole group / its other cards as mastered.
+    assert.notEqual(skdCanonicalGroupEvidence(aliasGroup, evidence).status, 'ready');
+    canonicalOpenGroups.clear();
+    const groupMarkup = skdCanonicalGroupList(deret, evidence);
+    assert.match(groupMarkup, /data-canonical-group="suku-jumlah" data-status="weak" open/);
+    assert.equal((groupMarkup.match(/data-canonical-group="[^"]+" data-status="[^"]+" open/g) || []).length, 1);
+    const clicked = {open:false, dataset:{canonicalGroup:'kotak'}};
+    const initial = {open:true, dataset:{canonicalGroup:'suku-jumlah'}};
+    clicked.parentElement = {dataset:{canonicalGroupScope:deret.id+':materi'}, children:[clicked,initial]};
+    rememberCanonicalGroups({parentElement:clicked});
+    assert.match(skdCanonicalGroupList(deret,evidence), /data-canonical-group="kotak" data-status="unseen" open/);
+    clicked.open = true;
+    rememberCanonicalGroups({parentElement:clicked});
+    assert.doesNotMatch(skdCanonicalGroupList(deret,evidence), /data-canonical-group="kotak" data-status="unseen" open/);
+    location.hash = skdPatternLink(alias); route();
+    assert.ok(html.includes('Suku ke-n dan Jumlah Deret'), 'Exact pattern detail displays group context');
+    location.hash = deret.href; route();
+    assert.match(html, /data-canonical-group="suku-jumlah" data-status="[^"]+" open/, 'Return to topic retains the selected group');
+    assert.ok(questionPatternHTML(q).includes('Suku ke-n dan Jumlah Deret'), 'Review displays the same group while preserving exact pattern link');
+    const story = catalog.find(t => t.cat === 'TIU' && t.skill === 'cerita');
+    const speed = skdCanonicalPatternGroups(story).find(g => g.id === 'jarak');
+    assert.deepEqual(speed.patterns.map(p => p.id), [
+      'tiu-pola-cerita-menyusul', 'tiu-pola-cerita-lanjutan-papasan-terlambat',
+      'tiu-pola-cerita-lanjutan-rata-pulang-pergi', 'tiu-cerita-jarak-kecepatan'
+    ]);
+    const fallback = {...story.patterns[0], id:'test-future-pattern'};
+    assert.deepEqual(skdCanonicalPatternGroups(story,[fallback]).map(g => [g.id,g.patterns[0].id]), [['lainnya',fallback.id]]);
+    assert.equal(skdCanonicalPatternGroups(story, [speed.patterns[1]])[0].patterns[0].id, speed.patterns[1].id);
+
     assert.ok(searchCanonicalMateri('Deret angka').some(hit => hit.topic.id === 'topik-TIU-deret'));
     assert.ok(searchCanonicalMateri('Selisih tetap').some(hit => hit.topic.href === skdPatternLink(skdPatterns.get('tiu-pola-deret-beda'))));
     // Preserve the original source link including a previous lesson book.
@@ -3296,7 +3361,7 @@ vm.runInContext(String.raw`
       assert.equal(pack.noHistory, true, 'Guided practice does not inflate CAT tryout trends');
       assert.equal(pack.noSave, false, 'Practice result persists');
     } finally { startExam = previousStart; }
-    console.log('Katalog SKD baru: 21 topik, 3 tambahan, 268 kartu/276 ID pola, semua 93 sumber, ikon, latihan, tautan dan bukti pola lolos.');
+    console.log('Katalog SKD: 21 topik, 75 kelompok, 3 tambahan, 268 kartu/276 ID pola, semua 93 sumber, ikon, latihan, tautan dan bukti pola lolos.');
   } finally {
     shell = originalShell; Object.assign(ui,originalUi); location.hash = originalHash;
   }
