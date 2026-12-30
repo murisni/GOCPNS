@@ -4120,6 +4120,540 @@ function skdCanonicalCatalog(cat = 'ALL') {
       href: skdTopicRoute(topic.cat, topic.id) };
   });
 }
+/* Presentation-only folders inside official topics. IDs reference the canonical
+ * card, not new question classifications. Aliases stay with their parent. */
+const SKD_PATTERN_GROUPS = {
+  'TWK:nasionalisme': [
+    ['persatuan', 'Persatuan dan Partisipasi Warga', [
+      'twk-kepentingan-bersama',
+      'twk-identitas-bersama',
+      'twk-nasionalisme-partisipasi',
+      'twk-kritik-berbukti',
+    ]],
+    ['sejarah', 'Sejarah dan Wawasan Kebangsaan', [
+      'twk-makna-sejarah',
+      'twk-budaya-dan-globalisasi',
+      'twk-nasionalisme-diplomasi',
+    ]],
+  ],
+  'TWK:integritas': [
+    ['konflik', 'Konflik Kepentingan', [
+      'twk-keputusan-imparsial',
+      'twk-pemberian-terkait-jabatan',
+      'twk-integritas-netralitas',
+    ]],
+    ['akuntabilitas', 'Kejujuran dan Akuntabilitas', [
+      'twk-temuan-dan-bukti',
+      'twk-jejak-koreksi',
+    ]],
+    ['etika', 'Etika Jabatan', [
+      'twk-integritas-nilai-etik',
+      'twk-integritas-rahasia',
+    ]],
+  ],
+  'TWK:bela-negara': [
+    ['landasan', 'Landasan dan Nilai Bela Negara', [
+      'twk-bela-dasar-hukum',
+      'twk-bela-nilai-tindakan',
+    ]],
+    ['ketahanan', 'Ancaman dan Ketahanan Nasional', [
+      'twk-bela-respons-ancaman',
+      'twk-bela-gotong-royong',
+      'twk-bela-literasi-informasi',
+    ]],
+  ],
+  'TWK:konsensus': [
+    ['pancasila', 'Pancasila', [
+      'twk-pancasila-penerapan',
+      'twk-pancasila-nilai',
+      'twk-pancasila-kedudukan',
+      'twk-pancasila-perumusan',
+      'twk-pancasila-simbol',
+    ]],
+    ['konstitusi', 'Konstitusi dan Sistem Pemerintahan', [
+      'twk-uud-amendemen',
+      'twk-uud-kedaulatan',
+      'twk-uud-struktur',
+      'twk-bentuk-negara',
+      'twk-tatanan-negara',
+    ]],
+    ['lembaga', 'Lembaga dan Kewenangan Negara', [
+      'twk-uud-lembaga',
+      'twk-uji-norma',
+      'twk-uud-presiden',
+      'twk-hierarki-norma',
+    ]],
+    ['hak', 'Hak Konstitusional', [
+      'twk-uud-ham',
+      'twk-uud-hak-sosial',
+    ]],
+    ['nkri', 'NKRI dan Otonomi Daerah', [
+      'twk-nkri-laut',
+      'twk-kesatuan-dan-otonomi',
+      'twk-otonomi-urusan',
+      'twk-ketahanan-gatra',
+    ]],
+    ['bhinneka', 'Bhinneka Tunggal Ika', [
+      'twk-bhinneka-dalam-layanan',
+      'twk-persatuan-dalam-keputusan',
+    ]],
+  ],
+  'TWK:bahasa': [
+    ['bacaan', 'Penalaran Bacaan', [
+      'twk-ide-pokok',
+      'twk-bukti-teks',
+      'twk-pertanyaan-wacana',
+      'twk-banding-wacana',
+    ]],
+    ['kaidah', 'Kaidah Bahasa Indonesia', [
+      'twk-bahasa-kedudukan',
+      'twk-sunting-konteks',
+      'twk-bahasa-kalimat-efektif',
+      'twk-bahasa-tanda-baca',
+    ]],
+  ],
+  'TIU:silogisme': [
+    ['kuantor', 'Kuantor dan Himpunan', [
+      'tiu-pola-silogisme-semua',
+      'tiu-pola-silogisme-sebagian',
+      'tiu-pola-silogisme-terpisah',
+      'tiu-pola-silogisme-sebagian-negatif',
+      'tiu-pola-silogisme-irisan-belum-pasti',
+      'tiu-pola-silogisme-konversi-sebagian',
+      'tiu-silogisme-anggota-kelompok',
+      'tiu-silogisme-tiga-premis',
+    ]],
+    ['implikasi', 'Implikasi Logika', [
+      'tiu-pola-silogisme-ponens',
+      'tiu-pola-silogisme-tollens',
+      'tiu-pola-silogisme-rantai',
+      'tiu-pola-silogisme-ekuivalensi',
+      'tiu-pola-logika-lanjutan-syarat-hanya-jika',
+      'tiu-silogisme-syarat-kasus',
+    ]],
+    ['jebakan', 'Jebakan Logika', [
+      'tiu-pola-silogisme-invers',
+      'tiu-pola-silogisme-konvers',
+      'tiu-pola-logika-lanjutan-gagal-implikasi',
+    ]],
+    ['negasi', 'Negasi dan Disjungsi', [
+      'tiu-pola-silogisme-atau',
+      'tiu-pola-silogisme-de-morgan',
+      'tiu-pola-silogisme-negasi-semua',
+      'tiu-pola-logika-lanjutan-negasi-ada',
+      'tiu-pola-logika-lanjutan-implikasi-atau',
+    ]],
+  ],
+  'TIU:induktif': [
+    ['simpulan', 'Simpulan Berdasarkan Data', [
+      'tiu-pola-induktif-sampel',
+      'tiu-induktif-batas-klaim',
+      'tiu-pola-induktif-dua-hasil',
+      'tiu-pola-induktif-prediksi',
+    ]],
+    ['hubungan', 'Hubungan dan Kesamaan', [
+      'tiu-pola-induktif-pengganggu',
+      'tiu-pola-induktif-analogi',
+    ]],
+    ['argumen', 'Pengujian Argumen', [
+      'tiu-induktif-memperkuat',
+      'tiu-induktif-memperlemah',
+    ]],
+  ],
+  'TIU:analitis': [
+    ['urutan', 'Urutan dan Posisi', [
+      'tiu-pola-analitis-urutan',
+      'tiu-pola-analitis-jarak',
+      'tiu-pola-analitis-lingkaran',
+      'tiu-pola-logika-lanjutan-jadwal-pasti',
+      'tiu-analitis-peringkat',
+    ]],
+    ['pencocokan', 'Pencocokan Data', [
+      'tiu-pola-analitis-cocok',
+      'tiu-pola-analitis-tiga-data-jadwal-tugas',
+      'tiu-pola-analitis-tiga-data-ruangan-divisi',
+      'tiu-pola-analitis-tiga-data-tugas-berantai',
+    ]],
+    ['batasan', 'Pemilihan dan Batasan', [
+      'tiu-pola-analitis-tim',
+      'tiu-pola-analitis-tiga-data-batas-slot',
+      'tiu-pola-analitis-tiga-data-uji-kondisi',
+    ]],
+  ],
+  'TIU:berhitung': [
+    ['akar', 'Akar dan Bentuk Radikal', [
+      'tiu-pola-berhitung-akar-bertingkat',
+      'tiu-pola-berhitung-bentuk-dua-akar',
+      'tiu-pola-berhitung-selisih-dua-akar',
+      'tiu-pola-berhitung-radikal-sejenis',
+      'tiu-pola-berhitung-akar-tanda',
+      'tiu-pola-berhitung-rasionalisasi',
+    ]],
+    ['dasar', 'Operasi Dasar, KPK dan FPB', [
+      'tiu-berhitung-operasi-dasar',
+      'tiu-pola-berhitung-kpk',
+      'tiu-pola-berhitung-fpb',
+    ]],
+    ['pecahan', 'Pecahan, Desimal dan Persentase', [
+      'tiu-pola-berhitung-pecahan-campuran',
+      'tiu-pola-berhitung-bagi-pecahan',
+      'tiu-pola-berhitung-desimal-berulang',
+      'tiu-berhitung-persentase',
+      'tiu-berhitung-teleskopik',
+    ]],
+    ['perkalian', 'Perkalian Cepat dan Kesetaraan', [
+      'tiu-pola-berhitung-selisih-kuadrat',
+      'tiu-pola-berhitung-dua-perkalian',
+      'tiu-pola-hasil-kali-ganda',
+      'tiu-pola-hasil-kali-tukar',
+      'tiu-pola-hasil-kali-ratusan',
+      'tiu-pola-hasil-kali-hilang',
+    ]],
+    ['pembagian', 'Pembagian dan Rasio', [
+      'tiu-pola-hasil-bagi-kecil',
+      'tiu-pola-hasil-bagi-silang',
+      'tiu-pola-hasil-bagi-skala',
+      'tiu-pola-hasil-bagi-pembagi',
+      'tiu-pola-hasil-bagi-satuan',
+    ]],
+    ['aljabar', 'Aljabar dan Pangkat', [
+      'tiu-pola-berhitung-pangkat-sama',
+      'tiu-pola-numerik-terapan-lanjutan-operator',
+      'tiu-berhitung-persamaan',
+      'tiu-berhitung-pertidaksamaan',
+    ]],
+    ['geometri', 'Geometri dan Ukuran Bangun', [
+      'tiu-berhitung-geometri',
+      'tiu-pola-hasil-kali-luas',
+    ]],
+    ['statistika', 'Statistika', [
+      'tiu-pola-numerik-terapan-lanjutan-modus',
+      'tiu-berhitung-statistik',
+    ]],
+  ],
+  'TIU:deret': [
+    ['aritmetika-geometri', 'Aritmetika dan Geometri', [
+      'tiu-pola-deret-beda',
+      'tiu-pola-deret-tabel-turun-lewati-nol',
+      'tiu-pola-deret-selisih-bertingkat',
+      'tiu-deret-geometri',
+      'tiu-pola-deret-rasio-negatif',
+    ]],
+    ['campuran', 'Operasi Campuran', [
+      'tiu-pola-deret-siklus',
+      'tiu-deret-kali-tambah',
+      'tiu-pola-suku-n-pengali',
+      'tiu-pola-deret-dua-pendahulu',
+    ]],
+    ['berselang', 'Deret Berselang', [
+      'tiu-pola-deret-selang',
+      'tiu-deret-tiga-larik',
+      'tiu-deret-larik-pangkat',
+      'tiu-pola-deret-tabel-siklus-dua',
+      'tiu-pola-deret-tabel-siklus-tiga',
+    ]],
+    ['pangkat-prima', 'Pangkat dan Bilangan Prima', [
+      'tiu-pola-deret-kuadrat-koreksi',
+      'tiu-deret-kubik',
+      'tiu-deret-selisih-kuadrat',
+      'tiu-deret-selisih-prima',
+    ]],
+    ['suku-jumlah', 'Suku ke-n dan Jumlah Deret', [
+      'tiu-pola-deret-tabel-indeks-lompat',
+      'tiu-pola-deret-tabel-cari-indeks',
+      'tiu-deret-jumlah-aritmetika',
+      'tiu-deret-jumlah-ke-suku',
+      'tiu-deret-rumus-indeks',
+    ]],
+    ['kotak', 'Kotak Angka dan Piramida', [
+      'tiu-pola-kotak-angka-jumlah-konstan',
+      'tiu-pola-kotak-angka-selisih-lalu-kali',
+      'tiu-pola-kotak-angka-produk-koreksi',
+      'tiu-pola-kotak-angka-piramida-jumlah',
+      'tiu-pola-kotak-angka-dua-arah-aritmetika',
+      'tiu-pola-kotak-angka-diagonal-sama',
+      'tiu-deret-tabel-baris-kolom',
+    ]],
+  ],
+  'TIU:perbandingan': [
+    ['rasio', 'Rasio dan Faktor', [
+      'tiu-pola-perbandingan-kali-silang',
+      'tiu-pola-perbandingan-faktor-bersama',
+      'tiu-pola-numerik-terapan-lanjutan-rasio-berantai',
+      'tiu-banding-senilai-berbalik',
+    ]],
+    ['data', 'Perbandingan Data dan Satuan', [
+      'tiu-pola-perbandingan-tiga-laju',
+      'tiu-banding-tiga-data',
+      'tiu-banding-persentase-sepadan',
+      'tiu-banding-besaran-dan-satuan',
+    ]],
+    ['aljabar', 'Perbandingan Aljabar', [
+      'tiu-pola-perbandingan-akar',
+      'tiu-pola-perbandingan-tanda-belum-pasti',
+      'tiu-banding-selisih-kuadrat',
+      'tiu-banding-pangkat-sepangkat',
+      'tiu-banding-pecahan-sekawan',
+    ]],
+  ],
+  'TIU:cerita': [
+    ['jarak', 'Jarak, Kecepatan dan Waktu', [
+      'tiu-pola-cerita-menyusul',
+      'tiu-pola-cerita-lanjutan-papasan-terlambat',
+      'tiu-pola-cerita-lanjutan-rata-pulang-pergi',
+      'tiu-cerita-jarak-kecepatan',
+    ]],
+    ['pekerjaan', 'Pekerjaan dan Produktivitas', [
+      'tiu-pola-cerita-kerja-bertahap',
+      'tiu-pola-cerita-lanjutan-target-setelah-jeda',
+      'tiu-pola-numerik-terapan-lanjutan-pakan',
+    ]],
+    ['debit', 'Debit, Kapasitas dan Campuran', [
+      'tiu-pola-cerita-lanjutan-isi-pipa-neto',
+      'tiu-pola-cerita-lanjutan-kapasitas-dua-keadaan',
+      'tiu-pola-cerita-campuran',
+    ]],
+    ['keuangan', 'Persentase dan Keuangan', [
+      'tiu-pola-cerita-persen-balik',
+      'tiu-pola-cerita-persen-bertahap',
+      'tiu-pola-cerita-lanjutan-markup-rabat',
+      'tiu-cerita-bunga',
+    ]],
+    ['rasio', 'Rasio dan Persamaan', [
+      'tiu-pola-cerita-rasio-usia',
+      'tiu-cerita-rasio-sepadan',
+      'tiu-pola-cerita-lanjutan-dua-paket-harga',
+      'tiu-cerita-total-sisa',
+    ]],
+    ['data', 'Data dan Himpunan', [
+      'tiu-pola-cerita-rata-tertimbang',
+      'tiu-pola-cerita-lanjutan-tepat-dua-kelompok',
+      'tiu-cerita-tabel-opsi',
+    ]],
+    ['geometri', 'Geometri Terapan', [
+      'tiu-pola-cerita-skala',
+      'tiu-pola-numerik-terapan-lanjutan-bangun-gabungan',
+      'tiu-cerita-ukuran-bangun',
+    ]],
+  ],
+  'TIU:serial': [
+    ['rotasi', 'Rotasi dan Arah', [
+      'tiu-pola-serial-putar-tetap',
+      'tiu-pola-serial-warna-arah',
+      'tiu-serial-dua-jarum',
+    ]],
+    ['posisi', 'Perpindahan Posisi', [
+      'tiu-pola-serial-sudut',
+      'tiu-serial-kuadran-dan-arsiran',
+      'tiu-serial-tepi-bingkai',
+    ]],
+    ['jumlah', 'Jumlah, Bentuk dan Lapisan', [
+      'tiu-pola-serial-jumlah',
+      'tiu-pola-serial-bentuk-siklus',
+      'tiu-serial-sisi-bertambah',
+      'tiu-serial-titik-dan-warna',
+      'tiu-serial-lapisan-bertambah',
+    ]],
+    ['kombinasi', 'Kombinasi Perubahan', [
+      'tiu-serial-jumlah-sisi-warna-arah',
+      'tiu-serial-rotasi-dan-jumlah',
+    ]],
+  ],
+  'TIU:analogi-gambar': [
+    ['rotasi', 'Rotasi, Refleksi dan Posisi', [
+      'tiu-pola-analogi-putar',
+      'tiu-pola-analogi-cermin-datar',
+      'tiu-pola-analogi-sudut-seberang',
+      'tiu-analogi-cermin-tegak',
+    ]],
+    ['warna', 'Warna dan Lapisan', [
+      'tiu-pola-analogi-lapis-dua',
+      'tiu-analogi-cermin-dan-warna',
+      'tiu-analogi-tukar-lapisan',
+      'tiu-analogi-bungkus-luar',
+    ]],
+    ['bentuk', 'Transformasi Bentuk dan Jumlah', [
+      'tiu-pola-analogi-jumlah-bentuk',
+      'tiu-analogi-sisi-jadi-titik',
+      'tiu-analogi-urai-bentuk',
+    ]],
+  ],
+  'TIU:matriks': [
+    ['gabungan', 'Operasi Gabungan Gambar', [
+      'tiu-pola-matriks-xor',
+      'tiu-pola-matriks-union',
+      'tiu-pola-matriks-intersection',
+    ]],
+    ['baris-kolom', 'Hubungan Baris dan Kolom', [
+      'tiu-pola-matriks-jumlah',
+      'tiu-pola-matriks-baris-kolom',
+      'tiu-matriks-rotasi-atribut',
+      'tiu-matriks-berkembang',
+    ]],
+  ],
+  'TKP:pelayanan': [
+    ['hak', 'Hak dan Kebutuhan Masyarakat', [
+      'tkp-antrean',
+      'tkp-akses',
+      'tkp-pelayanan-kebutuhan-warga',
+    ]],
+    ['keluhan', 'Keluhan dan Gangguan Layanan', [
+      'tkp-keluhan',
+      'tkp-batas',
+    ]],
+    ['administrasi', 'Administrasi Pelayanan', [
+      'tkp-status',
+      'tkp-syarat',
+    ]],
+  ],
+  'TKP:jejaring': [
+    ['kolaborasi', 'Koordinasi dan Kolaborasi', [
+      'tkp-peran',
+      'tkp-mitra',
+      'tkp-penghubung',
+      'tkp-kapasitas',
+    ]],
+    ['masalah', 'Penyelesaian Masalah Tim', [
+      'tkp-versi',
+      'tkp-sengketa',
+    ]],
+  ],
+  'TKP:sosial-budaya': [
+    ['adaptasi', 'Adaptasi dan Komunikasi', [
+      'tkp-bahasa',
+      'tkp-waktu',
+      'tkp-nama',
+      'tkp-sosbud-adaptasi-toleransi',
+    ]],
+    ['inklusi', 'Inklusi dan Kesetaraan', [
+      'tkp-forum',
+      'tkp-ejekan',
+      'tkp-ruang',
+    ]],
+  ],
+  'TKP:adaptasi-tik': [
+    ['keamanan', 'Keamanan Informasi', [
+      'tkp-akses-data',
+      'tkp-pesan',
+      'tkp-salinan',
+    ]],
+    ['teknologi', 'Penerapan Teknologi', [
+      'tkp-rilis',
+      'tkp-tik-adaptasi-alat',
+    ]],
+    ['validasi', 'Validasi Data dan AI', [
+      'tkp-ringkasan',
+      'tkp-ganda',
+    ]],
+  ],
+  'TKP:profesionalisme': [
+    ['manajemen', 'Manajemen Pekerjaan', [
+      'tkp-benturan',
+      'tkp-bahan',
+      'tkp-terlambat',
+      'tkp-serah',
+    ]],
+    ['etika', 'Etika dan Kepatuhan', [
+      'tkp-titipan',
+      'tkp-profesionalisme-kepatuhan',
+      'tkp-profesionalisme-kerahasiaan',
+      'tkp-temuan',
+    ]],
+    ['inisiatif', 'Inisiatif dan Pengembangan Diri', [
+      'tkp-profesionalisme-inisiatif',
+      'tkp-profesionalisme-pengembangan',
+    ]],
+    ['kendali', 'Pengendalian Diri', [
+      'tkp-profesionalisme-kendali-diri',
+      'tkp-profesionalisme-refleksi-pribadi',
+    ]],
+  ],
+  'TKP:antiradikalisme': [
+    ['identifikasi', 'Identifikasi dan Verifikasi Informasi', [
+      'tkp-pesan-benci',
+      'tkp-isu',
+      'tkp-materi',
+    ]],
+    ['toleransi', 'Toleransi dan Pencegahan', [
+      'tkp-label',
+      'tkp-radikal-dialog-dan-pencegahan',
+    ]],
+    ['risiko', 'Penanganan Risiko', [
+      'tkp-keselamatan',
+      'tkp-paksaan',
+    ]],
+  ],
+};
+
+const SKD_GROUP_BY_PATTERN = new Map(Object.values(SKD_PATTERN_GROUPS).flatMap(groups =>
+  groups.flatMap(([id, title, ids]) => ids.map(pattern => [pattern, { id, title }]))));
+const skdPatternGroup = id => SKD_GROUP_BY_PATTERN.get(skdPrimaryPattern(id));
+
+function skdCanonicalPatternGroups(topic, patterns = topic.patterns) {
+  const remaining = new Map(patterns.map(p => [p.id, p]));
+  const groups = (SKD_PATTERN_GROUPS[topic.cat + ':' + topic.skill] || []).map(([id, title, ids]) => {
+    const members = ids.flatMap(id => {
+      const pattern = remaining.get(id);
+      remaining.delete(id);
+      return pattern ? [pattern] : [];
+    });
+    return { id, title, patterns: members };
+  }).filter(group => group.patterns.length);
+  // Newly registered patterns remain reachable even before their folder is curated.
+  if (remaining.size) groups.push({ id: 'lainnya', title: 'Pola lainnya', patterns: [...remaining.values()] });
+  return groups;
+}
+
+// View state only: never write to progress, scores, saved answers or planning.
+const canonicalOpenGroups = new Map();
+function skdCanonicalGroupEvidence(group, evidence) {
+  const rows = group.patterns.map(p => skdFamilyEvidence(p, evidence));
+  const weak = rows.filter(r => r.weak).length;
+  const ready = rows.filter(r => r.ready).length;
+  const measured = rows.filter(r => r.measured === r.total).length;
+  const total = rows.length;
+  const status = weak ? 'weak' : ready === total ? 'ready' : rows.some(r => r.measured) ? 'sample' : 'unseen';
+  const label = weak ? `${weak} perlu dilatih` : ready === total ? 'Semua cukup mahir'
+    : ready ? `${ready}/${total} cukup mahir` : measured ? `${measured}/${total} terukur`
+    : status === 'sample' ? 'Bukti terbatas' : 'Belum terukur';
+  return { weak, ready, measured, total, status, label };
+}
+function skdCanonicalGroupList(topic, evidence, patterns = topic.patterns, scope = 'materi') {
+  const key = topic.id + ':' + scope;
+  const groups = skdCanonicalPatternGroups(topic, patterns).map(group => ({
+    ...group, state: skdCanonicalGroupEvidence(group, evidence)
+  }));
+  const initial = groups.find(group => group.state.weak) || groups[0];
+  const open = canonicalOpenGroups.get(key) || new Set(initial ? [initial.id] : []);
+  return `<div class="canonical-pattern-groups" data-canonical-group-scope="${escText(key)}">
+    ${groups.map(g => `<details class="canonical-pattern-group" data-canonical-group="${escText(g.id)}" data-status="${g.state.status}"${open.has(g.id) ? ' open' : ''}>
+      <summary class="canonical-pattern-group-toggle" onclick="App.rememberCanonicalGroups(this)">
+        <span class="canonical-group-copy"><strong>${esc(g.title)}</strong><small>${g.patterns.length} pola · ${esc(g.state.label)}</small></span>
+        <span class="canonical-group-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="canonical-pattern-list">${g.patterns.map(p => skdCanonicalPatternCard(p, evidence)).join('')}</div>
+    </details>`).join('')}
+  </div>`;
+}
+function rememberCanonicalGroups(summary) {
+  const clicked = summary.parentElement, list = clicked.parentElement;
+  // A native summary click fires before details toggles, including keyboard activation.
+  canonicalOpenGroups.set(list.dataset.canonicalGroupScope, new Set([...list.children]
+    .filter(d => d === clicked ? !d.open : d.open).map(d => d.dataset.canonicalGroup)));
+}
+function skdCanonicalRememberPattern(topic, pattern) {
+  const group = skdCanonicalPatternGroups(topic).find(g => g.patterns.some(p => p.id === pattern.id));
+  if (!group) return;
+  const key = topic.id + ':materi';
+  const open = canonicalOpenGroups.get(key) || new Set();
+  open.add(group.id);
+  canonicalOpenGroups.set(key, open);
+}
+function skdPatternGroupPath(id) {
+  const group = skdPatternGroup(id);
+  return group ? esc(group.title) + ' › ' : '';
+}
+
 function skdCanonicalExtras(cat = 'ALL') {
   return ['TWK', 'TIU', 'TKP'].filter(c => cat === 'ALL' || c === cat).map(c => ({
     id: skdTopicId(c, 'tambahan'), cat: c, group: c, title: c + ' Tambahan',
@@ -4253,6 +4787,8 @@ function renderSkdCanonicalTopic(cat, skill, patternId) {
   const back = '<a class="canonical-back" href="#/materi/skd">‹ Materi SKD</a>';
   if (selected) {
     const p = selected, s = skdFamilyEvidence(p, evidence);
+    skdCanonicalRememberPattern(topic, p);
+    const group = skdPatternGroup(p.id);
     const source = skdCanonicalSources();
     const ids = new Set(p.variants.flatMap(v => [...(source.patterns.get(v.id) || []), v.topicId]));
     const packKey = skdCanonicalKey(p.id);
@@ -4271,7 +4807,7 @@ function renderSkdCanonicalTopic(cat, skill, patternId) {
     };
     shell('materi', `<div class="canonical-detail">
       <a class="canonical-back" href="${topic.href}">‹ ${esc(topic.title)}</a>
-      <header class="canonical-hero"><div><small>${cat} / ${esc(topic.title)}</small><h1>${esc(p.title)}</h1><span class="canonical-status" data-status="${s.status}">${esc(s.label)}</span></div>${skdPatternArt(p)}</header>
+      <header class="canonical-hero"><div><small>${cat} / ${esc(topic.title)}${group ? ' / ' + esc(group.title) : ''}</small><h1>${esc(p.title)}</h1><span class="canonical-status" data-status="${s.status}">${esc(s.label)}</span></div>${skdPatternArt(p)}</header>
       ${last}${renderExamResumeCard(d => d.pack.key === packKey, 'mb-3')}
       ${[...p.variants].sort((a,b) => Number(b.id === patternId) - Number(a.id === patternId)).map(variantBody).join('')}
       <button type="button" class="btn btn-primary canonical-practice" ${count ? '' : 'disabled'} onclick="App.startCanonicalPatternPractice('${patternId || p.id}')">Latih pola ini · ${Math.min(5, count)} soal</button>
@@ -4283,8 +4819,8 @@ function renderSkdCanonicalTopic(cat, skill, patternId) {
   const source = skdCanonicalSources();
   shell('materi', `<div class="canonical-detail">
     ${back}
-    <header class="canonical-hero"><div><small>${cat}</small><h1>${esc(topic.title)}</h1><p>${topic.patterns.length} pola · pilih yang ingin kamu pelajari.</p></div>${skdCanonicalTopicArt(topic)}</header>
-    <div class="canonical-pattern-list">${topic.patterns.map(p => skdCanonicalPatternCard(p, evidence)).join('')}</div>
+    <header class="canonical-hero"><div><small>${cat}</small><h1>${esc(topic.title)}</h1><p>${skdCanonicalPatternGroups(topic).length} kelompok · ${topic.patterns.length} pola</p></div>${skdCanonicalTopicArt(topic)}</header>
+    ${skdCanonicalGroupList(topic, evidence)}
     ${cat === 'TWK' && skill === 'konsensus' ? `<a class="canonical-source-link" href="${UUD_INDEX}"><span><b>Indeks Pasal UUD 1945</b><small>Bunyi resmi dan latihan per pasal</small></span><span aria-hidden="true">›</span></a>` : ''}
     ${skdCanonicalSourceDisclosure(source.topics.get(cat + ':' + skill) || [])}
   </div>`);
@@ -4300,7 +4836,7 @@ function renderSkdCanonicalExtra(cat) {
   const sourceSet = new Set([...source.topics.entries()].filter(([key]) => key.startsWith(cat + ':')).flatMap(([, ids]) => [...ids]));
   const groups = skdCanonicalCatalog(cat).map(t => {
     const patterns = t.patterns.filter(p => p.variants.some(v => [...(source.patterns.get(v.id) || []), v.topicId].some(id => themes.has(findTopicById(id)?.theme))));
-    return patterns.length ? `<details class="canonical-sources"><summary>${esc(t.title)} · ${patterns.length} pola</summary><div class="canonical-pattern-list">${patterns.map(p => skdCanonicalPatternCard(p, evidence)).join('')}</div></details>` : '';
+    return patterns.length ? `<details class="canonical-sources"><summary>${esc(t.title)} · ${patterns.length} pola</summary>${skdCanonicalGroupList(t, evidence, patterns, 'tambahan')}</details>` : '';
   }).join('');
   shell('materi', `<div class="canonical-detail">
     <a class="canonical-back" href="#/materi/skd">‹ Materi SKD</a>
@@ -8044,7 +8580,7 @@ function planDayOpen(no, expandedId = '') {
           <span class="pl-topic-chevron" aria-hidden="true">${icon('arrowR', 'pl-topic-chevron-icon')}</span>
         </summary>
         <div class="pl-topic-actions">
-          ${reviewPatterns.length ? `<div class="pl-topic-patterns"><b>Ulang pola</b>${reviewPatterns.map(p => `<button type="button" class="pl-topic-recall canonical-day-pattern" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(p.id)}')"><span>${esc(skdStudy.syllabus[p.cat].find(([id]) => id === p.skill)?.[1])} › ${esc(p.title)}</span>${icon('arrowR', 'h-4 w-4')}</button>`).join('')}</div>` : ''}
+          ${reviewPatterns.length ? `<div class="pl-topic-patterns"><b>Ulang pola</b>${reviewPatterns.map(p => `<button type="button" class="pl-topic-recall canonical-day-pattern" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(p.id)}')"><span>${esc(skdStudy.syllabus[p.cat].find(([id]) => id === p.skill)?.[1])} › ${skdPatternGroupPath(p.id)}${esc(p.title)}</span>${icon('arrowR', 'h-4 w-4')}</button>`).join('')}</div>` : ''}
           ${planActivityButton(planLessonLabel(t, rev), rev, 'book', action, 'Materi & soal')}
           ${ebComp ? planActivityButton('Materi E-Book', ebDone, 'book', `App.planStudyDay(${day.no}, '${esc(t.id)}', true)`, 'Pelengkap opsional') : ''}
           ${hasRecall && !reviewPatterns.length ? `<button type="button" class="pl-topic-recall" onclick="App.planRecallTopic(${day.no}, '${esc(t.id)}', '${esc(reviewPatterns[0]?.id || '')}')">${icon('refresh', 'h-4 w-4')} Ulang ringkas ${icon('arrowR', 'h-4 w-4')}</button>` : ''}
@@ -9347,7 +9883,7 @@ function questionPatternHTML(q, currentLesson = null) {
   const title = currentLesson
     ? `<b>${esc(pattern.title)}</b>`
     : `<a class="link link-primary font-bold" href="${skdPatternLink(pattern)}" onclick="App.leaveToMateri()">${esc(pattern.title)}</a>`;
-  return `<p class="px-3 pt-2 text-sm text-base-content/75">${esc(topic)} › ${title}</p>`;
+  return `<p class="px-3 pt-2 text-sm text-base-content/75">${esc(topic)} › ${skdPatternGroupPath(pattern.id)}${title}</p>`;
 }
 
 function skdPatternScoreLabel(cat, result) {
@@ -9453,7 +9989,7 @@ function skdPatternDetails(topic, cat, catalog, history, notes, unattributed) {
     ${unattributed ? `<p class="pf-caption">${unattributed} soal pada topik ini tanpa rincian pola.</p>` : ''}
     <div class="pf-pattern-list">${items.map(({ pattern, result, seen, priorIssues, status }) => `
       <article class="pf-pattern-card" data-pattern-status="${status.key}">
-        <div><b>${esc(pattern.title)}</b><small>${status.label}${result.count ? ' · ' + skdPatternScoreLabel(cat, result) : ''}</small>
+        <div><b>${esc(pattern.title)}</b>${skdPatternGroup(pattern.id) ? `<small>${esc(skdPatternGroup(pattern.id).title)}</small>` : ''}<small>${status.label}${result.count ? ' · ' + skdPatternScoreLabel(cat, result) : ''}</small>
           ${pattern.total ? `<small>${pattern.total} soal latihan</small>` : ''}
           ${priorIssues ? `<small>${priorIssues} soal perlu ditinjau dari latihan atau riwayat sebelumnya</small>` : ''}</div>
         <div class="pf-pattern-actions">
@@ -9645,9 +10181,10 @@ function mappingSearch() {
 }
 
 function mapLeafHTML(branch, topic, leaf, type) {
-  const status = leaf.status;
-  return `<li class="study-map-leaf" data-map-leaf="${escText([branch.name, topic.name, leaf.name].join(' '))}" data-map-status="${status?.key || ''}">
+  const status = leaf.status, group = type === 'SKD' ? skdPatternGroup(leaf.id) : null;
+  return `<li class="study-map-leaf" data-map-leaf="${escText([branch.name, topic.name, group?.title, leaf.name].filter(Boolean).join(' '))}" data-map-status="${status?.key || ''}">
     <div class="map-leaf-copy"><b>${esc(leaf.name)}</b>
+      ${group ? `<small>${esc(group.title)}</small>` : ''}
       ${status ? `<span class="map-pattern-status" data-status="${status.key}">${status.label}</span>
         ${leaf.result.count ? `<small>${skdPatternScoreLabel(branch.name, leaf.result)}</small>` : ''}
         ${leaf.priorIssues ? `<small>${leaf.priorIssues} catatan perlu ditinjau</small>` : ''}` : ''}
@@ -10683,6 +11220,7 @@ function openDb() {
    AKSI PUBLIK (dipanggil dari atribut onclick)
    ========================================================================== */
 const App = {
+  rememberCanonicalGroups,
   openUudReference() {
     if (rk || lesson) {
       if (rk) rkClose(true);
