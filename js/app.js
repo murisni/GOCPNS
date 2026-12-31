@@ -9195,25 +9195,47 @@ const showKey = () => exam.finished || (!exam.strict && exam.instant);
 const canDeferTryout = pack => ['SKD', 'SKB'].includes(pack.mode) &&
   !timedMeasurement(pack) && !pack.forceTimed && !pack.psiAuditor && !pack.skillReview;
 
+// Header presentation only: keep the full pack title in results and saved drafts.
+function examHeaderTitle(pack) {
+  return pack.plan && pack.planPhase === 'diagnostic'
+    ? String(pack.title).replace(/^Tes Kelemahan Awal\b/, 'Tes Awal') : pack.title;
+}
+function examHeaderSubtitle(state, summary) {
+  if (state.finished) return 'Mode tinjau pembahasan';
+  if (state.pack.assessment) return 'Tes akhir · Opsi diacak';
+  if (state.strict) return 'Mode CAT Ketat · Opsi diacak';
+  if (state.remaining == null) return 'Tanpa batas waktu';
+  if (isPlanDiagnosticPack(state.pack) && state.pack.mode === 'SKD') {
+    const mix = ['TWK', 'TIU', 'TKP'].filter(cat => summary[cat]?.n).map(cat => cat + ' ' + summary[cat].n);
+    return [state.qs.length + ' soal', ...mix].join(' · ');
+  }
+  return state.pack.compose || state.qs.length + ' soal';
+}
+function renderExamHeader(state) {
+  return `<header class="app-top ui-exam-header sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
+    <div class="ui-exam-top mx-auto max-w-7xl">
+      <button type="button" class="btn btn-ghost btn-sm ui-exam-back" onclick="App.leaveExam()" aria-label="Keluar dari ujian">${icon('back', 'h-5 w-5')}<span class="hidden sm:inline">Keluar</span></button>
+      <div class="ui-exam-heading">
+        <h1 class="ui-exam-title" title="${escText(state.pack.title)}">${escText(examHeaderTitle(state.pack))}</h1>
+        <div class="ui-exam-sub" id="x-sub"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-square ui-exam-menu" onclick="App.openMenu()" aria-label="Menu ujian">${icon('dots', 'h-5 w-5')}</button>
+      <div class="ui-exam-tools">
+        <div id="x-timer" class="badge badge-lg shrink-0 gap-2 border-0 bg-base-200" role="timer" aria-label="${state.remaining == null ? 'Waktu berjalan' : 'Sisa waktu'}"></div>
+        ${!state.finished && canDeferTryout(state.pack) ? `<button id="x-defer" type="button" class="btn ui-exam-defer" onclick="App.deferTryout()">${icon('pause', 'h-4 w-4')} Tunda</button>` : ''}
+        <button id="x-fs-btn" type="button" class="btn btn-ghost btn-sm hidden shrink-0 px-2 sm:inline-flex" onclick="App.toggleFullscreen()" aria-label="Mode fokus layar penuh" title="Mode fokus layar penuh">⛶ Fokus</button>
+        <button type="button" class="btn btn-primary btn-sm hidden sm:inline-flex" id="x-finish" onclick="App.finish()"></button>
+      </div>
+    </div>
+    <div id="x-scores" class="ui-exam-scores no-scrollbar mx-auto max-w-7xl"></div>
+  </header>`;
+}
+
 function renderExam() {
   if (!exam && !restoreExamFromDraft({ pauseIfTimed: true, silentHash: true })) { go('#/'); return; }
   $('#app').innerHTML = `
   <div class="flex min-h-dvh flex-col">
-    <header class="app-top sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
-      <div class="mx-auto flex max-w-7xl items-center gap-1.5 px-2 py-2 sm:gap-2 sm:px-3 [&_#x-timer]:h-10 [&_#x-timer]:rounded-xl [&_#x-timer]:px-3 [&_#x-timer]:text-base [&_#x-timer]:font-extrabold [&_#x-timer]:tabular-nums">
-        <button class="btn btn-ghost btn-sm gap-1 px-2.5 sm:px-3" onclick="App.leaveExam()" aria-label="Keluar dari ujian">${icon('back', 'h-5 w-5 sm:h-4 sm:w-4')}<span class="hidden sm:inline">Keluar</span></button>
-        <div class="min-w-0 flex-1">
-          <div class="break-words text-sm font-bold leading-tight text-neutral sm:text-base">${esc(exam.pack.title)}</div>
-          <div class="break-words text-xs leading-tight text-base-content/60" id="x-sub"></div>
-        </div>
-        <div id="x-timer" class="badge badge-lg shrink-0 gap-2 border-0 bg-base-200" role="timer" aria-label="Sisa waktu"></div>
-        ${!exam.finished && canDeferTryout(exam.pack) ? `<button id="x-defer" type="button" class="btn ui-exam-defer" onclick="App.deferTryout()">${icon('pause', 'h-4 w-4')} Tunda</button>` : ''}
-        <button id="x-fs-btn" type="button" class="btn btn-ghost btn-sm hidden shrink-0 px-2 sm:inline-flex" onclick="App.toggleFullscreen()" aria-label="Mode fokus layar penuh" title="Mode fokus layar penuh">⛶ Fokus</button>
-        <button class="btn btn-ghost btn-sm btn-square shrink-0" onclick="App.openMenu()" aria-label="Menu ujian">${icon('dots', 'h-5 w-5')}</button>
-        <button class="btn btn-primary btn-sm hidden sm:inline-flex" id="x-finish" onclick="App.finish()"></button>
-      </div>
-      <div id="x-scores" class="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-2 pb-2 sm:px-3"></div>
-    </header>
+    ${renderExamHeader(exam)}
     <main class="mx-auto grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] gap-4 px-2 pb-0 pt-3 sm:px-3 lg:grid-cols-[minmax(0,1fr)_330px] lg:py-4">
       <section id="x-q" class="card relative min-h-[calc(100dvh-7.5rem)] overflow-clip border border-base-300 bg-base-100 shadow-sm max-lg:rounded-b-none lg:min-h-0"></section>
       <aside class="hidden lg:block"><div id="x-side" class="card sticky top-28 border border-base-300 bg-base-100 shadow-sm"></div></aside>
@@ -9237,8 +9259,8 @@ function scoreSummary() {
   return out;
 }
 function chip(label, val, of, pass) {
-  return `<div class="flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1 ${pass ? 'border-success bg-success/10' : 'border-base-300 bg-base-100'}">
-    <span class="text-xs font-semibold text-base-content/60">${label}</span><b class="text-neutral">${val}</b>${of != null ? `<span class="text-xs text-base-content/50">/${of}</span>` : ''}</div>`;
+  return `<div class="ui-exam-score-chip ${pass ? 'border-success bg-success/10' : 'border-base-300 bg-base-100'}">
+    <span class="ui-exam-score-label">${label}</span><span class="ui-exam-score-value"><b class="text-neutral">${val}</b>${of != null ? `<span class="text-base-content/60">/${of}</span>` : ''}</span></div>`;
 }
 function paintScores() {
   const box = $('#x-scores'); if (!box) return;
@@ -9264,7 +9286,8 @@ function paintScores() {
   html += chip('Terjawab', ans, exam.qs.length, false);
   if (isDiag) html += chip('Tidak Tau', dkCount, exam.qs.length, false);
   box.innerHTML = html;
-  $('#x-sub').textContent = (exam.finished ? 'Mode tinjau pembahasan' : exam.pack.assessment ? 'Tes akhir · Opsi diacak' : exam.strict ? 'Mode CAT Ketat • Opsi diacak' : exam.remaining == null ? 'Tanpa batas waktu' : exam.pack.compose);
+  const sub = $('#x-sub');
+  if (sub) { sub.textContent = examHeaderSubtitle(exam, s); sub.title = sub.textContent; }
   const fin = $('#x-finish');
   if (fin) { fin.textContent = exam.finished ? 'Lihat hasil' : 'Selesai'; fin.onclick = exam.finished ? () => openResult() : () => App.finish(); }
 }
