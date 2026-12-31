@@ -64,6 +64,7 @@
     const test = Array.from({ length: 5 }, (_, i) => patterns[Math.round(i * (finalPatternCount - 1) / 4)].final);
     const sections = patterns.map(pattern => ({
       title: pattern.title,
+      workedPatternId: pattern.example.patternId,
       html: `<p>${escape(pattern.cue)}</p>${pattern.formula ? `<p><strong>Aturan</strong> ${escape(pattern.formula)}</p>` : ''}` +
         `<h3>Langkah pada contoh</h3><p>${escape(pattern.example.q).replace(/\n/g, '<br>')}</p>` +
         sequenceTableHtml(pattern.example.sequenceTable, pattern.example.horizontal) +

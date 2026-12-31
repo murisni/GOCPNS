@@ -12,6 +12,8 @@
   };
   const tiu = (id, changes) => update('TIU', id, changes);
   const twk = (id, changes) => update('TWK', id, changes);
+  for (const id of [109, 110]) update('TKP', id, { sub: 'Jejaring Kerja', materiId: 'tkp-jejaring-lengkap' });
+  update('TKP', 111, { sub: 'Sosial Budaya', materiId: 'tkp-sosbud-lengkap' });
   const deduction = { sub: 'Verbal - Silogisme', fam: 'ebook-silogisme', topicId: 'tiu-silogisme-kasus-v25' };
   const story = { sub: 'Numerik - Soal Cerita', fam: 'ebook-cerita', topicId: 'tiu-soal-cerita-kasus-v25' };
   const analysis = { sub: 'Verbal - Penalaran Analitis', fam: 'ebook-analitis', topicId: 'tiu-logika-analitis' };
@@ -116,6 +118,13 @@
   });
   // Urutan dari skor 1 ke 5. Ikat alasan ke indeks asli sebelum opsi diacak.
   const oldCases = {
+    'SKD-TKP-0029': [
+      'Menyalin pekerjaan orang lain mengabaikan mutu dan tanggung jawab atas hasil.',
+      'Menunda persiapan mempersingkat waktu yang diperlukan untuk mempelajari tugas.',
+      'Keraguan bisa disampaikan, tetapi menghindari tugas belum memberi rencana penyelesaian.',
+      'Tugas diterima. Belum ada upaya mempelajari kebutuhan pekerjaan atau mengatur waktu.',
+      'Belajar dari sumber dan ahli lalu menyusun rencana mengendalikan mutu serta tenggat.'
+    ],
     'SKD-TKP-0036': [
       'Menutup loket menghilangkan kesempatan warga untuk dilayani hari ini.',
       'Warga tidak mengetahui penyebab antrean dan tidak dapat merencanakan waktunya.',
@@ -136,6 +145,13 @@
       'Bimbingan resmi berguna, tetapi menunggu sebulan menunda kemampuan yang diperlukan sekarang.',
       'Menerapkan aplikasi pada pekerjaan sendiri memenuhi instruksi. Rekan yang kesulitan belum terbantu.',
       'Belajar dan menerapkan aplikasi membangun kemandirian. Membantu rekan mempercepat adaptasi satu unit.'
+    ],
+    'SKD-TKP-0054': [
+      'Menganggap kendala biasa menunda respons dan membiarkan warga tanpa informasi.',
+      'Pembatalan tanpa kabar merugikan warga yang sudah datang atau menunggu.',
+      'Izin penjadwalan ulang menjaga prosedur. Layanan masih bisa dipertahankan jika kendala dapat diatasi.',
+      'Upaya melayani tetap ada, tetapi warga belum mendapat kabar tentang perkiraan tiba.',
+      'Kabar segera memberi kepastian kepada warga dan bantuan perbaikan membuka peluang layanan dilanjutkan dengan aman.'
     ]
   };
   const commonCases = [
@@ -175,6 +191,11 @@
         q.pendingReview = 'pembahasan-perlu-telaah';
       }
       if (cat === 'TKP') {
+        if (q.id === 'SKD-TKP-0054') {
+          // Penjadwalan ulang melalui pimpinan lebih bertanggung jawab daripada membatalkan tanpa kabar.
+          q.scores = q.scores.map(score => score === 2 ? 3 : score === 3 ? 2 : score);
+          q.revision = 189;
+        }
         const reasons = (Object.hasOwn(oldCases, q.id) && oldCases[q.id]) || commonCases.find(([start]) => q.explanation.startsWith(start))?.[1];
         if (reasons) {
           q.reasons = q.scores.map(score => reasons[score - 1]);

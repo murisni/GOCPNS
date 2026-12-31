@@ -2,6 +2,7 @@
 const skdSummary = (() => {
   const examplesByCat = new Map();
   const studies = window.CPNSSkdCoverage.studies;
+  const hasScoreReasons = q => q.scoreContrast || [4, 5].every(score => q.reasons?.[q.scores.indexOf(score)]);
 
   function catalog(group, { skill, moduleId } = {}) {
     return Object.entries(skdStudy.syllabus).flatMap(([cat, topics]) => {
@@ -32,17 +33,14 @@ const skdSummary = (() => {
         include(step?.example, step?.cue, step?.formula);
       }
     }
+    const pools = skdPatternPools(cat);
+    if (cat === 'TKP') for (const qs of pools.values()) qs.filter(hasScoreReasons).forEach(q => include(q));
     // Dahulukan contoh buku yang sudah diberi label pola sebelum mengambil contoh dari latihan aktif.
     for (const topic of MATERI) {
       if (topic.group !== cat || kisi2026.isNonKisiTopic(topic)) continue;
       referenceLessonSteps(topic).forEach((step, i) => inlineLessonQuestions(topic, step, i).forEach(q => include(q)));
     }
-    const pools = skdPatternPools(cat);
-    for (const qs of pools.values()) {
-      if (cat === 'TKP') qs.filter(q => q.scoreContrast || [4, 5].every(score => q.reasons?.[q.scores.indexOf(score)]))
-        .forEach(q => include(q));
-      qs.forEach(q => include(q));
-    }
+    for (const qs of pools.values()) qs.forEach(q => include(q));
     examplesByCat.set(cat, selected);
     return selected;
   }

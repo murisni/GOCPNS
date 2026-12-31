@@ -3219,6 +3219,7 @@ vm.runInContext(String.raw`
 vm.runInContext(String.raw`
 (() => {
   const originalShell = shell, originalUi = {...ui}, originalHash = location.hash;
+  const previousReviews = reviews, previousWrong = wrongMap;
   let html = '';
   shell = (_, markup) => { html = markup; };
   try {
@@ -3275,6 +3276,14 @@ vm.runInContext(String.raw`
           && kisi2026.inScope(q, 'SKD_' + t.cat) && isActiveQuestion(q) && !q.measureOnly && !q.pendingReview), p.id);
         assert.equal(new Set(exercises.map(questions.key)).size, exercises.length, p.id);
         for (const v of p.variants) {
+          const forms = skdVisualLesson.variants(v, exercises);
+          assert.ok(forms.length, v.id + ' has a visual lesson and matching practice');
+          for (const { format, example, exercises: drills } of forms) {
+            assert.equal(skdPatterns.of(example.q)?.id, v.id);
+            assert.equal(skdVisualLesson.formatOf(example.q, v), format);
+            assert.ok(drills.length && drills.every(q => skdPatterns.of(q)?.id === v.id && skdVisualLesson.formatOf(q, v) === format), v.id);
+            assert.ok(drills.every(q => questions.key(q) !== questions.key(example.q)));
+          }
           assert.ok(skdSummary.workedExample(v).includes('Cara menjawab'), v.id);
           assert.ok(skdPatternLink(v).startsWith(t.href + '/pola-'), v.id);
         }
@@ -3304,10 +3313,15 @@ vm.runInContext(String.raw`
     const alias = skdPatterns.get('tiu-pola-suku-n-loncat');
     location.hash = skdPatternLink(alias); route();
     assert.equal([...html.matchAll(/data-lesson-pattern="([^"]+)"/g)][0][1], alias.id, 'Deep link opens the exact weak variant first');
+    assert.equal([...html.matchAll(/data-lesson-pattern="([^"]+)"/g)].length, 1, 'Only the selected variant is read');
     assert.equal(skdCanonicalPattern(alias.id).id, 'tiu-pola-deret-tabel-indeks-lompat');
     const q = skdSummary.examples('TIU').get(alias.id).q;
     assert.equal(materiLink(findTopicById(alias.topicId), q), skdPatternLink(alias));
+    reviews = {};
+    wrongMap = {};
     const evidence = skdCanonicalEvidence('TIU', [{date:Date.now(), skills:{TIU:{deret:[0,5,0]}}, patternResults:{TIU:[[alias.id,q.id,0]]}}]);
+    reviews = previousReviews;
+    wrongMap = previousWrong;
     assert.equal(skdFamilyEvidence(skdCanonicalPattern(alias.id), evidence).status, 'weak');
     const deret = catalog.find(t => t.cat === 'TIU' && t.skill === 'deret');
     const aliasGroup = skdCanonicalPatternGroups(deret).find(g => g.patterns.some(p => p.id === skdPrimaryPattern(alias.id)));
@@ -3360,9 +3374,34 @@ vm.runInContext(String.raw`
       assert.equal(pack.returnHash, skdPatternLink(alias));
       assert.equal(pack.noHistory, true, 'Guided practice does not inflate CAT tryout trends');
       assert.equal(pack.noSave, false, 'Practice result persists');
+      const kumulatif = skdPatterns.get('tiu-deret-jumlah-ke-suku');
+      const formatRoute = skdPatternLink(kumulatif) + '/bentuk-tabel';
+      location.hash = formatRoute; route();
+      assert.match(html, /Bentuk soal/);
+      assert.match(html, /<th scope="col">Jumlah kumulatif</);
+      assert.match(html, /Coba sendiri · 1 soal/);
+      assert.equal([...html.matchAll(/onclick="App\.answerPatternCheck\(this\)"/g)].length, 5);
+      assert.doesNotMatch(html, /Periksa jawaban/);
+      const inlineId = /data-question-id="([^"]+)"/.exec(html)[1];
+      startCanonicalPatternPractice(kumulatif.id, 'tabel', inlineId);
+      assert.ok(pack.questions.length && pack.questions.every(q => q.id !== inlineId &&
+        skdPatterns.of(q)?.id === kumulatif.id && skdVisualLesson.formatOf(q, kumulatif) === 'tabel'));
+      assert.equal(pack.returnHash, formatRoute);
+      const kisiExample = skdSummary.examples('TIU').get('tiu-pola-deret-selisih-bertingkat').q;
+      assert.match(skdVisualLesson.stepDiagram(kisiExample, skdPatterns.of(kisiExample)), /Beda kedua/);
+      assert.equal(skdPatterns.of(planQIndex().get('SKD-TKP-EB-110')).id, 'tkp-versi');
+      assert.equal(skdPatterns.of(planQIndex().get('TRIK-TIU-kali-sebelas-sembilan-1')).id, 'tiu-berhitung-operasi-dasar');
+      const tkpExample = skdSummary.examples('TKP').get('tkp-pelayanan-kebutuhan-warga').q;
+      assert.equal(tkpExample.reasons.length, 5);
+      const t = findTopicById('pola-tiu-deret');
+      const old = t.patterns[0];
+      assert.ok(t.sections[0].workedPatternId === old.example.patternId);
+      const count = rkBody(t).split('Contoh soal & cara mengerjakannya').length - 1;
+      assert.equal(count, 0, 'Rangkuman native no longer repeats the embedded example');
     } finally { startExam = previousStart; }
     console.log('Katalog SKD: 21 topik, 75 kelompok, 3 tambahan, 268 kartu/276 ID pola, semua 93 sumber, ikon, latihan, tautan dan bukti pola lolos.');
   } finally {
+    reviews = previousReviews; wrongMap = previousWrong;
     shell = originalShell; Object.assign(ui,originalUi); location.hash = originalHash;
   }
 })()

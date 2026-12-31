@@ -30,7 +30,7 @@ function escO(option, question) {
   const title = figuralTitle(svg);
   return `<img src="${svgUri(svg)}" alt="${escText(title || 'gambar pilihan')}" style="height:72px;width:auto;max-width:100%;background:#fff;border-radius:6px">`;
 }
-const escQ = q => questionText(q) + window.CPNSTiuPola.sequenceTableHtml(q.sequenceTable, q.horizontal) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="${escText(figuralTitle(q.img) || 'gambar soal')}" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
+const escQ = q => skdVisualLesson.formattedStem(q) + window.CPNSTiuPola.sequenceTableHtml(q.sequenceTable, q.horizontal) + (q.img ? `<div class="mt-3"><img src="${svgUri(q.img)}" alt="${escText(figuralTitle(q.img) || 'gambar soal')}" style="max-width:100%;height:auto;max-height:220px;background:#fff;border-radius:8px"></div>` : '');
 const fmtNum = n => Number(n).toLocaleString('id-ID');
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const pad2 = n => String(n).padStart(2, '0');
@@ -2392,7 +2392,8 @@ function route() {
     const canonical = /^topik-(TWK|TIU|TKP)-([a-z-]+)$/.exec(sub || '');
     if (canonical) {
       const patternId = /^pola-([a-z0-9-]+)$/.exec(parts[2] || '')?.[1];
-      renderSkdCanonicalTopic(canonical[1], canonical[2], patternId);
+      const format = /^bentuk-([a-z]+)$/.exec(parts[3] || '')?.[1];
+      renderSkdCanonicalTopic(canonical[1], canonical[2], patternId, format);
       window.scrollTo(0, 0);
       return;
     }
@@ -4777,7 +4778,7 @@ function skdCanonicalSourceDisclosure(ids, label = 'Materi pendalaman & sumber t
   const links = skdCanonicalSourceLinks(ids);
   return links ? `<details class="canonical-sources"><summary>${label}</summary>${links}</details>` : '';
 }
-function renderSkdCanonicalTopic(cat, skill, patternId) {
+function renderSkdCanonicalTopic(cat, skill, patternId, format) {
   const topic = skdCanonicalCatalog(cat).find(t => t.skill === skill);
   if (skill === 'tambahan') return renderSkdCanonicalExtra(cat);
   if (!topic) return renderMateri(null);
@@ -4787,30 +4788,34 @@ function renderSkdCanonicalTopic(cat, skill, patternId) {
   const back = '<a class="canonical-back" href="#/materi/skd">‹ Materi SKD</a>';
   if (selected) {
     const p = selected, s = skdFamilyEvidence(p, evidence);
+    const variant = p.variants.find(v => v.id === patternId) || p.variants[0];
     skdCanonicalRememberPattern(topic, p);
     const group = skdPatternGroup(p.id);
     const source = skdCanonicalSources();
-    const ids = new Set(p.variants.flatMap(v => [...(source.patterns.get(v.id) || []), v.topicId]));
+    const ids = new Set([variant.topicId, ...(source.patterns.get(variant.id) || [])]);
     const packKey = skdCanonicalKey(p.id);
-    const count = canonicalPatternPool(p).length;
-    const last = s.last ? `<p class="canonical-meta">Latihan terakhir: <b>${s.last.score}/${s.last.max} poin</b> · bukan skor TO</p>` : '';
-    const variantBody = v => {
-      const row = evidence.get(v.id);
-      const heading = p.variants.length > 1 ? `<div class="canonical-variant-head">${skdPatternArt(v)}<h2>${esc(v.title)}</h2></div>` : '';
-      const ex = skdSummary.examples(cat).get(v.id);
-      const rule = window.CPNSSkdCoverage?.studies[v.id]?.rule || ex?.rule || skdStudy.nextStep[skill];
-      return `<article class="canonical-lesson" data-lesson-pattern="${v.id}">${heading}
-        <h3>Konsep & cara mengenali</h3><p>${escText(rule)}</p>
-        ${row.score.count ? `<p class="canonical-meta">${skdPatternScoreLabel(cat, row.score)} pada penilaian terakhir</p>` : ''}
-        ${skdSummary.workedExample(v, { includeRule: false })}
-      </article>`;
-    };
+    const formats = skdVisualLesson.variants(variant, canonicalPatternPool(p));
+    const current = formats.find(row => row.format === format) || formats[0];
+    const quick = current?.exercises.find(q => !seenBefore(q)) || current?.exercises[0];
+    const count = Math.min(5, (current?.exercises.length || 0) - Number(Boolean(quick)));
+    const last = s.last ? `<p class="canonical-meta">Latihan terakhir keluarga pola · <b>${s.last.score}/${s.last.max} poin</b></p>` : '';
+    const row = evidence.get(variant.id);
+    const href = skdPatternLink(variant);
+    const choices = p.variants.length > 1 ? `<nav class="skd-lesson-filters" aria-label="Jenis soal">
+      <span>Jenis soal</span><div>${p.variants.map(v => `<a href="${skdPatternLink(v)}"${v.id === variant.id ? ' aria-current="page"' : ''}>${esc(v.title)}</a>`).join('')}</div>
+    </nav>` : '';
+    const forms = formats.length > 1 ? `<nav class="skd-lesson-filters" aria-label="Bentuk penyajian soal">
+      <span>Bentuk soal</span><div>${formats.map(row => `<a href="${href}/bentuk-${row.format}"${row === current ? ' aria-current="page"' : ''}>${skdVisualLesson.labels[row.format]}</a>`).join('')}</div>
+    </nav>` : '';
     shell('materi', `<div class="canonical-detail">
       <a class="canonical-back" href="${topic.href}">‹ ${esc(topic.title)}</a>
       <header class="canonical-hero"><div><small>${cat} / ${esc(topic.title)}${group ? ' / ' + esc(group.title) : ''}</small><h1>${esc(p.title)}</h1><span class="canonical-status" data-status="${s.status}">${esc(s.label)}</span></div>${skdPatternArt(p)}</header>
       ${last}${renderExamResumeCard(d => d.pack.key === packKey, 'mb-3')}
-      ${[...p.variants].sort((a,b) => Number(b.id === patternId) - Number(a.id === patternId)).map(variantBody).join('')}
-      <button type="button" class="btn btn-primary canonical-practice" ${count ? '' : 'disabled'} onclick="App.startCanonicalPatternPractice('${patternId || p.id}')">Latih pola ini · ${Math.min(5, count)} soal</button>
+      ${choices}${forms}
+      ${row.score.count ? `<p class="canonical-meta">${skdPatternScoreLabel(cat, row.score)} pada penilaian terakhir untuk jenis soal ini</p>` : ''}
+      ${current ? skdVisualLesson.worked(variant, current.example) : '<p class="canonical-lesson">Contoh dan latihan untuk jenis soal ini belum tersedia.</p>'}
+      ${quick ? skdVisualLesson.quickCheck(quick) : ''}
+      ${count > 0 ? `<button type="button" class="btn btn-primary canonical-practice" data-check-id="${escText(quick?.id)}" onclick="App.startCanonicalPatternPractice('${variant.id}', '${current.format}', this.dataset.checkId)">Latih pola ini · ${count} soal</button>` : ''}
       ${skdCanonicalSourceDisclosure(ids)}
       <a class="btn btn-outline w-full" href="${topic.href}">Pilih pola lain</a>
     </div>`);
@@ -4820,6 +4825,7 @@ function renderSkdCanonicalTopic(cat, skill, patternId) {
   shell('materi', `<div class="canonical-detail">
     ${back}
     <header class="canonical-hero"><div><small>${cat}</small><h1>${esc(topic.title)}</h1><p>${skdCanonicalPatternGroups(topic).length} kelompok · ${topic.patterns.length} pola</p></div>${skdCanonicalTopicArt(topic)}</header>
+    <p class="canonical-topic-lead">${escText(skdStudy.nextStep[skill])}</p>
     ${skdCanonicalGroupList(topic, evidence)}
     ${cat === 'TWK' && skill === 'konsensus' ? `<a class="canonical-source-link" href="${UUD_INDEX}"><span><b>Indeks Pasal UUD 1945</b><small>Bunyi resmi dan latihan per pasal</small></span><span aria-hidden="true">›</span></a>` : ''}
     ${skdCanonicalSourceDisclosure(source.topics.get(cat + ':' + skill) || [])}
@@ -4864,25 +4870,25 @@ function canonicalPatternPool(p, pools = skdPatternPools(p.cat)) {
   }
   return [...chosen.values()];
 }
-function startCanonicalPatternPractice(id) {
-  const p = skdCanonicalPattern(id);
-  if (!p) return;
+function startCanonicalPatternPractice(id, format, checkId) {
+  const variant = skdPatterns.get(id), p = skdCanonicalPattern(id);
+  if (!variant || !p) return;
   const key = skdCanonicalKey(p.id);
-  if (activeExamSummary(d => d.pack.key === key)) return App.resumeExamDraft(key);
-  const pool = canonicalPatternPool(p);
-  // Prefer untouched questions, and represent every variant of this method.
-  const qs = [], used = new Set();
-  const add = q => { const k = questions.key(q); if (!used.has(k) && qs.length < 5) { qs.push(q); used.add(k); } };
-  const sorted = [...pool].sort((a,b) => Number(seenBefore(a)) - Number(seenBefore(b)));
-  for (const v of [...p.variants].sort((a,b) => Number(b.id === id) - Number(a.id === id))) {
-    const q = sorted.find(q => skdPatterns.of(q)?.id === v.id);
-    if (q) add(q);
+  const formats = skdVisualLesson.variants(variant, canonicalPatternPool(p));
+  const current = format ? formats.find(row => row.format === format) : formats[0];
+  if (!current) return toast('Latihan untuk jenis soal ini belum tersedia.');
+  const draft = activeExamSummary(d => d.pack.key === key);
+  if (draft) {
+    if (draft.pack.lessonVariant === id && draft.pack.lessonFormat === current.format) return App.resumeExamDraft(key);
+    return toast('Masih ada draf untuk jenis soal lain. Buka kartu Lanjutkan di halaman ini untuk menyelesaikannya.');
   }
-  sorted.forEach(add);
+  const qs = current.exercises.filter(q => q.id !== checkId)
+    .sort((a,b) => Number(seenBefore(a)) - Number(seenBefore(b))).slice(0, 5);
   if (!qs.length) return toast('Latihan untuk pola ini belum tersedia.');
   startExam({ key, group: 'REVIEW', kind: 'LATIHAN', mode: 'REVIEW', adaptive: true, preserveMix: true,
-    reviewScope: 'SKD_' + p.cat, returnHash: skdPatternLink(skdPatterns.get(id) || p), noHistory: true, noSave: false, minutes: 0,
-    title: 'Latihan · ' + p.title, compose: qs.length + ' soal pola terkait', questions: qs }, { instant: true });
+    reviewScope: 'SKD_' + p.cat, returnHash: skdPatternLink(variant) + (format ? '/bentuk-' + format : ''),
+    lessonVariant: id, lessonFormat: current.format, noHistory: true, noSave: false, minutes: 0,
+    title: 'Latihan · ' + variant.title, compose: qs.length + ' soal · ' + skdVisualLesson.labels[current.format], questions: qs }, { instant: true });
 }
 
 function renderMateri(id, patternId) {
@@ -5456,7 +5462,9 @@ function activeLessonResume(topicId = null) {
   return { ...d, t, step: st, totalSteps: lessonSteps(t).length };
 }
 function referenceLessonSteps(t) {
-  const steps = (t.sections || []).map(s => ({ kind: 'sec', title: s.title, html: s.html || s.body || '', quiz: s.quiz, fam: s.fam }));
+  const steps = (t.sections || []).map(s => ({
+    kind: 'sec', title: s.title, html: s.html || s.body || '', quiz: s.quiz, fam: s.fam, workedPatternId: s.workedPatternId
+  }));
   if ((t.tips || []).length) steps.push({ kind: 'tips', title: 'Cara Menjawab Cepat', tips: t.tips, quiz: t.tipsQuiz });
   return steps;
 }
@@ -6468,11 +6476,15 @@ function lessonPaintBook(el, L) {
   const turn = L.bookDirection;
   L.bookDirection = 0;
   const note = st.kind === 'patterns' ? window.CPNSBankCuration.studyNotes[L.t.id] : null;
+  const generatedExample = st.workedPatternId && L.t.patterns?.find(p => p.example.patternId === st.workedPatternId);
   const content = st.kind === 'patterns'
     ? `<ul class="lx-book-patterns">${L.steps.slice(1).map(step =>
-      `<li><b>${esc(MateriVisual.clean(step.title))}</b><p>${quantitativeText(step.cue, L.t.group)}</p></li>`).join('')}
+      `<li><b>${esc(MateriVisual.clean(step.title))}</b>${L.t.patterns ? '' : `<p>${quantitativeText(step.cue, L.t.group)}</p>`}</li>`).join('')}
         ${note ? `<li><b>${esc(note[0])}</b><p>${quantitativeText(note[1], L.t.group)}</p></li>` : ''}</ul>`
-    : lessonChapterContent(L.t, st);
+    : generatedExample && !L.previewBook
+      ? `<div class="materi-body"><p>${quantitativeText(generatedExample.cue, L.t.group)}</p>
+          ${generatedExample.formula ? `<p><b>Rumus</b> ${quantitativeText(generatedExample.formula, L.t.group)}</p>` : ''}</div>`
+      : lessonChapterContent(L.t, st);
   const readOn = isRkRead(L.t.id, st.title);
   el.classList.add('lx-book-open');
   el.setAttribute('aria-labelledby', 'lx-book-topic');
@@ -6526,7 +6538,8 @@ function rkBody(t, reserved = new Set(reservedFinalKeys())) {
     const content = sharedHistory
       ? `<div class="materi-body"><p><button type="button" class="btn btn-outline btn-sm" onclick="App.rangkumanGoTopic('twk-sejarah-tanggal')">Buka materi Tonggak Sejarah</button></p></div>`
       : lessonChapterContent(t, st);
-    const examples = t.patterns ? [t.patterns[i]?.example] : sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
+    const examples = t.patterns ? (st.workedPatternId ? [] : [t.patterns[i]?.example])
+      : sharedHistory ? [] : core ? inlineLessonQuestions(t, st, i) : plan[i] || [];
     const qs = examples.filter(q => q && q.options && q.options.length && !reserved.has(questions.key(q)));
     const ex = qs.length ? `<div class="rk-ex"><div class="rk-ex-h">Contoh soal & cara mengerjakannya</div>${qs.map((q, n) => rkQuestion(q, n + 1, false, Boolean(t.patterns && q.category === 'TKP'))).join('')}</div>` : '';
     const readOn = isRkRead(t.id, st.title);
@@ -9021,6 +9034,10 @@ function restoreExamFromDraft(opts = {}) {
     } else if (base) {
       q = restoreQuestionOptions(base, item);
     }
+    if (q && d.pack.lessonVariant) {
+      const pattern = skdPatterns.of(q);
+      if (pattern?.id !== d.pack.lessonVariant || skdVisualLesson.formatOf(q, pattern) !== d.pack.lessonFormat) return;
+    }
     if (q && !(d.pack.skbBucket === 'SKB_AUDITOR' && !d.pack.psiAuditor &&
       /^Psikotes|^Wawancara/.test(q.sub) && d.pack.mode === 'SKB')) {
       keepIndices.push(i);
@@ -9275,7 +9292,7 @@ function questionHint(q, group, inExam = false, cue = '', reveal = false, patter
       ${example || figure ? `<div class="ui-hint-example">
           <span class="ui-hint-label">${matchedPattern || paired ? 'Contoh lain dengan pola yang sama' : 'Contoh lain untuk melatih cara berpikir'}</span>
           ${figure ? `<figure class="study-figural">${figure}</figure>` : ''}
-          <p class="whitespace-pre-line">${quantitativeText(example, category)}</p>
+          <div class="whitespace-pre-line">${skdVisualLesson.formattedStem({ q: example, category })}</div>
           ${window.CPNSTiuPola.sequenceTableHtml(sequenceTable, horizontal)}
           ${steps.length ? `<ol>${steps.map(step => `<li>${quantitativeText(step, category)}</li>`).join('')}</ol>` : ''}
         </div>` : ''}
@@ -11803,6 +11820,8 @@ const App = {
   startWeakness,
   startPatternPractice,
   startCanonicalPatternPractice,
+  observePatternQuestion: skdVisualLesson.observe,
+  answerPatternCheck: skdVisualLesson.answer,
   printWeakPatterns,
   startPatternRecheck,
   async restartExam(skipAsk) {

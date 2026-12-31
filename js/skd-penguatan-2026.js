@@ -204,7 +204,7 @@
     return nitem('Barisan aritmetika berawal '+a+', beda '+d+'. Hitung jumlah '+n+' suku pertama.',x,
       ['Suku terakhir = '+a+' + '+(n-1)+' × '+d+' = '+last+'.','S = '+n+' × ('+a+' + '+last+') ÷ 2 = '+x+'.']);
   });
-  study('tiu-deret-jumlah-ke-suku','Bila diketahui rumus jumlah, suku ke-n adalah selisih dua jumlah kumulatif.',i=>{
+  function cumulativeToTerm(i) {
     const a = 2 + i, b = 7 + i, n = 8 + i;
     const form = i % 3;
     const sum = k => form === 0 ? a*k*k+b*k : form === 1 ? k*k*k+b*k : a*k*(k+1)/2;
@@ -215,7 +215,10 @@
     const x = sum(n) - sum(n-1);
     return nitem(cue+'\nBerapakah nilai suku ke-'+n+'?', x,
       ['Uₙ = Sₙ − Sₙ₋₁.', 'Jumlah sampai suku ke-'+n+' adalah '+sum(n)+'; jumlah sebelumnya '+sum(n-1)+'. Selisihnya '+x+'.']);
-  });
+  }
+  const cumulativePattern = 'tiu-deret-jumlah-ke-suku';
+  study(cumulativePattern, 'Jika diketahui jumlah kumulatif, suku ke-n adalah selisih dua jumlah berurutan.', cumulativeToTerm);
+  for (const i of [8, 11, 14, 17, 20]) bank.TIU.push(question(cumulativePattern, i, cumulativeToTerm(i)));
   study('tiu-deret-rumus-indeks','Substitusi indeks ke rumus sebelum operasi lain; bedakan nilai suku dan jumlah.',i=>{
     const a=3+i,b=2+i,n=6+i,x=a*n*n-b*n+1;
     return nitem('Uₙ = '+a+'n² − '+b+'n + 1. Berapakah U'+n+'?',x,
@@ -525,8 +528,8 @@
   // Rubrik latihan. Alasan disimpan bersama isi opsi sebelum rotasi.
   function tkp(id, rule, rows) {
     study(id, rule, i => {
-      const [q, best, fourth, third, second, first, why] = rows[i];
-      const close = scoreFour[id][i];
+      const [q, best, fourth, third, second, first, why, fourthReason] = rows[i];
+      const close = fourthReason || scoreFour[id]?.[i];
       if (!close) throw Error('Pembeda TKP belum diisi: ' + id + '/' + i);
       return {
         ...answers(q, best, [fourth, third, second, first], 'Skor 5 — ' + why, 'Skor 4 — ' + close),
@@ -534,6 +537,56 @@
       };
     }, rows.length);
   }
+  tkp('tkp-profesionalisme-pengembangan', 'Tentukan keterampilan yang masih kurang, pelajari acuannya, lalu minta peninjauan sebelum hasil dipakai.', [
+    ['Anda pertama kali bertugas memeriksa lampiran kontrak. Rekan berpengalaman bisa meninjau dua berkas hari ini sebelum hasil dikirim. Bagaimana Anda belajar sambil menjaga mutu?',
+      'Pelajari pedoman, uji daftar periksa pada dua berkas, lalu minta peninjauan.',
+      'Baca pedoman, terapkan daftar periksa mandiri, dan serahkan hasil tepat waktu.',
+      'Gunakan contoh berkas lama dan beri tanda pada bagian yang terasa sulit.',
+      'Minta rekan menangani seluruh berkas selama Anda mengamati dari samping.',
+      'Ikuti susunan berkas lama dan anggap syarat yang tampak sama tetap berlaku.',
+      'Latihan terarah dan tinjauan pada sampel membantu menemukan kekeliruan sebelum hasil dikirim.',
+      'Acuan sudah dipakai. Kesalahan dalam penerapan daftar periksa belum diuji oleh rekan berpengalaman.'],
+    ['Catatan peninjauan menyebut simpulan laporan Anda sulit ditelusuri ke buktinya. Anda punya satu hari untuk memperbaiki laporan dan peninjau tersedia kembali sore ini.',
+      'Pilih simpulan utama, hubungkan dengan bukti, dan minta peninjau menguji keterlacakannya.',
+      'Tambahkan rujukan bukti pada simpulan yang ditandai dan kirim versi revisi.',
+      'Perpanjang bagian uraian agar pembaca memiliki lebih banyak konteks umum.',
+      'Tambahkan daftar dokumen di akhir tanpa menunjukkan simpulan yang didukung.',
+      'Ganti format halaman agar perhatian pembaca beralih dari catatan peninjauan.',
+      'Umpan balik diterjemahkan ke perubahan konkret dan diuji kembali sebelum laporan dipakai.',
+      'Rujukan ditambahkan, tetapi belum diperiksa apakah pembaca dapat menelusuri hubungan bukti dan simpulan.'],
+    ['Anda belajar memakai alat analisis baru. Hasil percobaan berbeda dari perhitungan manual. Atasan mengizinkan uji dengan data latihan sebelum hasil dipakai dalam rapat.',
+      'Cari sumber selisih pada data latihan dan minta rekan memeriksa pengaturan yang dipakai.',
+      'Ulangi perhitungan manual dan tunda memakai hasil alat sampai selisih dipahami.',
+      'Ganti hasil alat dengan angka manual dan lanjutkan tanpa menelusuri selisih.',
+      'Gunakan contoh bawaan alat pada laporan agar format analisis tetap seragam.',
+      'Rata-ratakan kedua hasil untuk mengurangi selisih sebelum rapat berlangsung.',
+      'Penyebab diuji secara aman dan pengaturan yang dipelajari diperiksa sebelum keluaran digunakan.',
+      'Risiko penggunaan hasil dikendalikan, tetapi belum ada langkah belajar untuk menemukan atau memeriksa penyebab selisih.'],
+    ['Pelatihan menunjukkan cara baru menyunting daftar layanan. Anda ingin memastikan tim benar-benar menguasainya sebelum memperbarui dokumen bersama.',
+      'Latih contoh singkat, periksa hasil dengan kriteria bersama, lalu terapkan pada satu dokumen.',
+      'Bagikan panduan dan minta tiap anggota mencoba menyunting satu contoh sederhana.',
+      'Presentasikan kembali langkah pelatihan tanpa memeriksa hasil penerapan anggota.',
+      'Minta anggota yang paling mahir memperbarui semua dokumen tanpa pendampingan.',
+      'Terapkan perubahan pada semua dokumen supaya anggota belajar lewat koreksi nanti.',
+      'Tim berlatih, memperoleh umpan balik berdasarkan kriteria, dan menguji kemampuan pada skala kecil.',
+      'Latihan tersedia, tetapi tidak ada pemeriksaan bersama untuk mengetahui apakah hasilnya sudah memenuhi standar.'],
+    ['Setelah memperbaiki dua naskah, mentor mengatakan Anda masih melewatkan pemeriksaan sumber. Besok Anda mendapat satu naskah baru dengan tenggat pendek.',
+      'Masukkan pemeriksaan sumber ke daftar periksa dan minta mentor meninjau bagian berisiko.',
+      'Buat daftar periksa sumber dan jalankan secara mandiri saat menyunting naskah baru.',
+      'Fokus memperbaiki ejaan karena masalah sumber memerlukan waktu lebih lama.',
+      'Tanyakan cara kerja mentor tanpa menyediakan waktu untuk memeriksa naskah.',
+      'Gunakan sumber dari naskah lama agar proses pengecekan besok lebih cepat.',
+      'Masukan dipakai untuk memperbaiki proses kerja dan tinjauan diarahkan pada risiko yang berulang.',
+      'Daftar periksa membantu, tetapi bagian yang sering terlewat belum diuji dengan peninjauan terarah.'],
+    ['Saat mencoba prosedur baru, Anda dapat menyelesaikan satu kasus sederhana. Kasus pertama besok punya syarat tambahan. Waktu untuk simulasi lanjutan masih tersedia.',
+      'Simulasikan syarat tambahan, catat langkahnya, dan minta cek sebelum menangani kasus besok.',
+      'Pelajari panduan bagian syarat tambahan dan susun catatan sebelum mulai bekerja.',
+      'Ulangi kasus sederhana sampai langkahnya hafal dan gunakan urutan yang sama besok.',
+      'Tunggu kasus besok muncul sebelum memperkirakan dukungan yang mungkin diperlukan.',
+      'Langsung terapkan hasil latihan pertama pada semua kasus dengan syarat berbeda.',
+      'Simulasi memeriksa apakah pengetahuan dapat diterapkan pada kondisi baru sebelum hasil berdampak pada pekerjaan.',
+      'Persiapan dilakukan, tetapi penerapan syarat tambahan belum dicoba dan dikoreksi.']
+  ]);
   tkp('tkp-profesionalisme-kendali-diri','Jeda sebelum bereaksi; tetap profesional, akui fakta, pulihkan mutu pekerjaan, dan gunakan bantuan bila perlu.',[
     ['Dalam rapat atasan mengkritik laporan Anda dengan nada keras. Sebagian kritik benar, sebagian perlu klarifikasi. Apa respons Anda?','Tenangkan diri, catat kritik, klarifikasi fakta dengan sopan, dan susun koreksi.','Terima masukan, lalu periksa laporan kembali setelah rapat.','Diam selama rapat dan hanya memperbaiki bagian yang jelas salah.','Hindari semua komunikasi dengan atasan hingga suasana berubah.','Balas kritik di depan peserta dengan nada yang sama kerasnya.','Mengelola emosi sekaligus menguji fakta dan memperbaiki hasil.'],
     ['Dua rekan berbeda pendapat tajam dan menyalahkan Anda atas keterlambatan. Tenggat tinggal satu jam. Anda…','Redakan ketegangan, cek fakta pembagian tugas, sepakati langkah pemulihan segera.','Ajak kedua rekan berdiskusi tenang setelah pekerjaan selesai.','Fokus menyelesaikan tugas sendiri tanpa membahas hambatan bersama.','Alihkan semua koordinasi ke rekan lain tanpa penjelasan.','Balas tuduhan dengan menyalahkan salah satu rekan di grup.','Mencegah konflik mengganggu target dan tetap mencari solusi berbukti.'],

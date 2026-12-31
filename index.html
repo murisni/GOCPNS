@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=93">
   <link rel="stylesheet" href="css/app.css?v=184">
   <link rel="stylesheet" href="css/profile.css?v=178">
-  <link rel="stylesheet" href="css/study-ui.css?v=188">
+  <link rel="stylesheet" href="css/study-ui.css?v=190">
   <link rel="stylesheet" href="css/rangkuman.css?v=185">
   <link rel="stylesheet" href="css/materi-visual.css?v=154">
 </head>
@@ -203,7 +203,7 @@
   <script src="db/skd/db_skd_cadangan_2026.js?v=160"></script>
   <script src="db/skb/db_skb_auditor_cadangan_2026.js?v=160"></script>
   <script src="db/skd/patch-skd-tkp-quality.js?v=140"></script>
-  <script src="js/materi-tiu-pola.js?v=180"></script>
+  <script src="js/materi-tiu-pola.js?v=189"></script>
   <script src="js/pola-tiu-verbal.js?v=180"></script>
   <script src="js/pola-tiu-numerik.js?v=180"></script>
   <script src="js/pola-tiu-kotak.js?v=180"></script>
@@ -229,22 +229,23 @@
   <script src="db/skd/twk-penguatan.js?v=174"></script>
   <script src="js/materi-twk-terapan.js?v=174"></script>
   <script src="db/skd/kasus-prioritas.js?v=147"></script>
-  <script src="db/skd/revisi-skd.js?v=147"></script>
+  <script src="db/skd/revisi-skd.js?v=189"></script>
   <script src="js/skd-study.js?v=185"></script>
   <script src="js/materi-visual.js?v=174"></script>
-  <script src="js/skd-pattern-assignments.js?v=183"></script>
+  <script src="js/skd-pattern-assignments.js?v=189"></script>
   <script src="js/skd-patterns.js?v=181"></script>
-  <script src="js/skd-penguatan-2026.js?v=181"></script>
+  <script src="js/skd-penguatan-2026.js?v=189"></script>
   <script src="js/tiu-visual.js?v=180"></script>
   <script src="js/skd-coverage-packs.js?v=182"></script>
   <script src="js/skd-tryout-rotation.js?v=183"></script>
   <script src="db/skd/db_skd_tes_ukur_twk.js?v=185"></script>
   <script src="db/skd/db_skd_tes_ukur_tiu.js?v=185"></script>
   <script src="db/skd/db_skd_tes_ukur_tkp.js?v=185"></script>
-  <script src="js/rangkuman-pola-skd.js?v=187"></script>
+  <script src="js/rangkuman-pola-skd.js?v=189"></script>
   <script src="js/skd-tes-ukur.js?v=185"></script>
   <script src="js/materi-pattern-icons.js?v=187"></script>
-  <script src="js/app.js?v=188"></script>
+  <script src="js/materi-visual-pola.js?v=190"></script>
+  <script src="js/app.js?v=189"></script>
   <script src="js/kemen_suite.js?v=161"></script>
   <script src="js/notif_v37.js?v=148"></script>
 
@@ -298,7 +299,7 @@
       dlg.addEventListener('close', function () { tunda(3); });   // ditutup lewat tombol/latar -> jangan muncul lagi 3 hari
       window.addEventListener('appinstalled', function () { evt = null; btn.hidden = true; if (dlg.open) dlg.close(); });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=188').catch(function () {}); });
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=190').catch(function () {}); });
       }
     })();
   </script>

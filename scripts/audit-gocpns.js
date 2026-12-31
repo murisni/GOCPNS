@@ -119,6 +119,51 @@ function inspect(q, bucket) {
 }
 
 const summary = { active: app.bankTotal(), buckets: {}, review };
+summary.materials = vm.runInContext(String.raw`
+(() => {
+  const active = MATERI.filter(t => !kisi2026.isNonKisiTopic(t));
+  const sourceIndex = skdCanonicalSources();
+  const linked = new Set([...sourceIndex.topics.values()].flatMap(ids => [...ids]));
+  const official = active.filter(t => t.group !== 'SKB');
+  const books = active.filter(t => t.group === 'SKB');
+  const topics = skdCanonicalCatalog();
+  const missing = [], contrasts = [], duplicates = [];
+  let complete = 0, offerings = 0;
+  for (const cat of ['TWK', 'TIU', 'TKP']) {
+    const pools = skdPatternPools(cat);
+    for (const family of topics.filter(t => t.cat === cat).flatMap(t => t.patterns)) {
+      const pool = canonicalPatternPool(family, pools);
+      for (const v of family.variants) {
+        const forms = skdVisualLesson.variants(v, pool);
+        if (!forms.length || forms.some(({ format, example, exercises }) => {
+          const all = [example.q, ...exercises];
+          return !example.rule || !exercises.length || new Set(all.map(questions.key)).size !== all.length ||
+            all.some(q => !q.explanation || !isActiveQuestion(q) || !questions.valid(q) ||
+              skdPatterns.of(q)?.id !== v.id || skdVisualLesson.formatOf(q, v) !== format ||
+              !planQIndex().has(questions.resolve(q.id)));
+        })) missing.push(v.id);
+        else complete++;
+        offerings += forms.length;
+        if (cat === 'TKP' && forms.some(({ example: { q } }) =>
+          skdStudy.feedback(q, q.ans).comparison.includes('belum tersedia lengkap'))) contrasts.push(v.id);
+      }
+    }
+  }
+  for (const t of active) {
+    const keys = new Set();
+    for (const step of referenceLessonSteps(t)) {
+      const key = String(step.html || step.tips?.join(' ') || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (key && keys.has(key)) duplicates.push({ id: t.id, chapter: step.title });
+      keys.add(key);
+    }
+  }
+  return { topics: topics.length, groups: topics.flatMap(t => skdCanonicalPatternGroups(t)).length,
+    complete, offerings, missing, contrasts, duplicates,
+    skdModules: official.length, unlinked: official.filter(t => !linked.has(t.id)).map(t => t.id),
+    skbModules: books.length,
+    emptyModules: active.filter(t => !referenceLessonSteps(t).some(st => st.html?.trim() || st.tips?.length)).map(t => t.id) };
+})()
+`, ctx, { filename: 'audit-materi-pola' });
 for (const bucket of [...skd, 'SKB_AUDITOR', 'PSIKOTES_AUDITOR']) {
   const active = app.activeBank(bucket);
   const candidates = skd.includes(bucket) ? app.interleaveTryoutPool(bucket) : active;
@@ -303,6 +348,9 @@ summary.flagged = rows.length;
 summary.orderTests = orderTests;
 function report() {
   if (process.argv.includes('--check')) {
+    for (const name of ['missing', 'contrasts', 'duplicates', 'unlinked', 'emptyModules']) {
+      assert.deepEqual(Array.from(summary.materials[name]), [], 'Materi SKD/SKB · ' + name);
+    }
     for (const [bucket, stats] of Object.entries(summary.buckets)) {
       assert.equal(stats.structuralErrors, 0, bucket);
     }

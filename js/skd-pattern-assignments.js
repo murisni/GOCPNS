@@ -59,12 +59,7 @@ window.SKDOldPatternAssignments = [
   ["tiu-berhitung-geometri", "TIU", "berhitung", "Luas, keliling, dan volume dari ukuran bangun", "pola-tiu-berhitung", null, `
     ~EB-198 ~EB-199 ~EB-200 ~EB-202 ~EB-207 ~NEW-G01 ~NEW-G02 ~X3801 ~X3802 ~X3803 ~X3804 ~X3805 ~X3806 ~X3807
     ~X3808 ~X3809 ~X3810 ~X3811 ~X3812 ~X3813 ~X3814 ~X3815 ~X3816 ~X3817 ~X3818 ~X3819 ~X3820 ~X3821 ~X3822
-    ~X3823 ~X3824 ~X3825 ~X3826 ~X3827 ~X3828 ~X3829 ~X3830 ~X3831 ~X3832 ~X5902 TRIK-TIU-kali-sebelas-sembilan-1
-    TRIK-TIU-kali-sebelas-sembilan-10 TRIK-TIU-kali-sebelas-sembilan-11 TRIK-TIU-kali-sebelas-sembilan-12
-    TRIK-TIU-kali-sebelas-sembilan-13 TRIK-TIU-kali-sebelas-sembilan-14 TRIK-TIU-kali-sebelas-sembilan-15
-    TRIK-TIU-kali-sebelas-sembilan-16 TRIK-TIU-kali-sebelas-sembilan-2 TRIK-TIU-kali-sebelas-sembilan-3
-    TRIK-TIU-kali-sebelas-sembilan-4 TRIK-TIU-kali-sebelas-sembilan-5 TRIK-TIU-kali-sebelas-sembilan-6
-    TRIK-TIU-kali-sebelas-sembilan-7 TRIK-TIU-kali-sebelas-sembilan-8 TRIK-TIU-kali-sebelas-sembilan-9
+    ~X3823 ~X3824 ~X3825 ~X3826 ~X3827 ~X3828 ~X3829 ~X3830 ~X3831 ~X3832 ~X5902
   `],
   ["tiu-berhitung-operasi-dasar", "TIU", "berhitung", "Urutan operasi dan pengelompokan bilangan", "pola-tiu-berhitung", null, `
     ~EB-114 ~EB-119 ~EB-120 ~EB-121 ~EB-122 ~EB-123 ~EB-124 ~EB-125 ~EB-168 ~EB-170 ~EB-172 ~EB-179 ~EB-194
@@ -94,6 +89,7 @@ window.SKDOldPatternAssignments = [
     TRIK-TIU-titik-tengah-13 TRIK-TIU-titik-tengah-14 TRIK-TIU-titik-tengah-15 TRIK-TIU-titik-tengah-16
     TRIK-TIU-titik-tengah-2 TRIK-TIU-titik-tengah-3 TRIK-TIU-titik-tengah-4 TRIK-TIU-titik-tengah-5
     TRIK-TIU-titik-tengah-6 TRIK-TIU-titik-tengah-7 TRIK-TIU-titik-tengah-8 TRIK-TIU-titik-tengah-9
+    TRIK-TIU-kali-sebelas-sembilan-1 TRIK-TIU-kali-sebelas-sembilan-10 TRIK-TIU-kali-sebelas-sembilan-11 TRIK-TIU-kali-sebelas-sembilan-12 TRIK-TIU-kali-sebelas-sembilan-13 TRIK-TIU-kali-sebelas-sembilan-14 TRIK-TIU-kali-sebelas-sembilan-15 TRIK-TIU-kali-sebelas-sembilan-16 TRIK-TIU-kali-sebelas-sembilan-2 TRIK-TIU-kali-sebelas-sembilan-3 TRIK-TIU-kali-sebelas-sembilan-4 TRIK-TIU-kali-sebelas-sembilan-5 TRIK-TIU-kali-sebelas-sembilan-6 TRIK-TIU-kali-sebelas-sembilan-7 TRIK-TIU-kali-sebelas-sembilan-8 TRIK-TIU-kali-sebelas-sembilan-9
   `],
   ["tiu-berhitung-persamaan", "TIU", "berhitung", "Substitusi dan penyelesaian persamaan", "pola-tiu-berhitung", null, `
     ~0016 ~EB-184 ~EB-187 ~EB-190 ~EB-193 ~EB-196 ~EB-203 ~EB-95 ~HC04 ~X5609 ~X5905 ~X8068
@@ -641,6 +637,7 @@ window.SKDOldPatternAssignments = [
   ["tkp-benturan", `
     ~0027 ~EB-136 ~EB-171 ~EB-233 ~EB-301 ~EB-314 ~EB-340 ~EB-368 ~EB-411 ~EB-506 ~EB-519 ~EB-595 ~EB-660 ~EB-679
     ~EB-760 ~EB-763 tkp-hots-mutasi-baru-08
+    ~EB-155
   `],
   ["tkp-ejekan", `
     ~CAD26-018 ~K26-SB11 ~K26-SB18 ~K26-SB20 ~K26-SB21 ~K26-SB22 ~K26-SB23 ~X6906 ~X7409 ~X7555 ~X8042 ~X8047
@@ -649,6 +646,7 @@ window.SKDOldPatternAssignments = [
   ["tkp-forum", `
     EBOOK-MATERI-EBOOK-2026-TKP-SOSBUD-Q5 ~0013 ~0015 ~EB-101 ~EB-SOS-2 ~EB-SOS-8 ~K26-SB01 ~K26-SB02 ~K26-SB07
     ~X6607 ~X6608 ~X7557 ~X8040 akurat-2026-tkp-sosbud-2026-12-penalaran-1-latihan tkp-hots-adat-vs-sop-06
+    ~EB-111
   `],
   ["tkp-ganda", `
     ~X7559
@@ -697,6 +695,7 @@ window.SKDOldPatternAssignments = [
     ~X6606 ~X7401 ~X7503 ~X7508 ~X7554 ~X8025 ~X8027 ~X8029 ~X8030 ~X8033
     akurat-2026-tkp-jejaring-2026-12-buku-2-contoh akurat-2026-tkp-jejaring-2026-12-penalaran-1-latihan
     akurat-2026-tkp-jejaring-2026-12-penalaran-3-latihan
+    ~EB-109
   `],
   ["tkp-nama", `
     EBOOK-MATERI-EBOOK-2026-TKP-SOSBUD-Q2 ~EB-173 ~EB-SOS-23 ~EB-SOS-4
@@ -710,7 +709,7 @@ window.SKDOldPatternAssignments = [
   ["tkp-pelayanan-kebutuhan-warga", "TKP", "pelayanan", "Menjelaskan layanan dan menuntaskan kebutuhan warga", "tkp-pelayanan-lengkap", null, `
     EBOOK-MATERI-EBOOK-2026-TKP-PELAYANAN-Q2 EBOOK-MATERI-EBOOK-2026-TKP-PELAYANAN-Q3
     EBOOK-MATERI-EBOOK-SKD-2026-Q1 INTI-tkp-pelayanan-lengkap-adil INTI-tkp-ultra-hots-v60-krisis ~0054 ~0126
-    ~EB-109 ~EB-110 ~EB-111 ~EB-122 ~EB-131 ~EB-140 ~EB-145 ~EB-146 ~EB-149 ~EB-162 ~EB-163 ~EB-186 ~EB-203
+ ~EB-122 ~EB-131 ~EB-140 ~EB-145 ~EB-146 ~EB-149 ~EB-162 ~EB-163 ~EB-186 ~EB-203
     ~EB-204 ~EB-209 ~EB-216 ~EB-234 ~EB-259 ~EB-273 ~EB-274 ~EB-285 ~EB-295 ~EB-296 ~EB-297 ~EB-317 ~EB-351
     ~EB-388 ~EB-576 ~EB-584 ~EB-587 ~EB-588 ~EB-589 ~EB-590 ~EB-591 ~EB-593 ~EB-594 ~EB-596 ~EB-601 ~EB-602
     ~EB-603 ~EB-607 ~EB-608 ~EB-621 ~EB-624 ~EB-674 ~EB-710 ~EB-726 ~EB-751 ~EB-795 ~EB-805 ~EB-811 ~EB-812
@@ -746,10 +745,11 @@ window.SKDOldPatternAssignments = [
   `],
   ["tkp-profesionalisme-kerahasiaan", "TKP", "profesionalisme", "Menjaga kerahasiaan sebelum informasi boleh dibagikan", "tkp-profesional-lengkap", null, `
     ~EB-420 ~EB-492 ~X7534 ~X8079
+    ~EB-156
   `],
   ["tkp-profesionalisme-pengembangan", "TKP", "profesionalisme", "Belajar, menerima umpan balik, dan menjaga mutu kerja", "tkp-profesional-lengkap", null, `
     EBOOK-MATERI-EBOOK-2026-TKP-PROFESIONAL-Q3 EBOOK-MATERI-EBOOK-2026-TKP-PROFESIONAL-Q4 ~0029 ~EB-138 ~EB-148
-    ~EB-155 ~EB-156 ~EB-168 ~EB-169 ~EB-175 ~EB-180 ~EB-181 ~EB-182 ~EB-185 ~EB-187 ~EB-191 ~EB-195 ~EB-197
+ ~EB-168 ~EB-169 ~EB-175 ~EB-180 ~EB-181 ~EB-182 ~EB-185 ~EB-187 ~EB-191 ~EB-195 ~EB-197
     ~EB-198 ~EB-199 ~EB-201 ~EB-205 ~EB-213 ~EB-218 ~EB-219 ~EB-229 ~EB-237 ~EB-264 ~EB-272 ~EB-278 ~EB-288
     ~EB-289 ~EB-290 ~EB-294 ~EB-302 ~EB-304 ~EB-305 ~EB-315 ~EB-325 ~EB-327 ~EB-329 ~EB-330 ~EB-333 ~EB-335
     ~EB-338 ~EB-346 ~EB-347 ~EB-349 ~EB-350 ~EB-360 ~EB-369 ~EB-377 ~EB-381 ~EB-382 ~EB-387 ~EB-392 ~EB-395
@@ -854,6 +854,7 @@ window.SKDOldPatternAssignments = [
   `],
   ["tkp-versi", `
     ~CAD26-013 ~X6604 ~X7501
+    ~EB-110
   `],
   ["tkp-waktu", `
     EBOOK-POLA-EBOOK-2026-TKP-SOSBUD-3-QZ ~0014 ~0017 ~0284 ~CAD26-016 ~EB-134 ~EB-158 ~EB-436 ~EB-792 ~EB-SOS-11

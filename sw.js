@@ -1,7 +1,7 @@
 /* Service worker GOCPNS — agar bisa dipasang & dibuka offline.
    Strategi: jaringan dulu (selalu dapat versi terbaru), cadangan dari cache saat offline.
    Naikkan VERSI jika menambah/mengganti file agar cache lama dibersihkan. */
-const VERSI = 'cat-cpns-v188';
+const VERSI = 'cat-cpns-v190';
 const INTI = [
   './js/skd-pattern-assignments.js',
   './js/skd-patterns.js', './js/pola-tiu-kotak.js', './js/skd-penguatan-2026.js', './js/skd-coverage-packs.js', './js/skd-tryout-rotation.js',
@@ -46,7 +46,7 @@ const INTI = [
   './css/rangkuman.css', './js/rangkuman-data-twk.js', './js/rangkuman-data-tiu.js', './js/rangkuman-data-tkp.js',
   './js/rangkuman-posters-lib.js', './js/rangkuman-posters-tiu.js', './js/rangkuman-posters-twk.js', './js/rangkuman-posters-tkp.js',
   './js/rangkuman-visual.js',
-  './js/rangkuman-pola-skd.js', './js/materi-pattern-icons.js', './js/skd-tes-ukur.js',
+  './js/rangkuman-pola-skd.js', './js/materi-pattern-icons.js', './js/materi-visual-pola.js', './js/skd-tes-ukur.js',
   './db/skd/db_skd_tes_ukur_twk.js', './db/skd/db_skd_tes_ukur_tiu.js', './db/skd/db_skd_tes_ukur_tkp.js',
   './img/rangkuman/banner-deret.jpg', './img/rangkuman/banner-tiu.jpg', './img/rangkuman/banner-twk.jpg', './img/rangkuman/banner-tkp.jpg'
 ];
