@@ -217,6 +217,11 @@
           strict: !!item.strict, policy: item.policy === 'no-live-score-v125' ? item.policy : '',
           novel: Number.isFinite(item.novel) ? item.novel : 0 };
         if (typeof item.packKey === 'string' && item.packKey.length < 160) entry.packKey = item.packKey;
+        if (item.timeExpired === true) entry.timeExpired = true;
+        if (item.group === 'SKD_FULL' && item.max === 550 && window.CPNSProgress.days.includes(item.measureDay) &&
+            /^UKUR-\d+-(1|15|30)$/.test(entry.packKey || '') && entry.packKey.endsWith('-' + item.measureDay)) {
+          entry.measureDay = item.measureDay;
+        }
         if (item.planningDiagnostic === true && item.group === 'SKD_FULL' && entry.packKey?.startsWith('PLAN-')) entry.planningDiagnostic = true;
         if (item.blindSkd === true && item.group === 'SKD_FULL' && /^TES-UKUR-SKD-\d{4}-\d+$/.test(entry.packKey || '')) entry.blindSkd = true;
         if (typeof item.patternRecheck === 'string' && /^[a-z0-9-]{1,100}$/.test(item.patternRecheck) &&
@@ -267,6 +272,8 @@
         const prevEntry = sessions.get(item.id);
         const winner = !prevEntry || sessionRichness(entry) >= sessionRichness(prevEntry) ? entry : prevEntry;
         if (prevEntry?.planningDiagnostic || entry.planningDiagnostic) winner.planningDiagnostic = true;
+        if (prevEntry?.timeExpired || entry.timeExpired) winner.timeExpired = true;
+        if (prevEntry?.measureDay || entry.measureDay) winner.measureDay = entry.measureDay || prevEntry.measureDay;
         if (prevEntry?.skills && entry.skills) winner.skills = { ...prevEntry.skills, ...entry.skills };
         else if (prevEntry?.skills || entry.skills) winner.skills = prevEntry?.skills || entry.skills;
         if (prevEntry?.patternResults || entry.patternResults) {

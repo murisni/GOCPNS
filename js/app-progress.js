@@ -5,7 +5,12 @@ const measureFingerprints = new WeakMap();
 const dailyDateLabel = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const dailyTimeLabel = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
 const progressId = () => globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2));
-const independentTryout = r => !r.assisted && r.strict && r.policy === 'no-live-score-v125' && r.novel * 5 === r.max;
+// Riwayat lama tidak menyimpan penyebab selesai. Jika masih kosong, jangan
+// menganggap waktu habis hanya berdasarkan skor atau durasi perkiraan.
+const completedAttempt = r => r.empty === 0 || (r.timeExpired === true && r.empty < r.max / 5);
+const independentTryout = r => !r.measureDay && !r.blindSkd && !r.planningDiagnostic &&
+  !r.patternRecheck && completedAttempt(r) && !r.assisted && r.strict &&
+  r.policy === 'no-live-score-v125' && r.novel * 5 === r.max;
 function unseenInSession(qs, review = false) {
   const used = new Set();
   return qs.map(q => {
@@ -129,10 +134,12 @@ const DAILY_FOCUS_KEY = 'cpns_daily_focus_v1';
 const focusAttempt = () => store.get(DAILY_FOCUS_KEY, null);
 
 function focusPattern(q) {
-  // Keluarga Pola TIU mengidentifikasi metode spesifik. Bank lama memakai
-  // jenis petunjuk yang sudah dikurasi atau kompetensi dari kisi-kisi.
   const bucket = ['TWK', 'TIU', 'TKP'].includes(q.category) ? 'SKD_' + q.category : bucketOfId[q.id];
   if (!bucket) return null;
+  if (bucket.startsWith('SKD_')) {
+    const pattern = skdPatterns.of(q);
+    return pattern && { bucket, skill: pattern.skill, patternId: pattern.id, key: pattern.id };
+  }
   const skill = kisi2026.skill(q, bucket);
   if (!skill) return null;
   const family = /^(tiu-pola-|tiu-enrich-)/.test(q.fam || '') ? q.fam : '';
@@ -185,6 +192,19 @@ function dailyFocusDrill(current = focusAttempt()) {
   if (!focus || current.proof?.date === progressTools.dateKey()) return null;
   const source = planQIndex().get(questions.resolve(focus.question));
   if (!source) return null;
+  // Fokus lama hanya menyimpan ID soal. Cari ulang polanya pada katalog aktif.
+  if (focus.bucket.startsWith('SKD_')) {
+    const pattern = skdPatterns.of(source);
+    if (!pattern || 'SKD_' + pattern.cat !== focus.bucket) return null;
+    const sourceKey = questions.key(source);
+    const pool = skdSummary.freshForPattern(pattern).filter(q => questions.key(q) !== sourceKey);
+    const picked = shuffle(pool, current.session + ':fokus:' + progressTools.dateKey()).slice(0, 5);
+    if (!picked.length) return null;
+    return { key: 'HARIINI-' + current.session, dailyFocus: current.session, patternId: pattern.id,
+      title: 'Fokus Hari Ini · ' + pattern.title, compose: picked.length + ' soal baru',
+      kind: 'LATIHAN', mode: 'LATIHAN', group: focus.bucket, questions: picked,
+      preserveMix: true, noHistory: true, minutes: 0, returnHash: '#/' };
+  }
   const topic = materiForQuestionBest(source, focus.bucket);
   const candidates = [...(BANK[focus.bucket] || []), ...(topic?.planningQuestions || []),
     ...(topic?.patterns || []).flatMap(step => step.quiz)];
@@ -203,7 +223,7 @@ function dailyFocusDrill(current = focusAttempt()) {
   if (!picked.length) return null;
   return { key: 'HARIINI-' + current.session, dailyFocus: current.session, title: 'Fokus Hari Ini · ' + (focus.method ? source.sub : (focusLabel(focus) || source.sub)),
     compose: picked.length + ' soal baru', kind: 'LATIHAN', mode: 'LATIHAN', group: focus.bucket,
-    questions: picked, preserveMix: true, minutes: 0, returnHash: '#/' };
+    questions: picked, preserveMix: true, noHistory: true, minutes: 0, returnHash: '#/' };
 }
 
 function focusLabel(focus) {
@@ -214,8 +234,9 @@ function dailyFocusHTML({ standalone = false } = {}) {
   const current = focusAttempt();
   const selected = current?.best;
   const q = selected && planQIndex().get(questions.resolve(selected.question));
-  const topic = q && materiForQuestionBest(q, selected.bucket);
-  const pattern = selected?.family && topic?.patterns?.find(step => step.example.fam === selected.family);
+  const pattern = q && selected.bucket.startsWith('SKD_') && skdPatterns.of(q);
+  const topic = q && !pattern && materiForQuestionBest(q, selected.bucket);
+  const href = pattern ? skdPatternLink(pattern) : topic && '#/materi/' + encodeURIComponent(topic.id);
   const label = pattern?.title || (selected?.method ? q?.sub : selected && focusLabel(selected)) || q?.sub;
   const draft = current && activeExamSummary(s => s.pack.dailyFocus === current.session);
   const drill = q && !draft && dailyFocusDrill(current);
@@ -227,11 +248,12 @@ function dailyFocusHTML({ standalone = false } = {}) {
         <p>${selected.missed}/${selected.total} soal kehilangan poin${selected.slow ? ' · ' + selected.slow + ' melewati batas waktu latihan' : ''}.</p>` :
         current ? '<p>Hasil terakhir sudah terkendali. Cek kemampuan dengan paket campuran berikutnya.</p>' :
         '<p>Selesaikan satu tryout untuk mendapat rekomendasi latihan dari hasil Anda.</p>'}
+      ${pattern && !proof && !drill && !draft ? '<p>Soal baru untuk pola ini sudah habis. Buka materi untuk mengulang contoh.</p>' : ''}
       ${proof ? `<p>Latihan hari ini · ${proof.points}/${proof.total * 5} poin · ${proof.right}/${proof.total} soal skor penuh · ${proof.fresh} soal baru${proof.seconds ? ' · ' + fmtClock(proof.seconds) : ''} · ${proof.assisted ? 'dengan bantuan' : 'mandiri'}</p>` : ''}
     </div>
     <img class="home-feature-art" src="img/home-fokus-hari-ini.webp" width="288" height="288" alt="" draggable="false">
     <div class="home-feature-actions">
-      ${topic ? `<a class="btn btn-outline btn-sm" href="#/materi/${encodeURIComponent(topic.id)}">Buka materi</a>` : ''}
+      ${href ? `<a class="btn btn-outline btn-sm" href="${href}">Buka materi</a>` : ''}
       ${draft || drill ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.startDailyFocus()">${draft ? 'Lanjutkan latihan' : 'Latih ' + drill.questions.length + ' soal baru'}</button>`
         : `<a class="btn btn-primary btn-sm" href="${proof && !standalone ? '#/progres' : '#/tryout'}">${proof && !standalone ? 'Buka Progres' : 'Buka Tryout'}</a>`}
     </div>
@@ -404,6 +426,7 @@ function measureCardHTML() {
       `${c} ${score}${day !== 1 && baseline ? ' (' + signedScore(score - baseline.parts[c]) + ')' : ''}`).join(' · ') : '';
     return `<li><div><strong>Hari ${day}${day === 1 ? ' · Tes awal' : day === 15 ? ' · Tengah' : ' · Akhir'}</strong><span>${esc(info)}</span>
       ${parts ? `<small>${esc(parts)} · ${result.empty} kosong · ${fmtClock(result.seconds)} · ${esc(reviewDates.format(result.at))}</small>` : ''}</div>
+      ${result && !result.invalid ? measureDetailButton(m, day) : ''}
       ${available ? `<button type="button" class="btn btn-primary btn-sm" onclick="App.openMeasureDay(${day})">${attempt ? 'Lanjutkan' : 'Mulai tes'}</button>` : ''}</li>`;
   }).join('') : '';
   return `<section class="card bg-base-100 border border-base-300 p-4 mb-3 study-progress-card" aria-labelledby="measure-title">
@@ -470,16 +493,35 @@ async function openMeasureDay(day) {
     forceTimed: true, preserveMix: true, returnHash: '#/planning', minutes: progressTools.minutes
   }, { strict: true, instant: false });
 }
-function recordMeasuredResult(curExam, result) {
+function measureDetailButton(state, day) {
+  const run = examHistory.find(r => r.measureDay === day && r.packKey === measurePackKey(state, day) && r.patternResults);
+  return run ? `<button type="button" class="btn btn-outline btn-sm" data-session-id="${escText(run.id)}" onclick="App.openHistoryDetail(this.dataset.sessionId)">Rincian pola</button>` : '';
+}
+
+function recordMeasuredResult(curExam, result, snapshot) {
   const m = measureState(), day = curExam.pack.measureDay;
   if (!m || !day || m.at !== curExam.pack.measureAt || m.results[day]) return;
-  const valid = result.max === 550 && curExam.fresh.every(Boolean) && curExam.novel.every(Boolean) &&
+  const valid = progressTools.days.includes(day) && curExam.pack.key === measurePackKey(m, day) &&
+    curExam.strict && result.max === 550 && curExam.qs.length === 110 &&
+    curExam.fresh.filter(Boolean).length === 110 && curExam.novel.filter(Boolean).length === 110 &&
     !curExam.assisted && !curExam.pauseUsed && !curExam.revised;
   m.results[day] = valid ? {
     at: Date.now(), score: result.total, max: result.max, seconds: curExam.elapsed, empty: result.empty,
     parts: Object.fromEntries(['TWK', 'TIU', 'TKP'].map(c => [c, result.sum[c]?.score || 0]))
   } : { invalid: true, at: Date.now() };
   storeMeasure(m);
+  if (!valid) return;
+  // Simpan satu kali saat jawaban masih tersedia. Agregat siklus lama
+  // tidak cukup untuk menyimpulkan butir mana yang dijawab atau kosong.
+  const patternResults = {};
+  const skills = skdTryoutSkillScores(curExam, patternResults);
+  const snap = snapshot || buildResultSnapshot(result, curExam.pack);
+  appendExamRun({
+    ...snap, id: curExam.sessionId || progressId(), group: 'SKD_FULL', measureDay: day,
+    packKey: curExam.pack.key, packTitle: curExam.pack.title, skills, patternResults,
+    fresh: 110, novel: 110, strict: true, assisted: false, policy: 'no-live-score-v125'
+  });
+  return true;
 }
 function recordDailyExam(curExam, r) {
   const detail = ['TWK', 'TIU', 'TKP'].filter(c => r.sum[c]).map(c => c + ' ' + r.sum[c].score).join(' · ');

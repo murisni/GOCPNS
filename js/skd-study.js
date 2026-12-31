@@ -161,8 +161,10 @@ const skdStudy = (() => {
     const picked = Number.isInteger(chosen) && !skipped;
     const compared = show ? (picked ? [chosen, q.ans] : [q.ans]) : [];
 
+    const pairReasons = graded && window.CPNSTkpScoreReasons?.[q.id];
     function reasonFor(index) {
-      return optionReason(q, index) || scoreReasons.get(q.scores[index]);
+      const score = q.scores[index];
+      return pairReasons?.[score - 4] || optionReason(q, index) || scoreReasons.get(score);
     }
     function choice(index) {
       const score = q.scores[index];
@@ -213,7 +215,7 @@ const skdStudy = (() => {
       }).join('');
     } else {
       const full = lines.length > 1 ? lines.map(line => `<p>${questionText(q, line)}</p>`).join('') : questionText(q, text);
-      explanation = contrast && scoreReasons.has(4) && scoreReasons.has(5)
+      explanation = contrast && (pairReasons || scoreReasons.has(4) && scoreReasons.has(5))
         ? `<details class="ui-hint"><summary>Baca pembahasan lengkap</summary><div class="ui-hint-panel space-y-1.5">${full}</div></details>`
         : full;
     }

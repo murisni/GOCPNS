@@ -1076,6 +1076,33 @@ console.log('Pecahan TIU: penulisan bertingkat dan kesetaraan ekspresi lolos pem
 vm.runInContext(`
 (() => {
   const bucket = 'SKD_TKP';
+  const tkpIndex = planQIndex();
+  for (const [id, pair] of Object.entries(window.CPNSTkpScoreReasons)) {
+    assert.equal(tkpIndex.get(id)?.category, 'TKP', id);
+    assert.equal(new Set(pair).size, 2, id);
+    for (const reason of pair) {
+      assert.ok(reason.length >= 24, id);
+      assert.doesNotMatch(reason, /(?:opsi|pilihan|jawaban) [A-E]\\b/i, id);
+    }
+  }
+  const tested = [...tkpIndex.values()].filter(q => q.category === 'TKP' && !q.nonKisi &&
+    !archivedQuestions.has(q.id) && q.scores?.includes(4) && q.scores.includes(5));
+  for (const base of tested) {
+    const q = orderQuestionOptions(base, [3, 1, 4, 0, 2]);
+    const pair = window.CPNSTkpScoreReasons[q.id];
+    for (const picked of [q.ans, q.scores.indexOf(4), q.scores.indexOf(1), null]) {
+      const { comparison } = skdStudy.feedback(q, picked, picked === null);
+      assert.doesNotMatch(comparison, /Alasan per opsi belum tersedia/, q.id);
+      assert.ok(q.scoreContrast || comparison.split('tkp-contrast-reason').length === 3, q.id);
+      if (!pair) continue;
+      for (const score of [4, 5]) {
+        const row = comparison.split('data-score="' + score + '"')[1].split('</div>')[0];
+        assert.ok(row.includes(LETTERS[q.scores.indexOf(score)] + ' (+' + score + ')'), q.id);
+        assert.ok(row.includes(questionText(q, pair[score - 4])), q.id);
+      }
+    }
+  }
+  console.log('Pembeda skor TKP teruji pada', tested.length, 'butir termasuk opsi diacak dan jawaban kosong.');
   const complete = packsFor('SKD_FULL').map(preparePack);
   const dedicated = packsFor(bucket).map(preparePack);
   const variants = [skdHotsPack(), skdUltraPack(), skdUltraPack(bucket)];
@@ -2145,6 +2172,56 @@ vm.runInContext(String.raw`
     recordMeasuredResult(exam, { ...summary, total: 550 });
     assert.equal(measureState().results[1].score, 5);
     assert.equal(measureState().results[1].empty, 109);
+    const measureRun = examHistory.find(h => h.id === exam.sessionId);
+    assert.equal(measureRun.measureDay, 1);
+    assert.equal(measureRun.timeExpired, true);
+    assert.equal(skdCoverageRuns().filter(h => h.id === exam.sessionId).length, 1);
+    assert.ok(!skdTryoutRuns().some(h => h.id === exam.sessionId));
+    assert.equal(independentTryout(measureRun), false);
+    assert.match(measureCardHTML(), /Rincian pola/);
+    const syncedRun = Auth.testMerge({ [HISTORY_KEY]: [measureRun] }, {})[HISTORY_KEY][0];
+    assert.equal(syncedRun.timeExpired, true);
+    assert.equal(syncedRun.measureDay, 1);
+    assert.deepEqual(syncedRun.patternResults, measureRun.patternResults);
+    const config = planSanitize({ test: 'SKD', days: 30, at: dayOne });
+    const measuredEvidence = planTryoutEvidence(config, planPoolTopics(config), [syncedRun]);
+    const tracked = [...measuredEvidence.evidence.values()].flatMap(row => row.patterns);
+    for (const [cat, n] of Object.entries(FULL_MIX)) {
+      const rows = syncedRun.patternResults[cat];
+      assert.equal(rows.length, n);
+      assert.equal(rows.filter(row => row[2] === null).length, cat === 'TWK' ? n - 1 : n);
+      const { history } = skdPatternHistory(cat, [syncedRun]);
+      for (const [id, qid, score] of rows) {
+        assert.equal(history.get(id).latest.get(qid), score);
+        assert.ok(tracked.some(p => p.id === id), id);
+      }
+    }
+    const priorHistory = examHistory;
+    const day1 = measureState();
+    try {
+      for (const day of [15, 30]) {
+        const next = measureState();
+        const set = next.forms[day].map(id => index.get(id));
+        const state = { ...exam, qs: set, answers: set.map(q => q.ans), sessionId: 'measurement-' + day,
+          pack: { ...exam.pack, key: measurePackKey(next,day), measureDay: day } };
+        const sum = Object.fromEntries(Object.entries(FULL_MIX).map(([cat,n]) => [cat, { score: n*5, max: n*5 }]));
+        recordMeasuredResult(state, { ...summary, sum, max: 550, total: 550, empty: 0, correct: 110, bySub: {} });
+        const record = examHistory.at(-1);
+        assert.equal(record.measureDay, day);
+        assert.equal(Object.values(record.patternResults).flat().length, 110);
+        assert.ok(Object.values(record.patternResults).flat().every(row => row[2] === 5));
+      }
+      const swapped = { ...day1, results: {} };
+      storeMeasure(swapped);
+      const count = examHistory.length;
+      recordMeasuredResult({ ...exam, sessionId: 'invalid', assisted: true }, summary);
+      assert.equal(measureState().results[1].invalid, true);
+      assert.equal(examHistory.length, count);
+    } finally {
+      examHistory = priorHistory;
+      store.set(HISTORY_KEY, examHistory);
+      storeMeasure({ ...day1, results: { 1: day1.results[1] } });
+    }
     const mk = progressTools.measureKey, rk = progressTools.reviewKey;
     const restored = Auth.testMerge({ [mk]: measureState() }, {});
     assert.equal(restored[mk].results[1].score, 5);
@@ -2546,6 +2623,24 @@ vm.runInContext(String.raw`
     assert.equal(exam.paused, false);
     assert.match(auditorMeasureHTML(), /Lanjutkan/);
 
+    for (const source of [planQIndex().get('SKD-TIU-0005'), activeBank('SKD_TWK')[0], activeBank('SKD_TKP')[0]]) {
+      const pattern = skdPatterns.of(source);
+      recordDailyFocus({ pack: { group:'SKD_FULL', mode:'SKD', title:'Uji Fokus' }, qs:[source],
+        answers:[null], sessionId:'focus-pattern' }, { answered:0 }, now);
+      assert.equal(focusAttempt().best.patternId, pattern.id);
+      assert.ok(dailyFocusHTML().includes(skdPatternLink(pattern)));
+      const legacy = focusAttempt();
+      delete legacy.best.patternId;
+      for (const daily of [dailyFocusDrill(), dailyFocusDrill(legacy)]) {
+        assert.ok(daily.questions.length > 0 && daily.questions.length <= 5);
+        assert.ok(daily.questions.every(q => skdPatterns.of(q).id === pattern.id &&
+          questions.key(q) !== questions.key(source) && !seenBefore(q) && !inMeasureBank(q) && !q.blindSkd));
+        if (source.id === 'SKD-TIU-0005') {
+          assert.equal(pattern.title, 'Modus ponens');
+          assert.equal(daily.questions.length, 5);
+        }
+      }
+    }
     const source = activeBank('SKD_TIU').find(q => kisi2026.skill(q, 'SKD_TIU') === 'deret' && !q.hintKind && !q.fam);
     assert.ok(source);
     recordDailyFocus({ pack: { group:'SKD_TIU', mode:'SKD', title:'Tryout Uji' }, qs:[source],
@@ -2592,6 +2687,25 @@ vm.runInContext(String.raw`
     const first = results[editionKey(pack.key, pack.edition)].last;
     assert.equal(first.empty, 109);
     assert.equal(first.score, 5);
+    const partial = examHistory[0];
+    assert.equal(independentTryout(partial), false);
+    assert.match(profileProgressHTML(), /Sesi parsial/);
+    const complete = { ...partial, id: 'complete', empty: 0, score: 300, date: date + 10, novel: 110 };
+    const timeout = { ...complete, id: 'timeout', empty: 8, date: date + 20, timeExpired: true, score: 325 };
+    assert.equal(independentTryout(complete), true);
+    assert.equal(independentTryout(timeout), true);
+    assert.equal(independentTryout({ ...timeout, empty: 110 }), false);
+    assert.equal(independentTryout({ ...complete, assisted: true }), false);
+    assert.equal(independentTryout({ ...complete, empty: 109 }), false);
+    const originalRuns = examHistory;
+    try {
+      examHistory = [partial, complete, timeout];
+      const chart = profileProgressHTML();
+      assert.doesNotMatch(chart, /295 poin/);
+      assert.match(chart, /[+]25 poin/);
+      assert.match(chart, /2 dari 3 sesi/);
+      assert.match(chart, /1[/]110 terjawab/);
+    } finally { examHistory = originalRuns; }
     assert.equal(first.date, date);
     assert.ok(first.weakComplete && first.weak.length > 5);
     assert.equal(first.weak.reduce((n, row) => n + row.empty, 0), 109);
@@ -2704,6 +2818,62 @@ vm.runInContext(String.raw`
   }
 })();
 `, context, { filename: 'test-rincian-tryout-kosong' });
+
+vm.runInContext(`
+(() => {
+  const previous = { exam, reviews, wrongMap, examHistory };
+  const pattern = skdPatterns.get('tiu-pola-silogisme-ponens');
+  const qs = skdPatternPools('TIU').get(pattern.id).slice(0, 6);
+  assert.equal(qs.length, 6);
+  const at = Date.now();
+  const issue = { id: qs[5].id, bucket: 'SKD_TIU', score: 0, sub: qs[0].sub, fam: qs[0].fam, at: at - 100 };
+  const run = { id: 'proof', packKey: 'UJI-POLA-' + pattern.id, group: 'SKD_TIU', date: at,
+    packTitle: 'Uji ulang', patternRecheck: pattern.id, strict: true, assisted: false, fresh: 5,
+    max: 25, score: 25, empty: 0, skills: { TIU: { silogisme: [25,25,0] } },
+    patternResults: { TIU: qs.slice(0,5).map(q => [pattern.id, q.id, 5]) } };
+  const old = { ...run, id: 'old', date: at - 200, patternRecheck: null,
+    packKey: 'SKD_TIU-1', score: 0, skills: { TIU: { silogisme: [0,25,0] } },
+    patternResults: { TIU: qs.slice(0,5).map((q, i) => [pattern.id, 'old-' + i, 0]) } };
+  const aided = { ...run, id: 'aided', packKey: 'SKD_TIU-2', patternRecheck: null, assisted: true };
+  const cfg = planSanitize({ test: 'SKD', days: 30, at: at - 500 });
+  const getPlan = runs => planTryoutEvidence(cfg, planPoolTopics(cfg), runs).evidence.get(pattern.topicId);
+  try {
+    wrongMap = {}; reviews = {};
+    assert.equal(skdCanonicalEvidence('TIU', [aided]).get(pattern.id).status.key, 'sample');
+    assert.equal(getPlan([aided]).ready, false);
+    assert.equal(getPlan([old, aided]).weak, true);
+    assert.equal(skdTopicOverview('TIU', [aided]).find(t => t.skill === 'silogisme').status, 'sample');
+    reviews = { SKD_TIU: { issues: [issue], at: issue.at } };
+    exam = { pack: { patternRecheck: { id: pattern.id }, reviewScope: 'SKD_TIU', mode: 'REVIEW', adaptive: true },
+      qs: qs.slice(0,5), answers: qs.slice(0,5).map(q => q.ans), doubts: [], spent: [], visible: new Set(), finishedAt: at };
+    saveReview();
+    assert.ok(reviewIssues('SKD_TIU').some(i => i.id === issue.id));
+    const synced = Auth.testMerge({ [HISTORY_KEY]: [old,run] }, {})[HISTORY_KEY];
+    assert.equal(getPlan(synced).patterns.find(p => p.id === pattern.id).ready, true);
+    const leaf = skdMappingBranches(synced)[1].topics.flatMap(t => t.leaves).find(p => p.id === pattern.id);
+    assert.equal(leaf.priorIssues, 1);
+    assert.equal(leaf.status.key, 'ready');
+    assert.equal(leaf.result.correct, 5);
+    const topic = skdTopicOverview('TIU', synced).find(t => t.skill === pattern.skill);
+    assert.equal(topic.pct, 100);
+    assert.equal(topic.status, 'ready');
+    assert.equal(topic.unattributed, 0);
+    const otherChecks = Array.from({length: 6}, (_, i) => ({...run, patternRecheck:'other-' + i}));
+    assert.ok(progressTools.trimTryoutSkills([run, ...otherChecks])[0].patternResults);
+    assert.match(mapLeafHTML({name:'TIU'}, {name:'Silogisme'}, leaf, 'SKD'), /Tinjau catatan/);
+    assert.equal(skdCanonicalEvidence('TIU', synced).get(pattern.id).status.key, 'ready');
+    for (const override of [{ fresh: 4 }, { assisted: true }, { strict: false }]) {
+      assert.equal(skdCanonicalEvidence('TIU', [old, {...run, ...override}]).get(pattern.id).status.key, 'weak');
+    }
+    reviews.SKD_TIU.issues[0].at = at + 10;
+    assert.equal(skdCanonicalEvidence('TIU', synced).get(pattern.id).status.key, 'weak');
+    console.log('Bukti mandiri, uji ulang pola, catatan lama dan tindak lanjut Planning lolos.');
+  } finally {
+    exam = previous.exam; reviews = previous.reviews; wrongMap = previous.wrongMap; examHistory = previous.examHistory;
+    store.set(REVIEW_KEY, reviews);
+  }
+})()
+`, context, { filename: 'test-mutu-bukti-pola' });
 
 vm.runInContext(`
 (() => {

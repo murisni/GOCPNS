@@ -26,7 +26,8 @@
       if (!record.skills) return record;
       const { skills, patternResults, ...rest } = record;
       const recent = Object.fromEntries(Object.entries(skills).filter(([cat]) => {
-        const evidence = record.patternRecheck ? ':recheck' : record.blindSkd ? ':measure' : record.planningDiagnostic ? ':diagnostic' : ':tryout';
+        const evidence = record.patternRecheck ? ':recheck:' + record.patternRecheck : record.measureDay ? ':benchmark' :
+          record.blindSkd ? ':measure' : record.planningDiagnostic ? ':diagnostic' : record.assisted ? ':practice' : ':tryout';
         const key = cat + evidence;
         counts[key] = (counts[key] || 0) + 1;
         return counts[key] <= skillWindow;
