@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=93">
   <link rel="stylesheet" href="css/app.css?v=184">
   <link rel="stylesheet" href="css/profile.css?v=178">
-  <link rel="stylesheet" href="css/study-ui.css?v=192">
+  <link rel="stylesheet" href="css/study-ui.css?v=193">
   <link rel="stylesheet" href="css/rangkuman.css?v=185">
   <link rel="stylesheet" href="css/materi-visual.css?v=154">
 </head>
@@ -246,7 +246,7 @@
   <script src="js/skd-tes-ukur.js?v=185"></script>
   <script src="js/materi-pattern-icons.js?v=187"></script>
   <script src="js/materi-visual-pola.js?v=190"></script>
-  <script src="js/app.js?v=192"></script>
+  <script src="js/app.js?v=193"></script>
   <script src="js/kemen_suite.js?v=161"></script>
   <script src="js/notif_v37.js?v=148"></script>
 
@@ -300,7 +300,7 @@
       dlg.addEventListener('close', function () { tunda(3); });   // ditutup lewat tombol/latar -> jangan muncul lagi 3 hari
       window.addEventListener('appinstalled', function () { evt = null; btn.hidden = true; if (dlg.open) dlg.close(); });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=192').catch(function () {}); });
+        window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=193').catch(function () {}); });
       }
     })();
   </script>
