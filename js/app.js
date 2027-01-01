@@ -9200,32 +9200,20 @@ function examHeaderTitle(pack) {
   return pack.plan && pack.planPhase === 'diagnostic'
     ? String(pack.title).replace(/^Tes Kelemahan Awal\b/, 'Tes Awal') : pack.title;
 }
-function examHeaderSubtitle(state, summary) {
-  if (state.finished) return 'Mode tinjau pembahasan';
-  if (state.pack.assessment) return 'Tes akhir · Opsi diacak';
-  if (state.strict) return 'Mode CAT Ketat · Opsi diacak';
-  if (state.remaining == null) return 'Tanpa batas waktu';
-  if (isPlanDiagnosticPack(state.pack) && state.pack.mode === 'SKD') {
-    const mix = ['TWK', 'TIU', 'TKP'].filter(cat => summary[cat]?.n).map(cat => cat + ' ' + summary[cat].n);
-    return [state.qs.length + ' soal', ...mix].join(' · ');
-  }
-  return state.pack.compose || state.qs.length + ' soal';
-}
 function renderExamHeader(state) {
   return `<header class="app-top ui-exam-header sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
     <div class="ui-exam-top mx-auto max-w-7xl">
       <button type="button" class="btn btn-ghost btn-sm ui-exam-back" onclick="App.leaveExam()" aria-label="Keluar dari ujian">${icon('back', 'h-5 w-5')}<span class="hidden sm:inline">Keluar</span></button>
       <div class="ui-exam-heading">
         <h1 class="ui-exam-title" title="${escText(state.pack.title)}">${escText(examHeaderTitle(state.pack))}</h1>
-        <div class="ui-exam-sub" id="x-sub"></div>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm btn-square ui-exam-menu" onclick="App.openMenu()" aria-label="Menu ujian">${icon('dots', 'h-5 w-5')}</button>
       <div class="ui-exam-tools">
         <div id="x-timer" class="badge badge-lg shrink-0 gap-2 border-0 bg-base-200" role="timer" aria-label="${state.remaining == null ? 'Waktu berjalan' : 'Sisa waktu'}"></div>
-        ${!state.finished && canDeferTryout(state.pack) ? `<button id="x-defer" type="button" class="btn ui-exam-defer" onclick="App.deferTryout()">${icon('pause', 'h-4 w-4')} Tunda</button>` : ''}
+        ${!state.finished && canDeferTryout(state.pack) ? `<button id="x-defer" type="button" class="btn ui-exam-defer" onclick="App.deferTryout()" aria-label="Tunda ujian" title="Tunda ujian">${icon('pause', 'h-4 w-4')}</button>` : ''}
         <button id="x-fs-btn" type="button" class="btn btn-ghost btn-sm hidden shrink-0 px-2 sm:inline-flex" onclick="App.toggleFullscreen()" aria-label="Mode fokus layar penuh" title="Mode fokus layar penuh">⛶ Fokus</button>
         <button type="button" class="btn btn-primary btn-sm hidden sm:inline-flex" id="x-finish" onclick="App.finish()"></button>
       </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-square ui-exam-menu" onclick="App.openMenu()" aria-label="Menu ujian">${icon('dots', 'h-5 w-5')}</button>
     </div>
     <div id="x-scores" class="ui-exam-scores no-scrollbar mx-auto max-w-7xl"></div>
   </header>`;
@@ -9286,8 +9274,6 @@ function paintScores() {
   html += chip('Terjawab', ans, exam.qs.length, false);
   if (isDiag) html += chip('Tidak Tau', dkCount, exam.qs.length, false);
   box.innerHTML = html;
-  const sub = $('#x-sub');
-  if (sub) { sub.textContent = examHeaderSubtitle(exam, s); sub.title = sub.textContent; }
   const fin = $('#x-finish');
   if (fin) { fin.textContent = exam.finished ? 'Lihat hasil' : 'Selesai'; fin.onclick = exam.finished ? () => openResult() : () => App.finish(); }
 }
