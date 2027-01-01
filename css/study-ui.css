@@ -1747,107 +1747,111 @@ html.dark .canonical-pattern-group[data-status="ready"] .canonical-group-copy sm
   .skd-lesson-solution .tkp-contrast { grid-template-columns: minmax(0,1fr); }
 }
 
-/* Compact exam header. On phones the title never competes with timer/actions. */
+/* Exam header: one control row + one horizontally scrollable statistics row. */
 .ui-exam-top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "back heading menu" "tools tools tools";
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "back heading tools menu";
   align-items: center;
-  gap: .2rem .4rem;
-  padding: .3rem .5rem .25rem;
+  gap: .25rem;
+  padding: .2rem .35rem;
 }
 .ui-exam-back { grid-area: back; }
 .ui-exam-menu { grid-area: menu; }
-.ui-exam-top > .btn { min-width: 2.75rem; min-height: 2.75rem; padding-inline: .45rem; }
+.ui-exam-top > .btn {
+  min-width: 2.25rem;
+  min-height: 2.5rem;
+  height: 2.5rem;
+  padding-inline: .25rem;
+}
 .ui-exam-heading { grid-area: heading; min-width: 0; }
 .ui-exam-title {
   margin: 0;
-  font-size: .92rem;
+  font-size: clamp(.75rem, 3.35vw, .92rem);
   font-weight: 800;
-  line-height: 1.22;
+  line-height: 1.15;
   color: var(--ui-ink);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   word-break: normal;
-}
-.ui-exam-sub {
-  margin-top: .12rem;
-  font-size: .7rem;
-  line-height: 1.3;
-  color: var(--ui-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .ui-exam-tools {
   grid-area: tools;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: .3rem;
+  justify-content: flex-end;
+  gap: .25rem;
 }
 .ui-exam-tools #x-timer {
-  height: 2.25rem;
-  min-width: 7.25rem;
+  height: 2rem;
+  min-width: 0;
   justify-content: center;
-  gap: .35rem;
-  padding-inline: .65rem;
-  border-radius: .65rem;
-  font-size: .95rem;
+  gap: .25rem;
+  padding-inline: .35rem;
+  border-radius: .55rem;
+  font-size: .82rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.ui-exam-tools #x-timer > svg { width: .85rem; height: .85rem; flex: none; }
 .ui-exam-tools .btn {
-  min-height: 2.75rem;
-  height: 2.75rem;
+  min-height: 2.5rem;
+  height: 2.5rem;
   font-size: .8rem;
-  padding-inline: .65rem;
+  padding-inline: .5rem;
   white-space: nowrap;
 }
-.ui-exam-tools .ui-exam-defer.btn { gap: .3rem; border-bottom-width: 2px; }
+.ui-exam-tools .ui-exam-defer.btn {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  border-width: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .ui-exam-scores {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: .3rem;
+  gap: .25rem;
   overflow-x: auto;
-  padding: 0 .5rem .35rem;
+  padding: 0 .35rem .25rem;
 }
 .ui-exam-score-chip {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: .3rem;
-  padding: .28rem .45rem;
+  gap: .25rem;
+  padding: .2rem .4rem;
   border-width: 1px;
-  border-radius: .65rem;
+  border-radius: .55rem;
   white-space: nowrap;
-  font-size: .75rem;
+  font-size: .72rem;
   line-height: 1.2;
 }
 .ui-exam-score-label { color: var(--ui-muted); font-weight: 650; }
 .ui-exam-score-value { display: inline-flex; align-items: baseline; gap: .1rem; font-variant-numeric: tabular-nums; }
-.ui-exam-score-value b { font-size: .85rem; }
-@media (max-width: 959px) {
-  /* Number navigation scrolls the question below the sticky, two-row header. */
-  #x-q { scroll-margin-top: 9rem; }
+.ui-exam-score-value b { font-size: .82rem; }
+@media (max-width: 639px) {
+  .ui-exam-top > .btn { width: 2.25rem; }
+  /* Keep question navigation below the compact sticky header. */
+  #x-q { scroll-margin-top: 5.5rem; }
 }
 @media (min-width: 640px) {
-  .ui-exam-top { padding-inline: .75rem; }
-  .ui-exam-scores { padding-inline: .75rem; }
-}
-@media (min-width: 960px) {
-  .ui-exam-top {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-areas: "back heading tools menu";
-    gap: .5rem;
-  }
-  .ui-exam-tools { flex-wrap: nowrap; justify-content: flex-end; }
+  .ui-exam-top { padding-inline: .75rem; gap: .5rem; }
   .ui-exam-title { font-size: 1rem; }
-  .ui-exam-sub { font-size: .75rem; }
+  .ui-exam-tools { gap: .35rem; }
+  .ui-exam-tools #x-timer { height: 2.25rem; padding-inline: .6rem; font-size: .95rem; }
+  .ui-exam-scores { padding-inline: .75rem; }
 }
